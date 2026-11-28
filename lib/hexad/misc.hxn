@@ -1160,52 +1160,45 @@ varDest_: Room 'unknown'
 
 /* ------------------------------------------------------------------------ */
 /*
- *   FinishType objects are used in finishGameMsg() to indicate what kind
- *   of game-over message to display.  We provide a couple of standard
- *   objects for the most common cases. 
+ *   How a story ends, for endStory() to say: Hexad has storyVictory,
+ *   storyDeath, storyFailure, and storyOver, and a game can make its own
+ *   (storyParadox: StoryEnding endMsg = 'TIME HAS COME APART';).
  */
-class FinishType: object
-    /* the finishing message, as a string or library message property */
-    finishMsg = nil
+class StoryEnding: object
+    /* what is shown as the story ends, as a string or a message */
+    endMsg = nil
 ;
 
 /* 'death' - the game has ended due to the player character's demise */
-ftDeath: FinishType finishMsg = msgText(finish death, 'YOU HAVE DIED');
+storyDeath: StoryEnding endMsg = msgText(finish death, 'YOU HAVE DIED');
 
 /* 'victory' - the player has won the game */
-ftVictory: FinishType finishMsg = msgText(finish victory,'YOU HAVE WON');
+storyVictory: StoryEnding endMsg = msgText(finish victory,'YOU HAVE WON');
 
 /* 'failure' - the game has ended in failure (but not necessarily death) */
-ftFailure: FinishType finishMsg = msgText(finish failure, 'YOU HAVE FAILED');
+storyFailure: StoryEnding endMsg = msgText(finish failure, 'YOU HAVE FAILED');
 
-/* 'game over' - the game has simply ended */
-ftGameOver: FinishType finishMsg = msgText(finish game over, 'GAME OVER');
+/* 'the end' - the story has simply ended */
+storyOver: StoryEnding endMsg = msgText(finish game over, 'THE END');
 
 /*
- *   Finish the game, showing a message explaining why the game has ended.
- *   This can be called when an event occurs that ends the game, such as
- *   the player character's death, winning, or any other endpoint in the
- *   story.
- *   
- *   We'll show a message defined by 'msg', using a standard format.  The
- *   format depends on the language, but in English, it's usually the
- *   message surrounded by asterisks: "*** You have won! ***".  'msg' can
- *   be:
- *   
- *.    - nil, in which case we display nothing
- *.    - a string, which we'll display as the message
- *.    - a FinishType object, from which we'll get the message
- *   
- *   After showing the message (if any), we'll prompt the user with
- *   options for how to proceed.  We'll always show the QUIT, RESTART, and
- *   RESTORE options; other options can be offered by listing one or more
- *   FinishOption objects in the 'extra' parameter, which is given as a
- *   list of FinishOption objects.  The library defines a few non-default
- *   finish options, such as finishOptionUndo and finishOptionCredits; in
- *   addition, the game can subclass FinishOption to create its own custom
- *   options, as desired.  
+ *   End the story: endStory(storyVictory, [endOptionUndo]). This can be
+ *   called when anything ends the story: the protagonist's death, a win,
+ *   or any other ending.
+ *
+ *   The ending is shown in a standard form, which in English is the
+ *   message between asterisks, "*** YOU HAVE WON ***". The ending can be:
+ *
+ *.    - nil, to show nothing
+ *.    - a string, to show it
+ *.    - a StoryEnding, to show its endMsg
+ *
+ *   The player is then asked what to do next. QUIT, RESTART, and RESTORE
+ *   are always offered; the options list more, as EndOption objects:
+ *   Hexad's own (endOptionUndo, endOptionFullScore, endOptionCredits,
+ *   endOptionAmusing, and the others), or a game's, made from EndOption.
  */
-finishGameMsg(msg, extra)
+endStory(ending, options)
 {
     local lst;
 
@@ -1215,7 +1208,7 @@ finishGameMsg(msg, extra)
      *   shown or asked, and the trial notes how it ended.
      */
     if (libGlobal.hypotheticalDepth > 0)
-        throw new HypotheticalEnding(msg);
+        throw new HypotheticalEnding(ending);
 
     
     /*
@@ -1232,23 +1225,23 @@ finishGameMsg(msg, extra)
     }
 
     /* translate the message, if specified */
-    if (typeOf(msg) == TypeObject)
+    if (typeOf(ending) == TypeObject)
     {
-        /* it's a FinishType object - get its message property or string */
-        msg = msg.finishMsg;
+        /* it's a StoryEnding object - get its message property or string */
+        ending = ending.endMsg;
 
         /* if it's a library message property, look it up */
-        if (typeOf(msg) == TypeProp)
-            msg = libGlobal.libMessageObj.(msg);
+        if (typeOf(ending) == TypeProp)
+            ending = libGlobal.libMessageObj.(ending);
     }
 
     /* if we have a message, display it */
-    if (msg != nil)
-        showMsg(show finish msg, '\b*** {1} ***\b\b', msg);
+    if (ending != nil)
+        showMsg(show finish msg,'\b*** {1} ***\b\b', ending);
         
 
-    /* if the extra options include a scoring option, show the score */
-    if (extra != nil && extra.indexWhich({x: x.showScoreInFinish}) != nil)
+    /* if the options include a scoring option, show the score */
+    if (options != nil && options.indexWhich({x: x.showScoreAtEnd}) != nil)
     {
         "<.p>";
         libGlobal.scoreObj.showScore();
@@ -1257,33 +1250,27 @@ finishGameMsg(msg, extra)
     libGlobal.curActor = now.player;
 
     /* start with the standard options */
-    lst = [finishOptionRestore, finishOptionRestart];
+    lst = [endOptionRestore, endOptionRestart];
 
-    /* add any additional options in the 'extra' parameter */
-    if (extra != nil)
-        lst += extra;
+    /* add any additional options in the 'options' parameter */
+    if (options != nil)
+        lst += options;
 
     /* always add 'quit' as the last option */
-    lst += finishOptionQuit;
+    lst += endOptionQuit;
 
     /* process the options */
     processOptions(lst);
 }
 
 /*
- *   Thrown by finishGameMsg when the game ends during a hypothetical test,
- *   for the test to catch: msg is the ending, as finishGameMsg was given it.
+ *   Thrown by endStory when the game ends during a hypothetical test,
+ *   for the test to catch: msg is the ending, as endStory was given it.
  */
 class HypotheticalEnding: Exception
     construct(msg) { ending = msg; }
     ending = nil
 ;
-
-/* finish the game, offering the given extra options but no message */
-finishGame(extra)
-{
-    finishGameMsg(nil, extra);
-}
 
 /*
  *   Show failed startup restore options.  If a restore operation fails at
@@ -1295,7 +1282,7 @@ failedRestoreOptions()
 {
     /* process our set of options */
     processOptions([restoreOptionRestoreAnother, restoreOptionStartOver,
-                    finishOptionQuit]);
+                    endOptionQuit]);
 }
 
 /*
@@ -1311,7 +1298,7 @@ promptLoop:
         local resp;
         
         /* show the options */
-        finishOptionsLister.show(lst, 0);
+        endOptionsLister.show(lst, 0);
 
         /* 
          *   update the status line, in case the score or turn counter has
@@ -1366,9 +1353,9 @@ promptLoop:
 
 /*
  *   Finish Option class.  This is the base class for the abstract objects
- *   representing options offered by finishGame.  
+ *   representing options offered by endStory.  
  */
-class FinishOption: object
+class EndOption: object
     /* 
      *   The description, as displayed in the list of options.  For the
      *   default English messages, this is expected to be a verb phrase in
@@ -1425,12 +1412,12 @@ class FinishOption: object
      *   Carry out the option.  This is called when the player enters a
      *   response that matches this option.  This routine must perform the
      *   action of the option, then return true to indicate that we should
-     *   ask for another option, or nil to indicate that the finishGame()
+     *   ask for another option, or nil to indicate that the endStory()
      *   routine should simply return.  
      */
     doOption()
     {
-        /* tell finishGame() to ask for another option */
+        /* tell endStory() to ask for another option */
         return true;
     }
 
@@ -1440,7 +1427,7 @@ class FinishOption: object
      *   show the score using the same message that the SCORE command
      *   uses. 
      */
-    showScoreInFinish = nil
+    showScoreAtEnd = nil
     
     /* 
      *   The order in which this Finish Option is listed in the list of finish options. The higher
@@ -1450,10 +1437,10 @@ class FinishOption: object
 ;
 
 /*
- *   QUIT option for finishGame.  The language-specific code should modify
+ *   QUIT option for endStory.  The language-specific code should modify
  *   this to specify the description and response keywords.  
  */
-finishOptionQuit: FinishOption
+endOptionQuit: EndOption
     doOption()
     {
         /* 
@@ -1467,9 +1454,9 @@ finishOptionQuit: FinishOption
 ;
 
 /*
- *   RESTORE option for finishGame. 
+ *   RESTORE option for endStory. 
  */
-finishOptionRestore: FinishOption
+endOptionRestore: EndOption
     doOption()
     {
         /* 
@@ -1499,9 +1486,9 @@ finishOptionRestore: FinishOption
 ;
 
 /*
- *   RESTART option for finishGame 
+ *   RESTART option for endStory 
  */
-finishOptionRestart: FinishOption
+endOptionRestart: EndOption
     doOption()
     {
         /* 
@@ -1517,22 +1504,22 @@ finishOptionRestart: FinishOption
 
 /*
  *   START FROM BEGINNING option for failed startup restore.  This is just
- *   like finishOptionRestart, but shows a different option name.  
+ *   like endOptionRestart, but shows a different option name.  
  */
-restoreOptionStartOver: finishOptionRestart
+restoreOptionStartOver: endOptionRestart
 ;
 
 /* 
  *   RESTORE ANOTHER GAME option for failed startup restore.  This is just
- *   like finishOptionRestore, but shows a different option name. 
+ *   like endOptionRestore, but shows a different option name. 
  */
-restoreOptionRestoreAnother: finishOptionRestore
+restoreOptionRestoreAnother: endOptionRestore
 ;
 
 /*
- *   UNDO option for finishGame 
+ *   UNDO option for endStory 
  */
-finishOptionUndo: FinishOption
+endOptionUndo: EndOption
     doOption()
     {
         /* try performing the undo */
@@ -1564,9 +1551,9 @@ finishOptionUndo: FinishOption
 ;
 
 /*
- *   FULL SCORE option for finishGame
+ *   FULL SCORE option for endStory
  */
-finishOptionFullScore: FinishOption
+endOptionFullScore: EndOption
     doOption()
     {
         /* show a blank line before the score display */
@@ -1589,20 +1576,20 @@ finishOptionFullScore: FinishOption
      *   by default, show the score with the end-of-game announcement when
      *   this option is included 
      */
-    showScoreInFinish = true
+    showScoreAtEnd = true
     listOrder = 30
    
 ;
 
 /*
- *   Option to show the score in finishGame.  This doesn't create a listed
+ *   Option to show the score in endStory.  This doesn't create a listed
  *   option in the set of offered options, but rather is simply a flag to
- *   finishGame() that the score should be announced along with the
+ *   endStory() that the score should be announced along with the
  *   end-of-game announcement message. 
  */
-finishOptionScore: FinishOption
+endOptionScore: EndOption
     /* show the score in the end-of-game announcement */
-    showScoreInFinish = true
+    showScoreAtEnd = true
 
     /* this is not a listed option */
     listed = nil
@@ -1614,9 +1601,9 @@ finishOptionScore: FinishOption
 ;
 
 /*
- *   CREDITS option for finishGame 
+ *   CREDITS option for endStory 
  */
-finishOptionCredits: FinishOption
+endOptionCredits: EndOption
     doOption()
     {
         /* show a blank line before the credits */
@@ -1639,16 +1626,16 @@ finishOptionCredits: FinishOption
 ;  
 
 /*
- *   AMUSING option for finishGame 
+ *   AMUSING option for endStory 
  */
-finishOptionAmusing: FinishOption
+endOptionAmusing: EndOption
     /*
      *   The game must modify this object to define a doOption method.  We
      *   have no built-in way to show a list of amusing things to try, so
      *   if a game wants to offer this option, it must provide a suitable
      *   definition here.  (We never offer this option by default, so a
      *   game need not provide a definition if the game doesn't explicitly
-     *   offer this option via the 'extra' argument to finishGame()).  
+     *   offer this option via the 'extra' argument to endStory()).  
      */
    listOrder = 60
 ;

@@ -17,7 +17,7 @@ import hexad;
  *
  *   the player can type RETRY to go back to the safe point, and, if the
  *   game ends, is offered RETRY among the options at the end
- *   (finishOptionRetry, which the game lists with the others it offers; it
+ *   (endOptionRetry, which the game lists with the others it offers; it
  *   is shown only when there is a safe point to go back to).
  *
  *   SAVE and UNDO still work as always. A safe point is not a choice the
@@ -278,7 +278,7 @@ verb RetryNotes 'retry' ('show'->show_ | 'hide'->hide_):
 ;
 
 /* RETRY among the options when the game ends, if there is a safe point. */
-finishOptionRetry: FinishOption
+endOptionRetry: EndOption
     desc = '''<<aHrefAlt('retry', 'RETRY', 'RETRY',
             'Go back to the last safe point')>> from the last safe point'''
     responseKeyword = 'retry'

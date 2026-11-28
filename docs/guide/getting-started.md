@@ -213,12 +213,12 @@ A `Fixture` cannot be taken. `isSwitchable = true` lets the player switch it on 
         {
             "The lamp flares, and its beam swings out over the water. ";
             litLamp.awardPointsOnce();
-            finishGameMsg(ftVictory, [finishOptionUndo]);
+            endStory(storyVictory, [endOptionUndo]);
         }
     }
 ```
 
-`makeOn(stat)` is what Hexad calls to switch the lamp on (`stat` is `true`) or off (`nil`, which is Hexicon's false). The lamp's own `makeOn()` replaces the one every switchable thing has, so it starts by calling that one, `inherited(stat)`, to do the switching. Then, if the lamp is now on, it says so, awards a point, and ends the game as a win, offering UNDO among the choices.
+`makeOn(stat)` is what Hexad calls to switch the lamp on (`stat` is `true`) or off (`nil`, which is Hexicon's false). The lamp's own `makeOn()` replaces the one every switchable thing has, so it starts by calling that one, `inherited(stat)`, to do the switching. Then, if the lamp is now on, it says so, awards a point, and ends the story, won (`endStory(storyVictory, ...)`), offering UNDO among the choices.
 
 Points come from **achievements**:
 

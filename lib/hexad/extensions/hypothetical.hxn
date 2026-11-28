@@ -58,7 +58,7 @@ import hexad;
  *
  *       imagined.ran            whether it could run (not inside another)
  *       imagined.ended          whether the imagined game ended
- *       imagined.ending         how: what finishGameMsg was given (ftDeath)
+ *       imagined.ending         how: what endStory was given (storyDeath)
  *       imagined.scoreChange    points scored
  *       imagined.location       where the player was at the end
  *       imagined.turns          how many turns went by

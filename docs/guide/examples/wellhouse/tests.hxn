@@ -42,12 +42,12 @@ ringBell: Scenario 'ringing the bell'
     tellPlayer = 'The bell can be heard across the fields.'
 ;
 + Await 'The farmer comes running.'
-    until = (scenarioMemory.ending == ftVictory)
+    until = (scenarioMemory.ending == storyVictory)
     within = 2
     tellPlayer = 'Then wait for him.'
 ;
 ++ Check 'the bell, then the end'
-    test = (happenedBefore('the bell rings', ftVictory))
+    test = (happenedBefore('the bell rings', storyVictory))
 ;
 
 wayThrough: Walkthrough 'the way through'

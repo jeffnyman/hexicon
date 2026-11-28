@@ -49,14 +49,14 @@ import hexad;
  *   names the line its check is written on.
  *
  *   An ending, during a scenario, is recorded and not shown:
- *   scenarioMemory.ending is the FinishType (ftVictory, ftDeath, ...), for
+ *   scenarioMemory.ending is the StoryEnding (storyVictory, storyDeath, ...), for
  *   a step to check.
  *
  *   The story so far: while scenarios play, the moments of the story are
  *   kept in order, for checks to ask about. Hexad keeps the rooms the
  *   player travels to (the room), the achievements awarded (the
  *   Achievement, or the text a score was given with), the fuses that
- *   fire (the property they call), and the ending (the FinishType); a
+ *   fire (the property they call), and the ending (the StoryEnding); a
  *   game marks its own with storyEvent('the bell rings'), which does
  *   nothing outside a scenario, nor in a build for release.
  *   happened(x), happenedTimes(x), and happenedBefore(a, b) ask about
@@ -188,13 +188,13 @@ class Check: object
     test = true
 ;
 
-/* An ending reached during a scenario, thrown by finishGameMsg. */
+/* An ending reached during a scenario, thrown by endStory. */
 class ScenarioEnding: Exception
     construct(msg) { ending = msg; }
     ending = nil
 ;
 
-modify finishGameMsg(msg, extra)
+modify endStory(msg, extra)
 {
     if (scenarioMemory.playing)
         throw new ScenarioEnding(msg);

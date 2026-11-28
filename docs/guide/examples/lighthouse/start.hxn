@@ -101,7 +101,7 @@ lampRoom: Room 'Lamp Room'
         {
             "The lamp flares, and its beam swings out over the water. ";
             litLamp.awardPointsOnce();
-            finishGameMsg(ftVictory, [finishOptionUndo]);
+            endStory(storyVictory, [endOptionUndo]);
         }
     }
 ;

@@ -79,7 +79,7 @@ What happens on its own, a fuse, a daemon, a character arriving, is waited for w
 
 ```hexicon
 + Await 'The farmer comes running.'
-    until = (scenarioMemory.ending == ftVictory)
+    until = (scenarioMemory.ending == storyVictory)
     within = 2
     tellPlayer = 'Then wait for him.'
 ;
@@ -98,7 +98,7 @@ It does nothing outside a scenario, nor in a build for release. A check can then
 
 ```hexicon
 ++ Check 'the bell, then the end'
-    test = (happenedBefore('the bell rings', ftVictory))
+    test = (happenedBefore('the bell rings', storyVictory))
 ;
 ```
 

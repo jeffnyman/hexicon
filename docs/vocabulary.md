@@ -153,6 +153,9 @@ Hexad's vocabulary is adv3Lite's, and it is what authors write most. Its words a
 | `BannerWindow` and the other banner classes | | to match the pane functions | `Pane` and the rest |
 | Hexad's own `get` methods | 801 | section 3's rule | kept: every class authors use has a name that would collide |
 | `gameMain: GameMainDef` and `versionInfo: GameID` | 160 | named for the plumbing ("main", "def", "info"), and two objects where an author is describing one thing | one object, `story: Story` (2026-11-28): a `Story` is a `GameID`, so it is the game's identity, listed in the credits and written to GameInfo, as well as how it begins and its settings (`story.usePastTense`) |
+| `ftVictory`, `ftDeath`, `ftFailure`, `ftGameOver`; `FinishType` and its `finishMsg` | 92 | "ft" for "finish type", and the game's words where the rest says the story's | `storyVictory`, `storyDeath`, `storyFailure`, `storyOver`; `StoryEnding` and its `endMsg` (the user's names, 2026-11-28). `storyOver` shows THE END, where `ftGameOver` showed GAME OVER |
+| `finishGameMsg(msg, extra)`, `finishGame(extra)` | 72 | two functions for one thing, named for the game | one, `endStory(ending, options)`, with nil for no ending (2026-11-28) |
+| `FinishOption`, `finishOptionUndo` and the other options, `finishOptionsLister`, `showScoreInFinish` | 128 | to match | `EndOption`, `endOptionUndo` and the rest, `endOptionsLister`, `showScoreAtEnd` (2026-11-28) |
 | `initialPlayerChar` | 24 | the parser's notion of a player character, not the story's | `protagonist` (2026-11-28): who the player plays as the story begins; who the player is at any moment is still `now.player` |
 
 ## Decided

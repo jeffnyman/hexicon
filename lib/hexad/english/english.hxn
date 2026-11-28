@@ -3562,7 +3562,7 @@ modify plugAttachableLister
  *   The lister used to list the options from which the player can choose when
  *   the game comes to an end.
  */
-finishOptionsLister: Lister
+endOptionsLister: Lister
     showList(lst, pl, paraCnt)
     {
         /* 
@@ -3949,7 +3949,7 @@ stripArticle(txt)
 
 /* ------------------------------------------------------------------------ */
 /*
- *   finishGame options.  We provide descriptions and keywords for the
+ *   endStory options.  We provide descriptions and keywords for the
  *   option objects here, because these are inherently language-specific.
  *   
  *   Note that we provide hyperlinks for our descriptions when possible.
@@ -3957,42 +3957,42 @@ stripArticle(txt)
  *   after the end, a player who types S to go south should not find the
  *   story restarted. A game can give an option a responseChar of its own.
  */
-modify finishOptionQuit
+modify endOptionQuit
     desc = '<<aHrefAlt('quit', 'QUIT', 'QUIT', 'Leave the story')>>'
     responseKeyword = 'quit'
 ;
 
-modify finishOptionRestore
+modify endOptionRestore
     desc = '''<<aHrefAlt('restore', 'RESTORE', 'RESTORE',
             'Restore a saved position')>> a saved position'''
     responseKeyword = 'restore'
 ;
 
-modify finishOptionRestart
+modify endOptionRestart
     desc = '''<<aHrefAlt('restart', 'RESTART', 'RESTART',
             'Start the story over from the beginning')>> the story'''
     responseKeyword = 'restart'
 ;
 
-modify finishOptionUndo
+modify endOptionUndo
     desc = '''<<aHrefAlt('undo', 'UNDO', 'UNDO',
             'Undo the last move')>> the last move'''
     responseKeyword = 'undo'
 ;
 
-modify finishOptionCredits
+modify endOptionCredits
     desc = '''see the <<aHrefAlt('credits', 'CREDITS', 'CREDITS',
             'Show credits')>>'''
     responseKeyword = 'credits'
 ;
 
-modify finishOptionFullScore
+modify endOptionFullScore
     desc = '''see your <<aHrefAlt('full score', 'FULL SCORE',
             'FULL SCORE', 'Show full score')>>'''
     responseKeyword = 'full score'
 ;
 
-modify finishOptionAmusing
+modify endOptionAmusing
     desc = '''see some <<aHrefAlt('amusing', 'AMUSING', 'AMUSING',
             'Show some amusing things to try')>> things to try'''
     responseKeyword = 'amusing'

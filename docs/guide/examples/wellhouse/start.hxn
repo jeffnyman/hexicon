@@ -114,6 +114,6 @@ farmer: object
     {
         "Boots pound across the yard: the farmer has come at a run, and the
         buckets are already flying. ";
-        finishGameMsg(ftVictory, [finishOptionUndo]);
+        endStory(storyVictory, [endOptionUndo]);
     }
 ;
