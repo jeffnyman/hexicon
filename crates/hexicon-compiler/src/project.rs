@@ -873,41 +873,31 @@ impl Reader<'_, '_> {
             let system: Vec<Module> = self.modules.drain(first..).collect();
             self.modules.splice(0..0, system);
         }
-        // No two modules can have one name: their object files would
-        // be one file.
+        // No file can be among the sources twice: what it defines would be
+        // defined twice. Two files of one name, in different folders, are
+        // two modules, as a game's `status.hxn` and Hexad's are.
         let mut problems = Vec::new();
+        let same_file = |a: &str, b: &str| {
+            a.replace('\\', "/")
+                .eq_ignore_ascii_case(&b.replace('\\', "/"))
+        };
         for (index, module) in self.modules.iter().enumerate() {
-            let root = root_name(&module.source);
-            let Some(earlier) = self.modules[..index]
-                .iter()
-                .find(|earlier| root_name(&earlier.source).eq_ignore_ascii_case(root))
-            else {
+            if module.excluded {
                 continue;
-            };
-            let lib_of = |origin: &Origin| match origin {
-                Origin::Lib(lib) => lib.clone(),
-                // The reference has no name for the system library
-                // here.
-                _ => "(null)".to_owned(),
-            };
-            let new_name = match &module.origin {
-                Origin::Normal => format!("\"{}\"", module.source),
-                origin => format!(
-                    "\"{}\" (from library \"{}\")",
-                    module.source,
-                    lib_of(origin)
-                ),
-            };
-            problems.push(match &earlier.origin {
-                Origin::Normal => {
-                    format!("error: module {new_name} has the same name as an existing module")
-                }
-                origin => format!(
-                    "error: module {new_name} has the same name as an existing module from \
-                     library \"{}\"",
-                    lib_of(origin)
-                ),
-            });
+            }
+            let twice = self.modules[..index]
+                .iter()
+                .any(|earlier| !earlier.excluded && same_file(&earlier.source, &module.source));
+            if twice {
+                let from = match &module.origin {
+                    Origin::Lib(lib) => format!(" (from library \"{lib}\")"),
+                    Origin::Normal => String::new(),
+                };
+                problems.push(format!(
+                    "error: \"{}\"{from} is among the sources twice",
+                    module.source
+                ));
+            }
         }
         if !problems.is_empty() {
             let mut messages = self.messages;

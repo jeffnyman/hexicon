@@ -3064,17 +3064,34 @@ fn the_system_library_comes_first_unless_told_otherwise() {
 }
 
 #[test]
-fn two_modules_cannot_have_one_name() {
+fn two_files_of_one_name_are_two_modules_but_one_file_cannot_come_twice() {
     let mut files = Files::default()
         .with("a/main.hxn", "")
         .with("b/main.hxn", "");
-    match read(&mut files, &["-nosystem", "a/main", "b/main"]) {
-        Err(crate::ProjectError::Failed(lines)) => assert_eq!(
-            lines,
-            ["error: module \"b/main.hxn\" has the same name as an existing module"]
-        ),
+    // In two folders, as a game's status.hxn and Hexad's are.
+    let project =
+        read(&mut files, &["-nosystem", "a/main", "b/main"]).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(project.sources, ["a/main.hxn", "b/main.hxn"]);
+    // One file, twice, whatever its slashes.
+    match read(&mut files, &["-nosystem", "a/main", "a\\main"]) {
+        Err(crate::ProjectError::Failed(lines)) => {
+            assert_eq!(lines, ["error: \"a\\main.hxn\" is among the sources twice"]);
+        }
         other => panic!("{other:?}"),
     }
+}
+
+#[test]
+fn a_game_can_have_a_source_named_as_one_of_hexads() {
+    // Hexad has a status.hxn and a score.hxn; so can a game.
+    let mut files = Files::default()
+        .with("hexicon.toml", "[game]\nlibraries = [\"hexad\"]\nsources = [\"status\", \"score\"]\n\n[defines]\nLANGUAGE = \"english\"\n")
+        .with("status.hxn", "")
+        .with("score.hxn", "");
+    let project = read(&mut files, &[]).unwrap_or_else(|e| panic!("{e:?}"));
+    let ends = |name: &str| project.sources.iter().filter(|s| s.ends_with(name)).count();
+    assert_eq!(ends("status.hxn"), 2);
+    assert_eq!(ends("score.hxn"), 2);
 }
 
 #[test]

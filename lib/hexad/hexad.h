@@ -1,5 +1,3 @@
-#charset "us-ascii"
-
 /* 
  *   Hexad - main header
  *   

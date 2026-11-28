@@ -1,5 +1,3 @@
-#charset "us-ascii"
-
 #ifndef _ARRAY_H_
 #define _ARRAY_H_
 

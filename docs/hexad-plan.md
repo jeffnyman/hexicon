@@ -210,7 +210,7 @@ Cloak's `message` led to a survey: a game on Hexad defining an object for each o
 | Hexad's properties for long | `actor`, `person`, `score`, `count`, `title`, `direction`, `matches` | kept: renaming them is not worth it. (Of these, `count` and `matches` were renamed after all on 2026-11-26, as `suggestionCount` and `npMatches`: see the survey of every name, under Hollin Cutting.) |
 | Directions | `north`, `south`, `east`, `west`, `up`, `down` | kept: they are how exits are written |
 
-The other 267 are free. And the message now says what has the name, with a note on why: `"room" is already the name of a property, so it cannot also name an object`, where before it said "something else". Only a change to the language, in which an object's name and a property's do not share one namespace, would free the rest (vocabulary.md, section 3).
+(A source file's name, as opposed to an object's, is a game's own since 2026-11-28: a game can have a `status.hxn` though Hexad has one; see the language plan, "Source files as they are".) The other 267 are free. And the message now says what has the name, with a note on why: `"room" is already the name of a property, so it cannot also name an object`, where before it said "something else". Only a change to the language, in which an object's name and a property's do not share one namespace, would free the rest (vocabulary.md, section 3).
 
 ### The Tide Mill (2026-11-26)
 

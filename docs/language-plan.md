@@ -361,8 +361,15 @@ TADS 3's start was a module, `_main.t`, that the build added to every program un
 
 - **Every program is built on the system library**, the whole of it, first, whether its manifest names it or not, as a language's standard library is; a manifest that names it has it where it says, once. `-nosystem`, or `system = false` in a manifest's `[build]`, builds without it, for a program that defines its own `_main`: the compiler's test programs. `-nodef` and `system-main` are gone.
 - **One entry.** The virtual machine calls `_main(args)`, in the system library, which initializes the program and calls its `main(args)` (or `main()`), again after each RESTART. The restore entry is gone from the VM, the system library, and Hexad: nothing called it, as no host starts a program with a saved game; if one does, that is designed then. A program with no `main` is told so when it is built: "the program has no main(args) function, which the system library calls when it starts", where it was an unresolved external reference.
-- **The system library by what each part is for:** `lifecycle.hxn` (the entry, restart, the default output, and what is done at exit), `initobjects.hxn` (`PreinitObject` and `InitObject`), `exceptions.hxn` (with stack traces), and `utilities.hxn`. Their names are specific, since no module of a game can share one with a library's.
+- **The system library by what each part is for:** `lifecycle.hxn` (the entry, restart, the default output, and what is done at exit), `initobjects.hxn` (`PreinitObject` and `InitObject`), `exceptions.hxn` (with stack traces), and `utilities.hxn`. (Their names were chosen not to clash with a game's, when no module of a game could share a library's name; since the next change, that no longer matters.)
 - Games play the same. A stack trace of Hexad Fixes' RECURSE counts one level fewer in the built-in libraries, where `_main` no longer goes through `_mainCommon`.
+
+### 6. Source files as they are (done, 2026-11-28)
+
+Two habits of TADS 3's that came along by inertia, found in a survey of what was left (2026-11-28):
+
+- **`#charset "us-ascii"`** opened 123 of the library's files. Hexicon reads a source as UTF-8 unless it says otherwise, so the lines said nothing; and three files were not in what they said, but in Windows' Latin-1, each for one character in a comment (`misc.hxn`'s pound sign, `thing.hxn`'s curly apostrophe, `httpreq.h`'s accented letter). The three are UTF-8, and the lines are gone. `#charset` still works, for a source that is not in UTF-8.
+- **No two modules could have one name**, wherever their files were, "as their object files would be one file". Hexicon compiles a program in memory and has no object files, and a module's name is used only as the `sourceTextGroupName` of a program that asks for source text groups, which two can share. The rule reserved every name of Hexad's 45 files (`status`, `score`, `events`, `input`, `main`, and the rest) and of the system library's from every game. Now two files of one name in different folders are two modules, and what is refused is one file among the sources twice ("is among the sources twice"), which would define everything in it twice. A game with its own `status.hxn` and `score.hxn` built, played, and built for debugging.
 
 ## Open questions
 

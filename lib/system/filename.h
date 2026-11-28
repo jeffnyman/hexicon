@@ -1,4 +1,3 @@
-#charset "us-ascii"
 #pragma once
 
 /*

@@ -1,4 +1,3 @@
-#charset "us-ascii"
 #pragma once
 
 /*
@@ -77,7 +76,7 @@ builtin class HTTPRequest 'http-request/030001': Object
      *   parameter names, and the parameter values), any '%xx' sequences are
      *   converted into the corresponding character values.  For example, if
      *   the base resource name is '/C%C3%A1fe', the resource name will be
-     *   parsed to 'Cáfe' (%C3%A1 is the percent-encoded representation of
+     *   parsed to 'CÃ¡fe' (%C3%A1 is the percent-encoded representation of
      *   the UTF-8 character small A with acute accent).  
      */
     parseQuery();

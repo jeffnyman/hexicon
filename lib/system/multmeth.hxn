@@ -1,5 +1,3 @@
-#charset "us-ascii"
-
 /*
  *   This module provides the run-time component of "multi-methods" in Hexicon.
  *   This works with the compiler to implement a multiple-dispatch
