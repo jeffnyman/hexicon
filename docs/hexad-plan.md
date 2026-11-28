@@ -515,6 +515,16 @@ story: Story
 - **Renamed in one chunk, with no aliases** (vocabulary.md): Hexad and its extensions, the guide and its examples, the 36 games of the playground, and `hexicon new`'s first source; each game's two objects merged into one by a script, which stops at anything not in the usual form (nothing did). Getting Started explains the one object.
 - **Games play the same.** A stack trace of Hexad Fixes' RECURSE names lines two earlier in its source, where its two objects are one.
 
+### Hexad's own state: `libGlobal` (2026-11-28)
+
+A survey of `libGlobal`, TADS's object of the library's globals, before renaming it, as `now` replaced the `g` macros: its 51 members, and how many times each is used by Hexad, by the guide's examples, and by the playground's games.
+
+- **Games did not use it.** One member was read by a game, `totalTurns`, five times (Twice Over's clock, Wasteland's status line, the hypothetical test game); the guide's pages and examples never named it. `now` is its public face already (`now.actor`, `now.action`, `now.dobj`, `now.player`, `now.lastCommand` read from it), and `libMessageObj` and `mainGlobal` were not named by any game; `libScore` was, three times, for its `totalScore`. So the decision (the user's, 2026-11-28) was not to rename it: its 345 uses are Hexad's own, and its comment now says so (a game reads `now` and `story`).
+- **`now.turn` and `now.score`**, the two things games reached past `now` for. The eight uses in the games read them now.
+- **Three settings moved to the story**, where a game's settings are: `story.enumerateDisambigOptions` (whether "Which coin do you mean?" numbers its choices, which DISAMBIGUATION ENUMERATION turns on and off), and `story.revealedTrueOrFalseOnly` and `story.informedTrueOrFalseOnly`. No game set them.
+- **Four members nothing read went:** `curIssuingActor`, `lastActorForUndo`, `objectNameTab`, and `parserDebugMode`. And the grammar rule `ToggleDiaambigEnum` is `ToggleDisambigEnum`.
+- Games play the same.
+
 ### How a story ends (2026-11-28)
 
 The endings followed the story: the user's names, `storyVictory`, `storyDeath`, `storyFailure`, and `storyOver`, for `ftVictory` and the rest, and with them the words around them, so that a game's ending reads `endStory(storyVictory, [endOptionUndo, endOptionFullScore]);` where it read `finishGameMsg(ftVictory, [finishOptionUndo, finishOptionFullScore]);`.

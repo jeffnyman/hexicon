@@ -4137,12 +4137,12 @@ class Thing:  ReplaceRedirector, Mentionable
     /* 
      *   Determine whether this Thing has been informed about tag. We return true if there is a
      *   corresponding non-nil entry in our informedNameTab, or else the value of the corresponding
-     *   entry if ibGlobal.informedTrueOrFalseOnly is nil (the default).
+     *   entry if story.informedTrueOrFalseOnly is nil (the default).
      */
     informedAbout(tag) 
     {        
         return informedNameTab == nil ? nil 
-            : (libGlobal.informedTrueOrFalseOnly ? (informedNameTab[tag] != nil)
+            : (story.informedTrueOrFalseOnly ? (informedNameTab[tag] != nil)
                : informedNameTab[tag]);     
     }
     

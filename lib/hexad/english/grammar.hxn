@@ -2275,7 +2275,7 @@ verb ReplayQuiet for Replay 'rq' (quotedStringPhrase->fname_ | ):
     scriptOptionFlags = ScriptFileQuiet
 ;
 
-verb ToggleDiaambigEnum for ToggleDisambigEnumeration ('toggle' |) ('disambig' | 'disambiguation') ('enum' | 'enumeration'):
+verb ToggleDisambigEnum for ToggleDisambigEnumeration ('toggle' |) ('disambig' | 'disambiguation') ('enum' | 'enumeration'):
     verbPhrase = 'toggle/toggling enumeration of disambiguation options'
 ;
 

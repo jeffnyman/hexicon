@@ -312,14 +312,14 @@ action NotifyOff: SystemAction
 action ToggleDisambigEnumeration: SystemAction    
     execAction(cmd)
     {
-        if(libGlobal.enumerateDisambigOptions)
+        if(story.enumerateDisambigOptions)
         {
-            libGlobal.enumerateDisambigOptions = nil;
+            story.enumerateDisambigOptions = nil;
             showMsg(disambig enum off, 'Enumeration of disambiguation choices is now off. ');
         }
         else
         {
-            libGlobal.enumerateDisambigOptions = true;
+            story.enumerateDisambigOptions = true;
             showMsg(disambig enum on, 'Enumeration of disambiguation choices is now on. ');
         }
     }

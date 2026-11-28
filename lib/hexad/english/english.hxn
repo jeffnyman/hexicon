@@ -4069,7 +4069,7 @@ askAmbiguous(cmd, role, names)
      *   the list with a number, provided we have no more than 20 options (the parser seems unable
      *   to cope with more than this).
      */
-    if(libGlobal.enumerateDisambigOptions && names.length < 20)
+    if(story.enumerateDisambigOptions && names.length < 20)
     {
         /* Set up a new list to hold the numbered names */
         local numbered_names = [];
@@ -6519,7 +6519,7 @@ disambigPreParser: StringPreParser
          *   set, then see if the player has entered a number and convert it to its corresponding
          *   ordinal (e.g. '1' to 'first')
          */
-        if(which == rmcDisambig && libGlobal.enumerateDisambigOptions)
+        if(which == rmcDisambig && story.enumerateDisambigOptions)
         {
             
             /* First strip our any extraneous bracekts the player may have typed. */

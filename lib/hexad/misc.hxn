@@ -67,6 +67,25 @@ class Story: GameID
     protagonist = nil
 
     /*
+     *   Settings a game can give its story, as it gives the others above.
+     *
+     *   Whether a question of which thing the player means numbers its
+     *   choices ("Which coin do you mean: (1) the gold coin or (2) the
+     *   silver coin?"), so that the player can answer 1 or 2. The player's
+     *   command DISAMBIGUATION ENUMERATION (or TOGGLE DISAMBIG ENUM) turns
+     *   it on and off as they play.
+     */
+    enumerateDisambigOptions = true
+
+    /*
+     *   Whether getRevealed(tag) answers only true or nil, or the value the
+     *   tag was revealed with (the default); and the same for an actor's
+     *   getInformed(tag).
+     */
+    revealedTrueOrFalseOnly = nil
+    informedTrueOrFalseOnly = (revealedTrueOrFalseOnly)
+
+    /*
      *   Show the game's introduction.  This routine is called by the
      *   default newGame() just before entering the main command loop.  The
      *   command loop starts off by showing the initial room description,
@@ -567,7 +586,9 @@ class Script: object
 ;
 /* ------------------------------------------------------------------------ */
 /*
- *   Library global variables 
+ *   Hexad's own state: where the current command, its actor and action,
+ *   the turn, and the rest are kept, which `now` gives a game. A game
+ *   reads `now` and `story`, and does not need this.
  */
 libGlobal: object
     /* The character a command that is not understood was addressed to. */
@@ -642,12 +663,6 @@ libGlobal: object
     /* the total number of turns so far */
     totalTurns = 0
 
-    /* 
-     *   flag: the parser is in 'debug' mode, in which it displays the
-     *   parse tree for each command entered 
-     */
-    parserDebugMode = nil
-
     /*
      *   Most recent command, for 'undo' purposes.  This is the last
      *   command the player character performed, or the last initial
@@ -664,14 +679,6 @@ libGlobal: object
      */
     lastCommandForUndo = ''
 
-    /* 
-     *   Most recent target actor phrase; this goes with
-     *   lastCommandForUndo.  This is nil if the last command did not
-     *   specify an actor (i.e., was implicitly for the player character),
-     *   otherwise is the string the player typed specifying a target
-     *   actor.  
-     */
-    lastActorForUndo = ''
     
     /*   The text of the last command to be repeated by Again */    
     lastCommandForAgain = ''
@@ -681,7 +688,6 @@ libGlobal: object
      *   command's actor and action here.  
      */
     curActor = nil
-    curIssuingActor = nil
     curAction = nil
     
     /* The current Command object */
@@ -853,18 +859,6 @@ libGlobal: object
             now.player.setInformed(tag, arg);
     }
     
-    /* 
-     *   Do we want the getRevealed(tag) method to return only true or nil, or do we want it to
-     *   return the value associated with tag in the revealedNameTab. By default we opt for the
-     *   latter, but we provide the other option in case it's needed for backward compatibility.
-     */
-    revealedTrueOrFalseOnly = nil
-    
-    /* 
-     *   The same option is provided for getInformed(); by default we use the same value as for
-     *   revealedTrueOrFalseOnly
-     */
-    informedTrueOrFalseOnly = revealedTrueOrFalseOnly 
     
     /* Get the value associated with tag. */
     getRevealed(tag) 
@@ -874,9 +868,9 @@ libGlobal: object
         
         /* 
          *   Return eiher whether val is not nil, or val itself, according to the value of
-         *   revealedTrueOrFalseOnly.
+         *   story.revealedTrueOrFalseOnly.
          */
-        return revealedTrueOrFalseOnly ? (val != nil) : val;
+        return story.revealedTrueOrFalseOnly ? (val != nil) : val;
     }
 
     /*
@@ -906,10 +900,6 @@ libGlobal: object
      */
     revealedNameTab = static new Map(32, 32)
     
-    /*  
-     *   The symbol table for every game object.
-     */    
-    objectNameTab = nil
  
     /* The thought manager object, if it exists. */    
     thoughtManagerObj = nil
@@ -945,13 +935,6 @@ libGlobal: object
      */
     inventoryTall = nil     
     
-    /*
-     *   Flag: do we wish to present the player with an enumerated list of disambiguation options
-     *   (e.g. "Which coin do you mean:(1) the gold coin or (2) the silver coin? to which they can
-     *   simply reply 1 or 2). By default we do but game authors can disable this behaviour by
-     *   setting this flag to nil.
-     */
-    enumerateDisambigOptions = true   
     
     /*  
      *   The current number of disambiguation options to choose from. This is for use by the
@@ -1086,6 +1069,12 @@ now: object
 
     /* the player character */
     player = (libGlobal.playerChar)
+
+    /* How many turns have passed. */
+    turn = (libGlobal.totalTurns)
+
+    /* The score, if the game keeps one, or 0. */
+    score = (libGlobal.scoreObj != nil ? libGlobal.scoreObj.totalScore : 0)
 
     /* the player character's location */
     location = (getPlayerChar().location)
