@@ -2026,10 +2026,12 @@ typographicalOutputFilter: OutputFilter
     }
     
     /* 
-     *   The character to use between a full stop and the start of the next sentence. By
-     *   default we use an n-space.
-     */        
-    sentenceSpacer = '\u2002'
+     *   What goes between a full stop and the start of the next sentence: by
+     *   default one ordinary space, as modern typography has it. A game can
+     *   give it '\u2002', an en space, for the wider spacing of a
+     *   typewriter, which the terminal shows as two spaces.
+     */
+    sentenceSpacer = ' '
 
     /*
      *   The end-of-sentence pattern.  This looks a bit complicated, but

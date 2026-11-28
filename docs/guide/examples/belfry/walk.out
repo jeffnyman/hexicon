@@ -1,27 +1,27 @@
 Belfry
-A bare stone room under the bell.  A rope hangs from it, beside a rusty lever,
+A bare stone room under the bell. A rope hangs from it, beside a rusty lever,
 and there is a niche in the wall.
 
 You can see a hammer and a feather here.
 
 >look
 Belfry
-A bare stone room under the bell.  A rope hangs from it, beside a rusty lever,
+A bare stone room under the bell. A rope hangs from it, beside a rusty lever,
 and there is a niche in the wall.
 
 You can see a hammer and a feather here.
 
 >toll bell
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >x bell
 A great bronze bell, still humming.
 
 >toll rope
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >pull rope
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >toll rag
 The oily rag is not something you can toll.
@@ -35,13 +35,13 @@ Your voice echoes round the stone walls.
 The bell’s hum dies away.
 
 >peal bell
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >ring bell
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >ring rope
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >ring rag
 The oily rag isn’t something you can ring.
@@ -90,6 +90,6 @@ A brass dial for the chimes, set to 2.
 
 >hit bell
 (first taking the hammer)
-CLANG.  Not the note the bell was cast for.
+CLANG. Not the note the bell was cast for.
 
 >

@@ -225,7 +225,7 @@ A door is opened and closed, and locked with a `keyList` or a `lockability` of i
 (first opening the door)
 
 Hall
-A cold hall, with a brass hook on the wall.  The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south.
 ```
 
 A door also answers to the name of the room it leads to: THE DOOR TO THE HALL, or the HALL DOOR, which tells it from another in the same room. A door that should not give away where it leads says `namedByDestination = nil`.
@@ -253,5 +253,5 @@ A thing attached is in the thing it is attached to, and its `attachedTo` says wh
 You attach the small picture to the brass hook.
 
 >x hook
-A brass hook.  Attached to it is a small picture.
+A brass hook. Attached to it is a small picture.
 ```

@@ -72,7 +72,7 @@ bellPicture: Picture 'bell.svg'
 ```
 
 ```document
-A small brass bell on a stand. <a plain href="ring the bell"><img class="picture" src="bell.svg" align="right" hspace="30" hsrc="bell-lit.svg" alt="It gleams, ready to be rung."></a><br>
+A small brass bell on a stand. <a plain href="ring the bell"><img class="picture" src="bell.svg" align="right" hspace="30" hsrc="bell-lit.svg" alt="It gleams, ready to be rung."></a><br>
 ```
 
 Its words should read well on a display of text, where they are all there is of it: there, the bell is "A small brass bell on a stand." and then "It gleams, ready to be rung."
@@ -107,7 +107,7 @@ The bell plays its sound when it is rung:
 ```
 
 ```document
-<sound src="chime.wav" layer="foreground" interrupt>The bell gives a clear, high note. <br>
+<sound src="chime.wav" layer="foreground" interrupt>The bell gives a clear, high note. <br>
 ```
 
 A room's `roomSounds` play while the player is there, and stop when the player leaves, however the player goes:

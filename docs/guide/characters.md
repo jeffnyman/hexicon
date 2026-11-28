@@ -35,7 +35,7 @@ The state says how he looks. Its `specialDesc` is his paragraph in the room's de
 
 ```transcript
 >x ferryman
-A lean old man in a patched coat.  He is waiting for a fare.
+A lean old man in a patched coat. He is waiting for a fare.
 ```
 
 `setState()` moves him from one state to another; below, paying him does.
@@ -86,7 +86,7 @@ An `AgendaItem` inside a character is something he will do. Each turn he does th
 
 ```transcript
 >x ferryman
-A lean old man in a patched coat.  He has been paid.
+A lean old man in a patched coat. He has been paid.
 
 “In you get, then,” the ferryman says, and holds the boat steady.
 ```
@@ -158,7 +158,7 @@ The player can only talk about what they know of: a thing they have seen, or a t
 
 ```transcript
 >ask ferryman about chapel
-“Roof’s gone,” he says.  “Bell’s still there.”
+“Roof’s gone,” he says. “Bell’s still there.”
 ```
 
 ### Starting a conversation
@@ -185,7 +185,7 @@ An entry is only used while its `isActive` is true. `<.reveal island>` in what t
 
 ```transcript
 >ask ferryman about island
-“Nobody lives there now,” he says, “but for the old chapel.  It’s a penny to
+“Nobody lives there now,” he says, “but for the old chapel. It’s a penny to
 cross.”
 ```
 
@@ -213,7 +213,7 @@ A `StopEventList` goes through its list and stays on the last. A `CyclicEventLis
 “Deep and cold,” he says.
 
 >ask him about river
-“Deep, I said.  And cold.”
+“Deep, I said. And cold.”
 
 >ask him about river
 “Ask me about something else.”
@@ -255,7 +255,7 @@ Topic entries inside a state are used before the actor's own, while he is in tha
 He bites the penny, and nods.
 
 >x ferryman
-A lean old man in a patched coat.  He has been paid.
+A lean old man in a patched coat. He has been paid.
 ```
 
 ```transcript

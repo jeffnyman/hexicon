@@ -6,11 +6,11 @@
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <div class="roomname">Gallery</div>
-<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
+<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
 <br>
 <span class="roomcontents"></span><span class="inputline">><span class="inputline"><kbd>look</kbd>
 </span></span><div class="roomname">Gallery</div>
-<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
+<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
 <br>
 <span class="roomcontents"></span><pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -18,7 +18,7 @@
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>x painting</kbd>
-</span></span>A small oil painting of a harbour at evening. <br>
+</span></span>A small oil painting of a harbour at evening. <br>
 <br>
 <div class="picture"><img src="harbour.svg" alt="A small harbour at evening, under a setting sun."></div>
 <br>
@@ -28,7 +28,7 @@
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>read plaque</kbd>
-</span></span>A brass plaque. <p><span class="plaque">Harbour at Evening<br>
+</span></span>A brass plaque. <p><span class="plaque">Harbour at Evening<br>
 Oil on board, about 1890</span><br>
 <br>
 <pane id="1" clear></pane>
@@ -37,7 +37,7 @@ Oil on board, about 1890</span><br>
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>x bell</kbd>
-</span></span>A small brass bell on a stand. <a plain href="ring the bell"><img class="picture" src="bell.svg" align="right" hspace="30" hsrc="bell-lit.svg" alt="It gleams, ready to be rung."></a><br>
+</span></span>A small brass bell on a stand. <a plain href="ring the bell"><img class="picture" src="bell.svg" align="right" hspace="30" hsrc="bell-lit.svg" alt="It gleams, ready to be rung."></a><br>
 <br>
 <pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -45,7 +45,7 @@ Oil on board, about 1890</span><br>
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>ring bell</kbd>
-</span></span><sound src="chime.wav" layer="foreground" interrupt>The bell gives a clear, high note. <br>
+</span></span><sound src="chime.wav" layer="foreground" interrupt>The bell gives a clear, high note. <br>
 <br>
 <pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -55,7 +55,7 @@ Oil on board, about 1890</span><br>
 <span class="inputline">><span class="inputline"><kbd>s</kbd>
 </span></span></p>
 <div class="roomname">Courtyard</div>
-<span class="roomdesc">A courtyard of old stone, with a fountain in the middle. The gallery is to the north. </span><br>
+<span class="roomdesc">A courtyard of old stone, with a fountain in the middle. The gallery is to the north. </span><br>
 <br>
 <span class="roomcontents"></span><pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -64,7 +64,7 @@ Oil on board, about 1890</span><br>
 </pane>
 <sound src="fountain.wav" layer="ambient" repeat="loop" fadein="2" fadeout="2"><br>
 <span class="inputline">><span class="inputline"><kbd>x fountain</kbd>
-</span></span>Water falls from a stone basin. <br>
+</span></span>Water falls from a stone basin. <br>
 <br>
 <pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -73,7 +73,7 @@ Oil on board, about 1890</span><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>n</kbd>
 </span></span><div class="roomname">Gallery</div>
-<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
+<span class="roomdesc">A quiet room with one painting on its wall, a brass plaque beside it, and a small <a href="ring the bell">bell</a> on a stand. A door leads out to the courtyard, to the south. </span><br>
 <br>
 <span class="roomcontents"></span><pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">

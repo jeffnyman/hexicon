@@ -57,8 +57,8 @@ sittingRoom: Room 'Sitting Room'
 ```transcript
 >look
 Sitting Room
-A low room, with a fire in the grate.  The window was to the east, and the
-curtains were drawn.  A bell cord hung by the fireplace.
+A low room, with a fire in the grate. The window was to the east, and the
+curtains were drawn. A bell cord hung by the fireplace.
 
 A grey cat was asleep by the fire.
 ```

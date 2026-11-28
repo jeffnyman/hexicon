@@ -10,7 +10,7 @@ Reeds and mud, and a wide grey river.
 The ferryman leans on his pole by the water.
 
 >x ferryman
-A lean old man in a patched coat.  He is waiting for a fare.
+A lean old man in a patched coat. He is waiting for a fare.
 
 >ask ferryman about island
 “Crossing to the island?” he asks.
@@ -24,17 +24,17 @@ He only grunts.
 You are already talking to the ferryman.
 
 >ask ferryman about island
-“Nobody lives there now,” he says, “but for the old chapel.  It’s a penny to
+“Nobody lives there now,” he says, “but for the old chapel. It’s a penny to
 cross.”
 
 >ask ferryman about chapel
-“Roof’s gone,” he says.  “Bell’s still there.”
+“Roof’s gone,” he says. “Bell’s still there.”
 
 >ask him about river
 “Deep and cold,” he says.
 
 >ask him about river
-“Deep, I said.  And cold.”
+“Deep, I said. And cold.”
 
 >ask him about river
 “Ask me about something else.”
@@ -43,7 +43,7 @@ cross.”
 “Ask me about something else.”
 
 >show map to ferryman
-He squints at it.  “Old,” he says, “but right.”
+He squints at it. “Old,” he says, “but right.”
 
 >tell him about the weather
 He only grunts.
@@ -52,7 +52,7 @@ He only grunts.
 He bites the penny, and nods.
 
 >x ferryman
-A lean old man in a patched coat.  He has been paid.
+A lean old man in a patched coat. He has been paid.
 
 “In you get, then,” the ferryman says, and holds the boat steady.
 

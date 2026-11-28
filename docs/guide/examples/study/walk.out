@@ -1,5 +1,5 @@
 Study
-Books line the walls, above a writing desk and a glass cabinet.  A rug covers
+Books line the walls, above a writing desk and a glass cabinet. A rug covers
 the floor, and a wardrobe stands by the door to the north.
 
 You can see a wicker basket and a puzzle box here.
@@ -12,7 +12,7 @@ In the glass cabinet you see a medal.
 
 >look
 Study
-Books line the walls, above a writing desk and a glass cabinet.  A rug covers
+Books line the walls, above a writing desk and a glass cabinet. A rug covers
 the floor, and a wardrobe stands by the door to the north.
 
 You can see a wicker basket and a puzzle box here.
@@ -30,7 +30,7 @@ Taken.
 You put the vase in the wicker basket.
 
 >x desk
-An old writing desk, with a drawer.  On the writing desk you see an inkwell.
+An old writing desk, with a drawer. On the writing desk you see an inkwell.
 
 >open desk
 Opening the writing desk reveals a pen.
@@ -48,8 +48,7 @@ Done.
 You put the pen on the writing desk.
 
 >x cabinet
-A cabinet with glass doors.  It’s closed.  In the glass cabinet you see a
-medal.
+A cabinet with glass doors. It’s closed. In the glass cabinet you see a medal.
 
 >open cabinet
 The glass cabinet is locked.
@@ -94,13 +93,13 @@ Okay, you get out of the wardrobe.
 (first opening the door)
 
 Hall
-A cold hall, with a brass hook on the wall.  The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south.
 
 You can see a small picture and a keyring here.
 
 >south
 Study
-Books line the walls, above a writing desk and a glass cabinet.  A rug covers
+Books line the walls, above a writing desk and a glass cabinet. A rug covers
 the floor, and a wardrobe stands by the door to the north.
 
 You can see a wicker basket and a puzzle box here.
@@ -111,7 +110,7 @@ On the writing desk you see an inkwell and a pen.
 
 >north
 Hall
-A cold hall, with a brass hook on the wall.  The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south.
 
 You can see a small picture and a keyring here.
 
@@ -122,7 +121,7 @@ Taken.
 You attach the small picture to the brass hook.
 
 >x hook
-A brass hook.  Attached to it is a small picture.
+A brass hook. Attached to it is a small picture.
 
 >attach picture to hook
 The small picture is already attached to the brass hook.
@@ -141,7 +140,7 @@ You are carrying a keyring (on which is a small key).
 
 >south
 Study
-Books line the walls, above a writing desk and a glass cabinet.  A rug covers
+Books line the walls, above a writing desk and a glass cabinet. A rug covers
 the floor, and a wardrobe stands by the door to the north.
 
 You can see a wicker basket and a puzzle box here.

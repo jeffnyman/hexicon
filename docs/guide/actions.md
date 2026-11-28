@@ -86,10 +86,10 @@ A thing can handle one action as it handles another, with `as`: TOLL ROPE and RI
 
 ```transcript
 >toll rope
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 
 >pull rope
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 ```
 
 ### The indirect object
@@ -155,7 +155,7 @@ The conditions in `preCond` are about the handler's own object. One about anothe
 ```transcript
 >hit bell
 (first taking the hammer)
-CLANG.  Not the note the bell was cast for.
+CLANG. Not the note the bell was cast for.
 ```
 
 A `check()` that refuses until the hammer is held would make the player pick it up by hand; the condition does it for them, and says so.
@@ -354,7 +354,7 @@ verb Peal for Toll 'peal' singleDobj:
 
 ```transcript
 >peal bell
-BONG.  The note rolls out over the town.
+BONG. The note rolls out over the town.
 ```
 
 Hexad's own rules are in its English grammar (`english/grammar.hxn` among its sources), each named for its action. `modify verb` changes one. The words given replace the rule's words, and the rest of the rule is kept. `replace verb` replaces the whole rule:

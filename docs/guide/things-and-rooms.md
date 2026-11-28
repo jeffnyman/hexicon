@@ -54,7 +54,7 @@ When the player looks around, a room's description is followed by its contents:
 ```transcript
 Landing
 A narrow landing at the top of the house, with a portrait on one wall and a
-small window in the other.  A ladder leads up into the attic, and the stairs
+small window in the other. A ladder leads up into the attic, and the stairs
 lead down.
 
 A letter lies on the floor.
@@ -85,7 +85,7 @@ Taken.
 >look
 Landing
 A narrow landing at the top of the house, with a portrait on one wall and a
-small window in the other.  A ladder leads up into the attic, and the stairs
+small window in the other. A ladder leads up into the attic, and the stairs
 lead down.
 
 A grandfather clock ticks in the corner.
@@ -107,7 +107,7 @@ A thing without one gets Hexad's own reply: `There is nothing to read on the app
 
 ```transcript
 >listen
-Tick.  Tock.
+Tick. Tock.
 ```
 
 ### Scenery
@@ -236,7 +236,7 @@ A description can have code in it, between `<<` and `>>`. `<<if ...>>` shows wha
 
 ```transcript
 >x portrait
-An old oil portrait of a stern woman.  Something is tucked behind the frame.
+An old oil portrait of a stern woman. Something is tucked behind the frame.
 
 >take note
 Taken.
@@ -274,8 +274,8 @@ A direction with no exit gets the room's `cannotGoThatWayMsg`, and Hexad adds th
 
 ```transcript
 >west
-The walls of the landing close in on every side.  From here you could go down
-or up.
+The walls of the landing close in on every side. From here you could go down or
+up.
 
 >down
 You have not finished up here yet.
@@ -331,7 +331,7 @@ An exit can tell a story instead: a connector that is also an event list (a `Sto
 ```transcript
 >east
 You open the small window and lean out: roofs and chimneys, and a long way
-down.  You close it again.
+down. You close it again.
 
 >east
 Still roofs, and still a long way down.
@@ -399,7 +399,7 @@ Done.
 
 >climb ladder
 Attic
-Dust lies thick on the boards, and the roof slopes low.  A ladder leads down.
+Dust lies thick on the boards, and the roof slopes low. A ladder leads down.
 ```
 
 A lightable thing answers LIGHT and PUT OUT; TURN ON and TURN OFF are for things that switch (`isSwitchable`). A lamp the player will want to turn on can take it as lighting with `dobj SwitchOn as Light` and `dobj SwitchOff as Extinguish`.
