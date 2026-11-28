@@ -111,6 +111,8 @@ libraries = ["$(LANGUAGE)"]              # $(NAME) is a macro's value, as in a .
 # or modules = [...], as for a game, where the order matters
 resources = ["webuires"]
 header = "advlite.h"                     # what `import adv3Lite;` gives a file
+text-tags = ["p", "reveal"]              # the tags its output filters read in a
+                                         # game's text (<.p>), besides its StyleTags
 
 [needs]                                  # needmacro
 LANGUAGE = "this selects the language the library uses"

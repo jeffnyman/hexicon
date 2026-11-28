@@ -277,7 +277,7 @@ action Notify: SystemAction
     showNotifyStatus(stat)
     {
         showMsg(show notify status, '<.notification>Score notifications are
-        currently <<stat ? 'on' : 'off'>>.<./notifcation> ');
+        currently <<stat ? 'on' : 'off'>>.<./notification> ');
     }
 ;
 

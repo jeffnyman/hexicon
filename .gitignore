@@ -2,3 +2,4 @@
 /target
 /web/pkg
 /docs/guide/examples/*/*.hxg
+/docs/guide/examples/*/GameInfo.txt

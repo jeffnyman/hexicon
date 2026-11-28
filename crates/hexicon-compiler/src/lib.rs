@@ -26,6 +26,7 @@ mod names;
 mod parse;
 pub mod pp;
 mod project;
+mod tags;
 mod wording;
 
 pub use compile::{

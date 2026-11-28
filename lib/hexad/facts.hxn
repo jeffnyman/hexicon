@@ -1487,13 +1487,13 @@ modify Consultable
             local tag = txt;
             
             /* 
-             *   Construct the <.reveal tag> or <.know tag> to reveal the fact to the player
-             *   character, dependinng on whether libGobal.informOnReveal is true or false.
+             *   Construct the <.reveal tag> or <.known tag> to reveal the fact to the player
+             *   character, depending on whether libGlobal.informOnReveal is true or false.
              */
             local rTag = '. <.' + (libGlobal.informOnReveal ? 'reveal ' : 'known ') + tag + '>';
             
             /* 
-             *   Set txt to the qualified desription of our fact, adjusted according to the source
+             *   Set txt to the qualified description of our fact, adjusted according to the source
              *   of information (this Consultable) and the topic being looked up (topkey).
              */
             txt = fact.qualifiedDesc(self, topkey, self);    

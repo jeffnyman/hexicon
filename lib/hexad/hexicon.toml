@@ -8,6 +8,19 @@
 name = "Hexad"
 # What a Hexicon source gets by importing Hexad (`import hexad;`).
 header = "hexad.h"
+# The tags Hexad's output filters read in a game's text, besides the style
+# tags its sources make (`<.parser>`, `<.roomname>`, ...): the paragraph
+# breaks; the markers between the output of several commands; and the
+# conversation's. The build warns of a tag in a game's text that is none
+# of these.
+text-tags = [
+    "p", "p0",
+    "commandsep", "commandint", "commandbefore", "commandafter", "commandmid", "commandnone",
+    "reveal", "unreveal", "inform", "known", "pcknow", "npcknow",
+    "convnode", "convnodet", "convstay", "convstayt", "topics",
+    "arouse", "unarouse", "suggest", "sugkey", "activate", "deactivate",
+    "agenda", "remove", "state", "abate",
+]
 sources = [
     "actions",
     "action",

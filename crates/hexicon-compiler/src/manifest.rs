@@ -69,6 +69,9 @@ pub(crate) struct Library {
     /// The header a Hexicon source gets by importing the library
     /// (`import hexad;`), relative to the library's folder.
     pub header: Option<String>,
+    /// The tags its output filters read in a game's text (`<.p>`,
+    /// `<.reveal>`), besides the style tags its sources make.
+    pub text_tags: Vec<String>,
 }
 
 /// A table of the manifest, and its name for messages.
@@ -373,6 +376,7 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         "modules",
         "resources",
         "header",
+        "text-tags",
     ])?;
     let _ = lib.string("name")?;
     let mut needs = Vec::new();
@@ -398,5 +402,6 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         resources: lib.strings("resources")?,
         needs,
         header: lib.string("header")?,
+        text_tags: lib.strings("text-tags")?,
     })
 }

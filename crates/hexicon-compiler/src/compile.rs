@@ -38,6 +38,10 @@ pub struct CompileOptions {
     /// The libraries a Hexicon source can import (`import hexad;`): each
     /// by name, with its header, or none if it names none.
     pub imports: Vec<(String, Option<String>)>,
+    /// The tags the libraries' output filters read in a game's text, as
+    /// their manifests list them: with any, a tag in a game's own source
+    /// that nothing defines is warned of (see [`crate::tags`]).
+    pub text_tags: Vec<String>,
     /// Compile for debugging (`-d`): `__DEBUG` is defined, and the image
     /// has what a debugger needs: the global symbols, the macros, and
     /// the address of each line's code.
@@ -62,6 +66,7 @@ impl Default for CompileOptions {
             module_names: Vec::new(),
             from_library: Vec::new(),
             imports: Vec::new(),
+            text_tags: Vec::new(),
             debug: false,
             line_records: true,
         }
@@ -482,6 +487,31 @@ pub fn compile_program(
     }
 
     compiled.diagnostics.extend(names.warnings());
+    // The tags in the text of a game's own sources, where a library says
+    // which it reads.
+    if !options.text_tags.is_empty() {
+        let texts: Vec<String> = sources
+            .iter()
+            .map(|source| {
+                files
+                    .read(source)
+                    .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    .unwrap_or_default()
+            })
+            .collect();
+        let mut known: std::collections::HashSet<String> =
+            options.text_tags.iter().cloned().collect();
+        for text in &texts {
+            known.extend(crate::tags::tags_defined(text));
+        }
+        for (index, source) in sources.iter().enumerate() {
+            if !from_library(index) {
+                compiled
+                    .diagnostics
+                    .extend(crate::tags::check(source, &texts[index], &known));
+            }
+        }
+    }
     // Putting the program together: everything it refers to has to be
     // in it.
     let note = |compiled: &mut Compiled, severity: Severity, message: String| {

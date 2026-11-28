@@ -298,6 +298,8 @@ struct Reader<'f, 'a> {
     no_system: bool,
     /// The system library has been named among the libraries.
     system_included: bool,
+    /// The tags the libraries' manifests list.
+    text_tags: Vec<String>,
     preinit: Option<bool>,
     debug: bool,
     warnings: bool,
@@ -342,6 +344,7 @@ pub fn read_project(
         image: None,
         no_system: false,
         system_included: false,
+        text_tags: Vec::new(),
         preinit: None,
         debug: false,
         warnings: true,
@@ -835,6 +838,8 @@ impl Reader<'_, '_> {
         if import_name.eq_ignore_ascii_case("system") {
             self.system_included = true;
         }
+        self.text_tags
+            .extend(lib.text_tags.iter().map(|tag| tag.to_ascii_lowercase()));
         self.imports.push((import_name, header));
         for module in &lib.modules {
             match module {
@@ -956,6 +961,7 @@ impl Reader<'_, '_> {
                 module_names,
                 from_library,
                 imports: std::mem::take(&mut self.imports),
+                text_tags: std::mem::take(&mut self.text_tags),
                 debug: self.debug,
                 ..CompileOptions::default()
             },

@@ -5155,8 +5155,8 @@ class DefaultConvstayTopic: DefaultAnyTopic
     
     /* 
      *   The tag to add to the end of every response. By default this is <.convstay> but game code
-     *   could override it to <.convstayt> (or even to a <.convode...> tag if you wanted every
-     *   response to lead to a new ConvMode).
+     *   could override it to <.convstayt> (or even to a <.convnode...> tag if you wanted every
+     *   response to lead to a new ConvNode).
      */
     convstayTag = '<.convstay>'
 ;
@@ -6207,7 +6207,7 @@ actorSchedule: Event
  *   is normally used to trigger a Conversation Node that's defined to match the
  *   same name.
  *
- *   <.convodet name> does the same as <.convnode name> and additionally
+ *   <.convnodet name> does the same as <.convnode name> and additionally
  *   schedules a topic inventory (a listing of suggested topics); this can be
  *   used to ensure that the player knows what conversational options are
  *   available in the node we're about to enter, where this isn't obvious from
@@ -8332,7 +8332,8 @@ enumSuggestionsPreparser: StringPreParser
                     showMsg(enmeration out of range, 'To select an enumerated suggestion, please enter
                         a number between 1 and {1}. ', suggestionEnumerator.suggestionCount);
                 
-                str = nil;
+                str = nil;
+
             }
         }       
         
