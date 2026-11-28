@@ -253,36 +253,36 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
             "system",
         ])?;
         if build.boolean("system")? == Some(false) {
-            push(&["-nosystem"]);
+            push(&["--no-system"]);
         }
         if build.boolean("debug")? == Some(true) {
             push(&["-d"]);
         }
         match build.boolean("preinit")? {
-            Some(true) => push(&["-pre"]),
-            Some(false) => push(&["-nopre"]),
+            Some(true) => push(&["--preinit"]),
+            Some(false) => push(&["--no-preinit"]),
             None => {}
         }
         if build.boolean("warnings")? == Some(false) {
-            push(&["-w0"]);
+            push(&["--no-warnings"]);
         }
         if build.boolean("warnings-as-errors")? == Some(true) {
-            push(&["-we"]);
+            push(&["--warnings-as-errors"]);
         }
         if build.boolean("verbose")? == Some(true) {
             push(&["-v"]);
         }
         if build.boolean("source-text-group")? == Some(true) {
-            push(&["-Gstg"]);
+            push(&["--source-text-groups"]);
         }
         if let Some(charset) = build.string("charset")? {
-            push(&["-cs", &charset]);
+            push(&["--charset", &charset]);
         }
         for path in build.strings("include-paths")? {
             push(&["-I", &path]);
         }
         for path in build.strings("library-paths")? {
-            push(&["-Fs", &path]);
+            push(&["--library-path", &path]);
         }
     }
 
@@ -318,18 +318,18 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     }
     for module in modules {
         match module {
-            ModuleRef::Source(source) => push(&["-source", &source]),
+            ModuleRef::Source(source) => push(&["--source", &source]),
             ModuleRef::Library {
                 name,
                 exclude,
                 include,
             } => {
-                push(&["-lib", &name]);
+                push(&["--library", &name]);
                 for module in exclude {
-                    push(&["-x", &module]);
+                    push(&["--exclude", &module]);
                 }
                 for module in include {
-                    push(&["-with", &module]);
+                    push(&["--include", &module]);
                 }
             }
         }
@@ -338,7 +338,7 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     // Its tests, such as its scenarios, after everything else: sources
     // that a build for debugging takes in and one for release leaves out.
     for test in game.strings("tests")? {
-        push(&["-test", &test]);
+        push(&["--test", &test]);
     }
 
     // A game's style sheets are resources too: a rich display applies
@@ -346,7 +346,7 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     let mut resources = game.strings("resources")?;
     resources.extend(game.strings("stylesheets")?);
     if !resources.is_empty() {
-        push(&["-res"]);
+        push(&["--resources"]);
         for resource in resources {
             push(&[&resource]);
         }

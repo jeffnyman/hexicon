@@ -60,7 +60,7 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
                 manifest = Some(path);
                 rest = tail;
             }
-            ("-Fs", [dir, tail @ ..]) => {
+            ("--library-path", [dir, tail @ ..]) => {
                 library_dirs.push(dir);
                 rest = tail;
             }
@@ -122,7 +122,7 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
         project_args.push(path.to_owned());
     }
     for dir in &library_dirs {
-        project_args.push("-Fs".to_owned());
+        project_args.push("--library-path".to_owned());
         project_args.push((*dir).to_owned());
     }
     let built =
@@ -181,7 +181,13 @@ fn play(folder: &Path, asked: &Asked<'_>) -> std::io::Result<String> {
     let mut command = Command::new(std::env::current_exe()?);
     command
         .args([
-            "run", "--norand", "--clock", CLOCK, "--plain", "--nomore", IMAGE,
+            "run",
+            "--no-random",
+            "--clock",
+            CLOCK,
+            "--plain",
+            "--no-pause",
+            IMAGE,
         ])
         .arg(format!("-hexicon-test={RESULTS}"))
         .args(asked.names.iter().map(|name| format!("-scenario={name}")))

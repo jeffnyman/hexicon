@@ -73,7 +73,7 @@ def check_scenarios(name, work, hexicon, problems):
 
     def test(*args):
         done = subprocess.run(
-            [hexicon, "test", "-Fs", lib, *args],
+            [hexicon, "test", "--library-path", lib, *args],
             cwd=work,
             capture_output=True,
             stdin=subprocess.DEVNULL,
@@ -112,7 +112,7 @@ def check_example(name, hexicon, accept, problems):
         problems.append(f"{name}: its manifest names no image")
         return
     built = subprocess.run(
-        [hexicon, "build", "-Fs", os.path.join(ROOT, "lib")],
+        [hexicon, "build", "--library-path", os.path.join(ROOT, "lib")],
         cwd=work,
         capture_output=True,
         text=True,
@@ -124,7 +124,7 @@ def check_example(name, hexicon, accept, problems):
         problems.append(f"{name}: the build said:\n{said}")
         return
     played = subprocess.run(
-        [hexicon, "run", "--plain", "--nomore", "--norand", "-I", "walk.txt", image],
+        [hexicon, "run", "--plain", "--no-pause", "--no-random", "--script", "walk.txt", image],
         cwd=work,
         capture_output=True,
         stdin=subprocess.DEVNULL,
@@ -152,7 +152,7 @@ def check_example(name, hexicon, accept, problems):
     if not os.path.exists(recorded):
         return
     played = subprocess.run(
-        [hexicon, "run", "--rich", "--nomore", "--norand", "-I", "walk.txt", image],
+        [hexicon, "run", "--rich", "--no-pause", "--no-random", "--script", "walk.txt", image],
         cwd=work,
         capture_output=True,
         stdin=subprocess.DEVNULL,

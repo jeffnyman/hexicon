@@ -9,7 +9,7 @@ a command script (walk.txt), and the transcript recorded from it
 (walk.out). A game may have more scripts, each a walk-NAME.txt with its
 walk-NAME.out, for routes the main one does not take; each is checked
 as NAME after the game's name (squarecircle/caught). A game is built with `hexicon build` on the Hexad built into
-Hexicon, and played with --norand, a clock that starts at the same time
+Hexicon, and played with --no-random, a clock that starts at the same time
 (--clock), and the time zone UTC, so that it plays the same on every
 run. Without the folder, the check says so and passes.
 
@@ -124,12 +124,12 @@ def run(game, image, script, rich=False):
         [
             HEXICON,
             "run",
-            "--norand",
+            "--no-random",
             "--clock",
             CLOCK,
             "--rich" if rich else "--plain",
-            "--nomore",
-            "-I",
+            "--no-pause",
+            "--script",
             script.name,
             image,
         ],

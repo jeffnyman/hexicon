@@ -109,7 +109,7 @@ pub(crate) fn run(args: &[&str], usage: &str, output: Output) -> ExitCode {
                 pp.undefine(name);
                 rest = tail;
             }
-            ["-cs", name, tail @ ..] => {
+            ["--charset", name, tail @ ..] => {
                 pp.set_default_charset(name);
                 rest = tail;
             }

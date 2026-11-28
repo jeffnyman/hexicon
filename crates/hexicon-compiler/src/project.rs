@@ -3,7 +3,7 @@
 //! [`crate::manifest`] as more of the command line). A library is a
 //! folder with a manifest, or a `.toml` manifest of its name. Every
 //! program is built on the system library, first, whether it names it or
-//! not, unless told otherwise (`-nosystem`, or `system = false` in a
+//! not, unless told otherwise (`--no-system`, or `system = false` in a
 //! manifest's `[build]`).
 //!
 //! Files are found and read through [`SourceFiles`], like everything
@@ -16,12 +16,12 @@ use crate::pp::SourceFiles;
 /// The separator of the folders in a path, as paths are made here.
 const SEP: char = std::path::MAIN_SEPARATOR;
 
-/// Where libraries are looked for, besides the folders `-Fs` names and
+/// Where libraries are looked for, besides the folders `--library-path` names and
 /// the libraries built into the compiler.
 #[derive(Debug, Clone, Default)]
 pub struct ProjectPaths {
     /// More folders to look for libraries and sources in, after any
-    /// `-Fs` names and before the system library.
+    /// `--library-path` names and before the system library.
     pub user_libraries: Vec<String>,
 }
 
@@ -35,7 +35,7 @@ pub struct Project {
     /// Where to write the image, if anything said.
     pub image: Option<String>,
     /// The program is to be run once before the image is written
-    /// (preinitialization): `-pre`, or by default unless `-d`.
+    /// (preinitialization): `--preinit`, or by default unless `-d`.
     pub preinit: bool,
     /// Warnings are reported (`-w0` says not).
     pub warnings: bool,
@@ -282,7 +282,7 @@ struct Module {
 
 struct Reader<'f, 'a> {
     files: &'f mut (dyn SourceFiles + 'a),
-    /// The folders to look for sources and libraries in: those `-Fs`
+    /// The folders to look for sources and libraries in: those `--library-path`
     /// names, and then the system's.
     user_source_paths: Vec<String>,
     sys_source_paths: Vec<String>,
@@ -294,7 +294,7 @@ struct Reader<'f, 'a> {
     charset: Option<String>,
     modules: Vec<Module>,
     image: Option<String>,
-    /// Built without the system library (`-nosystem`).
+    /// Built without the system library (`--no-system`).
     no_system: bool,
     /// The system library has been named among the libraries.
     system_included: bool,
@@ -306,7 +306,7 @@ struct Reader<'f, 'a> {
     source_text_group: bool,
     resources: Vec<ResourceSpec>,
     /// Whether a folder named after `-res` has its folders bundled too
-    /// (`-recurse`, which is the default, and `-norecurse`).
+    /// (`--recurse`, which is the default, and `--no-recurse`).
     res_recurse: bool,
     messages: Vec<String>,
     lib_err: bool,
@@ -400,13 +400,13 @@ pub fn read_project(
 
 impl Reader<'_, '_> {
     /// What follows `-res`: files and folders, each as `file` or
-    /// `file=name`, and `-recurse` and `-norecurse` for the folders
+    /// `file=name`, and `--recurse` and `--no-recurse` for the folders
     /// after them.
     fn parse_resources(&mut self, args: &[String]) -> Result<(), ProjectError> {
         for arg in args {
             match arg.as_str() {
-                "-recurse" => self.res_recurse = true,
-                "-norecurse" => self.res_recurse = false,
+                "--recurse" => self.res_recurse = true,
+                "--no-recurse" => self.res_recurse = false,
                 _ if arg.starts_with('-') => {
                     return Err(ProjectError::Usage(format!("unknown option \"{arg}\"")));
                 }
@@ -457,7 +457,7 @@ impl Reader<'_, '_> {
     /// Where a source or a library is: where its name says, if it is
     /// there, and otherwise along the source path.
     /// The folders sources and libraries are looked for in, in order:
-    /// those `-Fs` names, the other library folders, the system
+    /// those `--library-path` names, the other library folders, the system
     /// library's, and last those of the libraries built into the
     /// compiler (the system library's folder, and the folder with each
     /// library in it).
@@ -527,15 +527,51 @@ impl Reader<'_, '_> {
         };
         let missing = |arg: &str| ProjectError::Usage(format!("option \"{arg}\" needs a value"));
         let bad = |arg: &str| ProjectError::Usage(format!("unknown option \"{arg}\""));
-        let unsupported =
-            |arg: &str| ProjectError::Usage(format!("option \"{arg}\" is not supported yet"));
+        // The value of a long option: after `=`, or the next word.
+        let long_arg = |at: &mut usize, arg: &str| -> Option<String> {
+            match arg.split_once('=') {
+                Some((_, value)) => Some(value.to_owned()),
+                None if *at + 1 < args.len() => {
+                    *at += 1;
+                    Some(args[*at].clone())
+                }
+                None => None,
+            }
+        };
         while at < args.len() && args[at].starts_with('-') {
             let arg = args[at].clone();
-            if matches!(arg.as_str(), "-source" | "-test" | "-lib" | "-res") {
+            // A long option, with its value after `=` or in the next word.
+            let long = arg.split_once('=').map_or(arg.as_str(), |(name, _)| name);
+            if matches!(long, "--source" | "--test" | "--library" | "--resources") {
                 break;
             }
+            if long.starts_with("--") {
+                match long {
+                    "--library-path" => {
+                        let path = long_arg(&mut at, &arg).ok_or_else(|| missing(long))?;
+                        let path = self.relative(&path);
+                        self.user_source_paths.push(path);
+                    }
+                    "--charset" => {
+                        self.charset = Some(long_arg(&mut at, &arg).ok_or_else(|| missing(long))?);
+                    }
+                    "--preinit" => self.preinit = Some(true),
+                    "--no-preinit" => self.preinit = Some(false),
+                    "--no-system" => self.no_system = true,
+                    "--warnings" => self.warnings = true,
+                    "--no-warnings" => self.warnings = false,
+                    "--warnings-as-errors" => self.warnings_as_errors = true,
+                    "--source-text-groups" => self.source_text_group = true,
+                    "--help" => return Err(ProjectError::Usage(String::new())),
+                    _ => return Err(bad(&arg)),
+                }
+                at += 1;
+                continue;
+            }
+            // The options every compiler has, a letter each, with the
+            // value in the same word or the next: -f, -o, -I, -D, -U, -d,
+            // and -v.
             let bytes = arg.as_bytes();
-            let sub = bytes.get(2).copied().unwrap_or(0);
             match bytes.get(1).copied().unwrap_or(0) {
                 b'f' => {
                     if self.opt_file.is_some() {
@@ -554,12 +590,8 @@ impl Reader<'_, '_> {
                     let name = opt_arg(&mut at, 2).ok_or_else(|| missing(&arg))?;
                     self.defs.push((name, None));
                 }
-                b'c' => match sub {
-                    b's' => self.charset = Some(opt_arg(&mut at, 3).ok_or_else(|| missing(&arg))?),
-                    _ => return Err(unsupported(&arg)),
-                },
-                b'v' => self.verbose = true,
-                b'd' => self.debug = true,
+                b'v' if arg == "-v" => self.verbose = true,
+                b'd' if arg == "-d" => self.debug = true,
                 b'I' => {
                     let path = opt_arg(&mut at, 2).ok_or_else(|| missing(&arg))?;
                     let path = self.relative(&path);
@@ -569,29 +601,7 @@ impl Reader<'_, '_> {
                     let path = opt_arg(&mut at, 2).ok_or_else(|| missing(&arg))?;
                     self.image = Some(self.relative(&path));
                 }
-                b'F' if sub == b's' => {
-                    let path = opt_arg(&mut at, 3).ok_or_else(|| missing(&arg))?;
-                    let path = self.relative(&path);
-                    self.user_source_paths.push(path);
-                }
-                b'n' => match arg.as_str() {
-                    "-nopre" => self.preinit = Some(false),
-                    "-nosystem" => self.no_system = true,
-                    _ => return Err(bad(&arg)),
-                },
-                b'p' if arg == "-pre" => self.preinit = Some(true),
-                b'w' => match sub {
-                    b'0' => self.warnings = false,
-                    b'1' => self.warnings = true,
-                    b'e' => match bytes.get(3).copied().unwrap_or(0) {
-                        0 | b'+' => self.warnings_as_errors = true,
-                        b'-' => self.warnings_as_errors = false,
-                        _ => return Err(bad(&arg)),
-                    },
-                    _ => return Err(bad(&arg)),
-                },
-                b'?' | b'h' => return Err(ProjectError::Usage(String::new())),
-                b'G' if arg == "-Gstg" => self.source_text_group = true,
+                b'?' | b'h' if bytes.len() == 2 => return Err(ProjectError::Usage(String::new())),
                 _ => return Err(bad(&arg)),
             }
             at += 1;
@@ -603,13 +613,13 @@ impl Reader<'_, '_> {
             let (mut is_source, mut is_lib, mut is_test) = (false, false, false);
             let name = if arg.starts_with('-') {
                 match arg.as_str() {
-                    "-source" => is_source = true,
-                    "-test" => {
+                    "--source" => is_source = true,
+                    "--test" => {
                         is_source = true;
                         is_test = true;
                     }
-                    "-lib" => is_lib = true,
-                    "-res" => {
+                    "--library" => is_lib = true,
+                    "--resources" => {
                         // The rest are resources.
                         return self.parse_resources(&args[at + 1..]);
                     }
@@ -656,18 +666,20 @@ impl Reader<'_, '_> {
                 let found = self.find_library(&path, &name);
                 let first_lib_module = self.modules.len();
                 self.process_lib(&found, "");
-                // `-x name` after a library leaves one of its modules
-                // out, by its name in the library; `-with name` adds a
-                // source from the library's folder after it, such as one
-                // of its extensions.
-                while let Some(flag @ ("-x" | "-with")) = args.get(at + 1).map(String::as_str) {
+                // `--exclude name` after a library leaves one of its
+                // modules out, by its name in the library; `--include
+                // name` adds a source from the library's folder after it,
+                // such as one of its extensions.
+                while let Some(flag @ ("--exclude" | "--include")) =
+                    args.get(at + 1).map(String::as_str)
+                {
                     at += 2;
                     let Some(url) = args.get(at) else {
                         return Err(ProjectError::Usage(format!(
                             "option \"{flag}\" needs a value"
                         )));
                     };
-                    if flag == "-with" {
+                    if flag == "--include" {
                         let lib_path = path_name(&found).to_owned();
                         let full =
                             manifest::source_name(&build_full_path(&lib_path, &cvt_url_dir(url)));
@@ -864,7 +876,7 @@ impl Reader<'_, '_> {
     fn finish(mut self) -> Result<Project, ProjectError> {
         // The system library comes first, unless the program named it
         // itself, or said it is built without it. It is found as a
-        // library the program names is, so a folder of -Fs can give one
+        // library the program names is, so a folder of --library-path can give one
         // of its own.
         if !self.no_system && !self.system_included {
             let found = self.find_library("system", "system");

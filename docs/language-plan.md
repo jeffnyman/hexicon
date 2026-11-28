@@ -83,22 +83,22 @@ libraries = ["system", "adv3Lite"]       # or { name = "adv3Lite", exclude = ["s
 # or, where the order of libraries and sources matters, one list:
 # modules = [{ library = "system" }, "reflect.t", { library = "adv3/adv3" }, "main"]
 image = "airport.hxg"                    # default: the first source's name, as .hxg
-resources = ["pics"]                     # as after -res: file, or file=name
+resources = ["pics"]                     # as after --resources: file, or file=name
 
 [defines]                                # -D; true is -D NAME, false is -U NAME
 LANGUAGE = "english"
 
 [build]
-preinit = true                           # -pre and -nopre
+preinit = true                           # --preinit and --no-preinit
 debug = false                            # -d
-warnings = true                          # -w0 when false
-warnings-as-errors = false               # -we
+warnings = true                          # --no-warnings when false
+warnings-as-errors = false               # --warnings-as-errors
 verbose = false                          # -v
-source-text-group = false                # -Gstg
-charset = "cp1252"                       # -cs
+source-text-group = false                # --source-text-groups
+charset = "cp1252"                       # --charset
 include-paths = ["include"]              # -I
-library-paths = ["../libs"]              # -Fs
-system = true                            # false is -nosystem: no system library
+library-paths = ["../libs"]              # --library-path
+system = true                            # false is --no-system: no system library
 ```
 
 A library's manifest says what a `.tl` says:
@@ -359,7 +359,7 @@ Both are large and neither is needed for Hexad. They are listed so that the earl
 
 TADS 3's start was a module, `_main.t`, that the build added to every program unless told not to (`-nodef`, or a library's `system-main = false`), though the system library, which every manifest names, had it among its sources too; that called the program's `main` through a helper that tolerates its taking no arguments; it had a second entry, `mainRestore`, exported for an interpreter starting a program with a saved game, reached through a function pointer looked up in the symbol table; and it was a file of 1,532 lines that held, besides, every exception class, the initialization framework, stack traces, and the utilities. The user found it a kludge, and wanted Hexicon to diverge from TADS where it can (2026-11-28). Now:
 
-- **Every program is built on the system library**, the whole of it, first, whether its manifest names it or not, as a language's standard library is; a manifest that names it has it where it says, once. `-nosystem`, or `system = false` in a manifest's `[build]`, builds without it, for a program that defines its own `_main`: the compiler's test programs. `-nodef` and `system-main` are gone.
+- **Every program is built on the system library**, the whole of it, first, whether its manifest names it or not, as a language's standard library is; a manifest that names it has it where it says, once. `--no-system`, or `system = false` in a manifest's `[build]`, builds without it, for a program that defines its own `_main`: the compiler's test programs. `-nodef` and `system-main` are gone.
 - **One entry.** The virtual machine calls `_main(args)`, in the system library, which initializes the program and calls its `main(args)` (or `main()`), again after each RESTART. The restore entry is gone from the VM, the system library, and Hexad: nothing called it, as no host starts a program with a saved game; if one does, that is designed then. A program with no `main` is told so when it is built: "the program has no main(args) function, which the system library calls when it starts", where it was an unresolved external reference.
 - **The system library by what each part is for:** `lifecycle.hxn` (the entry, restart, the default output, and what is done at exit), `initobjects.hxn` (`PreinitObject` and `InitObject`), `exceptions.hxn` (with stack traces), and `utilities.hxn`. (Their names were chosen not to clash with a game's, when no module of a game could share a library's name; since the next change, that no longer matters.)
 - Games play the same. A stack trace of Hexad Fixes' RECURSE counts one level fewer in the built-in libraries, where `_main` no longer goes through `_mainCommon`.
@@ -370,6 +370,15 @@ Two habits of TADS 3's that came along by inertia, found in a survey of what was
 
 - **`#charset "us-ascii"`** opened 123 of the library's files. Hexicon reads a source as UTF-8 unless it says otherwise, so the lines said nothing; and three files were not in what they said, but in Windows' Latin-1, each for one character in a comment (`misc.hxn`'s pound sign, `thing.hxn`'s curly apostrophe, `httpreq.h`'s accented letter). The three are UTF-8, and the lines are gone. `#charset` still works, for a source that is not in UTF-8.
 - **No two modules could have one name**, wherever their files were, "as their object files would be one file". Hexicon compiles a program in memory and has no object files, and a module's name is used only as the `sourceTextGroupName` of a program that asks for source text groups, which two can share. The rule reserved every name of Hexad's 45 files (`status`, `score`, `events`, `input`, `main`, and the rest) and of the system library's from every game. Now two files of one name in different folders are two modules, and what is refused is one file among the sources twice ("is among the sources twice"), which would define everything in it twice. A game with its own `status.hxn` and `score.hxn` built, played, and built for debugging.
+
+### 7. The command line's options (done, 2026-11-28)
+
+`hexicon build` took `t3make`'s options: words after one dash (`-Fs`, `-nopre`, `-pre`, `-nosystem`, `-w0`, `-w1`, `-we`, `-Gstg`, `-cs`, `-res`, `-norecurse`, `-source`, `-lib`, `-test`) and letters that are not a compiler's (`-x`, `-with`); `hexicon run` had words after two dashes, but run together as TADS's interpreters write them (`--norand`, `--nomore`), and `-I` for its script, which is a folder for included files to `build`. The user chose one style (2026-11-28): the letters every compiler has stay (`-f`, `-o`, `-I`, `-D`, `-U`, `-d`, `-v`), and every other option is a word after two dashes, named as the manifest names it, with its value after `=` or in the next word, as gcc, cargo, and git write theirs:
+
+- `build`: `--library-path`, `--charset`, `--preinit` and `--no-preinit`, `--no-system`, `--warnings`, `--no-warnings`, and `--warnings-as-errors`, `--source-text-groups`, `--source`, `--library` with `--exclude` and `--include` after it, `--test`, and `--resources` with `--recurse` and `--no-recurse` among them (in a manifest's `resources` list too).
+- `run`: `--no-random`, `--no-pause`, and `--script` (no `-I`); `test` and `preprocess` take `--library-path` and `--charset` as `build` does.
+
+No old spelling is kept: each is an unknown option, which a test checks with the long form and `=`. The tools that run Hexicon (program-check, game-check, doc-check, `hexicon test`) use the new ones, and with them every check is the same. Dated records, here and in the other plans, keep the options of their time.
 
 ## Open questions
 

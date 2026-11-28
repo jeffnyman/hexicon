@@ -18,7 +18,7 @@
 //! probe is built from `probe.hxn`, beside this crate:
 //!
 //! ```text
-//! hexicon build -nopre -o probe.hxg crates/hexicon-fuzz/probe.hxn
+//! hexicon build --no-preinit -o probe.hxg crates/hexicon-fuzz/probe.hxn
 //! ```
 //!
 //! Damaged input should give an error, never a panic, a crash, or an

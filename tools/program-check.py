@@ -6,7 +6,7 @@ Each case is a Hexicon program (one `.hxn` file, or a folder of them
 built together in the order of their names) and, beside it, a `.expect`
 file: what building it says, a fingerprint of the image it builds, and
 what it prints when it runs. A case is built without the default modules
-and without preinitialization, and run with --norand. A program that
+and without preinitialization, and run with --no-random. A program that
 never finishes is only built.
 
 The cases were recorded once, on 2026-11-24, from the compiler's test
@@ -100,8 +100,8 @@ def hexicon_result(case, run_it=True):
             [
                 HEXICON,
                 "build",
-                "-nosystem",
-                "-nopre",
+                "--no-system",
+                "--no-preinit",
                 "-o",
                 str(image),
                 "--unspecified",
@@ -116,7 +116,7 @@ def hexicon_result(case, run_it=True):
             return messages, fingerprint(image, skip), NOT_RUN
         # By its name, which a message about the image shows.
         _, output = run(
-            [HEXICON, "run", "--norand", "--sandbox", str(tmp), image.name], tmp
+            [HEXICON, "run", "--no-random", "--sandbox", str(tmp), image.name], tmp
         )
         return messages, fingerprint(image, skip), output
 

@@ -23,7 +23,7 @@ pub struct CompileOptions {
     /// of its own.
     pub timestamp: [u8; 24],
     /// Objects say which source file they are in from the start of each
-    /// file (`-Gstg`), as `#pragma sourceTextGroup(on)` makes them.
+    /// file (`--source-text-groups`), as `#pragma sourceTextGroup(on)` makes them.
     pub source_text_group: bool,
     /// For each source, the name its source text group gives it and
     /// its place among the modules of the build, from 1. Without them,
@@ -532,7 +532,7 @@ pub fn compile_program(
             &mut compiled,
             Severity::Error,
             "function _main() is not defined: a program built without the system \
-             library (-nosystem) has to define its own"
+             library (--no-system) has to define its own"
                 .to_owned(),
         );
         return compiled;

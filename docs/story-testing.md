@@ -119,7 +119,7 @@ A check can then ask `happened('the bell rings')`, `happenedBefore('the bell rin
   ```
 
   Its exit status says whether everything passed, so a build, or a GitHub workflow, can stop on a failure. `hexicon test <names>` plays some, and `--walkthroughs` plays the walkthroughs too.
-- **The same every time.** Random numbers are fixed for each scenario (`--norand`, as game-check runs), and so is the clock.
+- **The same every time.** Random numbers are fixed for each scenario (`--no-random`, as game-check runs), and so is the clock.
 - **Each scenario starts clean**: from a restart, or, with `after`, from a snapshot taken where that scenario ended (`snapshot.hxn`, which the retry and reversion extensions already use), so a chain of ten scenarios is not played ten times over. A scenario whose `after` failed is reported as not run, not as failed.
 - **Where a check failed** is a line of the game's source: a debug build records which line each part of the program came from, so the report can name the line of the `expect` that was false, without the compiler keeping the expression's text.
 
@@ -227,7 +227,7 @@ While scenarios play, the story so far is kept: each moment, in order, with its 
 
 - **`lib/hexad/extensions/scenarios.hxn`**, which a game names with Hexad in its manifest (`include = ["extensions/scenarios"]`); its templates are in `hexad.h`, as the relations extension's are. The names are as tried, the user agreed (2026-11-28).
 - **The Tide Mill** names it, where it had the trial's files of its own, and plays as before: 13 passed.
-- **`hexicon test`** takes `-Fs`, as `build` does, and says, of a game that did not play its scenarios, that its manifest may not include the extension.
+- **`hexicon test`** takes `--library-path`, as `build` does, and says, of a game that did not play its scenarios, that its manifest may not include the extension.
 - **The guide's page, [Testing a Story](guide/testing.md)**, with *The Well House*, an example game of a garden, a locked well house, and a bell in a dark cellar that brings the farmer: four scenarios and a walkthrough. doc-check plays an example's scenarios, which have to pass, and checks a block marked `report` against what `hexicon test` reports and one marked `walkthrough` against a walkthrough it prints. Its first scenario, as first written, expected LOOK IN NEST to take the key, and failed, which the page shows.
 
 - **A name every game has:** templates in `hexad.h` give their property names to every game, with scenarios or without, and a name is one thing in a program, so the `Check` template's `label` failed a game with an object of that name (Hexad Fixes' paper label, found by game-check). It is `checkName`, a name no game would give an object.

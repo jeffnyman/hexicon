@@ -554,7 +554,7 @@ fn a_program_needs_a_main_function() {
         compile_messages("f() { }\n"),
         [
             "0: error: function _main() is not defined: a program built without the \
-          system library (-nosystem) has to define its own"
+          system library (--no-system) has to define its own"
         ]
     );
 }
@@ -3028,6 +3028,54 @@ fn system_sources() -> Vec<String> {
 }
 
 #[test]
+fn options_are_a_letter_or_a_word() {
+    let mut files = Files::default()
+        .with("main.hxn", "")
+        .with("libs/extra.toml", "[library]\nsources = [\"more\"]\n")
+        .with("libs/more.hxn", "");
+    // A word, with its value after `=` or in the next word.
+    let project = read(
+        &mut files,
+        &[
+            "--no-system",
+            "--no-preinit",
+            "--charset=cp1252",
+            "--library-path",
+            "libs",
+            "--warnings-as-errors",
+            "-DLEVEL=3",
+            "main",
+            "--library",
+            "extra",
+        ],
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(!project.preinit && project.warnings_as_errors);
+    assert_eq!(project.options.default_charset.as_deref(), Some("cp1252"));
+    assert_eq!(
+        project.sources,
+        ["main.hxn".to_owned(), sys_path(&["libs", "more.hxn"])]
+    );
+    // TADS 3's spellings are not Hexicon's.
+    for old in [
+        "-nopre",
+        "-nosystem",
+        "-Fs",
+        "-cs",
+        "-w0",
+        "-Gstg",
+        "-nodef",
+    ] {
+        match read(&mut files, &[old, "main"]) {
+            Err(crate::ProjectError::Usage(problem)) => {
+                assert!(problem.contains("unknown option"), "{old}: {problem}");
+            }
+            other => panic!("{old}: {other:?}"),
+        }
+    }
+}
+
+#[test]
 fn the_system_library_comes_first_unless_told_otherwise() {
     let mut files = Files::default().with("main.hxn", "");
     let with_system = |source: &str| {
@@ -3040,11 +3088,12 @@ fn the_system_library_comes_first_unless_told_otherwise() {
     assert!(project.preinit);
     assert_eq!(project.image, Some("main.hxg".to_owned()));
     // A source named without its extension is a .hxn file.
-    let project = read(&mut files, &["-nopre", "main"]).expect("a project");
+    let project = read(&mut files, &["--no-preinit", "main"]).expect("a project");
     assert_eq!(project.sources, with_system("main.hxn"));
     assert!(!project.preinit);
     // `-D` without a value defines the macro as nothing.
-    let project = read(&mut files, &["-nosystem", "-D", "X", "-DY=2", "main"]).expect("a project");
+    let project =
+        read(&mut files, &["--no-system", "-D", "X", "-DY=2", "main"]).expect("a project");
     assert_eq!(project.sources, ["main.hxn".to_owned()]);
     assert_eq!(
         project.options.defines,
@@ -3070,10 +3119,10 @@ fn two_files_of_one_name_are_two_modules_but_one_file_cannot_come_twice() {
         .with("b/main.hxn", "");
     // In two folders, as a game's status.hxn and Hexad's are.
     let project =
-        read(&mut files, &["-nosystem", "a/main", "b/main"]).unwrap_or_else(|e| panic!("{e:?}"));
+        read(&mut files, &["--no-system", "a/main", "b/main"]).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(project.sources, ["a/main.hxn", "b/main.hxn"]);
     // One file, twice, whatever its slashes.
-    match read(&mut files, &["-nosystem", "a/main", "a\\main"]) {
+    match read(&mut files, &["--no-system", "a/main", "a\\main"]) {
         Err(crate::ProjectError::Failed(lines)) => {
             assert_eq!(lines, ["error: \"a\\main.hxn\" is among the sources twice"]);
         }
@@ -3193,12 +3242,12 @@ fn resources_come_from_libraries_and_the_game() {
         .with(
             "game/hexicon.toml",
             "[game]\nlibraries = [\"art\"]\nsources = [\"start\"]\n\
-             resources = [\"front.png\", \"-norecurse\", \"music\", \"logo.png=images/logo.png\"]\n",
+             resources = [\"front.png\", \"--no-recurse\", \"music\", \"logo.png=images/logo.png\"]\n",
         )
         .with("game/art/hexicon.toml", "[library]\nsources = [\"art\"]\nresources = [\"pics\"]\n")
         .with("game/art/art.hxn", "")
         .with("game/start.hxn", "");
-    let project = read(&mut files, &["-nosystem", "-f", "game"]).expect("a project");
+    let project = read(&mut files, &["--no-system", "-f", "game"]).expect("a project");
     let spec = |file: String, alias: Option<&str>, recurse: bool| crate::ResourceSpec {
         file,
         alias: alias.map(str::to_owned),
@@ -3206,7 +3255,7 @@ fn resources_come_from_libraries_and_the_game() {
     };
     // A library's are named as it writes them, and include what is in
     // their folders' folders; the game's are relative to its manifest,
-    // and `-norecurse` holds for what comes after it.
+    // and `--no-recurse` holds for what comes after it.
     assert_eq!(
         project.resources,
         [
@@ -3232,7 +3281,7 @@ fn a_games_style_sheets_are_resources() {
              stylesheets = [\"skull.css\"]\n",
         )
         .with("game/start.hxn", "");
-    let project = read(&mut files, &["-nosystem", "-f", "game"]).expect("a project");
+    let project = read(&mut files, &["--no-system", "-f", "game"]).expect("a project");
     let files: Vec<&str> = project.resources.iter().map(|r| r.file.as_str()).collect();
     assert_eq!(
         files,
@@ -3678,10 +3727,10 @@ fn a_games_tests_are_built_for_debugging_alone() {
     let project = read(
         &mut files,
         &[
-            "-nosystem",
-            "-test",
+            "--no-system",
+            "--test",
             "game/scenarios",
-            "-source",
+            "--source",
             "game/start",
         ],
     )
@@ -3945,7 +3994,7 @@ fn a_manifest_can_give_its_modules_in_order_and_a_library_can_be_a_toml_file() {
         .with("sys.toml", "[library]\nsources = [\"base\"]\n")
         .with("lib/main.toml", "[library]\nmodules = [{ library = \"sub\" }, \"one\", \"two\"]\n")
         .with("lib/sub.toml", "[library]\nsources = [\"leaf\"]\n");
-    let project = read(&mut files, &["-nosystem"]).unwrap_or_else(|e| panic!("{e:?}"));
+    let project = read(&mut files, &["--no-system"]).unwrap_or_else(|e| panic!("{e:?}"));
     let names: Vec<&str> = project
         .options
         .module_names
@@ -4469,7 +4518,7 @@ mod imports {
             .with("game/old.toml", "[library]\nsources = [\"legacy\"]\n")
             .with("game/start.hxn", "");
         let project =
-            read(&mut files, &["-nosystem", "-f", "game"]).unwrap_or_else(|e| panic!("{e:?}"));
+            read(&mut files, &["--no-system", "-f", "game"]).unwrap_or_else(|e| panic!("{e:?}"));
         assert_eq!(
             project.options.imports,
             [
@@ -4502,7 +4551,7 @@ fn a_hexicon_source_is_told_it_is_one() {
 
 #[test]
 fn a_library_on_the_search_path_comes_before_the_one_built_in() {
-    // A system library of the game's own, in a folder -Fs names, before
+    // A system library of the game's own, in a folder --library-path names, before
     // the one built into Hexicon.
     let mut files = Files::default()
         .with("syslib/system.toml", "[library]\nsources = [\"_main\"]\n")
@@ -4512,8 +4561,8 @@ fn a_library_on_the_search_path_comes_before_the_one_built_in() {
             "[game]\nlibraries = [\"system\"]\nsources = [\"main\"]\n",
         )
         .with("game/main.hxn", "");
-    let project =
-        read(&mut files, &["-Fs", "syslib", "-f", "game"]).unwrap_or_else(|e| panic!("{e:?}"));
+    let project = read(&mut files, &["--library-path", "syslib", "-f", "game"])
+        .unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(
         project.sources,
         [

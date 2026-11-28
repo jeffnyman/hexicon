@@ -29,19 +29,19 @@ commands:
   run [options] <game> [args...]
                                play a game (a .hxg file); the options
                                are:
-      --norand                 make the same random choices on every run,
+      --no-random              make the same random choices on every run,
                                even when the program reseeds at random
       --plain                  treat a terminal as plain input and output:
                                80 columns, no pauses, and keys read as lines
       --rich                   be a rich display that can show and play
                                everything, and write the document the
                                game's markup makes, checked, as text
-      --nomore                 do not pause when a screenful has gone by
+      --no-pause               do not pause when a screenful has gone by
       --clock <time>           start the clock at a time in UTC
                                (2000-01-01T09:15:00), and move it on a
                                millisecond each time the program reads it,
                                so that it reads the same on every run
-      -I, --script <file>      read input from a command script before
+      --script <file>          read input from a command script before
                                asking for any
       --sandbox <dir>          the folder the program's file access is
                                confined to (default: the image's folder)
@@ -63,43 +63,46 @@ commands:
                                manifest, or a folder with one (default:
                                hexicon.toml, if nothing else is given);
                                a .toml file among the modules is the same
-      -source <file>           a source file, whatever its name
-      -test <file>             a source built only for debugging (-d),
+      --source <file>          a source file, whatever its name
+      --test <file>            a source built only for debugging (-d),
                                such as a game's scenarios; a manifest's
                                tests are these
-      -lib <file>              a library, whatever its name; -x <name>
-                               after it leaves out one of its sources, and
-                               -with <path> adds a source from its folder,
-                               such as one of its extensions
+      --library <file>         a library, whatever its name; --exclude
+                               <name> after it leaves out one of its
+                               sources, and --include <path> adds a
+                               source from its folder, such as one of
+                               its extensions
       -o <game>                where to write the game (default: the
                                manifest's image, or beside the first
                                source, as a .hxg file)
       -I <dir>                 a folder to look for included files in
       -D <name>[=<text>]       define a macro (as nothing, without a text)
       -U <name>                undefine a macro
-      -cs <name>               the character set of source files that do
+      --charset <name>         the character set of source files that do
                                not say what they are in (default: UTF-8)
-      -Fs <dir>                a folder to look for sources and libraries
+      --library-path <dir>     a folder to look for sources and libraries
                                in, before those of HEXICON_LIB and the
                                libraries built in
-      -nosystem                build without the system library, which
+      --no-system              build without the system library, which
                                every program is otherwise built on; the
                                program defines its own _main
-      -nopre, -pre             whether to run the program before the
-                               image is written (default: -pre, unless -d)
+      --no-preinit, --preinit  whether to run the program before the
+                               image is written (default: --preinit,
+                               unless -d)
       -d                       build for debugging: __DEBUG defined, no
                                preinitialization by default, resources
                                linked to their files, and the symbols and
                                macros a debugger uses (every build records
                                the line each statement is on, so that a
                                run-time error says where it happened)
-      -w0, -w1, -we            no warnings; warnings; warnings stop the
+      --no-warnings, --warnings, --warnings-as-errors
+                               no warnings; warnings; warnings stop the
                                build
       -v                       list the sources as they are compiled
-      -res <file>...           after the modules: files and folders to
+      --resources <file>...    after the modules: files and folders to
                                bundle as resources, each as <file> or
-                               <file>=<name>, with -norecurse and
-                               -recurse for whether a folder's folders
+                               <file>=<name>, with --no-recurse and
+                               --recurse for whether a folder's folders
                                go too
       --unspecified <file>     list the parts of the image that mean
                                nothing, such as the time it was compiled,
@@ -113,7 +116,8 @@ commands:
                                not be built or played them. The game
                                includes Hexad's extensions/scenarios.
                                The options are:
-      -f <manifest>, -Fs <dir> as for build
+      -f <manifest>, --library-path <dir>
+                               as for build
       --walkthroughs           play every walkthrough as well
       --transcript <file>      keep what the game said
   test [-f <manifest>] --print <walkthrough> [--for-players]
@@ -133,7 +137,7 @@ commands:
       -I <dir>                 a folder to look for included files in
       -D <name>[=<text>]       define a macro (as 1, without a text)
       -U <name>                undefine a macro
-      -cs <name>               the character set of source files that do
+      --charset <name>         the character set of source files that do
                                not say what they are in (default: UTF-8)
       --test                   name files without their folders
   tokens [options] <source>    list a source file's tokens, as the compiler
@@ -160,7 +164,7 @@ fn main() -> ExitCode {
         let mut rest = rest;
         loop {
             match rest {
-                ["--norand", tail @ ..] => {
+                ["--no-random", tail @ ..] => {
                     options.seed_random = false;
                     rest = tail;
                 }
@@ -173,7 +177,7 @@ fn main() -> ExitCode {
                     options.plain = true;
                     rest = tail;
                 }
-                ["--nomore", tail @ ..] => {
+                ["--no-pause", tail @ ..] => {
                     options.paging = false;
                     rest = tail;
                 }
@@ -188,7 +192,7 @@ fn main() -> ExitCode {
                     options.clock = Some(millis);
                     rest = tail;
                 }
-                ["-I" | "--script", file, tail @ ..] => {
+                ["--script", file, tail @ ..] => {
                     options.script = Some(file);
                     rest = tail;
                 }
@@ -1490,7 +1494,7 @@ mod tests {
             console(entropy).random_bytes(&mut bytes);
             bytes
         };
-        // As for --norand: a program that reseeds at random still makes
+        // As for --no-random: a program that reseeds at random still makes
         // the same choices on every run.
         assert_eq!(seed(false), seed(false));
         assert_ne!(seed(true), seed(true));
