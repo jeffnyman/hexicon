@@ -8,6 +8,8 @@ A long-form tutorial: one original game, built up chapter by chapter, with a run
 - **The premise.** A friend talks you, over a phone, into a secret facility. He believes it holds evidence of an extraterrestrial sighting, and possibly a downed craft. You sneak in, observe, gather facts, get into a computer or two, and connect the dots: is there a real conspiracy, or nothing to the story?
 - **The truth is fixed, and the ending grades your conclusion** against the evidence you gathered.
 - **The truth: a time machine** emerged in the present. It terrified the government, and the best cover it could think of was to play on the idea of an alien craft. The conspiracy is real; the aliens are its cover story.
+- **The travelers died.** So the government has no working time machine, only one it cannot figure out how to use (the user, 2026-11-28). Nothing in the game suggests the travelers came for anyone in it.
+- **The names** below stand: the Calder Ridge Annex, the Bureau of Atmospheric Survey, Sam.
 - **An entirely fictional facility**: no real place, agency or event.
 - **About 12 to 15 rooms**, and about 14 chapters.
 - **Testing from chapter 3 on**: every chapter from then ends with a scenario for what it added.
@@ -26,14 +28,16 @@ A long-form tutorial: one original game, built up chapter by chapter, with a run
 
 ## The story
 
-Recommended names, all open:
+The names (the user, 2026-11-28):
 - **The facility:** the Calder Ridge Annex, of the Bureau of Atmospheric Survey.
 - **The friend:** Sam, who runs a small website about sightings, and who has never been inside anything.
 - **The night:** early on a Thursday in October, a week after "the lights over Calder Ridge".
 
 ### What happened
 
-A week ago a small craft appeared in the air over the ridge. It did not fly in: it was not there, and then it was. It came down in the field behind the annex, and was taken into the hangar. Inside was a pilot, alive, now held in the annex's medical bay or moved on (open). The craft, its log and its pilot's effects say it came from about forty years on.
+A week ago a small craft appeared in the air over the ridge. It did not fly in: it was not there, and then it was. It came down in the field behind the annex, and was taken into the hangar. Inside were two travelers, dead: whether from the crossing or the landing, nobody at the annex knows. The craft, its log and the travelers' effects say it came from about forty years on.
+
+The annex has the machine and cannot use it. Its engineers cannot power it, cannot read most of its controls, and do not know whether it would go again if they could. That is what frightens the Bureau most: not what came, but that it can be done, and that they cannot do it.
 
 The Bureau's response was **Operation Lantern**: let the town believe in a UFO. A story about aliens is laughed at, and nobody laughed-at goes looking for the truth. So the annex has been dressed with alien evidence, made by a film effects company, and a rumor helped along. Sam's tip came from it.
 
@@ -60,7 +64,9 @@ Each piece is a Fact (see [Conversation keys and nodes are objects](hexad-plan.m
 |---|---|---|
 | The radar log | the comms room | no track before the object: it appeared |
 | A hull plate | the hangar, on the craft | a maker's mark, of a company in the next town, "est. 2049" |
-| The pilot's effects | the cold room | a coin dated 2063; an ordinary-looking phone, years ahead of any |
+| The travelers | the cold room | two bodies, plainly human, and the autopsy notes beside them: fillings of a kind no dentist uses |
+| Their effects | the cold room | a coin dated 2063; an ordinary-looking phone, years ahead of any |
+| The engineers' notes | the hangar | the craft will not power up, and nobody knows how it would be flown |
 | The craft's log | the lab terminal, from a recovered drive | its entries count down to the night it appeared, from 2066 |
 | A staff email | the director's computer | "It isn't from out there. It's from out then." |
 
@@ -80,7 +86,7 @@ At the end, out past the fence, Sam asks the question: **so what is it?** The pl
 
 The score counts the facts found, of each layer, and the right conclusion.
 
-Open: a closing beat for the full ending. For example, the pilot's phone holds a photograph of an older you and Sam. It would not change the grading.
+Open: a closing beat for the full ending. It must not suggest the travelers came for anyone in the story. For example, the last entry in the craft's log: the date and time of its arrival, a word for a successful crossing, and nothing after.
 
 ## The map
 
@@ -93,15 +99,15 @@ About 13 rooms. Recommended, to be settled in the next installment:
   - the records office (filing cabinets, the effects invoice);
   - the director's office (locked; the evidence case, the memo, a computer);
   - the staff locker room.
-- **Below:** a stairwell and corridor, dark, where the phone has no signal; the lab (its terminal, the glyph sheet); and the cold room (the pilot's effects).
+- **Below:** a stairwell and corridor, dark, where the phone has no signal; the lab (its terminal, the glyph sheet); and the cold room (the travelers, and their effects).
 - **The hangar:** the craft under its tarp, a hangar door with a motor and a manual crank.
 - **The comms room:** the radar log, and the one place below ground with a signal.
 
 ## Characters
 
 - **Sam, on the phone.** Talking to someone who isn't there is one method (`canTalkTo`): Sam can be talked to while the call is up. The phone is a thing with state: on a call or not, with a signal or not, its battery, its light. Sam opens each chapter's goal in the story itself ("get past the fence", "find a way into the lab"), which is how the tutorial paces itself.
+- **No one from the craft.** The travelers are dead, so the cast is two, and they are what was left behind: their bodies, their effects, the craft's log.
 - **The night guard.** He makes his rounds on a schedule, which his rota on the guard post gives away. Meeting him is the caught ending, unless you are hidden. He is the tutorial's character who moves, and its lesson in time.
-- **Open:** whether the pilot appears, and whether as a character to talk to or only as what was left behind. Recommended: only what was left behind, to keep the cast to two.
 
 ## The chapters
 
@@ -124,7 +130,6 @@ About 13 rooms. Recommended, to be settled in the next installment:
 
 ## Open, for the user
 
-- **The names**: the game's title, the facility, the agency, Sam.
-- **The pilot**: only what was left behind (recommended), or a character.
+- **The game's title.**
 - **The closing beat** of the full ending.
 - **The map**, once drafted in the next installment.
