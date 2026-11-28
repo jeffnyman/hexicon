@@ -10,7 +10,7 @@ A long-form tutorial: one original game, built up chapter by chapter, with a run
 - **The truth: a time machine** emerged in the present. It terrified the government, and the best cover it could think of was to play on the idea of an alien craft. The conspiracy is real; the aliens are its cover story.
 - **The travelers died.** So the government has no working time machine, only one it cannot figure out how to use (the user, 2026-11-28). Nothing in the game suggests the travelers came for anyone in it.
 - **The names** below stand: the Calder Ridge Annex, the Bureau of Atmospheric Survey, Sam.
-- **An entirely fictional facility**: no real place, agency or event.
+- **An entirely fictional facility**, and agency, and people. Real UFO history may be named as the Bureau's own precedent: its files show Roswell was the same thing, a nod to UFO culture (the user, 2026-11-28). No real person is named.
 - **About 12 to 15 rooms**, and about 14 chapters.
 - **Testing from chapter 3 on**: every chapter from then ends with a scenario for what it added.
 - **Its own track**, `docs/tutorial/`, beside the guide. The tutorial builds one game; the guide stays the place to look things up, and each chapter links to the guide pages that go deeper.
@@ -41,34 +41,46 @@ The annex has the machine and cannot use it. Its engineers cannot power it, cann
 
 The Bureau's response was **Operation Lantern**: let the town believe in a UFO. A story about aliens is laughed at, and nobody laughed-at goes looking for the truth. So the annex has been dressed with alien evidence, made by a film effects company, and a rumor helped along. Sam's tip came from it.
 
-### The evidence, in three layers
+### The evidence, and how the suspicion turns
 
 Each piece is a Fact (see [Conversation keys and nodes are objects](hexad-plan.md)): something the player learns by seeing, reading, or being told. Telling Sam about one is `<.inform>`, and his reaction is a topic that only opens once you know it.
 
-**The rumor**, which Sam gives you on the phone:
+The evidence is laid out so that the player's suspicion turns twice (the user, 2026-11-28). First the whole thing looks like a hoax. Then it looks like nothing much, a classified project at most. Only then does the truth start to dawn. The map keeps them roughly in that order: the cover story is in the admin building, reached first; the craft is in the hangar, reached in the middle; the travelers and the craft's log are below, in the dark, behind a keycard, reached last.
+
+**Before: the rumor**, which Sam gives you on the phone:
 - lights over the ridge, a week ago;
 - a flatbed truck under a tarp, seen going in at night.
 
-**The cover story**, planted to look alien, and each piece betraying itself to a careful eye:
-
-| Fact | Where | What gives it away |
-|---|---|---|
-| A fragment of "alien alloy" with glyphs | an evidence case in the director's office | it is labeled for a press kit |
-| Photographs of an "alien body" | the records office | an invoice from Greyline Practical Effects, for "creature fabrication" |
-| A glyph sheet | the lab | printed from a design file, with a revision number |
-| The Lantern memo | the director's office, locked | "rumor management": the cover, in the Bureau's own words |
-
-**The truth**, which fits neither aliens nor nothing:
+**First: it's a hoax.** The alien evidence is fake, and meant to be found fake. It is deliberately silly: made to be leaked and laughed at, because a story people laugh at is one nobody looks into.
 
 | Fact | Where | What it shows |
 |---|---|---|
-| The radar log | the comms room | no track before the object: it appeared |
-| A hull plate | the hangar, on the craft | a maker's mark, of a company in the next town, "est. 2049" |
-| The travelers | the cold room | two bodies, plainly human, and the autopsy notes beside them: fillings of a kind no dentist uses |
+| Photographs of "alien beings" | the records office | rubbery, big-eyed, and plainly costumes: they look stupid on purpose |
+| An invoice from Greyline Practical Effects | the records office | "creature fabrication", and "photography, to be leaked" |
+| Photographs of "alien technology" | the director's office | a glowing "antigravity drive" that is a painted prop |
+| A fragment of "alien alloy" with glyphs | an evidence case in the director's office | labeled for a press kit |
+| The Lantern memo | the director's office, locked | "let these leak, and let them laugh": the cover, in the Bureau's own words |
+
+**Then: there's nothing here, or a classified project.** What the hoax hides looks ordinary.
+
+| Fact | Where | What it shows |
+|---|---|---|
+| The craft | the hangar, under its tarp | small, two seats, panels and fasteners: to all appearances nothing humans could not build |
+| The engineers' notes | the hangar | it will not power up, and nobody knows how it would be flown |
+| A hull plate | the hangar, on the craft | a maker's mark, of a company in the next town, "est. 2049": the first crack, and easy to miss |
+
+**Then it dawns.** What fits neither a hoax nor a secret aircraft:
+
+| Fact | Where | What it shows |
+|---|---|---|
+| The travelers | the cold room | two bodies, plainly human: after the photographs, the surprise |
+| The autopsy notes | the cold room | fillings of a kind no dentist uses, an implant of no known make |
 | Their effects | the cold room | a coin dated 2063; an ordinary-looking phone, years ahead of any |
-| The engineers' notes | the hangar | the craft will not power up, and nobody knows how it would be flown |
+| The radar log | the comms room | no track before the object: it appeared |
 | The craft's log | the lab terminal, from a recovered drive | its entries count down to the night it appeared, from 2066 |
 | A staff email | the director's computer | "It isn't from out there. It's from out then." |
+
+**Deepest: it has happened before.** In the director's safe, the Bureau's file on its precedent: Roswell, 1947, was a craft that appeared, and the stories that followed were its cover. Finding it is not needed for the full ending, but it adds to it, and to the score.
 
 ### Connecting the dots, and the endings
 
@@ -78,7 +90,7 @@ At the end, out past the fence, Sam asks the question: **so what is it?** The pl
 |---|---|
 | Nothing | wrong: you missed the cover-up |
 | Aliens | fooled: you took the planted evidence at its word |
-| A cover-up, of something earthly | half right: the cover is seen through, the truth not reached |
+| A cover-up, of something earthly | half right: the cover is seen through, the truth not reached. This is where the middle of the game leads, so it is the trap a careful but incomplete player falls into |
 | A time machine, without the facts for it | a lucky guess: Sam doesn't believe you |
 | A time machine, with them | the full ending |
 
@@ -97,7 +109,7 @@ About 13 rooms. Recommended, to be settled in the next installment:
 - **Admin:**
   - the lobby;
   - the records office (filing cabinets, the effects invoice);
-  - the director's office (locked; the evidence case, the memo, a computer);
+  - the director's office (locked; the evidence case, the memo, a computer, a safe);
   - the staff locker room.
 - **Below:** a stairwell and corridor, dark, where the phone has no signal; the lab (its terminal, the glyph sheet); and the cold room (the travelers, and their effects).
 - **The hangar:** the craft under its tarp, a hangar door with a motor and a manual crank.
