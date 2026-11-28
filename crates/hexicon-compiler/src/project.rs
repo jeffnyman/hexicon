@@ -300,6 +300,10 @@ struct Reader<'f, 'a> {
     system_included: bool,
     /// The tags the libraries' manifests list.
     text_tags: Vec<String>,
+    /// The tags that name objects, and the keys that are objects, that
+    /// the libraries' manifests list.
+    object_tags: Vec<String>,
+    object_keys: Vec<String>,
     preinit: Option<bool>,
     debug: bool,
     warnings: bool,
@@ -345,6 +349,8 @@ pub fn read_project(
         no_system: false,
         system_included: false,
         text_tags: Vec::new(),
+        object_tags: Vec::new(),
+        object_keys: Vec::new(),
         preinit: None,
         debug: false,
         warnings: true,
@@ -840,6 +846,9 @@ impl Reader<'_, '_> {
         }
         self.text_tags
             .extend(lib.text_tags.iter().map(|tag| tag.to_ascii_lowercase()));
+        self.object_tags
+            .extend(lib.object_tags.iter().map(|tag| tag.to_ascii_lowercase()));
+        self.object_keys.extend(lib.object_keys.iter().cloned());
         self.imports.push((import_name, header));
         for module in &lib.modules {
             match module {
@@ -962,6 +971,8 @@ impl Reader<'_, '_> {
                 from_library,
                 imports: std::mem::take(&mut self.imports),
                 text_tags: std::mem::take(&mut self.text_tags),
+                object_tags: std::mem::take(&mut self.object_tags),
+                object_keys: std::mem::take(&mut self.object_keys),
                 debug: self.debug,
                 ..CompileOptions::default()
             },

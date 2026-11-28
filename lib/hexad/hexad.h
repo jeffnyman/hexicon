@@ -755,6 +755,13 @@ ActorState template @location;
 
 TopicGroup template @location? +scoreBoost? 'convKeys' | [convKeys] ? ;
 
+/*
+ *   A conversation node is named as an object (troublesNode: ConvNode), and is
+ *   its own key: the template takes no string, so that a node cannot be named
+ *   by one.
+ */
+ConvNode template @location? +scoreBoost?;
+
 
 TopicEntry template
    ->location? 
@@ -1146,7 +1153,7 @@ ShuffledEventList template [firstEvents] [eventList];
 Scenery template @location? [scenList];
 
 /* template and macros for Facts module */
-Fact template 'name' [topics]? 'desc' [initiallyKnownBy]?;
+Fact template 'desc' [topics]? [initiallyKnownBy]?;
 
 
 /* Convenient synonyms for two ActorTopicEntry properties used in conjunction with Facts. */

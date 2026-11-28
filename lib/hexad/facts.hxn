@@ -13,7 +13,11 @@ import hexad;
  *   game has asserted to be true.
  */
 class Fact: object
-    /* Our name is the fact tag (used in getActor.informedAbout() stateement or the like) that identifies us. */
+    /*
+     *   A fact is its own key: <.reveal pilotAwaited>, now.revealed(pilotAwaited),
+     *   getActor.informedAbout(pilotAwaited). Its name, if it has one, is only words: what a
+     *   player can type for it (SAY), and its label in the debugging commands.
+     */
     name = nil
     
     /* 
@@ -166,7 +170,7 @@ class Fact: object
         for(local obj = firstObj(Thing); obj != nil; obj = nextObj(obj, Thing))
         {
             /* If obj knows about us, add obj to our vector. */
-            if(obj.knowsAbout(self.name))
+            if(obj.knowsAbout(self))
                 vec.append(obj);
         }        
         
@@ -198,8 +202,8 @@ class Fact: object
             }
             
             /* Create an entry in the actor's informedNameTab and set its value to ourself. */
-            actor.setInformed(name);
-            actor.informedNameTab[name] = val;
+            actor.setInformed(self);
+            actor.informedNameTab[self] = val;
         }
         
         /* If we have a pcComment defined, add it to our pcCommentTab */
@@ -444,7 +448,7 @@ class Fact: object
     construct(name_, desc_, topics_, initiallyKnownBy_)
     {       
         /* Ensure that we're not about to overwrite an existing Fact. */
-        local fact = now.fact(name_);
+        local fact = name_ != nil ? now.fact(name_) : nil;
         
         /* If fact already exists, display and error message and exit. */
         if(fact)
@@ -488,11 +492,18 @@ factManager: PreinitObject
             factTab = new Map(30, 30);
         
         /* Add the new Fact to our factTab. */
-        factTab[fact.name] = fact;
+        if(fact.name != nil)
+            factTab[fact.name] = fact;
     }
     
     /* Retrieve a Fact from our factTab via its name (passed as the tag parameter. */    
-    getFact(tag) { return factTab != nil ? factTab[tag] : nil; }
+    getFact(tag)
+    {
+        /* A Fact is itself; a string is a Fact's name. */
+        if(typeOf(tag) == TypeObject)
+            return tag.ofKind(Fact) ? tag : nil;
+        return factTab != nil ? factTab[tag] : nil;
+    }
     
     /* Retrieve the base description of a Fact via its name (passed as the tag parameter. */ 
     getFactDesc(tag)
@@ -693,7 +704,7 @@ class FactHelper: object
      */     
     alreadyKnewMsg(fact)
     {
-        local beliefVal = now.player.informedAbout(fact.name);       
+        local beliefVal = now.player.informedAbout(fact);       
         
         /* 
          *   We only want to append a message saying the player character already knew this message
@@ -1231,15 +1242,16 @@ modify TopicEntry
     revealNewFact(name_, desc_, msg?, topics_?, initiallyKnownBy_?)
     {
         /* If the Fact doesn't exist yet, create it. */
-        if(!now.fact(name_))    
+        local fact = now.fact(name_);
+        if(!fact)
         {
             topics_ = topics_ ?? matchObj;
             initiallyKnownBy_ = initiallyKnownBy_ ?? getActor();
             
-            new Fact(name_, desc_, topics_, initiallyKnownBy_);
+            fact = new Fact(name_, desc_, topics_, initiallyKnownBy_);
         }
         
-        return revealFact(name_, msg);
+        return revealFact(fact, msg);
     }
     
     /* 
@@ -1257,15 +1269,16 @@ modify TopicEntry
         actor = actor ?? getActor();
 
         /* If the Fact doesn't exist yet, create it. */
-        if(!now.fact(name_))                  
+        local fact = now.fact(name_);
+        if(!fact)
         {
             topics_ = topics_ ?? matchObj;
             initiallyKnownBy_ = initiallyKnownBy_ ?? now.player;
             
-            new Fact(name_, desc_, topics_, initiallyKnownBy_);
+            fact = new Fact(name_, desc_, topics_, initiallyKnownBy_);
         }
         
-        return informFact(name_, actor, msg);
+        return informFact(fact, actor, msg);
     } 
 ;
 
@@ -1367,7 +1380,8 @@ modify SayTopic
              *   Otherwise all we can do is to append a semicolon and the extra vocab to our
              *   non-fact-matching tTag.
              */
-            else matchPattern = tTag + ';' + extraVocab;  
+            else if(typeOf(tTag) == TypeString)
+                matchPattern = tTag + ';' + extraVocab;  
         }
         
         /* Return our new matchPattern. */
@@ -1483,14 +1497,14 @@ modify Consultable
          */
         if(fact)
         {            
-            /* Store txt in a new local variable .*/
-            local tag = txt;
             
             /* 
              *   Construct the <.reveal tag> or <.known tag> to reveal the fact to the player
              *   character, depending on whether libGlobal.informOnReveal is true or false.
              */
-            local rTag = '. <.' + (libGlobal.informOnReveal ? 'reveal ' : 'known ') + tag + '>';
+            local named = conversationManager.tagName(fact);
+            local rTag = named == nil ? '. '
+                : '. <.' + (libGlobal.informOnReveal ? 'reveal ' : 'known ') + named + '>';
             
             /* 
              *   Set txt to the qualified description of our fact, adjusted according to the source
@@ -1523,24 +1537,21 @@ verb ListFacts 'list' 'facts':
 action ListFacts: SystemAction
     execAction(cmd)
     {
-        /* First check whether any facts have been added to the facts table. */
-        if(factManager.factTab == nil)
+        /* Every fact, by its label: its name, or its name in the source. */
+        local facts = new Vector(30);
+        for(local f = firstObj(Fact); f != nil; f = nextObj(f, Fact))
+            facts.append(f);
+        if(facts.length() == 0)
         {
             showMsg(no facts defined, 'No Facts have been defined in this game. ');
             return;
         }
-        
-        /* Get a list of fact names */
-        local keyList = factManager.factTab.keysToList();
-        
-        /* Sort the list of facts in alphabetical order of their names. */
-        keyList = keyList.sort(nil, {a,b: a.compareTo(b)});
-        
-        /* Then list each fact name along with its corresponding description. */
-        foreach(local item in keyList)
+        local label = {f: f.name ?? conversationManager.tagName(f) ?? '(a fact with no name)'};
+        local sorted = facts.toList().sort(nil, {a, b: label(a).compareTo(label(b))});
+        foreach(local f in sorted)
         {
-            "<<aHref('fact info ' + item, item, 'fact info ' + item)>> 
-            <<factManager.getFactDesc(item)>>\n";
+            "<<aHref('fact info ' + label(f), label(f), 'fact info ' + label(f))>>
+            <<f.desc>>\n";
         }
     }
 ;
@@ -1553,9 +1564,9 @@ verb FactInfo 'fact' 'info' literalDobj:
 action FactInfo: SystemAction
     execAction(cmd)
     {
-        literal = cmd.dobj.name.toLower;
-        
-        local fact = factManager.getFact(literal);
+        literal = cmd.dobj.name;
+        local fact = factManager.getFact(literal.toLower)
+            ?? factManager.getFact(conversationManager.objNameTab[literal]);
         
         if(fact == nil)
         {
@@ -1563,7 +1574,7 @@ action FactInfo: SystemAction
             return;
         }
         
-        "Name = '<<fact.name>>'\n";
+        "Name = '<<fact.name ?? conversationManager.tagName(fact)>>'\n";
         "Desc = '<<fact.desc>>'\n";
         "Topics = <<showContents(fact.topics)>>\n";
         "Initially Known By = <<showContents(fact.initiallyKnownBy)>>\n";

@@ -38,7 +38,7 @@ concerning: DerivedRelation 'concerns' 'referenced by' @manyToMany
         for(local fact = firstObj(Fact); fact != nil; fact = nextObj(fact, Fact))
         {
             /* Add each fact to our vector. */
-            vec.append(fact.name);
+            vec.append(fact);
         }
         
         /* Convert the vector to a list. */
@@ -86,7 +86,7 @@ abutting: DerivedRelation 'abuts' @manyToMany
         for(local fact = firstObj(Fact); fact != nil; fact = nextObj(fact, Fact))
         {
             /* Add each fact to our vector. */
-            vec.append(fact.name);
+            vec.append(fact);
         }
         
         /* Convert the vector to a list. */

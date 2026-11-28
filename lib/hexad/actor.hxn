@@ -2021,7 +2021,7 @@ modify Actor
          *   list of ConvNodes (allNodes) to see if it's there and return its
          *   place in the list.
          */
-        return allNodes.indexWhich({n: n[1] == node});
+        return allNodes.indexWhich({n: valToList(n[1]).indexOf(node) != nil});
     }
     
     /*   The string name of our current convNode, if we have one. */
@@ -3599,6 +3599,13 @@ class TopicGroup: object
 
 class ConvNode: TopicGroup
     isActive = nodeActive
+
+    /*
+     *   The node is its own key: <.convnode troublesNode> (or
+     *   setConvNode(troublesNode)) makes the conversation go to it, and the
+     *   topics inside it share the key.
+     */
+    convKeys = ([self])
     
     /* 
      *   Register this ConvNode with its associated actor and set up any implictly defined
@@ -6272,6 +6279,28 @@ modify conversationManager
      */
     respondingActor = (now.player.currentInterlocutor)
     
+    /*
+     *   The object a tag names, by its name in the source (<.reveal
+     *   pilotAwaited>, <.convnode troublesNode>): the build checks that
+     *   something has the name, and a debug build says so here if nothing
+     *   does.
+     */
+    tagObject(tag, name)
+    {
+        local obj = objNameTab[name.trim()];
+#ifdef __DEBUG
+        if(obj == nil)
+            "<.p>[<<tag>>: nothing is called <q><<name.trim()>></q>]<.p>";
+#endif
+        return obj;
+    }
+
+    /* The name in the source of an object a tag can name, or nil. */
+    tagName(obj)
+    {
+        return objNameTab.keysToList().valWhich({k: objNameTab[k] == obj});
+    }
+
     factTagMarker = '$'  
     
     /* 
@@ -6354,40 +6383,42 @@ modify conversationManager
              
                 
             case 'reveal':
-                /* reveal the key by adding it to our database */
-                arg = stripFactTagMarker(arg);
+                /*
+                 *   Reveal the key, an object named in the tag
+                 *   (<.reveal pilotAwaited>), with a value if the tag gives
+                 *   one (<.reveal mood=angry>).
+                 */
                 args = arg.split('=');
-                if(args.length > 1)
+                obj = tagObject(tag, args[1]);
+                if(obj != nil)
                 {
-                    arg = enumTabObj.getEnum(args[2]) ?? args[2];
-                    
-                    setRevealed(args[1], arg);
+                    if(args.length > 1)
+                        setRevealed(obj, enumTabObj.getEnum(args[2]) ?? args[2]);
+                    else
+                        setRevealed(obj);
                 }
-                else                
-                    setRevealed(arg);
                 break;
-                
-                /* unreveal the key by removing it from our database */
+
             case 'unreveal':
-                arg = stripFactTagMarker(arg);
-               
-                setUnrevealed(arg);
+                /* unreveal the key by removing it from our database */
+                obj = tagObject(tag, arg);
+                if(obj != nil)
+                    setUnrevealed(obj);
                 break;
-                
-            case 'inform':    
-                /* reveal the key by adding it to the actor's database */
-                arg = stripFactTagMarker(arg);
+
+            case 'inform':
+                /* inform the actors who hear it of the key, an object */
                 args = arg.split('=');
-                if(args.length > 1)
-                {        
-                    arg = enumTabObj.getEnum(args[2]) ?? args[2];
-                    setInformed(args[1], arg);
+                obj = tagObject(tag, args[1]);
+                if(obj != nil)
+                {
+                    if(args.length > 1)
+                        setInformed(obj, enumTabObj.getEnum(args[2]) ?? args[2]);
+                    else
+                        setInformed(obj);
                 }
-                else 
-                    setInformed(arg);
                 break;
-                
-                
+
             case 'convnode':
             case 'convnodet':    
                 /* 
@@ -6395,8 +6426,15 @@ modify conversationManager
                  *   list of pending keys (for use on the next conversational
                  *   turn).
                  */                
-                arg = stripFactTagMarker(arg);
-                if(respondingActor != nil)
+                obj = tagObject(tag, arg);
+                if(obj != nil && !obj.ofKind(ConvNode))
+                {
+#ifdef __DEBUG
+                    showWrongKindofObjectError(tag, arg, 'a ConvNode');
+#endif
+                    obj = nil;
+                }
+                if(respondingActor != nil && obj != nil)
                 {
                     /* 
                      *   If we are processing several convnode tags on the same
@@ -6405,9 +6443,9 @@ modify conversationManager
                      *   previously in effect.
                      */
                     if(convnodeSetTurn == libGlobal.totalTurns)
-                        respondingActor.addPendingKey(arg);
+                        respondingActor.addPendingKey(obj);
                     else
-                        respondingActor.pendingKeys = [arg];
+                        respondingActor.pendingKeys = [obj];
                 }
                 
                 /* Note that we have set a new convnode on this turn */
@@ -6597,70 +6635,33 @@ modify conversationManager
             case 'npcknow':
             case 'pcknow':
             case 'known':
-                /* mark as item as known. */
-                
-                /* 
-                 *   If our tag is npcknown, we want to update the knowledge of the NPC the player
-                 *   is in conversation with, otherwise we want to update the player character's
-                 *   knowledge.
+                /*
+                 *   Mark what the tag names as known: a Fact is something
+                 *   the actor has been informed of (with a value, if the tag
+                 *   gives one), and a thing or a topic becomes familiar. An
+                 *   npcknow tag updates the knowledge of the character the
+                 *   player is talking to, and the others the player
+                 *   character's.
                  */
                 actor = (tag == 'npcknow' ? respondingActor : now.player);
-                
-                
-                /* 
-                 *   If arg contains is not a valid identifier name, it can't be an object name, so
-                 *   assume it's a fact tag string and set obj accordingly.
-                 */
-                
-                if(!isValidIdentifierName(arg))
-                {    
-                    /* 
-                     *   If we've started arg with the factTagMarker character to force it to be a
-                     *   non-valid identifier name, remove the factTagMarker to get at the the
-                     *   actual tag name, otherwise simple use arg as the tag name.
-                     */
-                    arg = stripFactTagMarker(arg);   
-                    
-                    args = arg.split('=');
-                    
-                    obj = (actor == now.player) ? now.player : self;
-                    if(args.length > 1)
-                    {        
-                        arg = enumTabObj.getEnum(args[2]) ?? args[2];
-                        obj.setInformed(args[1], arg);
-                    }
-                    else 
-                        obj.setInformed(arg);
-                }
-                
-                else
+                args = arg.split('=');
+                obj = tagObject(tag, args[1]);
+                if(obj != nil && actor != nil)
                 {
-                    /* 
-                     *   Obtain the object corresponding to arg (a string value) from our object
-                     *   name table
-                     */
-                    obj = objNameTab[arg];
-                    
-                    /* 
-                     *   If the obj doesn't exist, or it isn't a Mentionable, display an error
-                     *   message
-                     */
-                    if(obj == nil || !obj.ofKind(Mentionable))
-                    {                                               
-                        showKnownError(tag, arg);
-                        
-                        /* Set obj to nil so we know not to use it. */
-                        obj = nil;
-                        
-                    }    
-                    /* If obj is not nil, make our player character know about it. */
-                    if(obj != nil && actor != nil)
+                    if(obj.ofKind(Fact))
+                    {
+                        if(args.length > 1)
+                            actor.setInformed(obj, enumTabObj.getEnum(args[2]) ?? args[2]);
+                        else
+                            actor.setInformed(obj);
+                    }
+                    else if(obj.ofKind(Mentionable))
                         actor.setKnowsAbout(obj);
+                    else
+                        showKnownError(tag, arg);
                 }
-                
-                
                 break;
-                
+
             default:
                 /* check for an extended tag */
                 doCustomTag(tag, arg);
@@ -7823,7 +7824,9 @@ objTablePreinit: PreinitObject
         {
             if(typeOf(value) == TypeObject && (value.ofKind(Mentionable) ||
                                                  value.ofKind(AgendaItem) ||
-                                                 value.ofKind(ActorState)))
+                                                 value.ofKind(ActorState) ||
+                                                 value.ofKind(Fact) ||
+                                                 value.ofKind(TopicGroup)))
                 
                 conversationManager.objNameTab[key] = value;
           

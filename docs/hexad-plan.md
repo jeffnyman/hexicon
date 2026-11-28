@@ -521,7 +521,27 @@ Hexad's dot tags are of three kinds: the paragraph breaks (`<.p>`, `<.p0>`); the
 
 - **The build warns of a tag nothing defines** in a game's own source: `"<.reveel>" is not a tag: nothing defines it, so it is dropped from the text`, with `did you mean "<.reveal>"?`. What is defined is what the libraries' manifests list (Hexad's new `text-tags`: the paragraph breaks, the markers between the output of several commands, and the conversation's tags), every style tag a source makes (`HtmlStyleTag 'roomname'`, `tagName = '...'`), and what a source adds to a filter (`customTags`). The scan reads strings and leaves comments, and reads the strings inside a string's `<<...>>`. A program on no library that lists tags is not scanned.
 - **Hexad is held to it** by a test of the compiler's, which found the `notifcation` (taken back out to see it fail, and put right). No game of the playground's, nor any of the guide's examples, has a tag nothing defines.
-- **Next, the conversation's tags themselves** (the user, 2026-11-28): declarations on a topic, checked by the compiler (`reveals`, the node it leads to), in place of commands in its text, so that a misspelled key or node is an error, and what a topic does happens when it is chosen. A key misspelled in `<.reveal key>` or `now.revealed('key')` is not caught by the check above, which knows tags and not keys: that is for this.
+- **Next, the conversation's keys and nodes**, done below.
+
+### Conversation keys and nodes are objects (2026-11-28)
+
+What a conversation reveals, and the node it goes to, were strings: `<.reveal new-enlightenment>`, `now.revealed('new-enlightenment')`, `+ ConvNode 'troubles'` and `<.convnode troubles>`. A misspelled one was no error; it was a key nothing revealed, or a node never reached. They are objects now, named in the tags by their names in the source, as `<.known chapel>`, `<.agenda>` and `<.state>` already named theirs, and the build checks the names. The inline tags stay: half of Square Circle's sit in one response of an event list, each response revealing something else, which a property of the whole topic could not say. The user chose a Fact for what is learned, and no strings at all.
+
+- **A key is an object.** What is learned and is no thing or topic is a `Fact` (`newEnlightenment: Fact;`), Hexad's class for an item of knowledge, which is now its own key. Its template is `Fact template 'desc' [topics]? [initiallyKnownBy]?;`. Its `name` is only words, for SAY and the debugging commands. `now.revealed(newEnlightenment)`, `getActor.informedAbout(newEnlightenment)`, `openWhenRevealed = newEnlightenment` and `<.reveal newEnlightenment>` all name the object. Anything named can be revealed: a fact, a thing, a topic. `<.known x>` makes a Fact informed and a thing or topic familiar. The Facts module is keyed by Fact objects throughout, and so is factrel.
+- **A node is an object, and is its own key**: `+ troublesNode: ConvNode`, `<.convnode troublesNode>`, `setConvNode(troublesNode)`, and `convKeys = troublesNode` on a topic outside it. A `ConvNode` takes no string.
+- **The build checks them** in a game's own sources, from two new keys of a library's manifest:
+  - `object-tags`, the tags whose argument is an object's name. `"islnd" in <.reveal islnd> is no object's name` is an error, with `did you mean "island"?`, or with what to declare.
+  - `object-keys`, where a string is wrong: `the key 'island' is a string, and a key is an object`, and `a conversation node is named as an object, not by the string 'dock'`.
+  - A tag built while the game runs (`'<.convnode ' + name + '>'`) is not checked. Hexad is held to having no string keys by a compiler test.
+- **The games were converted by a script.** Seven used keys:
+  - Square Circle: 62 facts and 20 nodes;
+  - Airport: 6 and 4;
+  - Exercise 20: 2 and 6;
+  - Exercises 21 and 23, Hollin, and the guide's ferry: the rest.
+
+  A key's name is its string in camel case (`blue door open` is `blueDoorOpen`), with `Fact` after it where that name was taken (`codeFact`, `passFact`). The facts are declared beside each game's story. Square Circle's own conversation code names its nodes through `conversationManager.tagName(node)`. All 45 games play as they did.
+- **A slip of the original's came to light.** Square Circle's hermit thanks the player warmly only `if(now.revealed('old-clothes'))`, but what he says reveals `oldClothes`, so the warm thanks could never be given. It is one key now; no walkthrough thanks him.
+- **The grouping keys stay strings.** These are the `convKeys` that gather topics for `<.topics>`, `<.suggest>`, `<.arouse>` and `<.activate>` (Airport's `'angela'`), which are names of no one thing. No game misspells one, and they could be objects later.
 
 ### Writing a game's text (2026-11-28)
 

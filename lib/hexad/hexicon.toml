@@ -21,6 +21,20 @@ text-tags = [
     "arouse", "unarouse", "suggest", "sugkey", "activate", "deactivate",
     "agenda", "remove", "state", "abate",
 ]
+# The tags whose argument is an object's name, which the build checks:
+# what is revealed or known is an object (a Fact, a thing, a topic), as is
+# a conversation node, an agenda item, and an actor's state.
+object-tags = [
+    "reveal", "unreveal", "inform", "known", "pcknow", "npcknow",
+    "convnode", "convnodet", "agenda", "remove", "state",
+]
+# Where a key is an object, and a string is an error: a string given to
+# these, or after these properties, or a ConvNode named by one.
+object-keys = [
+    "revealed", "reveal", "unreveal", "informedAbout", "knowsAbout", "setInformed",
+    "setRevealed", "getRevealed", "setUnrevealed", "setConvNode", "addPendingKey",
+    "openWhenRevealed", "closeWhenRevealed", "aTag", "tTag", "ConvNode",
+]
 sources = [
     "actions",
     "action",

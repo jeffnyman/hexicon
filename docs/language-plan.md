@@ -113,6 +113,10 @@ resources = ["webuires"]
 header = "advlite.h"                     # what `import adv3Lite;` gives a file
 text-tags = ["p", "reveal"]              # the tags its output filters read in a
                                          # game's text (<.p>), besides its StyleTags
+object-tags = ["reveal", "convnode"]     # the tags whose argument is an object's
+                                         # name, which the build checks
+object-keys = ["revealed", "ConvNode"]   # where a key is an object: a string
+                                         # given there is an error
 
 [needs]                                  # needmacro
 LANGUAGE = "this selects the language the library uses"

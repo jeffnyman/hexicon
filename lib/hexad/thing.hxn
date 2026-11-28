@@ -4076,6 +4076,8 @@ class Thing:  ReplaceRedirector, Mentionable
          *   about it as defined by our knownProp.
          */    
         case TypeObject:
+            if(obj.ofKind(Fact))
+                return informedAbout(obj);
             return hasSeen(obj) || obj.(knownProp);
             
             /* 

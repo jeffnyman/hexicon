@@ -92,7 +92,7 @@ riverbank: Room 'River Bank'
 ++ AskTellTopic @tIsland
     "<q>Nobody lives there now,</q> he says, <q>but for the old chapel.
     It's a penny to cross.</q><.known chapel> "
-    isActive = now.revealed('island')
+    isActive = now.revealed(island)
 ;
 
 // Something he mentions, which the player has not seen.
@@ -121,6 +121,9 @@ riverbank: Room 'River Bank'
 
 tRiver: Topic 'river';
 tIsland: Topic 'island';
+
+// What the ferryman lets slip: something the player can learn.
+island: Fact;
 
 // On the island, and not in the game: there is only talk of it.
 chapel: Thing 'chapel; old'

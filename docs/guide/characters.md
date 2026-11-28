@@ -147,7 +147,7 @@ The player can only talk about what they know of: a thing they have seen, or a t
 ```hexicon
     "<q>Nobody lives there now,</q> he says, <q>but for the old chapel.
     It's a penny to cross.</q><.known chapel> "
-    isActive = now.revealed('island')
+    isActive = now.revealed(island)
 ;
 
 // Something he mentions, which the player has not seen.
@@ -181,7 +181,7 @@ Here the answer is the `DefaultAnyTopic`'s, because the entry about the island i
 ++ AskTellTopic @tIsland
 ```
 
-An entry is only used while its `isActive` is true. `<.reveal island>` in what the ferryman says on being greeted makes `now.revealed('island')` true, from then on, so the question works the second time it is asked:
+An entry is only used while its `isActive` is true. `<.reveal island>` in what the ferryman says on being greeted makes `now.revealed(island)` true, from then on, so the question works the second time it is asked:
 
 ```transcript
 >ask ferryman about island
@@ -189,7 +189,14 @@ An entry is only used while its `isActive` is true. `<.reveal island>` in what t
 cross.”
 ```
 
-`<.reveal key>` can be in anything the game prints, and `now.reveal('key')` does the same from code.
+What is revealed is `island`, a **fact**: something the player can learn, declared once by its name:
+
+```hexicon
+// What the ferryman lets slip: something the player can learn.
+island: Fact;
+```
+
+A tag names what it reveals by its name in the source, as `<.known chapel>` names the chapel, and the build checks the name: `<.reveal islnd>` is an error that asks whether `island` was meant. Anything named can be revealed (a fact, a thing, a topic), and `<.reveal name>` can be in anything the game prints; `now.reveal(island)` does the same from code.
 
 ### Several responses
 

@@ -72,6 +72,15 @@ pub(crate) struct Library {
     /// The tags its output filters read in a game's text (`<.p>`,
     /// `<.reveal>`), besides the style tags its sources make.
     pub text_tags: Vec<String>,
+    /// The tags whose argument is the name of an object of the program
+    /// (`<.reveal pilotAwaited>`, `<.convnode troublesNode>`): the build
+    /// checks the name.
+    pub object_tags: Vec<String>,
+    /// The functions, methods and properties whose key is an object,
+    /// where a string is wrong (`now.revealed('pilot-awaited')`,
+    /// `openWhenRevealed = 'x'`), and the classes an object of which is
+    /// not named by a string (`ConvNode 'troubles'`).
+    pub object_keys: Vec<String>,
 }
 
 /// A table of the manifest, and its name for messages.
@@ -377,6 +386,8 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         "resources",
         "header",
         "text-tags",
+        "object-tags",
+        "object-keys",
     ])?;
     let _ = lib.string("name")?;
     let mut needs = Vec::new();
@@ -403,5 +414,7 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         needs,
         header: lib.string("header")?,
         text_tags: lib.strings("text-tags")?,
+        object_tags: lib.strings("object-tags")?,
+        object_keys: lib.strings("object-keys")?,
     })
 }

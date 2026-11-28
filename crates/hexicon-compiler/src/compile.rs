@@ -42,6 +42,13 @@ pub struct CompileOptions {
     /// their manifests list them: with any, a tag in a game's own source
     /// that nothing defines is warned of (see [`crate::tags`]).
     pub text_tags: Vec<String>,
+    /// The tags whose argument names an object, as the libraries'
+    /// manifests list them: a name in such a tag that is no object's is
+    /// an error in a game's own source (see [`crate::tags`]).
+    pub object_tags: Vec<String>,
+    /// Where a key is an object, as the libraries' manifests list them:
+    /// a string there is an error in a game's own source.
+    pub object_keys: Vec<String>,
     /// Compile for debugging (`-d`): `__DEBUG` is defined, and the image
     /// has what a debugger needs: the global symbols, the macros, and
     /// the address of each line's code.
@@ -67,6 +74,8 @@ impl Default for CompileOptions {
             from_library: Vec::new(),
             imports: Vec::new(),
             text_tags: Vec::new(),
+            object_tags: Vec::new(),
+            object_keys: Vec::new(),
             debug: false,
             line_records: true,
         }
@@ -489,8 +498,13 @@ pub fn compile_program(
     compiled.diagnostics.extend(names.warnings());
     // The tags in the text of a game's own sources, where a library says
     // which it reads.
-    if !options.text_tags.is_empty() {
-        let texts: Vec<String> = sources
+    let texts: Vec<String> = if options.text_tags.is_empty()
+        && options.object_tags.is_empty()
+        && options.object_keys.is_empty()
+    {
+        Vec::new()
+    } else {
+        sources
             .iter()
             .map(|source| {
                 files
@@ -498,7 +512,9 @@ pub fn compile_program(
                     .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     .unwrap_or_default()
             })
-            .collect();
+            .collect()
+    };
+    if !options.text_tags.is_empty() {
         let mut known: std::collections::HashSet<String> =
             options.text_tags.iter().cloned().collect();
         for text in &texts {
@@ -536,6 +552,31 @@ pub fn compile_program(
             note(&mut compiled, Severity::Error, message);
         }
         return compiled;
+    }
+    // The names in the tags that name objects, and the keys written as
+    // strings where a key is an object, in a game's own sources.
+    if !options.object_tags.is_empty() || !options.object_keys.is_empty() {
+        let objects: std::collections::HashSet<&[u8]> = prog
+            .globals
+            .names()
+            .filter(|name| matches!(prog.globals.peek(name), Some(Global::Obj(_))))
+            .collect();
+        let tag_names: std::collections::HashSet<String> =
+            options.object_tags.iter().cloned().collect();
+        for (index, source) in sources.iter().enumerate() {
+            if !from_library(index) {
+                compiled.diagnostics.extend(crate::tags::check_objects(
+                    source,
+                    &texts[index],
+                    &tag_names,
+                    &options.object_keys,
+                    &objects,
+                ));
+            }
+        }
+        if has_errors(&compiled.diagnostics) {
+            return compiled;
+        }
     }
     let mut generated = emit::link_generate(&mut prog, out, enum_ids.clone());
     for name in emit::unresolved_externs(&prog, &generated) {
