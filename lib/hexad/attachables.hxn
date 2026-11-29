@@ -631,8 +631,8 @@ class Attachable: NearbyAttachable
    
                       
     
-    alreadyAttachedToIobjMsg = msgText(alreadt attached to iobj, '{The subj dobj} {is} already
-        attachd to {1}. ', now.verifyIobj.theName) 
+    alreadyAttachedToIobjMsg = msgText(already attached to iobj, '{The subj dobj} {is} already
+        attached to {1}. ', now.verifyIobj.theName) 
     
     /* 
      *   I'm attached to obj in the broad sense of having an attachment
@@ -672,7 +672,7 @@ reverseAttachableCommandRule: CommandRule 'attach SimpleAttachable to Attachable
 class PlugAttachable: object
     
     /* A PlugAttachable can be plugged into things. */
-    isPlugable = true
+    isPluggable = true
     
     /* A PlugAttachable can have other things plugged into it. */
     canPlugIntoMe = true

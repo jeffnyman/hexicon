@@ -123,7 +123,7 @@ class DefaultThought: Thought
          *   If the topic we matched defines a thinkDesc property, use that thinkDesc property to
          *   provide our response. Otherwise use our topicResponse.
          */
-        if(!((topicMatched.hasProp(&thinkDesc) && topicMatched.propType(&hinkDesc) != TypeNil)
+        if(!((topicMatched.hasProp(&thinkDesc) && topicMatched.propType(&thinkDesc) != TypeNil)
             && topicMatched.displayAlt(&thinkDesc, location.noThoughtMsg)))        
             topicResponse();
     }

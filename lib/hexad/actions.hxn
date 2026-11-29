@@ -166,7 +166,7 @@ action ExitsMode: SystemAction
         
 ;
 
-action ExitsColour: SystemAction
+action ExitsColor: SystemAction
     execAction(cmd)
     {
         if(libGlobal.exitListerObj == nil)
@@ -180,16 +180,16 @@ action ExitsColour: SystemAction
             statuslineExitLister.highlightUnvisitedExits = 
                 (cmd.verbProd.on_ == 'on');
             
-            showMsg(exit color onoff, 'Okay, colouring of unvisited exits is now
+            showMsg(exit color onoff, 'Okay, coloring of unvisited exits is now
                 {1}.<.p>', cmd.verbProd.on_);
         }
         
-        if(defined(statuslineExitLister) && cmd.verbProd.colour_ != nil)
+        if(defined(statuslineExitLister) && cmd.verbProd.color_ != nil)
         {
-            statuslineExitLister.unvisitedExitColour = cmd.verbProd.colour_;
+            statuslineExitLister.unvisitedExitColor = cmd.verbProd.color_;
             statuslineExitLister.highlightUnvisitedExits = true;
             showMsg(exit color change, 'Okay, unvisited exits in the status line
-                will now be shown in {1}. ', cmd.verbProd.colour_);
+                will now be shown in {1}. ', cmd.verbProd.color_);
         }
     }
 ;
@@ -636,7 +636,7 @@ Jump: SpecialTravelAction
     
     fallback(loc) {  showMsg(jump, '{I} jump{s/ed} on the spot, fruitlessly. ');    }
     
-    connotTravelInDark(loc)
+    cannotTravelInDark(loc)
     {
         showMsg(leap in the dark, 'It might be wiser not to hazard a leap in the dark {here}. ');
     }
@@ -868,11 +868,11 @@ Go: TravelAction
         
         /* 
          *   If location isn't illuminated and dark travel isn't allowed, just call our
-         *   cannotGoThatWayInDark() method and stop there.
+         *   cannotTravelInDark() method and stop there.
          */
         if(!loc.isIlluminated && !darkTravelAllowed)
         {
-            "<<loc.cannotGoThatWayInDarkMsg>><.p>";
+            cannotTravelInDark(loc);
             return;
         }    
         
@@ -955,7 +955,7 @@ Go: TravelAction
      *   The message to display is travel is attempted in the dark from loc when dark travel is not
      *   allowed.
      */
-    connotTravelInDark(loc)
+    cannotTravelInDark(loc)
     {
         /* Call the location's cannotGoThatWayInDark() method to handle it. */
         loc.cannotGoThatWayInDark(&travelProp);
@@ -1500,7 +1500,7 @@ action Take(dobj): TAction
             if(heldList.length > 0)
             {
                 local heldObjsList = heldList.mapAll({d:d.obj});
-                showMsg(already holding objects, '{I} {am} aleady holding {1}.\n', 
+                showMsg(already holding objects, '{I} {am} already holding {1}.\n', 
                      makeListStr(heldObjsList, &theName));
             }
             
@@ -1685,8 +1685,6 @@ action LookThrough(dobj): TAction
 ;
 
 action LookDir: IAction
-    baseActionClaas = LookDir    
-       
     execAction(cmd)
     {   
         if(!handleLookIn())
@@ -3577,7 +3575,7 @@ action Save: FileOpAction
     fileTypeID = FileTypeSave
 
     /* cancel message */
-    showCancelMsg() { showMsg(save cancelled, '<.parser>Canceled.<./parser> '); }
+    showCancelMsg() { showMsg(save canceled, '<.parser>Canceled.<./parser> '); }
     
     /* perform a save */
     performFileOp(fname, ack, desc:?)

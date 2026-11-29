@@ -7926,7 +7926,7 @@ suggestedTopicLister: object
                     with {1} just {then}. ',
                      now.player.currentInterlocutor.theObjName);
             else
-                showMsg(nothing specfic in mind, '{I}\'ll have to decide for {myself}
+                showMsg(nothing specific in mind, '{I}\'ll have to decide for {myself}
                     what to discuss with {1} at this point. ',
                      now.player.currentInterlocutor.theObjName);
                 
@@ -8322,7 +8322,7 @@ enumSuggestionsPreparser: StringPreParser
                 if(suggestionEnumerator.suggestionCount == 0)
                     showMsg(no enumerations, 'Enumerated suggestions aren\'t available right now. ');
                 else
-                    showMsg(enmeration out of range, 'To select an enumerated suggestion, please enter
+                    showMsg(enumeration out of range, 'To select an enumerated suggestion, please enter
                         a number between 1 and {1}. ', suggestionEnumerator.suggestionCount);
                 
                 str = nil;

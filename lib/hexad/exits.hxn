@@ -402,7 +402,7 @@ statuslineExitLister: ExitLister
     showListItem(obj, options, pov, infoTab)
     {
         if(highlightUnvisitedExits && (obj.dest_ == nil || !obj.dest_.seen))
-            htmlSay('<FONT COLOR="<<unvisitedExitColour>>">');
+            htmlSay('<FONT COLOR="<<unvisitedExitColor>>">');
         "<<aHref(obj.dir_.name, obj.dir_.name, 'Go ' + obj.dir_.name,
                  AHREF_Plain)>>";
         if(highlightUnvisitedExits && (obj.dest_ == nil || !obj.dest_.seen))
@@ -429,7 +429,7 @@ statuslineExitLister: ExitLister
     
     highlightUnvisitedExits = true
     
-    unvisitedExitColour = 'green'
+    unvisitedExitColor = 'green'
     
     noExits()
     {

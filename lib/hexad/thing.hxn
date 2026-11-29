@@ -8425,7 +8425,7 @@ class Thing:  ReplaceRedirector, Mentionable
      *   Most things can't be plugged into other things or have other things
      *   plugged into them.
      */
-    isPlugable = nil
+    isPluggable = nil
     canPlugIntoMe = nil
     
                           
@@ -8440,7 +8440,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         verify()
         {
-            if(!isPlugable)
+            if(!isPluggable)
                 illogical(cannotPlugMsg);
             
             if(self == now.verifyIobj)
@@ -8467,7 +8467,7 @@ class Thing:  ReplaceRedirector, Mentionable
     cannotPlugIntoMsg = msgText(cannot plug into, '{I} {can\'t} plug anything into
         {the iobj}. ')
     
-    isUnplugable = (isPlugable)
+    isUnpluggable = (isPluggable)
     canUnplugFromMe = (canPlugIntoMe)
     
     dobj UnplugFrom
@@ -8476,7 +8476,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         verify()
         {
-            if(!isUnplugable)
+            if(!isUnpluggable)
                 illogical(cannotUnplugMsg);
             
             if(now.verifyIobj == self)
@@ -8512,7 +8512,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         verify()
         {
-            if(!isPlugable)
+            if(!isPluggable)
                 illogical(cannotPlugMsg);
         }
     }
@@ -8523,7 +8523,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         verify()
         {
-            if(!isUnplugable)
+            if(!isUnpluggable)
                 illogical(cannotUnplugMsg);
         }
     }

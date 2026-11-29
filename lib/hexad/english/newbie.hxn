@@ -97,7 +97,7 @@ helpMessage: object
         It is pitch dark in here.\b
         <b>>switch on flashlight</b>\n
         <b>Damp Cellar</b>\n
-        Green mould covers the walls, and a pile of rusty junk clutters one
+        Green mold covers the walls, and a pile of rusty junk clutters one
         corner. The only way out appears to be back up the stairs.\b
         <b>>x junk</b>\n
         It\'s mostly bits of broken gardening equipment, together with the
@@ -1014,7 +1014,7 @@ action Seek: TopicAction
         if(obj.ofKind(Noise))
             return 'heard';
         if(obj.ofKind(Odor))
-            return 'smelt';
+            return 'smelled';
         return '{saw|seen}';           
     }
  

@@ -3302,12 +3302,12 @@ verb ExitsMode
     verbPhrase = 'turn/turning off exits display'
 ;
 
-verb ExitsColour
+verb ExitsColor
     ('exits'|'exit') ('color'|'colour') ('on' ->on_| 'off' ->on_ | 
-                                         'blue' ->colour_ | 'red' -> colour_ |
-                                         'green' -> colour_ | 'yellow' ->
-                                         colour_):
-    verbPhrase = 'turn/turning off unvisited exits colouring'
+                                         'blue' ->color_ | 'red' -> color_ |
+                                         'green' -> color_ | 'yellow' ->
+                                         color_):
+    verbPhrase = 'turn/turning off unvisited exits coloring'
 ;
 
 

@@ -139,8 +139,7 @@ class Relation: PreinitObject
             if(reciprocal && relationType is in (oneToMany, manyToOne))
             {
                 "<b>ERROR!</b> The <<name>> relation cannot be both <<if
-                  relationType == oneToMany>>one-to-many<<else>>many to
-                one<<end>> and reciprocal. ";
+                  relationType == oneToMany>>one-to-many<<else>>many-to-one<<end>> and reciprocal. ";
                 
                 return;
             }

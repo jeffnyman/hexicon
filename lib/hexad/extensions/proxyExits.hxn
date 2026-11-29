@@ -117,10 +117,10 @@ modify Room
         which way you want to go. ')
     
     /* 
-     *   This can be attached to the pasageway property of a Room with multiple passages to explain
+     *   This can be attached to the passageway property of a Room with multiple passages to explain
      *   that the player has to choose which way to go.
      */
-    multiPassageMsg = showMsg(multi passage, 'More than one pasageway leads off from here; you\'ll have
+    multiPassageMsg = showMsg(multi passage, 'More than one passageway leads off from here; you\'ll have
         to say which way you want to go. ')
     
     /* 

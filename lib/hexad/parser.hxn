@@ -5910,7 +5910,7 @@ class SpecialVerb: object
     
     /* 
      *   A Room, Region or list of Rooms and/or Regions where this SpecialVerb is applicable. Note
-     *   we'd very rarely need to specficy this since SpecialVerb already makes scope checks.
+     *   we'd very rarely need to specify this since SpecialVerb already makes scope checks.
      */
     where = nil
     

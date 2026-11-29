@@ -2938,7 +2938,7 @@ modify PreinitObject
     reverseGlobalSymbols = nil
 ;
 
-emumTabInitializer: PreinitObject
+enumTabInitializer: PreinitObject
     execute()
     {
         local gTab = globalSymbols();

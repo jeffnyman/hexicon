@@ -1485,7 +1485,7 @@ transient commandSequencer: OutputFilter
                      *   construction.
                      */
                     
-                    ret += msgText(command interuption prefix, '<.p>');
+                    ret += msgText(command interruption prefix, '<.p>');
                     break;
 
                 case stateBetweenCommands:

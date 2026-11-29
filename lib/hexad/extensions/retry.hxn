@@ -167,7 +167,7 @@ safePoint: object
                 Everything since will be lost. (Y/N)<./parser> ');
             if(!yesOrNo())
             {
-                showMsg(retry cancelled, '<.parser>Canceled.<./parser> ');
+                showMsg(retry canceled, '<.parser>Canceled.<./parser> ');
                 return nil;
             }
         }

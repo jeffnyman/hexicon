@@ -1178,7 +1178,7 @@ Fact template 'desc' [topics]? [initiallyKnownBy]?;
 #define isTouchable isFeelable
 #define isDropable isDroppable
 #define isLookUnderable canLookUnderMe
-#define isLooBehindable canLookBehindMe
+#define isLookBehindable canLookBehindMe
 
 #define isLookThroughable canLookThroughMe
 #define isLookThrughable canLookThroughMe
@@ -1201,10 +1201,8 @@ Fact template 'desc' [topics]? [initiallyKnownBy]?;
 #define isDigable isDiggable
 #define isTurnToable canTurnToMe
 #define isSetToable canSetToMe
-#define isPluggable isPlugable
-#define isUnpluggable isUnplugable
 #define isJumpOffable canJumpOffMe
-#define isJumpOverable camJumpOverMe
+#define isJumpOverable canJumpOverMe
 #define isSetable isSettable
 #define isTypeOnable canTypeOnMe
 #define isEnterOnable canEnterOnMe

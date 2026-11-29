@@ -222,7 +222,7 @@ modify Thought
  *   suggestions.
  */ 
 
-enumTboughtSuggestionsPreparser: StringPreParser
+enumThoughtSuggestionsPreparser: StringPreParser
     doParsing(str, which)   
     {
         /* 
