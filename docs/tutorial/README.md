@@ -14,6 +14,7 @@ One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a
 10. [What You Learn](10-what-you-learn.md): evidence laid out so that the story turns, facts and revealing them, things placed from another file, a hidden surprise, a weak word, telling a character what was found, and a scenario for each layer.
 11. [The Terminal](11-the-terminal.md): a new command and its grammar, a class of the game's own, a password that is a fact, consulting, a lock opened by what the player knows, and the deepest layer.
 12. [Connecting the Dots](12-connecting-the-dots.md): an agenda item that starts a conversation, conversation nodes, YES and NO, SAY, endings of the game's own, and an answer graded, and told, by the facts the player found.
+13. [Points and Help](13-points-and-help.md): achievements, one that scores many times, the best score worked out, a daemon that scores what is learned, and hints: goals that open when their problem is met and close when it is solved.
 
 More chapters are to come; [the plan](../tutorial-plan.md#the-chapters) lists them.
 

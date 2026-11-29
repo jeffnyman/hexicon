@@ -1,0 +1,144 @@
+// Calder Ridge: the score, and hints for a player who is stuck.
+
+import hexad;
+
+/*
+ *   The score. A point for each thing the player learns, fifteen in all,
+ *   and five for the truth. The best score is worked out from the
+ *   achievements' points, so the story need not give it.
+ */
+
+// One achievement that scores many times: once for each fact learned.
+learnedPoints: Achievement
+    points = 1
+    maxPoints = (theCase.allFacts.length())
+    desc = "learning <<spellNumber(scoreCount)>> of the things there were to
+        learn at the annex"
+;
+
+truthPoints: Achievement +5 "finding the truth";
+
+// Every minute, a point for each fact learned since the last minute.
+scoreKeeper: object
+    tick()
+    {
+        local learned = theCase.learned(theCase.allFacts).length();
+        while (learnedPoints.scoreCount < learned)
+            learnedPoints.awardPoints();
+    }
+;
+
+scoreStart: InitObject
+    execute() { new Daemon(scoreKeeper, &tick, 1); }
+;
+
+/*
+ *   Hints: a menu of goals, each with its hints, shown one at a time, the
+ *   last the answer. A goal is in the menu from when its problem is met
+ *   until it is solved.
+ */
+TopHintMenu 'Hints';
+
++ Goal 'How do I get past the fence?'
+    [
+        'The gate is chained. Does the fence go all the way down everywhere?',
+        'Follow the fence east, along the track.',
+        'Crawl through the culvert: ENTER CULVERT.'
+    ]
+    openWhenTrue = true
+    closeWhenSeen = flatbed
+;
+
++ Goal 'How do I get into the admin building?'
+    [
+        'The guard has a keycard. Guards lose things, and keep spares.',
+        'Read the logbook in the guard’s desk.',
+        'LOOK UNDER DESK.'
+    ]
+    openWhenSeen = adminDoor
+    closeWhenTrue = (keycard.isIn(me))
+;
+
++ Goal 'How do I get into the director’s office?'
+    [
+        'Somebody cleans these offices.',
+        'The cleaner’s cart is in the locker room.',
+        'Take the keyring from the cart, and UNLOCK DIRECTOR’S DOOR.'
+    ]
+    openWhenSeen = directorsDoor
+    closeWhenTrue = (!directorsDoor.isLocked)
+;
+
++ Goal 'How do I open the hangar?'
+    [
+        'The motor is switched off at night. Is there another way?',
+        'The door has a socket for a crank. The director keeps the crank.',
+        'Put the crank handle in the socket, and turn it twice.'
+    ]
+    openWhenSeen = hangarDoor
+    closeWhenTrue = (hangarDoor.isOpen)
+;
+
++ Goal 'How do I get through the steel door?'
+    [
+        'The guard’s card isn’t enough. Whose card would be?',
+        'An engineer’s badge would say LEVEL B. The engineers work in the
+        hangar.',
+        'Take the badge from the hangar’s workbench.'
+    ]
+    openWhenSeen = stairDoor
+    closeWhenTrue = (badge.isIn(me))
+;
+
++ Goal 'It’s dark down here.'
+    [
+        'What do you have with you?',
+        'Your phone has a flashlight. TURN ON FLASHLIGHT.'
+    ]
+    openWhenTrue = (stairDoor.isOpen)
+    closeWhenTrue = (phoneLight.isOn)
+;
+
++ Goal 'How do I keep away from the guard?'
+    [
+        'The rota on the guard post’s wall says when he goes round.',
+        'He comes in on the hour, and walks the yard, the admin building, the
+        hangar, and the corridor below. He doesn’t go into the lab or the
+        cold room.',
+        'In the guard post, HIDE in his locker. Below, wait in the lab.'
+    ]
+    openWhenTrue = (guard.location != nil)
+;
+
++ Goal 'How do I use the computers?'
+    [
+        'LOG IN TO TERMINAL, and LOOK UP what you want ON it.',
+        'The lab’s terminal takes an engineer’s badge.',
+        'The director’s password is under his keyboard.'
+    ]
+    openWhenSeen = labTerminal
+    closeWhenTrue = (labTerminal.loggedIn && directorsComputer.loggedIn)
+;
+
++ Goal 'How do I open the safe?'
+    [
+        'It needs its combination. Who would know it?',
+        'The director keeps his own files on his computer.',
+        'LOOK UP SAFE ON COMPUTER, and then UNLOCK SAFE.'
+    ]
+    openWhenSeen = safe
+    closeWhenTrue = (!safe.isLocked)
+;
+
++ Goal ->truthPoints 'So what is it?'
+    [
+        'The aliens are fake, and the craft looks like ours. But look at the
+        dates.',
+        'The plate on the hull says when its maker was founded. The coin in
+        the cold room has a date on it too.',
+        'Read the craft’s log, on the lab’s terminal, and the email on the
+        director’s computer.',
+        'It isn’t from out there. It’s from out then.'
+    ]
+    openWhenRevealed = humanBodies
+;

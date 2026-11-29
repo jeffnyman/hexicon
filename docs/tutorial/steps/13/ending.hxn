@@ -1,0 +1,143 @@
+// Calder Ridge: Sam's question, and the endings, graded by what the player
+// has learned.
+
+import hexad;
+
+// What the player has made out: which facts point to time, and which of
+// them the player has learned.
+theCase: object
+    // The facts that only time travel explains.
+    timeFacts = [made2049, futureEffects, craftLog, staffEmail]
+
+    // Every fact the player can learn.
+    allFacts = [leakedPhotos, effectsInvoice, fakeTech, pressAlloy, lanternMemo,
+        humanCraft, deadCraft, made2049, humanBodies, autopsyFindings,
+        futureEffects, radarAppeared, craftLog, staffEmail, roswell]
+
+    // Those of a list the player has learned.
+    learned(facts) { return facts.subset({fact: now.revealed(fact)}); }
+;
+
+// Sam's question, when the player is out on the road again, having found
+// something. He asks once each time the player comes out.
+askSam: ConvAgendaItem
+    location = sam
+    initiallyActive = true
+    askedHere = nil
+
+    isReady()
+    {
+        if (!me.isIn(serviceRoad))
+            askedHere = nil;
+        return inherited() && me.isIn(serviceRoad) && !askedHere
+            && theCase.learned(theCase.allFacts).length() > 0;
+    }
+
+    invokeItem()
+    {
+        askedHere = true;
+        getActor.initiateConversation(nil, '<q>You’re out? You’re out.</q> Sam
+            lets out a long breath. <q>Okay. Is that everything? Are you
+            done?</q><.convnode doneNode> ');
+    }
+;
+
+// Done, or not yet.
+doneNode: ConvNode @sam;
+
++ YesTopic
+    "<q>I’m done,</q> you say.<.p>
+    <q>Then tell me,</q> Sam says. <q>All of it. So what is it?</q><.convnode
+    whatNode><.topics> "
+;
+
++ NoTopic
+    "<q>Not yet,</q> you say.<.p>
+    <q>Then go back in,</q> Sam says. <q>Carefully.</q> "
+;
+
++ DefaultAnyTopic
+    "<q>Yes or no,</q> Sam says. <q>Are you done?</q><.convstay> "
+;
+
+// The question, and the four answers to it.
+whatNode: ConvNode @sam;
+
++ SayTopic 'it’s aliens; it\'s it is alien aliens extraterrestrial ufo'
+    topicResponse()
+    {
+        "<q>It’s aliens,</q> you say. <q>It’s really aliens.</q><.p>
+        Sam whoops, and then catches himself. <q>I knew it. I knew it.</q> ";
+        if (now.revealed(lanternMemo))
+            "Then, slower: <q>But that memo. <i>Let them laugh.</i> Why would
+            they want people laughing at real aliens?</q> ";
+        "<.p>You walk back to the car together, on the phone, and Sam talks
+        the whole way about what he’ll put on the website. ";
+        endStory(endFooled, [endOptionUndo, endOptionFullScore]);
+    }
+;
+
++ SayTopic 'it’s nothing; it\'s it is there\'s there is nothing'
+    topicResponse()
+    {
+        "<q>It’s nothing,</q> you say. <q>A weather station.</q><.p>
+        <q>Nothing,</q> Sam says. He sounds tired. <q>Okay. Okay. Come
+        home.</q><.p>
+        Behind you, the annex goes on being dark, and keeps what it keeps. ";
+        endStory(endMissed, [endOptionUndo, endOptionFullScore]);
+    }
+;
+
++ SayTopic 'it’s a cover-up; it\'s it is cover up something earthly secret
+    aircraft project'
+    topicResponse()
+    {
+        "<q>It’s a cover-up,</q> you say. <q>The aliens are fake. They’re
+        hiding something of ours. Some secret aircraft.</q><.p>
+        <q>Yeah,</q> Sam says. <q>Yeah. I think so too.</q> But neither of you
+        sounds sure, and the plate on the hull says what it says. ";
+        endStory(endHalf, [endOptionUndo, endOptionFullScore]);
+    }
+;
+
++ SayTopic 'it’s a time machine; it\'s it is time machine travel travelers
+    future'
+    topicResponse()
+    {
+        local found = theCase.learned(theCase.timeFacts);
+        "<q>It’s a time machine,</q> you say.<.p>";
+        if (found.length() < 2)
+        {
+            "<q>A time machine,</q> Sam says. <q>Based on what? A hunch?</q> He
+            laughs, not kindly. <q>Come home. You’re tired.</q> ";
+            endStory(endLucky, [endOptionUndo, endOptionFullScore]);
+            return;
+        }
+        "<q>How do you know?</q> Sam asks, and he doesn’t sound as if he is
+        arguing.<.p>
+        You tell him <<andList(found.mapAll({fact: 'that ' + fact.desc}))>>.
+        <.p>";
+        if (now.revealed(roswell))
+            "And you tell him about the file in the safe, and Roswell, and the
+            weather balloon.<.p>";
+        // The closing beat: a draft, for the author to settle.
+        "Sam doesn’t say anything for a long time. Behind you, the annex is
+        dark. In the hangar the craft waits for a morning when someone will
+        know how to fly it, and on its drive, after ARRIVED, there is nothing
+        at all.<.p>
+        <q>Come home,</q> Sam says at last. <q>We have a lot to write.</q> ";
+        truthPoints.awardPointsOnce();
+        endStory(endTruth, [endOptionUndo, endOptionFullScore]);
+    }
+;
+
++ DefaultAnyTopic
+    "<q>No, come on,</q> Sam says. <q>Aliens? Nothing? A cover-up? What?</q><.convstay> "
+;
+
+// The endings.
+endMissed: StoryEnding endMsg = 'YOU MISSED IT';
+endFooled: StoryEnding endMsg = 'YOU WERE FOOLED';
+endHalf: StoryEnding endMsg = 'YOU FOUND HALF OF IT';
+endLucky: StoryEnding endMsg = 'A LUCKY GUESS';
+endTruth: StoryEnding endMsg = 'YOU FOUND THE TRUTH';

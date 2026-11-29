@@ -1,0 +1,117 @@
+<eventscript>
+<line>hint
+<line>hint
+<key>1
+<key> 
+<key> 
+<key>q
+<key>q
+<line>east
+<line>enter culvert
+<line>east
+<line>open drawer
+<line>read logbook
+<line>look under desk
+<line>north
+<line>west
+<line>open cabinets
+<line>x photographs
+<line>read invoice
+<line>tell sam about photographs
+<line>east
+<line>east
+<line>take keyring
+<line>west
+<line>unlock director's door
+<line>north
+<line>x photographs
+<line>open case
+<line>read fragment
+<line>open drawer
+<line>read memo
+<line>tell sam about memo
+<line>score
+<line>take handle
+<line>south
+<line>south
+<line>west
+<line>south
+<line>west
+<line>no
+<line>east
+<line>north
+<line>east
+<line>west
+<line>put handle in socket
+<line>turn handle
+<line>turn handle
+<line>north
+<line>pull cover
+<line>x craft
+<line>read plate
+<line>read notes
+<line>tell sam about plate
+<line>take badge
+<line>south
+<line>east
+<line>north
+<line>down
+<line>turn on flashlight
+<line>west
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>east
+<line>north
+<line>read printout
+<line>south
+<line>east
+<line>pull sheet
+<line>x bodies
+<line>read clipboard
+<line>x coin
+<line>west
+<line>west
+<line>log in to terminal
+<line>look up log on terminal
+<line>east
+<line>up
+<line>north
+<line>look under keyboard
+<line>read note
+<line>log in to computer
+<line>look up email on computer
+<line>look up safe on computer
+<line>unlock safe
+<line>open safe
+<line>read file
+<line>south
+<line>south
+<line>west
+<line>south
+<line>west
+<line>yes
+<line>say it's a time machine
+<line>full score
