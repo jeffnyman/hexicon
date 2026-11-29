@@ -1,0 +1,119 @@
+// Calder Ridge: the night guard, and the time of night he keeps to.
+
+import hexad;
+
+// The time of night. A turn is a minute, and the story starts at ten past
+// one.
+clock: object
+    // The minutes since midnight.
+    minutes() { return 70 + now.turn; }
+
+    // The time as the phone shows it: 1:10, 2:05.
+    shown()
+    {
+        local hour = minutes() / 60;
+        local minute = minutes() % 60;
+        return toString(hour) + ':' + (minute < 10 ? '0' : '') + toString(minute);
+    }
+;
+
+// The guard. Between rounds he is out at the gate, so he starts nowhere: an
+// object with no location is in no room at all.
+guard: Actor 'guard; night security; man him'
+    "A heavyset man in a navy jacket, with a flashlight in his hand. "
+;
+
+// His round, on the hour: where he goes, and how many minutes he stays in
+// each place.
+guardRound: object
+    route = [
+        [guardPost, 1], [motorPool, 2], [hangar, 2], [motorPool, 1],
+        [guardPost, 1], [lobby, 2], [corridor, 2], [commsRoom, 2],
+        [corridor, 1], [lobby, 1], [guardPost, 1]
+    ]
+
+    // Where on the route he is: 0 when he is off it, out at the gate.
+    leg = 0
+
+    // The minutes before he moves on.
+    left = 0
+
+    // Every minute: the day shift at six, the round on the hour, the next
+    // place when it is time, and the player, if he finds them.
+    tick()
+    {
+        if (clock.minutes() >= 360)
+        {
+            "<.p>Car doors slam in the yard, and voices: the day shift, early
+            and cheerful. There is nowhere left to go. ";
+            endStory(storyCaught, [endOptionUndo]);
+            return;
+        }
+        if (leg == 0)
+        {
+            if (clock.minutes() % 60 != 0)
+                return;
+            if (!me.isIn(serviceRoad) && !me.isIn(fenceLine))
+                "<.p>Somewhere a door bangs, and footsteps start: the guard, on
+                his round. ";
+            moveOn();
+        }
+        else if (--left <= 0)
+            moveOn();
+        findPlayer();
+    }
+
+    // Go on to the next place on the route, or out to the gate at its end.
+    moveOn()
+    {
+        local from = guard.location;
+        local to = nil;
+        leg++;
+        // The hangar only when its door is up.
+        if (leg <= route.length() && route[leg][1] == hangar && !hangarDoor.isOpen)
+            leg++;
+        if (leg <= route.length())
+        {
+            to = route[leg][1];
+            left = route[leg][2];
+        }
+        else
+            leg = 0;
+        if (from != nil && hidden() && me.isIn(from))
+            "<.p>Through the slots in the locker door, you watch the guard go
+            out. ";
+        guard.moveInto(to);
+        // A moment the scenarios can ask about.
+        if (to == corridor)
+            storyEvent('the guard goes below');
+        if (to != nil && hidden() && me.isIn(to))
+            "<.p>Through the slots in the locker door, you watch the guard come
+            in. He looks round the hut, and his flashlight passes over the
+            locker, and on. ";
+    }
+
+    // The player is out of sight: in the locker, with its door shut.
+    hidden() { return me.isIn(locker) && !locker.isOpen; }
+
+    // In the same room, and not hidden, the player is caught.
+    findPlayer()
+    {
+        if (guard.location != nil && me.isIn(guard.location) && !hidden())
+        {
+            "<.p>A flashlight finds your face. <q>Hey! Stay right there!</q>
+            The guard has you by the arm before you can move, and his radio is
+            already crackling. ";
+            endStory(storyCaught, [endOptionUndo]);
+        }
+    }
+;
+
+// The ending of being caught, by the guard or by the day shift.
+storyCaught: StoryEnding
+    endMsg = 'YOU HAVE BEEN CAUGHT'
+;
+
+// The guard's round runs from the start: a daemon calls tick() every turn.
+guardStart: InitObject
+    execute() { new Daemon(guardRound, &tick, 1); }
+;

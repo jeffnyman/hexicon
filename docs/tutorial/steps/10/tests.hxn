@@ -1,0 +1,296 @@
+// Calder Ridge's scenarios: the tests its manifest names, which
+// hexicon test plays.
+
+import hexad;
+
+// Into the yard: the fence is in the way, and the culvert goes under it.
+reachYard: Scenario 'reaching the yard'
+    'The gate is chained, and the culvert runs under the fence.'
+;
++ Step 'north' 'The gate is in the way.'
+    expect = (me.isIn(serviceRoad))
+;
++ Step 'east' 'The culvert is along the fence.'
+    expect = (me.isIn(fenceLine))
+;
++ Step 'enter culvert' 'It comes out inside the fence.'
+    expect = (me.isIn(motorPool))
+;
+
+// The spare keycard: the logbook says where it is.
+findCard: Scenario 'finding the keycard'
+    'The guard keeps a spare card under his desk, as his logbook says.'
+    after = reachYard
+;
++ Step 'east' 'The guard post is east of the yard.'
+    expect = (me.isIn(guardPost))
+;
++ Step 'open drawer. read logbook' 'The logbook says where the spare card is.'
+    mentions = 'under the desk'
+;
++ Step 'look under desk' 'It is taped there.'
+    expect = (keycard.isIn(me))
+;
+
+// Into the admin building with the card, and the director’s office with the
+// cleaner’s key.
+getIn: Scenario 'into the director’s office'
+    'The card opens the glass door, and the cleaner’s key the director’s.'
+    after = findCard
+;
++ Step 'north' 'The card is in hand, so the reader lets the player in.'
+    expect = (me.isIn(lobby))
+;
++ Step 'north' 'The director’s door is locked.'
+    expect = (me.isIn(lobby) && directorsDoor.isLocked)
+;
++ Step 'east. take keyring' 'The cleaner’s keys are in the locker room.'
+    expect = (officeKey.isIn(me))
+;
++ Step 'west. unlock director’s door. north' 'The labeled key is the director’s.'
+    expect = (me.isIn(directorsOffice))
+;
+
+// Without the card, the glass door stays shut.
+noCard: Scenario 'the glass door without the card'
+    'The reader keeps the admin building locked to anyone without the card.'
+    startAt = guardPost
+;
++ Step 'north' 'There is no card in hand.'
+    expect = (me.isIn(guardPost) && adminDoor.isLocked)
+;
+
+// Into the hangar: the director’s crank, turned twice in the door’s socket.
+intoHangar: Scenario 'into the hangar'
+    'The crank handle raises the great door, two turns for enough to duck
+    under, and the cover hides the craft.'
+    after = seeThrough
+;
++ Step 'take handle' 'The crank is in the director’s office.'
+    expect = (crankHandle.isIn(me))
+;
++ Step 'south. south. west' 'The hangar is north of the yard.'
+    expect = (me.isIn(motorPool))
+;
++ Step 'north' 'The door is too heavy to lift.'
+    expect = (me.isIn(motorPool) && !hangarDoor.isOpen)
+;
++ Step 'put handle in socket. turn handle' 'One turn is a foot.'
+    expect = (hangarDoor.height == 1 && !hangarDoor.isOpen)
+;
++ Step 'turn handle' 'Two turns, and the door is high enough.'
+    expect = (hangarDoor.isOpen)
+;
++ Step 'north' 'Under the door, and in.'
+    expect = (me.isIn(hangar))
+;
++ Step 'pull cover' 'The cover hides the craft.'
+    expect = (!craft.isHidden)
+;
++ Step 'take badge' 'The engineer’s badge is on the workbench.'
+    expect = (badge.isIn(me))
+;
+
+// Below, in the dark: the badge opens the steel door, and the phone's
+// flashlight lights the corridor.
+goBelow: Scenario 'finding the way below'
+    'The badge opens the steel door, and below it is dark until the phone’s
+    flashlight is on.'
+    after = lookAtCraft
+;
++ Step 'south. east. north' 'The steel door is in the lobby.'
+    expect = (me.isIn(lobby))
+;
++ Step 'down' 'The badge opens it, and below there is no light.'
+    expect = (me.isIn(corridor) && !corridor.isIlluminated)
+;
++ Step 'west' 'In the dark, the way west can’t be found.'
+    expect = (me.isIn(corridor))
+;
++ Step 'turn on flashlight' 'The phone has a light.'
+    expect = (phoneLight.isOn && corridor.isIlluminated)
+;
++ Step 'west' 'With a light, the lab is west.'
+    expect = (me.isIn(lab))
+;
+
+// Without the badge, the steel door stays shut.
+noBadge: Scenario 'the steel door without the badge'
+    'The guard’s card is not enough for level B.'
+    startAt = lobby
+    holding = [keycard]
+;
++ Step 'down' 'There is no badge in hand.'
+    expect = (me.isIn(lobby) && stairDoor.isLocked)
+;
+
+// The guard’s round, on the hour: below, he walks the corridor and the comms
+// room, but not the lab.
+pastGuard: Scenario 'getting past the guard'
+    'The lab is off his round, so waiting there lets him go by.'
+    after = goBelow
+;
++ Await 'He comes down, walks the corridor and the comms room, and goes.'
+    until = (guardRound.leg == 0 && clock.minutes() > 120)
+    within = 40
+;
+++ Check 'he went below while the player waited'
+    test = (happened('the guard goes below'))
+;
+++ Check 'and he did not find the player'
+    test = (scenarioMemory.ending == nil)
+;
+
+// Hiding in his locker, as he comes through the hut.
+hideInLocker: Scenario 'hiding from the guard'
+    'Shut in the locker, the player is not seen.'
+    startAt = guardPost
+;
++ Step 'hide' 'The locker is a place to hide, and its door pulls to.'
+    expect = (me.isIn(locker) && !locker.isOpen)
+;
++ Await 'He comes in on the hour, and goes out again.'
+    until = (guardRound.leg > 1)
+    within = 60
+;
+++ Check 'not found'
+    test = (scenarioMemory.ending == nil)
+;
+
+// In his way, and not hidden, the player is caught.
+caughtBelow: Scenario 'caught by the guard'
+    'The corridor is on his round, and there is nowhere in it to hide.'
+    startAt = corridor
+;
++ Await 'He comes down the stairs, on the hour.'
+    until = (scenarioMemory.ending == storyCaught)
+    within = 60
+;
+
+// Out of his way all night, the player is caught by the day shift at six.
+dayShift: Scenario 'caught by the day shift'
+    'The night ends at six, and the day shift comes in.'
+    startAt = serviceRoad
+;
++ Await 'Six o’clock comes.'
+    until = (scenarioMemory.ending == storyCaught)
+    within = 300
+;
+++ Check 'at six'
+    test = (clock.minutes() >= 360)
+;
+
+// The call: below ground it drops, and in the comms room Sam calls back.
+callBack: Scenario 'a call dropped and resumed'
+    'Below ground the call drops, and the comms room has a signal.'
+    after = pastGuard
+;
++ Step 'east' 'The corridor has no signal either.'
+    expect = (me.isIn(corridor) && !phone.onCall)
+;
++ Step 'north' 'The comms room has a signal, and Sam calls back.'
+    expect = (phone.onCall)
+    mentions = 'calling back'
+;
++ Step 'ask sam about lights' 'On the call, Sam can be talked to.'
+    mentions = 'three lights'
+;
+
+// Sam goes where the phone goes, so walking on does not end the conversation.
+talkingOnTheMove: Scenario 'talking on the move'
+    'A conversation with Sam lasts from room to room.'
+    startAt = motorPool
+;
++ Step 'talk to sam' 'He answers.'
+    expect = (me.currentInterlocutor == sam)
+;
++ Step 'east' 'He comes along, in the phone.'
+    expect = (me.currentInterlocutor == sam)
+;
++ Step 'ask sam about guard' 'Still talking: no greeting again.'
+    mentions = 'one guard at night'
+    avoids = 'Keep talking to me'
+;
+
+// The battery runs down, faster with the flashlight on, and then the phone
+// is dead.
+deadPhone: Scenario 'the battery dying'
+    'At no battery, the call and the flashlight go.'
+    startAt = motorPool
+    given() { phone.battery = 3; }
+;
++ Step 'turn on flashlight' 'The flashlight runs the battery down.'
+    expect = (phoneLight.isOn)
+;
++ Await 'A minute a percent, with the light on.'
+    until = (phone.battery == 0)
+    within = 4
+;
+++ Check 'the light is out'
+    test = (!phoneLight.isOn)
+;
+++ Check 'and the call is over'
+    test = (!phone.onCall)
+;
++ Step 'turn on flashlight' 'A dead phone has no light.'
+    expect = (!phoneLight.isOn)
+    mentions = 'phone is dead'
+;
+
+// The first layer: the alien evidence is fake, and the Bureau's memo says
+// why. The director's office has the rest of the hoax, and the records
+// office its photographs.
+seeThrough: Scenario 'the planted pieces seen through'
+    'The photographs are of costumes and props, the alloy is a press kit’s,
+    and the memo says the hoax is meant to be laughed at.'
+    after = getIn
+;
++ Step 'x photographs. read fragment' 'The photographs are on the desk, and
+    the fragment is in the glass case.'
+    expect = (now.revealed(fakeTech) && now.revealed(pressAlloy))
+;
++ Step 'open drawer. read memo' 'The memo is in the director’s drawer.'
+    expect = (now.revealed(lanternMemo))
+;
++ Step 'tell sam about memo' 'Telling Sam informs him.'
+    expect = (sam.informedAbout(lanternMemo))
+;
++ Step 'south. west. open cabinets' 'The records office has the rest.'
+    mentions = 'photographs'
+;
++ Step 'x photographs. read invoice' 'The photographs, and who made them.'
+    expect = (now.revealed(leakedPhotos) && now.revealed(effectsInvoice))
+;
++ Step 'east. north' 'Back to the director’s office, for the crank.'
+    expect = (me.isIn(directorsOffice))
+;
+
+// The second layer: the craft, which looks like something people built,
+// and the plate that is the first crack.
+lookAtCraft: Scenario 'the craft looked at'
+    'Under the cover, a craft that looks built by people, that nobody can
+    power, made by a company founded in 2049.'
+    after = intoHangar
+;
++ Step 'x craft. read notes' 'The craft itself, and the engineers’ notes.'
+    expect = (now.revealed(humanCraft) && now.revealed(deadCraft))
+;
++ Step 'read plate' 'The plate by the hatch.'
+    expect = (now.revealed(made2049))
+;
+
+// The third layer: what fits neither a hoax nor a secret aircraft.
+whatCame: Scenario 'what came in the craft'
+    'Under the sheets, two people; their fillings and their coin; and a
+    radar log that shows the craft appearing.'
+    after = callBack
+;
++ Step 'read printout' 'The radar log is in the comms room.'
+    expect = (now.revealed(radarAppeared))
+;
++ Step 'south. east. pull sheet. x bodies' 'Under the sheets, the travelers.'
+    expect = (now.revealed(humanBodies))
+;
++ Step 'read clipboard. x coin' 'The autopsy, and their effects.'
+    expect = (now.revealed(autopsyFindings) && now.revealed(futureEffects))
+;

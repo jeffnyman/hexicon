@@ -1,0 +1,393 @@
+Your phone buzzes at ten past one. It’s Sam.
+
+“Are you there? Are you actually there?” He sounds as if he hasn’t slept since
+the lights. “Okay. Somewhere past the trees there’s a fence, and past the fence
+is the Calder Ridge Annex, and in the annex is whatever came down a week ago. I
+just need you to look.”
+
+You tell him you’re looking. Then you put the phone in your pocket, still on
+the call, and get out of the car.
+
+Service Road
+A dirt road ends here, at a turning place in the pines. Your car is pulled off
+under the trees, its lights off. To the north a chain-link fence crosses the
+road, with a gate in it, and beyond it the annex is a few low roofs against the
+ridge. A track follows the fence east.
+
+>east
+Fence Line
+A strip of trodden grass runs east along the fence, between the chain link and
+the trees. Here a ditch passes under the fence through a concrete culvert, wide
+enough to crawl through. The road is back to the west.
+
+>enter culvert
+You get down into the ditch and crawl through the culvert, on your elbows in
+the cold water, and come up inside the fence.
+
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+“Is that the flatbed?” Sam says. “That’s it. That’s the truck I saw.”
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+In the locker you see a jacket.
+
+“If that’s the guard’s hut, he’ll be back,” Sam says. “Don’t hang around.”
+
+>look under desk
+Under the desk you find a keycard, which you take.
+
+>north
+(first opening the glass door)
+
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+“You’re in? You’re actually in.” Sam laughs, too loud. “Find the director’s
+office. If there’s anything, it’s there.”
+
+>west
+Records Office
+A narrow room of filing cabinets, with a photocopier at the end. The lobby is
+back to the east.
+
+>open cabinets
+Opening the filing cabinets reveals some folders, some photographs, and an
+invoice.
+
+>x photographs
+Glossy photographs of an “alien being” on a gurney: gray, rubbery, with
+enormous black eyes. In the third one you can see the zipper at the back of its
+neck. They are almost funny.
+
+>read invoice
+GREYLINE PRACTICAL EFFECTS, Burbank. “Creature fabrication, two (2).
+Photography, eighteen plates, to be leaked. Total due: $48,000.”
+
+>tell sam about photographs
+“I’m here,” you say quietly.
+
+“Good. Good.” Sam is whispering too, though he’s forty miles away. “Keep
+talking to me. What do you see?”
+
+You tell Sam about the photographs, and the zipper, and the invoice.
+
+There is a long silence. “Fakes,” he says at last. “Okay. Okay. Or that’s what
+they want you to think.”
+
+>east
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>east
+Locker Room
+Staff lockers line both walls, with a bench between them. A cleaner’s cart is
+parked by the door. The lobby is back to the west.
+
+On the cart you see a keyring.
+
+On the keyring you see a brass key.
+
+>take keyring
+Taken.
+
+>west
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>unlock director's door
+(with the brass key)
+Unlocked.
+
+>north
+(first opening the director’s door)
+
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk, a glass case on a
+stand, a squat safe in the corner, and a window over the yard. The door to the
+lobby is south.
+
+A long yellow crank handle leans in the corner, with a tag tied to it.
+
+On the desk you see some photographs.
+
+In the case you see a fragment.
+
+>x photographs
+Photographs of “alien technology”: a glowing blue “antigravity drive” on a
+workbench. The paint on it looks wet, and there is a thumb in the corner of
+one.
+
+>x case
+A glass case on a stand, of the kind museums have. It’s closed. In the case you
+see a fragment.
+
+>open case
+Opening the case reveals a fragment.
+
+>read fragment
+The label reads: PRESS KIT, SAMPLE C.
+
+>open drawer
+Opening the desk reveals a memo.
+
+>read memo
+“OPERATION LANTERN. The town has its lights; let it have its aliens. The
+materials are to be found, photographed, and passed about. Let these leak, and
+let them laugh. Nobody laughed at goes looking for the truth.”
+
+>tell sam about memo
+You read Sam the memo.
+
+“Let them laugh,” he repeats. “That’s me. I’m the one they’re laughing at.” And
+then, quieter: “So what’s it covering?”
+
+>tell sam about alloy
+You tell Sam about the drive with wet paint, and the alloy labeled for a press
+kit.
+
+“So they’re faking aliens,” Sam says slowly. “Why would anyone fake aliens?”
+
+>open safe
+The safe is locked.
+
+>unlock safe
+It needs its combination, and you don’t know it.
+
+>take handle
+Taken.
+
+>south
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>south
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+In the locker you see a jacket.
+
+>west
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>put handle in socket
+You put the crank handle in the socket.
+
+>turn handle
+The crank turns stiffly, and the door rises with a shriek of steel, a foot off
+the ground.
+
+>turn handle
+Another long turn, and the door is waist high: enough to duck under.
+
+>north
+Hangar
+A hangar of corrugated steel, cold and echoing, lit by work lamps on stands.
+Something the size of a small truck stands in the middle of it, and a workbench
+runs along one wall. The great door is to the south.
+
+A plastic cover is draped over it.
+
+On the workbench you see a badge and a clipboard.
+
+“The hangar,” Sam breathes. “Tell me what’s in there. Tell me everything.”
+
+>pull cover
+You take hold of the plastic and drag. It slides off with a hiss and heaps on
+the floor, and the thing beneath is uncovered.
+
+>x craft
+Smaller than you thought it would be: a capsule of dull gray panels, three
+meters long, with a hatch in one side and a curved window over two seats. There
+are rivets. There are fasteners. To all appearances, someone built it. A small
+plate is riveted by the hatch. It’s closed.
+
+>read plate
+KESTREL AEROSPACE, HOLLIS FALLS. EST. 2049.
+
+>read notes
+“Power: none. No input we can find, and nothing that looks like a fuel. The
+controls answer nothing.” And underlined, at the bottom: “Nobody here knows how
+you would fly it.”
+
+>tell sam about craft
+You tell Sam about the craft: two seats, rivets, panels, and the engineers’
+notes that say it doesn’t work.
+
+“Two seats and rivets,” Sam says. “So it’s ours. Some secret aircraft, and the
+aliens are to keep people from looking at it.”
+
+>tell sam about plate
+You read Sam the plate.
+
+“Hollis Falls?” Sam says. “That’s the next town over. There’s no Kestrel
+Aerospace in Hollis Falls. And twenty forty-nine is—” He stops. “That’s a typo.
+It has to be a typo.”
+
+>take badge
+Taken.
+
+>south
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+In the socket you see a crank handle.
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+In the locker you see a jacket.
+
+>north
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>down
+(first opening the steel door)
+
+In the dark
+It is pitch black. Above you, a thin line of light shows under the door at the
+top of the stairs, and far off to the north another.
+
+Your phone gives two short beeps. The call has dropped: there is no signal down
+here.
+
+>turn on flashlight
+Done.
+
+Corridor
+A concrete corridor at the foot of the stairs, with pipes along the ceiling. A
+door to the west is marked LAB, and one to the east COLD ROOM. At the north
+end, light leaks from under a door marked COMMS. The stairs go back up.
+
+>east
+Cold Room
+A cold white room, with a refrigeration unit humming in one wall and two steel
+tables in the middle, each with a shape on it under a white sheet. A clipboard
+hangs on the wall, and a steel tray stands by the door. The corridor is west.
+
+On the tray you see a coin and a device.
+
+>pull sheet
+You fold the first sheet back, and then the second.
+
+>x bodies
+A man and a woman, perhaps thirty, in gray coveralls. They are very still. They
+are plainly, ordinarily human, and that is somehow worse than anything in the
+photographs.
+
+>read clipboard
+“Subjects A and B, adult, human. Dental fillings of a composite in use nowhere.
+Each has a subdermal implant at the left wrist, of no known make or purpose.”
+
+>x coin
+A quarter, like any other, but for its date: 2063.
+
+Somewhere a door bangs, and footsteps start: the guard, on his round.
+
+>x device
+A slab of dark glass as thin as a card, with no seams at all. It must be a
+phone. It doesn’t wake.
+
+>x phone
+Your phone. Its screen says CALL ENDED, with no signal. It is 2:02, and the
+battery is at 62 percent. It has a flashlight on the back.
+
+>west
+Corridor
+A concrete corridor at the foot of the stairs, with pipes along the ceiling. A
+door to the west is marked LAB, and one to the east COLD ROOM. At the north
+end, light leaks from under a door marked COMMS. The stairs go back up.
+
+>north
+Comms Room
+A small room of radio sets and screens, lit green by a radar display that
+sweeps and sweeps. The corridor is south.
+
+You can see a printout here.
+
+Your phone buzzes. It’s Sam, calling back. “What happened? You went dead on
+me.”
+
+“Screens? A radar room?” Sam says. “If something came down, they saw it come.”
+
+>read printout
+“02:14:07. No return. 02:14:08. RETURN, 1,200 FT, STATIONARY.” Someone has
+circled it and written: “No track before. It didn’t come from anywhere.”
+
+>tell sam about bodies
+“I’m here,” you say quietly.
+
+“Good. Good.” Sam is whispering too, though he’s forty miles away. “Keep
+talking to me. What do you see?”
+
+You tell Sam about the two on the tables.
+
+For a while he says nothing at all. “People,” he says. “Just people.”
+
+>tell sam about coin
+You tell Sam about the fillings, and the implants, and the coin dated 2063.
+
+“Say the date again,” Sam says. You say it again. “Okay,” he says, and you can
+hear him breathing. “Okay.”
+
+>tell sam about printout
+You read Sam the radar log.
+
+“It didn’t come from anywhere,” he says. “That’s what I saw. It wasn’t there,
+and then it was.”
+
+>

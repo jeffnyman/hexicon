@@ -224,6 +224,13 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The battery, recommended:** 80 percent at 1:10, a percent every four minutes and every minute of flashlight. Kept dark, it lasts the night; the flashlight left on, about an hour.
 - **A gap the writing found, mended in Hexad.** Walking on from a room ended the conversation with Sam, so the next question was met with his greeting. Hexad ends a conversation when the player travels away from a character who is not following. Sam was in the phone, in the player's pocket, and went along. A character the player carries now keeps the conversation. *Talking on the move* checks it.
 
+10. **What You Learn**: `evidence.hxn`, the fourth source; twelve `Fact`s in three layers, each revealed (`<.reveal>`) by the description or the words of what shows it, and asked about with `now.revealed()`; the evidence placed with `location` (and `subLocation`) in the rooms and containers of the other files: the alien photographs and the Greyline invoice in the records office's cabinets; the drive photographs on the director's desk, made a real desk with a drawer, the memo in it, and the alloy in a glass case; the craft's description revealing that it looks human-made, its maker's plate, and the engineers' notes; the travelers under the cold room's sheets, discovered as the craft was, with the autopsy clipboard, and a tray of their effects (the coin, and a device whose PHONE is weak); and the radar printout in the comms room. Sam's reactions are `AskTellTopic`s, active once their facts are revealed, each `<.inform>`ing him. Three scenarios, one for each layer: *the planted pieces seen through* (between getting in and the hangar, so *into the hangar* follows it), *the craft looked at* (before going below), and *what came in the craft* (after the call comes back).
+
+- **The safe is in the director's office,** locked some other way, with the Roswell file to go in it: its combination comes with the terminal, in chapter 11.
+- **Two pieces wait for chapter 11:** the craft's log, on the lab's terminal, and the staff email, on the director's computer.
+- **Names, for the user to change:** Greyline Practical Effects, of Burbank (a real city, as Roswell is a real place, and no real company); Kestrel Aerospace, of Hollis Falls; the memo's words.
+- **The way through takes longer, and still beats the guard.** With the evidence, the walkthrough reaches the lab just before two, and the guard's round reaches the corridor some minutes after. Chapter 14's walkthrough should keep that margin.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.

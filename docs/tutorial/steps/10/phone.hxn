@@ -1,0 +1,166 @@
+// Calder Ridge: the phone, and Sam on the other end of it.
+
+import hexad;
+
+// The phone in the player's pocket: the call to Sam, the signal, the
+// battery, and a flashlight. It is a thing with states, worked out each
+// minute by tick().
+phone: Thing 'phone; smart your; cellphone mobile'
+    "Your phone. <<if battery == 0>>Its screen is black: the battery is
+        dead.<<else>><<if onCall>>The call to Sam is on its screen<<else>>Its
+        screen says CALL ENDED<<end>>, with <<if hasSignal()>>a bar of
+        signal<<else>>no signal<<end>>. It is <<clock.shown()>>, and the
+        battery is at <<battery>> percent.<<end>> It has a flashlight on the
+        back. "
+    location = me
+    // Its screen is lit, so it can be seen in the dark.
+    visibleInDark = (battery > 0)
+
+    // On the call to Sam: from the start, until the signal goes.
+    onCall = true
+
+    // The battery, in percent, and the minutes it has been running.
+    battery = 80
+    minutes = 0
+
+    // There is no signal below ground, but in the comms room.
+    hasSignal() { return !me.isIn(corridor) && !me.isIn(lab) && !me.isIn(coldRoom); }
+
+    // What Sam says when the player first reaches a place, if the call is up.
+    remarks = [
+        motorPool -> '<q>Is that the flatbed?</q> Sam says. <q>That’s it. That’s
+            the truck I saw.</q> ',
+        guardPost -> '<q>If that’s the guard’s hut, he’ll be back,</q> Sam
+            says. <q>Don’t hang around.</q> ',
+        lobby -> '<q>You’re in? You’re actually in.</q> Sam laughs, too loud.
+            <q>Find the director’s office. If there’s anything, it’s there.</q> ',
+        hangar -> '<q>The hangar,</q> Sam breathes. <q>Tell me what’s in
+            there. Tell me everything.</q> ',
+        commsRoom -> '<q>Screens? A radar room?</q> Sam says. <q>If something
+            came down, they saw it come.</q> '
+    ]
+
+    // The places Sam has remarked on.
+    remarked = []
+
+    // Every minute: the battery runs down, the call drops where there is no
+    // signal and comes back where there is, and Sam says what he says.
+    tick()
+    {
+        if (battery == 0)
+            return;
+        minutes++;
+        if (phoneLight.isOn || minutes % 4 == 0)
+            battery--;
+        if (battery == 0)
+        {
+            onCall = nil;
+            if (phoneLight.isOn)
+                phoneLight.makeOn(nil);
+            "<.p>Your phone gives a last buzz, and its screen goes black. The
+            battery is dead. ";
+            return;
+        }
+        if (battery == 10)
+            "<.p>Your phone buzzes: ten percent battery left. ";
+        if (onCall && !hasSignal())
+        {
+            onCall = nil;
+            "<.p>Your phone gives two short beeps. The call has dropped: there
+            is no signal down here. ";
+        }
+        else if (!onCall && hasSignal())
+        {
+            onCall = true;
+            "<.p>Your phone buzzes. It’s Sam, calling back. <q>What happened?
+            You went dead on me.</q> ";
+        }
+        local room = me.getOutermostRoom();
+        if (onCall && remarks[room] != nil && remarked.indexOf(room) == nil)
+        {
+            remarked += room;
+            "<.p><<remarks[room]>>";
+        }
+    }
+;
+
+// The phone's flashlight, a part of it that switches on and off and is a
+// light while it is on, and that needs the battery.
++ phoneLight: Flashlight, Component 'flashlight; phone phone’s phone\'s;
+    light torch'
+    "The little flashlight on the back of your phone, <<if isOn>>on<<else
+        >>off<<end>>. "
+
+    dobj SwitchOn
+    {
+        check()
+        {
+            if (phone.battery == 0)
+                "The phone is dead, and so is its flashlight. ";
+        }
+    }
+;
+
+// Sam, on the other end of the call. He is in the phone, so that he goes
+// where it goes, and he can be talked to while the call is up.
++ sam: Actor 'Sam; ; friend voice; him'
+    "Sam, or his voice: talking fast, and too close to his phone. "
+    isListed = nil
+    specialDesc = nil
+
+    // The other end of the call: he can talk to the player only while it
+    // is up.
+    canTalkTo(other) { return phone.onCall && inherited(other); }
+;
+
+++ HelloTopic
+    "<q>I’m here,</q> you say quietly.<.p>
+    <q>Good. Good.</q> Sam is whispering too, though he’s forty miles away.
+    <q>Keep talking to me. What do you see?</q> "
+;
+
+++ AskTopic @tLights
+    "<q>Three lights, in a triangle, over the ridge,</q> Sam says. <q>Then
+    one of them dropped, straight down, behind the annex. I’ve got video.
+    It’s blurry. But I’ve got it.</q> "
+;
+
+++ AskTopic @flatbed
+    "<q>It went in at two in the morning, under a tarp,</q> Sam says. <q>A
+    shape that big doesn’t go in anywhere at two in the morning for no
+    reason.</q> "
+;
+
+++ AskTopic @guard
+    "<q>There’s one guard at night,</q> Sam says. <q>I watched for a week.
+    He goes round on the hour, and the rest of the time he’s out at the
+    gate, smoking.</q> "
+;
+
+++ AskTopic @tBureau
+    "<q>The Bureau of Atmospheric Survey,</q> Sam says, as if the name were
+    a joke. <q>Weather balloons. That’s the story.</q> "
+;
+
+++ DefaultAnyTopic
+    "<q>I don’t know,</q> Sam says. <q>You’re the one who’s there.</q> "
+;
+
+tLights: Topic 'lights; three; triangle';
+tBureau: Topic 'bureau; atmospheric survey; annex';
+
+// The player: Sam's end of the call goes for theirs too.
+modify me
+    canTalkTo(other) { return (other == sam ? phone.onCall : inherited(other)); }
+;
+
+// Sam has told the player about the guard, so he can be asked about before
+// he is seen.
+modify guard
+    familiar = true
+;
+
+// The phone's minute runs from the start, as the guard's does.
+phoneStart: InitObject
+    execute() { new Daemon(phone, &tick, 1); }
+;

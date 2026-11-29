@@ -1,0 +1,260 @@
+// Calder Ridge: the evidence, what the player learns from it, and what Sam
+// makes of it.
+
+import hexad;
+
+/*
+ *   What the player can learn. Each is a Fact, revealed by seeing or
+ *   reading what shows it, and told to Sam. They come in three layers:
+ *   first the hoax, then something ordinary under it, and then what fits
+ *   neither.
+ */
+
+// First: the alien evidence is fake, and meant to be found fake.
+leakedPhotos: Fact 'the photographs of aliens are of people in costumes';
+effectsInvoice: Fact 'a film effects company made them, to be leaked';
+fakeTech: Fact 'the photographs of alien technology are of a prop';
+pressAlloy: Fact 'the alien alloy was made for a press kit';
+lanternMemo: Fact 'the Bureau means the hoax to be found, and laughed at';
+
+// Then: what the hoax hides looks ordinary.
+humanCraft: Fact 'the craft looks like something people built';
+deadCraft: Fact 'nobody can power the craft, or knows how it is flown';
+made2049: Fact 'the craft was made by a company founded in 2049';
+
+// Then it dawns: what fits neither a hoax nor a secret aircraft.
+humanBodies: Fact 'the two who came in the craft were human';
+autopsyFindings: Fact 'their fillings and implants are of no known kind';
+futureEffects: Fact 'they carried a coin dated 2063';
+radarAppeared: Fact 'the craft did not fly in: it appeared';
+
+// The records office: the hoax, filed.
+
+alienPhotos: Thing 'photographs; alien glossy; photos pictures; them'
+    "Glossy photographs of an <q>alien being</q> on a gurney: gray, rubbery,
+    with enormous black eyes. In the third one you can see the zipper at the
+    back of its neck. They are almost funny.<.reveal leakedPhotos> "
+    location = cabinets
+;
+
+invoice: Thing 'invoice; greyline effects; bill'
+    "An invoice on thick cream paper. "
+    readDesc = "GREYLINE PRACTICAL EFFECTS, Burbank. <q>Creature fabrication,
+        two (2). Photography, eighteen plates, to be leaked. Total due:
+        $48,000.</q><.reveal effectsInvoice> "
+    location = cabinets
+;
+
+// The director's office: the rest of the hoax, and the Bureau's own words.
+
+// The desk, with a top and a drawer, as the guard's has.
+directorsDesk: Fixture 'desk; broad director’s director\'s; drawer'
+    "A broad desk, tidy, with a drawer. "
+    location = directorsOffice
+    remapOn: SubComponent { }
+    remapIn: SubComponent { isOpenable = true }
+;
+
+techPhotos: Thing 'photographs; technology glossy; photos pictures; them'
+    "Photographs of <q>alien technology</q>: a glowing blue <q>antigravity
+    drive</q> on a workbench. The paint on it looks wet, and there is a
+    thumb in the corner of one.<.reveal fakeTech> "
+    location = directorsDesk
+    subLocation = &remapOn
+;
+
+memo: Thing 'memo; lantern typed; memorandum paper'
+    "A typed memo, stamped LANTERN. "
+    readDesc = "<q>OPERATION LANTERN. The town has its lights; let it have
+        its aliens. The materials are to be found, photographed, and passed
+        about. Let these leak, and let them laugh. Nobody laughed at goes
+        looking for the truth.</q><.reveal lanternMemo> "
+    location = directorsDesk
+    subLocation = &remapIn
+;
+
+// A glass case: what is in it can be seen, and it opens.
+evidenceCase: OpenableContainer, Fixture 'case; glass evidence; stand'
+    "A glass case on a stand, of the kind museums have. "
+    location = directorsOffice
+    isTransparent = true
+;
+
+alloy: Thing 'fragment; alien alloy metal; alloy label'
+    "A fragment of silvery metal, etched with glyphs, on a card label. "
+    readDesc = "The label reads: PRESS KIT, SAMPLE C.<.reveal pressAlloy> "
+    location = evidenceCase
+;
+
+// The safe, whose combination is a later chapter's.
+safe: LockableContainer, Fixture 'safe; squat steel; dial combination'
+    "A squat steel safe in the corner, with a combination dial. "
+    location = directorsOffice
+    lockability = indirectLockable
+    indirectLockableMsg = 'It needs its combination, and you don’t know it. '
+;
+
+// The hangar: the craft itself, and what the engineers know.
+
+hullPlate: Component 'plate; maker’s maker\'s hull metal; mark'
+    "A small metal plate riveted to the hull, by the hatch. "
+    readDesc = "KESTREL AEROSPACE, HOLLIS FALLS. EST. 2049.<.reveal
+        made2049> "
+    location = craft
+;
+
+notes: Thing 'clipboard; engineers’ engineers\'; notes note'
+    "A clipboard of notes in several hands. "
+    readDesc = "<q>Power: none. No input we can find, and nothing that looks
+        like a fuel. The controls answer nothing.</q> And underlined, at the
+        bottom: <q>Nobody here knows how you would fly it.</q><.reveal
+        deadCraft> "
+    location = workbench
+;
+
+// The cold room: what came in the craft.
+
+sheets: Fixture 'sheets; white; sheet shapes shape'
+    "Two white sheets, over two shapes, one on each table. "
+    location = coldRoom
+    pulled = nil
+    dobj Pull
+    {
+        verify()
+        {
+            if (pulled)
+                illogicalAlready('They’re back already. ');
+        }
+        action()
+        {
+            pulled = true;
+            travelers.discover();
+            "You fold the first sheet back, and then the second. ";
+        }
+        report() { }
+    }
+    dobj LookUnder as Pull
+    dobj Take as Pull
+;
+
+travelers: Fixture 'bodies; two dead; body man woman people travelers; them'
+    "A man and a woman, perhaps thirty, in gray coveralls. They are very
+    still. They are plainly, ordinarily human, and that is somehow worse than
+    anything in the photographs.<.reveal humanBodies> "
+    location = coldRoom
+    isHidden = true
+;
+
+autopsy: Fixture 'clipboard; autopsy; notes report'
+    "A clipboard hung on the wall, headed AUTOPSY. "
+    readDesc = "<q>Subjects A and B, adult, human. Dental fillings of a
+        composite in use nowhere. Each has a subdermal implant at the left
+        wrist, of no known make or purpose.</q><.reveal autopsyFindings> "
+    location = coldRoom
+;
+
+tray: Surface, Fixture 'tray; steel effects; dish'
+    "A steel tray, labeled EFFECTS. "
+    location = coldRoom
+;
+
+coin: Thing 'coin; silver; quarter'
+    "A quarter, like any other, but for its date: 2063.<.reveal
+        futureEffects> "
+    location = tray
+;
+
+device: Thing 'device; thin dark glass; slab (phone)'
+    "A slab of dark glass as thin as a card, with no seams at all. It must be
+    a phone. It doesn’t wake. "
+    location = tray
+;
+
+// The comms room: how it came.
+
+printout: Thing 'printout; radar; log paper'
+    "A strip of printout from the radar, torn off and marked in red. "
+    readDesc = "<q>02:14:07. No return. 02:14:08. RETURN, 1,200 FT,
+        STATIONARY.</q> Someone has circled it and written: <q>No track
+        before. It didn’t come from anywhere.</q><.reveal radarAppeared> "
+    location = commsRoom
+;
+
+/*
+ *   What Sam makes of it. Each is told him, and opens only once the player
+ *   has found it. Telling him informs him: sam.informedAbout(fact) is true
+ *   from then on.
+ */
+
+// The hoax: Sam won't have it, at first.
+AskTellTopic @[alienPhotos, invoice]
+    "You tell Sam about the photographs, and the zipper, and the
+    invoice.<.inform leakedPhotos><.inform effectsInvoice><.p>
+    There is a long silence. <q>Fakes,</q> he says at last. <q>Okay. Okay.
+    Or that’s what they want you to think.</q> "
+    location = sam
+    isActive = (now.revealed(leakedPhotos) || now.revealed(effectsInvoice))
+;
+
+AskTellTopic @[techPhotos, alloy]
+    "You tell Sam about the drive with wet paint, and the alloy labeled for a
+    press kit.<.inform fakeTech><.inform pressAlloy><.p>
+    <q>So they’re faking aliens,</q> Sam says slowly. <q>Why would anyone
+    fake aliens?</q> "
+    location = sam
+    isActive = (now.revealed(fakeTech) || now.revealed(pressAlloy))
+;
+
+AskTellTopic @memo
+    "You read Sam the memo.<.inform lanternMemo><.p>
+    <q>Let them laugh,</q> he repeats. <q>That’s me. I’m the one they’re
+    laughing at.</q> And then, quieter: <q>So what’s it covering?</q> "
+    location = sam
+    isActive = (now.revealed(lanternMemo))
+;
+
+// The craft: Sam is disappointed, and then not.
+AskTellTopic @[craft, notes]
+    "You tell Sam about the craft: two seats, rivets, panels, and the
+    engineers’ notes that say it doesn’t work.<.inform humanCraft><.inform
+    deadCraft><.p>
+    <q>Two seats and rivets,</q> Sam says. <q>So it’s ours. Some secret
+    aircraft, and the aliens are to keep people from looking at it.</q> "
+    location = sam
+    isActive = (now.revealed(humanCraft) || now.revealed(deadCraft))
+;
+
+AskTellTopic @hullPlate
+    "You read Sam the plate.<.inform made2049><.p>
+    <q>Hollis Falls?</q> Sam says. <q>That’s the next town over. There’s no
+    Kestrel Aerospace in Hollis Falls. And twenty forty-nine is—</q> He
+    stops. <q>That’s a typo. It has to be a typo.</q> "
+    location = sam
+    isActive = (now.revealed(made2049))
+;
+
+// What came in it: Sam has nothing to say, and then a great deal.
+AskTellTopic @travelers
+    "You tell Sam about the two on the tables.<.inform humanBodies><.p>
+    For a while he says nothing at all. <q>People,</q> he says. <q>Just
+    people.</q> "
+    location = sam
+    isActive = (now.revealed(humanBodies))
+;
+
+AskTellTopic @[autopsy, coin, device]
+    "You tell Sam about the fillings, and the implants, and the coin dated
+    2063.<.inform autopsyFindings><.inform futureEffects><.p>
+    <q>Say the date again,</q> Sam says. You say it again. <q>Okay,</q> he
+    says, and you can hear him breathing. <q>Okay.</q> "
+    location = sam
+    isActive = (now.revealed(autopsyFindings) || now.revealed(futureEffects))
+;
+
+AskTellTopic @printout
+    "You read Sam the radar log.<.inform radarAppeared><.p>
+    <q>It didn’t come from anywhere,</q> he says. <q>That’s what I saw. It
+    wasn’t there, and then it was.</q> "
+    location = sam
+    isActive = (now.revealed(radarAppeared))
+;
