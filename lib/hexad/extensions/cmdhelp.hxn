@@ -151,7 +151,7 @@ action CmdMenu: SystemAction
             
             /* 
              *   If the routeFinder is present we can also offer the player of
-             *   travelling to another location via the GO TO command.
+             *   traveling to another location via the GO TO command.
              */
             if(defined(pcRouteFinder))
             {
@@ -321,7 +321,7 @@ action CmdMenu: SystemAction
                 DirectObject).allowAction});            
             
             /*   
-             *   Also exlude any objects that would fail the TAKE action at the
+             *   Also exclude any objects that would fail the TAKE action at the
              *   check() stage, if the excludeCheckFailures option is set.
              */
             if(excludeCheckFailures)
@@ -830,7 +830,7 @@ action CmdMenu: SystemAction
     maxObjs = 10   
     
     /* 
-     *   An optional string to format our hyperllinks. If supplied this whould be defined in the
+     *   An optional string to format our hyperllinks. If supplied this should be defined in the
      *   form 'open text|close text', e.g. '<b><font color=green>|</font></color>'
      */
     hlinkFormat = ''

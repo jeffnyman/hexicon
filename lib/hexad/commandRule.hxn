@@ -31,7 +31,7 @@ class Redirector: object
     
     /* 
      *   doNested() executes altAction with the objects specified in args,
-     *   executins altAction as part of the current action.
+     *   executing altAction as part of the current action.
      */
     doNested(altAction, [args])
     {
@@ -68,7 +68,7 @@ class Redirector: object
         }
         
         /*  
-         *   If the action involves a Topic object and one of the argumnets is
+         *   If the action involves a Topic object and one of the arguments is
          *   supplied as a single-quoted string, wrap it in a Topic before using
          *   it.
          */                
@@ -138,7 +138,7 @@ class Redirector: object
         
         /*  
          *   Otherwise call redirect with the new action alone (it's some form
-         *   of intransitve action).
+         *   of intransitive action).
          */
         redirect(now.command, altAction, isReplacement: isReplacement);
     }
@@ -407,7 +407,7 @@ class CommandRule: Redirector
     execAction(curCmd)
     {
         /* 
-         *   Our default behaviour is to let the current action handle the
+         *   Our default behavior is to let the current action handle the
          *   command.
          */
         curCmd.action.exec(curCmd);
@@ -791,7 +791,7 @@ class CommandRuleCmd: object
         
         /* 
          *   Interpret 'when' as simply a routine that returns true or nil
-         *   aocording to some condition defined by the author; so we simply
+         *   according to some condition defined by the author; so we simply
          *   test whether command rule.when returns nil if the property is defined.
          */        
         if(commandRule.hasProp(&when) && commandRule.when() == nil)

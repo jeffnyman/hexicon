@@ -59,7 +59,7 @@ class InitRule: Rule
     location = initRules
 ;
 
-/* A Rule beloning to the turnEndRules RuleBook. [SYSRULES EXTENSION] */
+/* A Rule belonging to the turnEndRules RuleBook. [SYSRULES EXTENSION] */
 class TurnEndRule: Rule
     location = turnEndRules
 ;

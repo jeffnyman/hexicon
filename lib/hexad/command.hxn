@@ -253,7 +253,7 @@ class Command: object
                    /* 
                     *   If we're dealing with the direct object and our action wants to combine
                     *   duplicate objects remove any duplicate direct objects from our list for
-                    *   direcc objects that allow duplicates to be removed.
+                    *   direct objects that allow duplicates to be removed.
                     */
                     if(role == DirectObject && action.combineDuplicateObjects)
                     {                       
@@ -296,7 +296,7 @@ class Command: object
                 }
                 
                 /* 
-                 *   Sort the preRoles into canonical order (typically
+                 *   Sort the predRoles into canonical order (typically
                  *   DirectObject, IndirectObject, AccessoryObject)
                  */
                 predRoles = predRoles.sort(SortAsc, {a, b: a.order - b.order});
@@ -809,7 +809,7 @@ class Command: object
         /* we haven't started pulling disambiguation replies yet */
         disambigIdx = 1;
         
-        /* Note the orginal lists of nps */
+        /* Note the original lists of nps */
         local npListOld = npList;
         local npListSortedOld = npListSorted;
             
@@ -942,7 +942,7 @@ class Command: object
      *   the askMissingObject() function, we don't want to resolve the nouns for
      *   every object role, but only for the role with which askMissingObject()
      *   is currently concerned; askMissingObject() stores that role here so
-     *   that our resolvedNouns() method knows to resolve only the noun for this
+     *   that our resolveNouns() method knows to resolve only the noun for this
      *   role rather than for all the roles in the command. If npToResolve is
      *   nil (as it normally will be) then it will be ignored, and all noun
      *   roles will be resolved.

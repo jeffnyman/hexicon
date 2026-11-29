@@ -141,7 +141,7 @@ class ItemLister: Lister
         if(groupTab.entryCount() == 0)
             showSimpleList(lst);
         
-        /* Otherwise we'll need to use the more commplex list handling. */
+        /* Otherwise we'll need to use the more complex list handling. */
         else
             showComplexList(lst, pl, parent);
     }
@@ -259,7 +259,7 @@ class ItemLister: Lister
             /* Note the punctuation that should follow this item. */
             local punct = ', ';
             
-            /* If the item is a Thimg, simpyl display its listName. */
+            /* If the item is a Thing, simply display its listName. */
             if(item.ofKind(Thing))
             {                
                 "<<listName(item)>>";
@@ -432,7 +432,7 @@ inventoryTallLister: ItemLister
     listName(o)
     {
         /* 
-         *   When we're doing a tall inventory listing we don't want to list sucontents after the
+         *   When we're doing a tall inventory listing we don't want to list subcontents after the
          *   name of each item, so we store the current value of showSubListing, then set
          *   showSublisting to nil before carrying out the inherited handling, and then finally
          *   restore the original value of ShowSubListing.
@@ -544,7 +544,7 @@ class CustomRoomLister: ItemLister
     /* 
      *   In the simple form of the constructor, we just supply a string that
      *   will form the prefix string for the lister. In the more sophisticated
-     *   form we can supply an additsion argument that's an anonymous method or
+     *   form we can supply an addition argument that's an anonymous method or
      *   function that's used to show the list prefix or suffix, or else just
      *   the suffix string.
      */
@@ -610,7 +610,7 @@ class ListGroup: object
     
     /* 
      *   Show a simple list of items (lst) using lister. The method of doing so must be provided in
-     *   the language-dependent part of the libary.
+     *   the language-dependent part of the library.
      */    
     showSimpleList(lister, lst)   {}
     
@@ -623,7 +623,7 @@ class ListGroup: object
     /* 
      *   Normally if an item to be listed belongs to more than one ListGroup, we use the ListGroup
      *   that would contain the largest number of items. We can override this by assigning a higher
-     *   priority to the ListGroup so that the highet priority ListGroup will be use. This should be
+     *   priority to the ListGroup so that the highest priority ListGroup will be use. This should be
      *   a number that's large compared with the number of items in any one group so we use a
      *   default of 100. Game code may wish to assign priorities in steps of a hundred.
      */
@@ -676,7 +676,7 @@ class ListGroupSuffixPrefix: ListGroupSorted
     groupSuffix = nil
     
     /*  
-     *   Show our group prefix. By default we display a apelled out count of the number of items
+     *   Show our group prefix. By default we display a spelled out count of the number of items
      *   this group is going to list followed by our prefix text, but game code can override if some
      *   other format is wanted.
      */
@@ -701,7 +701,7 @@ class ListGroupSuffixPrefix: ListGroupSorted
         /* Sort out list */
         lst = sortList(lst);
         
-        /* Output a apace to separate the list from our prefix. */
+        /* Output a space to separate the list from our prefix. */
         " ";
         
         /* Show a simple list of our items (lst) using lister. */
@@ -718,19 +718,19 @@ class ListGroupSuffixPrefix: ListGroupSorted
 
 
 /* 
- *   ListGroupParem introduces the list with a summary of what it contains (e.g., 'three keys') and
+ *   ListGroupParen introduces the list with a summary of what it contains (e.g., 'three keys') and
  *   then lists its individual items in parentheses (e.g. 'three keys (a large key, a brass key, and
  *   a tiny silver key).
  */
 class ListGroupParen: ListGroupSorted
     
-    /* Show the summmary prefix, e.g. "three keys". */
+    /* Show the summary prefix, e.g. "three keys". */
     showGroupCountName(lst)
     {
         "<<spellNumber(lst.length)>> <<pluralName>>";
     }     
     
-    /* The plural name to use to summarise the items in the group, e.g., 'keys' */
+    /* The plural name to use to summarize the items in the group, e.g., 'keys' */
     pluralName = ''
     
     /* Show our list of items (lst) using lister. */
@@ -745,7 +745,7 @@ class ListGroupParen: ListGroupSorted
         /* Display the opening parenthesis. */
         " (";
         
-        /* Show a simple list of our itmes (lst) using lister. */
+        /* Show a simple list of our items (lst) using lister. */
         showSimpleList(lister, lst);
         
         /* Display the closing parenthesis. */
@@ -753,7 +753,7 @@ class ListGroupParen: ListGroupSorted
     }
 ;
 
-/* A ListGroupCuatom displays the list or a summary of the list in a user-defined way, */
+/* A ListGroupCustom displays the list or a summary of the list in a user-defined way, */
 
 class ListGroupCustom: ListGroup
     

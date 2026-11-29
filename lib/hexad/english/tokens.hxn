@@ -141,7 +141,7 @@ cmdTokenizer: Tokenizer
          tokWord, &tokCvtAbbr, &acceptAbbrTok],
 
         /*
-         *   Abbbreviated word - this is a word that ends in a period, such
+         *   Abbreviated word - this is a word that ends in a period, such
          *   as "Mr.".  This rule comes before the ordinary word rule
          *   because we will only consider the period to be part of the
          *   word (and not a separate token), but only if the entire string

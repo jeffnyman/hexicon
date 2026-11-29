@@ -6,7 +6,7 @@ import hexad;
  *
  *   The POSTURES extension is intended for use with Hexad. It
  *   adds handling to keep track of actor posture (standing, sitting or lying)
- *   and for the enforcement of postures in relation to various kinsds of nested
+ *   and for the enforcement of postures in relation to various kinds of nested
  *   room.
  *
  *   VERSION 2
@@ -571,7 +571,7 @@ modify Room
 
 modify TravelConnector
     /* 
-     *   The posture an actor needs to be in before travelling via this connector. This will
+     *   The posture an actor needs to be in before traveling via this connector. This will
      *   normally be standing, but this could be changed if, for example, the actor needs to crawl
      *   through this connector.
      */

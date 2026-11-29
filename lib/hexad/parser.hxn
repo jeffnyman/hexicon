@@ -100,7 +100,7 @@ class Parser: object
      *   objects, it's EXAMINE.  For locations, it's GO TO.
      *
      *   We make the default value true, but it can be set to nil if setting it to true results in
-     *   some odd parser behaviour.
+     *   some odd parser behavior.
      */
     
     defaultActions = true
@@ -1425,8 +1425,8 @@ class Distinguisher: object
             dres.append(d.apply(objs));
         
         /* 
-         *   Note whether we're tryign to disambiguate by name in a context where we might want to
-         *   prioritise disambigNames
+         *   Note whether we're trying to disambiguate by name in a context where we might want to
+         *   prioritize disambigNames
          */
         Distinguisher.disambiguating = disambig;
 
@@ -2298,7 +2298,7 @@ class NounPhrase: object
         
         /* 
          *   If the player typed ALL or ANY or some such response in response to
-         *   a disambiguation respose, that response will have set a determiner
+         *   a disambiguation response, that response will have set a determiner
          *   we need to use instead.
          */
         if(cmd.disambig.length > 0)
@@ -4081,7 +4081,7 @@ class VerbProduction: Production
 
     /* 
      *   Do we want to consider this production to be active; we may want some
-     *   VerbRules to be active only under certain circumstanes.
+     *   VerbRules to be active only under certain circumstances.
      */
     isActive = true
     
@@ -5903,7 +5903,7 @@ class SpecialVerb: object
     
     /* 
      *   The object ot objects we want this SpecialVerb to apply to. This can be a single object or
-     *   class or list of objecta and/or classes, but it should result only in a small number of
+     *   class or list of objects and/or classes, but it should result only in a small number of
      *   matches.
      */
     matchObjs = nil
@@ -5951,8 +5951,8 @@ class SpecialVerb: object
     tentativeDobj = nil
     
     /* 
-     *   A list of the possible tentative direct objects of the command this SpecialVerb eill match
-     *   before the objecs of the command have been fully resolved. This will be all the objects in
+     *   A list of the possible tentative direct objects of the command this SpecialVerb will match
+     *   before the objects of the command have been fully resolved. This will be all the objects in
      *   scope that match our matchObjs property and the noun phrase the player apparently entered.
      */
     tentativeDobjList = []
@@ -5964,7 +5964,7 @@ class SpecialVerb: object
     /* The remaining methods and properties of SpecialVerb are for internal library use. */
 
     /* 
-     *   This method is called once the command has been resolved and we kmow the objects involved
+     *   This method is called once the command has been resolved and we know the objects involved
      *   in it. lst is a list containing the action followed by the objects involved in the action,
      *   e.g. [action, dobj]. svPhrase is the special verb phrase that's been translated into
      *   another action, e.g. 'ring' or 'walk across'
@@ -5986,7 +5986,7 @@ class SpecialVerb: object
     }
     
     /* 
-     *   Display a messsage saying the command can't proceed and then stop it in its tracks.
+     *   Display a message saying the command can't proceed and then stop it in its tracks.
      *   svPhrase is the command we matched, e.g. 'ring' or 'walk over'.
      */
     failCheck(svPhrase)
@@ -6004,7 +6004,7 @@ class SpecialVerb: object
         showMsg(cant do that special, '{I} {can\'t} <<svPhrase>> {that dobj}. ');
     }
     
-    /* Initialise (in fact preinitialize) this SpecialVerb */
+    /* Initialize (in fact preinitialize) this SpecialVerb */
     initSpec()
     {
         /* Make sure our matchObjs property contains a list. */
@@ -6034,7 +6034,7 @@ class SpecialVerb: object
              */
             local sWords = s.split(' ');
             
-            /* Add this SpeciaVerb to the special verb table with sWords as the key/ */
+            /* Add this SpecialVerb to the special verb table with sWords as the key/ */
             specialVerbMgr.addToTable(sWords, self); 
             
             /* 
@@ -6054,17 +6054,17 @@ class SpecialVerb: object
     {       
         /* 
          *   Start calculating our score for this match by making it our priority plus the result of
-         *   looking for mactching objects in scope.
+         *   looking for matching objects in scope.
          */        
         score = priority + vocabCheck(scope_, toks);
         
-        /* Then carry out the custom checks, which may further adjuest our score */
+        /* Then carry out the custom checks, which may further adjust our score */
         return customChecks();
     }
  
     
     /* 
-     *   Check how well any objects in soope that match our matchObjs also match the noun phrase we
+     *   Check how well any objects in scope that match our matchObjs also match the noun phrase we
      *   think the player entered.
      */
     vocabCheck(scope_, toks)
@@ -6088,7 +6088,7 @@ class SpecialVerb: object
         local prepTokPos = nPhraseToks.indexWhich({x: prepositions.find(x)});
         
         /*  
-         *   If we found a preposition, truncate our nounPhrase tokan list to end just before the
+         *   If we found a preposition, truncate our nounPhrase token list to end just before the
          *   preposition.
          */
         if(prepTokPos)
@@ -6101,7 +6101,7 @@ class SpecialVerb: object
         local scopeMatch = nil;
         
         /* 
-         *   We'll keep a note of the best match score from the ojects in scope that match our
+         *   We'll keep a note of the best match score from the objects in scope that match our
          *   matchObjs.
          */
         local bestScore = 0;
@@ -6128,7 +6128,7 @@ class SpecialVerb: object
                     tentativeDobjList += obj;
                     
                     /* 
-                     *   If our match score is grreater than any we've found up to now, update the
+                     *   If our match score is greater than any we've found up to now, update the
                      *   bestScore to that match score and make obj our tentativeDobj.
                      */
                     if(mScore > bestScore)
@@ -6144,7 +6144,7 @@ class SpecialVerb: object
         /* 
          *   If we haven't even found a suitable object in scope, return -500000 to note that we're
          *   a poor candidate for the best matching SpecialVerb; otherwise return 100 times out best
-         *   vocab match score so that specialVerbMgr can prioritize the VerbRule that bests matches
+         *   vocab match score so that specialVerbMgr can prioritize the VerbRule that best matches
          *   a suitable object in scope.
          */
         return scopeMatch ? (bestScore * 100) : -500000;           
@@ -6157,14 +6157,14 @@ class SpecialVerb: object
      *   won't be supplied (so will be effectively nil); the second time it will be a list
      *   containing the action and its objects. The customChecks() method uses this simply to
      *   determine at which stage its being invoked. The first time its being asked to adjust the
-     *   match score; the second time its being asked to check whether or not the proposeed action
+     *   match score; the second time its being asked to check whether or not the proposed action
      *   should be allowed to proceed.
      */
     customChecks(lst?)
     {
         /* 
          *   If the Scenes module is present and our during property has been designed check whether
-         *   one of the scenes in our suring list is currently happening.
+         *   one of the scenes in our during list is currently happening.
          */
         if(defined(sceneManager) && during && !(valToList(during).indexWhich({x: x.isHappening})))
         {
@@ -6347,7 +6347,7 @@ specialVerbMgr: PreinitObject
         local sv = findMatchingSV(toks);
         
         /* 
-         *   If we've found one, update the parser's tokens acordingly, so they now contain the
+         *   If we've found one, update the parser's tokens accordingly, so they now contain the
          *   standard verb (stdVerb) we want to use in place of the special verb word.
          */
         if(sv)
@@ -6396,7 +6396,7 @@ specialVerbMgr: PreinitObject
         {
             /* 
              *   If have have a current SpecialVerb, invoke its checkSV method. lst is a list of
-             *   objects involved in the action in the form [action, dobj, ...] whiile vWords
+             *   objects involved in the action in the form [action, dobj, ...] while vWords
              *   contains the words making up the current SpecialVerb verb, e.g. ['ring'] or
              *   ['walk', 'across']
              */
@@ -6411,7 +6411,7 @@ specialVerbMgr: PreinitObject
         finally
         {
             /* 
-             *   Make sure we reset currentSV to nil, whataver happens in checkSV (which might well
+             *   Make sure we reset currentSV to nil, whatever happens in checkSV (which might well
              *   through an Exception such as abort to stop the action.
              */
             currentSV = nil;
@@ -6450,7 +6450,7 @@ specialVerbMgr: PreinitObject
     
        
     /* 
-     *   The maxium number of words that can occur in a key to our specTable. This is calculated and
+     *   The maximum number of words that can occur in a key to our specTable. This is calculated and
      *   stored here at preinit.
      */
     maxKeyLen = 0

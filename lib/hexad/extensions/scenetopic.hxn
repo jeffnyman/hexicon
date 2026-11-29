@@ -91,7 +91,7 @@ class SceneTopic: ActorTopicEntry
         afterResponse();
     }
     
-    /* By default, we just dislpay a spacing paragraph break */
+    /* By default, we just display a spacing paragraph break */
     beforeResponse()
     {
         "<.p>";       

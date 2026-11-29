@@ -10,7 +10,7 @@ import hexad;
  */
 
 /* 
- *   The concerning relation tracks relations between Facta and the topics they reference (via their
+ *   The concerning relation tracks relations between Facts and the topics they reference (via their
  *   topics property).
  */
 concerning: DerivedRelation 'concerns' 'referenced by' @manyToMany
@@ -123,7 +123,7 @@ contradicting: Relation 'contradicts'  @manyToMany +true
 BeliefRelation: DerivedRelation
     /* 
      *   Actor a is related to fact b if b is present as a key in a's informedNameTab with a value
-     *   of status (true, likely, dubious, unlikely, or untruy). The a parameter is the Thing (Actor
+     *   of status (true, likely, dubious, unlikely, or untrue). The a parameter is the Thing (Actor
      *   or Consultable) that potentially knows of the fact in question and b is the fact string-tag
      *   representing the fact.
      */
@@ -232,7 +232,7 @@ wondering: BeliefRelation 'wonders if' 'wondered about' @manyToMany
 
 /* 
  *   A FactAgendaItem is a specialization of a ConvAgendaItem that seeks a path from the current
- *   state of an ongoing conversation towards a target Fact or topic the associated actor wishes to
+ *   state of an ongoing conversation toward a target Fact or topic the associated actor wishes to
  *   reach and then attempts to follow that conversational path whenever the NPC gets the chance to
  *   take the conversational initiative.
  */
@@ -368,7 +368,7 @@ class FactAgendaItem: ConvAgendaItem
     relations = abutting
    
     /* 
-     *   The next step along our current path. If we have a path of at least two elemeents, the next
+     *   The next step along our current path. If we have a path of at least two elements, the next
      *   step is the second element, otherwise we don't have a next step.
      */
 //    nextStep = ((curPath && curPath.length > 1) ? curPath[2] : nil)
@@ -441,8 +441,8 @@ class FactAgendaItem: ConvAgendaItem
      */
     
     /* 
-     *   By defaut we trigger the InitiateTopic corresponding to our next step, but game code can
-     *   ovverride to do somethng different here is required.
+     *   By default we trigger the InitiateTopic corresponding to our next step, but game code can
+     *   override to do something different here is required.
      */
     invokeItem()
     {
@@ -499,7 +499,7 @@ modify FactHelper
         if(contradicting.relTab == nil || noteContradictions == nil)
             return;
         
-        /* Set up a local variable to keep track of the number of contraditions. */
+        /* Set up a local variable to keep track of the number of contradictions. */
         local contradictionCount = 0;
         
         /* 
@@ -523,7 +523,7 @@ modify FactHelper
                 break;
         }
         
-        /* If we found any contradications, display a message to that effect. */
+        /* If we found any contradictions, display a message to that effect. */
         if(contradictionCount > 0)
             showMsg(contradiction, '<.p>There would seem to be some contradiction {here}.<.p>');
         
@@ -540,7 +540,7 @@ modify FactHelper
 modify ActorTopicEntry
     
     /* 
-     *   If we like, we can specify a particuler FactAgendaItem to use in conjunction with this
+     *   If we like, we can specify a particular FactAgendaItem to use in conjunction with this
      *   ActorTopicEntry. But note that if autoUseAgenda is true the AgendaItem we specify here will
      *   be ignored unless useAgenda() can't find a suitable AgendaItem.
      */
@@ -628,7 +628,7 @@ modify ActorTopicEntry
                      */
                     agendaPath = ag.getPath();
                     
-                    /* Cache our agenda item's nextSteo in our own nextStept property. */
+                    /* Cache our agenda item's nextStep in our own nextStep property. */
                     nextStep = ag.nextStep;   
                     
                     /* Store the agenda we've found in our agenda property. */
@@ -717,7 +717,7 @@ modify Actor
      */
     handleTopic(prop, topic, defaultProp = &noResponseMsg)
     {
-        /* Store a referece to topic, which will be a list at this stage */
+        /* Store a reference to topic, which will be a list at this stage */
         local top = topic;
         
         /* topic has probably been passed as a list. */
@@ -726,11 +726,11 @@ modify Actor
             /* If so prefer an element of the list that hasn't just been created by the parser. */
             top = topic.valWhich({t:!t.newlyCreated});
             
-            /* If we found one, choose it, otherwwise select the first element in the list. */
+            /* If we found one, choose it, otherwise select the first element in the list. */
             top = top ?? topic[1];
         }
          
-        /* Updte now.lastTopic */
+        /* Update now.lastTopic */
         libGlobal.lastTopicMentioned = top;
         
         /* Then carry out the inherited handling and return the result. */ 
@@ -745,14 +745,14 @@ modify Thing
         inherited(tag, val);       
         
         /* 
-         *   Then check for contradictions betwen the new piece of information (tag) and information
+         *   Then check for contradictions between the new piece of information (tag) and information
          *   we already know about.
          */
         checkForContradictions(tag, val);
     }
     
     /* 
-     *   Check for contradictions betwen the new piece of information (tag) and information we
+     *   Check for contradictions between the new piece of information (tag) and information we
      *   already know about.
      */
     checkForContradictions(tag, val)
@@ -773,7 +773,7 @@ modify Thing
          */
         factList = factList.subset({x: related(tag, contradicting, x) });
         
-        /* If we found any, mark tag as dubious and call our notifyContrediction method. */
+        /* If we found any, mark tag as dubious and call our notifyContradiction method. */
         if(factList.length > 0 && val == nil)
         {
             /* Mark this item of information as dubious */
@@ -814,7 +814,7 @@ modify Thing
                 informedNameTab[tag] = unlikely;
             else
                 /* 
-                 *   Otherwise we consider tag to be dubious (that tag contradcts a fact we regard
+                 *   Otherwise we consider tag to be dubious (that tag contradicts a fact we regard
                  *   as either dubious, unlikely or untrue says little about how we regard tag - two
                  *   muutally contradictory facts could easily both be untrue, unlikely, or dubious.
                  */
@@ -825,7 +825,7 @@ modify Thing
     /* 
      *   Receive a notification that we've just been informed of a Fact that contradicts another
      *   fact we already know or have been informed of. We don't do anything here by default; it's
-     *   up to game code to impelement any response required.
+     *   up to game code to implement any response required.
      */
     notifyContradiction(fact, factList)
     {

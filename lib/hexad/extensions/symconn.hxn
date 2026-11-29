@@ -88,7 +88,7 @@ modify Room
                                          
                 }
                 /* 
-                 *   If we're attached to a TravelConnector that's neither a SymmConnector nor a
+                 *   If we're attached to a TravelConnector that's neither a SymConnector nor a
                  *   Room, and autoBackConnection is true, and it's not a Door, try
                  *   to set the reverse connection if it does not already exist.
                  */
@@ -155,7 +155,7 @@ modify Room
     /* 
      *   Flag - do we want the library (specifically the preInit method of Thing) to automatically
      *   create connections back (in the reverse direction) from any rooms our direction properties
-     *   (directlt, or indirectly via a TravelConnector) point to? By default we do (since that was
+     *   (directly, or indirectly via a TravelConnector) point to? By default we do (since that was
      *   the part of the original purpose of the SymmConn extension) but game code can set this to
      *   nil (either on the Room class or on individual rooms) to suppress it if it's not wanted -
      *   which may be the case if the this extension is being used for SymmConnectors rather than
@@ -165,7 +165,7 @@ modify Room
     autoBackConnections = true
     
     /* 
-     *   update the vocab of any SymPassages in our contents list that have seperate room1Vocab and
+     *   update the vocab of any SymPassages in our contents list that have separate room1Vocab and
      *   room2Vocab
      */
     updateSymVocab()
@@ -237,7 +237,7 @@ symVocabPreinit: PreinitObject
     execBeforeMe = [multiLocInitiator]
 ;
 
-/* Mix-in class for automating the set-up of various kinds of SymmConnector */
+/* Mix-in class for automating the set-up of various kinds of SymConnector */
 class AutoConnector: object
     /*  
      *   Initialize this SymConnector by setting up its room1 and room2 properties if they are not
@@ -254,7 +254,7 @@ class AutoConnector: object
         rooms = valToList(rooms);
  
         /* 
-         *   If there are at least 2 entries in our rooms list, assiagn the first entry to room1 and
+         *   If there are at least 2 entries in our rooms list, assign the first entry to room1 and
          *   the second entry to room 2.
          */
         if(rooms.length > 1)
@@ -308,14 +308,14 @@ class AutoConnector: object
  *   Internally a SymConnector defines a room1 property and a room2 property, room1 and room2 being
  *   the two rooms reciprocally connected by the SymConnector. The room1 and room2 can be set by the
  *   extension at preinit if the connector's destination is specified, but it's probably clearer and
- *   safer to explictily set the room1 and room2 properties. 
+ *   safer to explicitly set the room1 and room2 properties. 
  */
 class SymConnector: AutoConnector, DSTravelConnector
 ;
 
 
 /* 
- *   Mix-in class to add additional funcionality to SymConnector type objects that have a physical
+ *   Mix-in class to add additional functionality to SymConnector type objects that have a physical
  *   presence in the game (such as passages and doors).
  */
 class PhysicalAutoConnector: AutoConnector
@@ -420,7 +420,7 @@ class SymPassage: PhysicalAutoConnector, DSPassage
  *   respectively, where room1 and room2 have the same meaning as they have on a SymConnector). You
  *   can also give the two sides of the SymDoor different lockabilities by defining room1Lockability
  *   and room2Lockability separately. Alternatively, if you want both sides to have the same locking
- *   behaviour, just override the lockability property. The one thing you can't do (without some
+ *   behavior, just override the lockability property. The one thing you can't do (without some
  *   clever extra coding of your own) is to define different keys for each side of a SymDoor.
  *
  *   It's sometimes convenient to refer to a door by the direction it leads in (e.g. "The west door"
@@ -428,7 +428,7 @@ class SymPassage: PhysicalAutoConnector, DSPassage
  *   example, the black door in the example above can be referred to by the player as 'south door'
  *   when the player character is in redRoom and as 'north door' when the player character is
  *   greenRoom and the game will know which door is meant, without the game author having to take
- *   any steps to make this happen. If, however, you want to suppress this behaviour on a particular
+ *   any steps to make this happen. If, however, you want to suppress this behavior on a particular
  *   SymDoor, you can do so simply by overriding its attachDir property to nil (attachDir is a
  *   method that works out which direction property a SymDoor is attached to in the player
  *   character's location, which is used by the DirState State object to add the appropriate
@@ -440,13 +440,13 @@ class SymDoor: PhysicalAutoConnector, DSDoor
 
     
 /* 
- *   A SymStairway is aingle object representing a stairway up from its lower end and a stairway
+ *   A SymStairway is single object representing a stairway up from its lower end and a stairway
  *   down from its upper end. At the minimum we need to point a direction property of the room at
- *   one end of the SymStairway to point to the SymStairway and define the SymStairwa's room2 or
- *   destination propety to be its other end.
+ *   one end of the SymStairway to point to the SymStairway and define the SymStairway's room2 or
+ *   destination property to be its other end.
  *
  *   If the SymStairway is defined on the up or down property of either of its ends, either
- *   directtly or indirectly, then this extension can work out which end of the Stairway is which
+ *   directly or indirectly, then this extension can work out which end of the Stairway is which
  *   (even if the up or down property points to the SymStairway indirectly via an asExit() macro)
  *   Otherwise game code needs to define at least one of the SymStairway's upperEnd or lowerEnd
  *   properties to point to the appropriate room.
@@ -458,7 +458,7 @@ class SymStairway: PhysicalAutoConnector, DSStairway
 
 
 /*  
- *   A SympPathPassage is a SymPassage that represents a path (or road or track or the like). so
+ *   A SymPathPassage is a SymPassage that represents a path (or road or track or the like). so
  *   that following it or going down it is equivalent to going through it.
  */
 class SymPathPassage: PhysicalAutoConnector, DSPathPassage

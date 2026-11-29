@@ -19,7 +19,7 @@ import hexad;
    *       currentContents = '<img src="pic1.jpg">'
    *    ;
    *
-   *    Then to change the picture dislayed at a later point, call:
+   *    Then to change the picture displayed at a later point, call:
    *
    *       pictureWindow.updateContents('<img src="pic2.jpg">');
    *
@@ -29,7 +29,7 @@ import hexad;
 
   /* ------------------------------------------------------------------------ */
   /* 
-   *  A CustomPane, like a Pane, corrsponds to an on-screen
+   *  A CustomPane, like a Pane, corresponds to an on-screen
    *  pane. The purpose of CustomPane is to eliminate most of the
    *  busy-work that a game author would otherwise have to take care of in
    *  displaying and manipulating panes.
@@ -83,7 +83,7 @@ import hexad;
    *  To have a CustomPane resize to contents each time its contents are
    *  displayed, set its autoSize property to true.   
    *
-   *  If you do not want a CustomPane you have defined not to be dispayed
+   *  If you do not want a CustomPane you have defined not to be displayed
    *  at game startup, set its isActive property to nil. Call the activate()
    *  method to add it to the screen layout and the deactivate() method to remove
    *  it, or any other CustomPane, from the screen display.    
@@ -143,7 +143,7 @@ class CustomPane: Pane
    *   If your complete system of CustomPanes depends on the same condition
    *   (e.g. you don't want any CustomPanes if the interpreter we're running
    *   on can't display JPEGs, then it's probably easiest to modify CustomPane
-   *   and override scanDisplay on the modified class.
+   *   and override canDisplay on the modified class.
    *
    *  By default, we simply check that the interpreter we're running on
    *  can display panes.
@@ -178,7 +178,7 @@ class CustomPane: Pane
        return true;  
        
      /*  
-      *  Initialize all the bannner windows on whose existence our own
+      *  Initialize all the banner windows on whose existence our own
       *  depends. If one of them can't be initialized, neither can we,
       *  in which case return nil to show that our initialization failed. 
       *  If, however, the parent or sibling pane we want initialized
@@ -430,7 +430,7 @@ class CustomPane: Pane
    *   our shouldDisplay method returns nil and we don't - or shouldn't - exist.
    *   For each of these xxxYyy methods we provide an altXxxyyy method that is
    *   called when shouldDisplay is nil (e.g. because we're using a window to
-   *   display graphics on an interpreter that doesn't have graphics capablities).
+   *   display graphics on an interpreter that doesn't have graphics capabilities).
    *   By default these altXxxYyy methods do nothing, which in many cases will
    *   be fine, but if you do want something else to happen you can override
    *   the appropriate altXxxYyy method accordingly (e.g. to show a message in

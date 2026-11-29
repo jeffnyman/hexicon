@@ -508,7 +508,7 @@ modify Actor
             /* 
              *   If there is a greeting response and it wants to change state,
              *   temporarily change state before looking for the best match for
-             *   the topic we're acually looking for
+             *   the topic we're actually looking for
              */
             if(greetingResponse && greetingResponse.changeToState != nil)
                 curState = greetingResponse.changeToState;
@@ -940,8 +940,8 @@ modify Actor
     /* 
      *   If the player character has seen this actor travel then lastTravelInfo
      *   contains a two-element list comprising the room the actor was seen
-     *   travelling from and the connector by which the actor was seen
-     *   travelling.
+     *   traveling from and the connector by which the actor was seen
+     *   traveling.
      *
      *   Note that if you move an actor by authorial fiat using moveInto() (say)
      *   when the player character can see the actor, you might want to update
@@ -1084,7 +1084,7 @@ modify Actor
     /*
      *   Do we want an otherwise not understood input (such as "You're crazy") treated as an
      *   implicit SAY command (e.g., treated as SAY YOU'RE CRAZY) when the player character is in
-     *   conversatiom with this Actor? Return true if so or nil otherwise.
+     *   conversation with this Actor? Return true if so or nil otherwise.
      */
     allowImplicitSay()
     {
@@ -1123,7 +1123,7 @@ modify Actor
     /*
      *   User modifiable flag for use with the allowImplicitSay() method. Do we ever want to allow
      *   implicit SAY commands for this actor? By default we do allow this (true), since this has
-     *   been the default library behaviour up until now, but game authors can change this either on
+     *   been the default library behavior up until now, but game authors can change this either on
      *   individual Actors or by modifying the Actor class.
      */
     enableImplicitSay = true
@@ -1278,7 +1278,7 @@ modify Actor
     /*  
      *   Display a message to say that we've just followed the player character
      *   to a new location from oldLoc. The library provides a default message
-     *   but this can be overridded as desired.
+     *   but this can be overridden as desired.
      */
     sayActorFollowing(oldLoc, conn)
     {
@@ -1311,7 +1311,7 @@ modify Actor
     /*   
      *   Set the fuse to enable travel later on the same turn if this actor
      *   travels in the meantime. This method is called when a FOLLOW command is
-     *   issed with this actor as its direct object.
+     *   issued with this actor as its direct object.
      */
     setFollowMeFuse()
     {
@@ -1447,7 +1447,7 @@ modify Actor
      *   Method to display a message saying that this actor (normally an NPC
      *   visible to the player character) is departing via conn (a
      *   TravelConnector object, which may be a Room as well as a Door or other
-     *   kind of connector). Note that the default behaviour of
+     *   kind of connector). Note that the default behavior of
      *   ActorState.sayDeparting is simply to call this method.
      */
     sayActorDeparting(conn)
@@ -1514,7 +1514,7 @@ modify Actor
             showMsg(actor arriving from dir,
                  '{The subj traveler} arrive{s/d} from <<dir.arrivalName>>. ');
         
-        /* Otherwise, just say the actor arrived in the player character's locatton. */
+        /* Otherwise, just say the actor arrived in the player character's location. */
         else            
             showMsg(actor arriving, '{The subj traveler} arrive{s/d} in the area. ');
     }
@@ -1641,8 +1641,8 @@ modify Actor
     
      /* 
      *   Attempt to make this actor take one step along the route currently defined on its
-     *   currentRoute property. Thia method is called from takeTurn() when other activities haven't
-     *   taken precdence, but can also be called from use code, for example straight after a call to
+     *   currentRoute property. This method is called from takeTurn() when other activities haven't
+     *   taken precedence, but can also be called from use code, for example straight after a call to
      *   scriptedTravelTo() when we want to make the actor start moving on the same turn (although
      *   this can also be achieved by calling scriptedTravelTo(dest, true) which its option second
      *   parameter set to true.
@@ -1669,7 +1669,7 @@ modify Actor
         
         /* 
          *   If we're in conversation with the player character, first check whether we can end the
-         *   converssation.
+         *   conversation.
          */
         if(now.player.currentInterlocutor == self)
         {
@@ -1678,7 +1678,7 @@ modify Actor
             
             /* 
              *   If we're still in conversation with the player character, we weren't allowed to end
-             *   the conversatiion, so stop here.
+             *   the conversation, so stop here.
              */
             if(now.player.currentInterlocutor == self)
                 return;            
@@ -1713,7 +1713,7 @@ modify Actor
                     libGlobal.curActor = self;
                     
                     /* 
-                     *   Set the action direction to the direction we want this actor to travvel in.
+                     *   Set the action direction to the direction we want this actor to travel in.
                      */
                     action.direction = dir;
                     
@@ -1731,7 +1731,7 @@ modify Actor
         }
             
         /* 
-         *   If ele is a TravelConnetor, assume it's the next one the actor is meant to travel via
+         *   If ele is a TravelConnector, assume it's the next one the actor is meant to travel via
          */
         if(objOfKind(ele, TravelConnector))
         {
@@ -1778,7 +1778,7 @@ modify Actor
      *
      *   2) A list of travel connectors (which can include Rooms) for the actor to follow from its
      *   current location. It's the game author's responsibility to ensure this makes sense. Where
-     *   connections between rooms on the map aare via some other form of travel connector it may be
+     *   connections between rooms on the map are via some other form of travel connector it may be
      *   better to list that connector rather than the room it leads to in order to ensure any
      *   side-effects of travel or travel barriers are respected, but there may be legitimate
      *   reasons for bypassing these and simply listing the Room to be traveled to.
@@ -1943,9 +1943,9 @@ modify Actor
          */
         if(convKeyTab != nil)
             /* 
-             *   If we do then go through every TopicEntry that has key amongst
+             *   If we do then go through every TopicEntry that has key among
              *   its convKeys (which we can obtain by looking up the list of suh
-             *   TopicEntries in our convKeysTab) and set its curiosityAroused
+             *   TopicEntries in our convKeyTab) and set its curiosityAroused
              *   property to stat.
              */
             foreach(local cur in valToList(convKeyTab[key]))
@@ -1967,9 +1967,9 @@ modify Actor
         if(convKeyTab != nil)
         {
             /* 
-             *   If we do then go through every TopicEntry that has key amongst
+             *   If we do then go through every TopicEntry that has key among
              *   its convKeys (which we can obtain by looking up the list of suh
-             *   TopicEntries in our convKeysTab) and set its activated property
+             *   TopicEntries in our convKeyTab) and set its activated property
              *   to true.
              */
             foreach(local cur in valToList(convKeyTab[key]))
@@ -1991,9 +1991,9 @@ modify Actor
         if(convKeyTab != nil)
         {
             /* 
-             *   If we do then go through every TopicEntry that has key amongst
+             *   If we do then go through every TopicEntry that has key among
              *   its convKeys (which we can obtain by looking up the list of suh
-             *   TopicEntries in our convKeysTab) and set its activated property
+             *   TopicEntries in our convKeyTab) and set its activated property
              *   to nil.
              */
             foreach(local cur in valToList(convKeyTab[key]))
@@ -2078,7 +2078,7 @@ modify Actor
     
     /*   
      *   The count of how many turns have passed during which no conversation
-     *   has actually taken place when we're the player charater's current
+     *   has actually taken place when we're the player character's current
      *   interlocutor. This can be used to terminate the conversation through
      *   'boredom' if the boredomCount exceeds our attention span.
      */
@@ -2088,7 +2088,7 @@ modify Actor
     /*  
      *   The maximum value that our boredomCount can reach before we terminate a
      *   conversation through 'boredom', because we've given up waiting for the
-     *   player character to say anything. A value of nil (the default) meanns
+     *   player character to say anything. A value of nil (the default) means
      *   that we never terminate a conversation for this reason.
      */
     attentionSpan = nil
@@ -2149,7 +2149,7 @@ modify Actor
     }
     
     /* 
-     *   Flag - do we want to show a list of sugegsted topics in response to a TALK TO command. By
+     *   Flag - do we want to show a list of suggested topics in response to a TALK TO command. By
      *   default we let our current ActorState decide.
      */
     autoSuggest = curState ? curState.autoSuggest : true
@@ -2577,7 +2577,7 @@ modify Actor
         appropriate. ')
        
     /* 
-     *   A messaqe to display if we want to rule out attacking this actor at the check stage. By
+     *   A message to display if we want to rule out attacking this actor at the check stage. By
      *   default we leave it as nil.
      */
     checkAttackMsg = nil
@@ -2705,7 +2705,7 @@ modify Actor
         showMsg(catch okay, '{The subj iobj} {catches} {the obj}. ');
     }
     
-    /* Display a message saying that this actor failst to catch obj */
+    /* Display a message saying that this actor fails to catch obj */
     sayActorDropsCatch(obj)
     {
         messageParams(obj);
@@ -2797,13 +2797,13 @@ modify Actor
     cantFollowFromHereMsg = msgText(cannot follow from here, '{I} {can\'t} follow
         {him dobj} from {here}. ')
     
-    /* This actor's current stance towards the player character */
+    /* This actor's current stance toward the player character */
     stance = (stanceToward(now.player))
     
-    /* Unless overriden our initial stance is the default stance defined on libGlobal. */
+    /* Unless overridden our initial stance is the default stance defined on libGlobal. */
     initialStance = libGlobal.defaultStance 
     
-    /* Our stance towards actor */
+    /* Our stance toward actor */
     stanceToward(actor)
     {
         return stanceTab[actor];
@@ -2811,9 +2811,9 @@ modify Actor
     
     /* 
      *   A Map containing our stance to various actors. It starts out with our stance
-     *   towards the player character set to our initial stance, and to everyone else set to the
-     *   default stance. Even if we don't want to track this actor's stance towards every other
-     *   actor. it may be important to do so towards different potential player characters should
+     *   toward the player character set to our initial stance, and to everyone else set to the
+     *   default stance. Even if we don't want to track this actor's stance toward every other
+     *   actor. it may be important to do so toward different potential player characters should
      *   the player character change in the course of the game.
      */
     stanceTab = [
@@ -2821,7 +2821,7 @@ modify Actor
         * -> libGlobal.defaultStance
     ]
         
-    /* Set out stance towards actor */
+    /* Set out stance toward actor */
     setStanceToward(actor, stance_)    
     {
         if(objOfKind(actor, Actor) && objOfKind(stance_, Stance))
@@ -2833,18 +2833,18 @@ modify Actor
     }
     
     /* 
-     *   Returns a list of actors towards whom this Actor has the most positive stance (out of the
-     *   stanches s/he currently holds).
+     *   Returns a list of actors toward whom this Actor has the most positive stance (out of the
+     *   stances s/he currently holds).
      */
     likesBest()  { return likes(true); }
     
     /* 
-     *   Returns a list of actors towards whom this Actor has the least positive stance (out of the
-     *   stanches s/he currently holds).    */
+     *   Returns a list of actors toward whom this Actor has the least positive stance (out of the
+     *   stances s/he currently holds).    */
     likesLeast()  { return likes(nil); }
     
     /* 
-     *   Return a list of actors towards whom this Actor has the either the most positive stance
+     *   Return a list of actors toward whom this Actor has the either the most positive stance
      *   (stat = true) or the most negative stance (stat = nil)
      */
     likes(stat)
@@ -2864,7 +2864,7 @@ modify Actor
          */
         vec.removeElement(self);        
             
-        /* Sore the vector in either descending or ascending order according to the value of stat */
+        /* Sort the vector in either descending or ascending order according to the value of stat */
         vec.sort(stat, {a, b: stanceToward(a) - stanceToward(b)});
         
         /* 
@@ -2883,7 +2883,7 @@ modify Actor
     
     /* 
      *   Return a list of actors who have either the most positive stance (stat = true) or the most
-     *   negative stance (stat = nil) towards this Actor
+     *   negative stance (stat = nil) toward this Actor
      */
     likedBy(stat)
     {
@@ -2902,12 +2902,12 @@ modify Actor
          */
         vec.removeElement(self);    
         
-        /* Sore the vector in either descending or ascending order according to the value of stat */
+        /* Sort the vector in either descending or ascending order according to the value of stat */
         vec.sort(stat, {a, b: a.stanceToward(self) - b.stanceToward(self)});
         
         /* 
          *   Note the score of the first item in vec, which will be the actor with the most positive
-         *   or most negative stance  towards this Actor depending on whether stat is true or nil.
+         *   or most negative stance  toward this Actor depending on whether stat is true or nil.
          */
         local maxStance = vec[1].stanceToward(self);
         
@@ -2918,15 +2918,15 @@ modify Actor
         return vec.subset({x: x.stanceToward(self) == maxStance}).toList();
     }
     
-    /* Return a list of the actors who have the most positive stance towards this Actor. */
+    /* Return a list of the actors who have the most positive stance toward this Actor. */
     mostLikedBy() {return likedBy(true); }
     
-    /* Return a list of the actors who have the most least stance towards this Actor. */
+    /* Return a list of the actors who have the most least stance toward this Actor. */
     leastLikedBy() {return likedBy(nil); }
     
     /* 
      *   Our mood (unlike our stance) may be state dependent. However we assume its not actor
-     *   dependent (I'm not sad toward bob but happy towards sally), although of course different
+     *   dependent (I'm not sad toward bob but happy toward sally), although of course different
      *   actors may affect our mood in different ways.
      *
      *   If we don't have a current ActorState or our current ActorState's mood is nil, we fall back
@@ -2935,7 +2935,7 @@ modify Actor
     mood = (stateDependentMoods && curState && curState.mood ? curState.mood : actorMood)   
     
     /* 
-     *   Our mood when this isn't defined by our current ActorsState. We default to the default
+     *   Our mood when this isn't defined by our current ActorState. We default to the default
      *   mood.
      */
     actorMood = libGlobal.defaultMood
@@ -2960,7 +2960,7 @@ modify Actor
         }
     }
     
-    /* Flad; do we want this Actor's moods to depend on their ActorState, by default we do */
+    /* Flag; do we want this Actor's moods to depend on their ActorState, by default we do */
     stateDependentMoods = true
     
   
@@ -3205,7 +3205,7 @@ class ActorState: EndConvBlocker, ActorTopicDatabase
         if(typeOf(prop) == TypeProp)        
             myList = self.(prop);
         
-        /*  Otherwise get our list directely from the prop parameter. */
+        /*  Otherwise get our list directly from the prop parameter. */
         else
             myList = valToList(prop);
         
@@ -3298,7 +3298,7 @@ class ActorState: EndConvBlocker, ActorTopicDatabase
     informOverheard = true
     
     /* 
-     *   The actor's mood when the actor is in this atate. If this is nil the actor uses the value
+     *   The actor's mood when the actor is in this state. If this is nil the actor uses the value
      *   of the actorMood property instead.
      */
     mood = nil   
@@ -3307,7 +3307,7 @@ class ActorState: EndConvBlocker, ActorTopicDatabase
     actorSay(str) { getActor.actorSay(str); }
     
     /* 
-     *   Calling initiateConverstion() on an ActorState calls ainitiateConverstion() on its
+     *   Calling initiateConversation() on an ActorState calls ainitiateConverstion() on its
      *   associated Actor.
      */
     initiateConversation(state, str) {getActor.initiateConversation(state, str); }
@@ -3329,7 +3329,7 @@ modify ActorTopicDatabase
        
     /* 
      *   The various lists of TopicEntries located within this TopicDatabase.
-     *   For exampel the askTopics list would contain a list of all our
+     *   For example the askTopics list would contain a list of all our
      *   AskTopics. Note that the same TopicEntry can appear in more than one
      *   list; for example an AskTellTopic would appear in both the askTopics
      *   list and the tellTopics list, and a DefaultAnyTopic would appear in all
@@ -3572,15 +3572,15 @@ class TopicGroup: object
      *   If our curiosityAroused is not -1, it will be copied to all the the TopicEntries we
      *   contained at preinit or game startup. This can be used to set all our contents' initial
      *   curiosityAroused to either true or nil without having to set it on every one of our
-     *   TopioEntries individually.
+     *   TopicEntries individually.
      */
     curiosityAroused = -1
     
     /* 
      *   If our activated is not -1, it will be copied to all the the TopicEntries we
      *   contained at preinit or game startup. This can be used to set all our contents' initial
-     *   activatd to either true or nil without having to set it on every one of our
-     *   TopioEntries individually.
+     *   activated to either true or nil without having to set it on every one of our
+     *   TopicEntries individually.
      */
     activated = -1
     
@@ -3617,13 +3617,13 @@ class ConvNode: TopicGroup
     convKeys = ([self])
     
     /* 
-     *   Register this ConvNode with its associated actor and set up any implictly defined
+     *   Register this ConvNode with its associated actor and set up any implicitly defined
      *   NodeEndCheck and NodeContinuationTopic objects.
      *.
      */
     registerNode()
     {
-        /* Get our asociated actor. */
+        /* Get our associated actor. */
         local actor = getActor;
         
         /* Add to our actor's list of ConvNodes. */
@@ -3774,7 +3774,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
     
     /* 
      *   Our last conversational response if we're a StopEventList. This can be set as a negative
-     *   numner, such as -1 to mean the last but one. This may be useful if our final response is a
+     *   number, such as -1 to mean the last but one. This may be useful if our final response is a
      *   summary of what the NPC has said rather than a conversational response which s/he speaks,
      *   so that we don't want to suggest the final response or treat it as conversational.
      */
@@ -3914,7 +3914,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
     timesToSuggest()
     {
         /* 
-         *   If we're a Script type object - an EventList say - only suugest us the number of times
+         *   If we're a Script type object - an EventList say - only suggest us the number of times
          *   there are entries in the event list. Store this number in a local variable.
          */
         local t = (ofKind(Script) ? eventList.length : 1);
@@ -3933,7 +3933,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
             if(lastConvResponse < 0)
                 t += lastConvResponse;
             
-            /* If t is positive, it's simply the numnber of times we want to suggest. */
+            /* If t is positive, it's simply the number of times we want to suggest. */
             if(lastConvResponse > 0)
                 t = lastConvResponse;           
         }
@@ -3966,7 +3966,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
     /* 
      *   Flag:do we want to suppress suggesting this topic if subtopics it has suggested through its
      *   keyTopic property are in the current list of suggested topics. By default we do but this
-     *   can be overridden to nil if it produces unwanted behaviour.
+     *   can be overridden to nil if it produces unwanted behavior.
      */
     autoSuppress = true
     
@@ -4039,7 +4039,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
             /* 
              *   Note whether we were conversational just before we display our response. We do this
              *   because if we're also an EventList our isConversational state may change as a
-             *   result of ourScriptState advancing.
+             *   result of curScriptState advancing.
              */
             wasConversational = isConversational;
             
@@ -4049,7 +4049,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
              *   This has been implemented more for internal use in connection with ConvNode and
              *   NodeContinuationTopic than for user code. Game code should normally continue to mix
              *   any EventList class it may want to use with the TopicEntry class being employed and
-             *   define the contemts of the EventList on the eventList property, typically via the
+             *   define the contents of the EventList on the eventList property, typically via the
              *   TopicEntry template.
              */
             if(propType(&topicResponse) == TypeObject && topicResponse.ofKind(Script))
@@ -4060,7 +4060,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
         }
         
         /* 
-         *   If we've just had a conversationasl exchange, update libGlobal.lastTopicMentioned with
+         *   If we've just had a conversational exchange, update libGlobal.lastTopicMentioned with
          *   the topic we've just matched.
          */
         if(wasConversational)
@@ -4120,7 +4120,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
              */
             if(autoSuppressSubTopics && slst.length() > 0)                           
             {
-                /* First obetain a list of listable Topics for the current actor. */
+                /* First obtain a list of listable Topics for the current actor. */
                 local topList = actor.listableTopics;
                 
                 /* 
@@ -4294,7 +4294,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
     
     /*  
      *   Flag: may this actor add further suggestible subtopics beyond those initially defined? By
-     *   defatult we'll assume not. This only affects the message displayed when there are no
+     *   default we'll assume not. This only affects the message displayed when there are no
      *   subtopics related to a particular parent topic left to display.
      */
     mayAddSubtopics = nil
@@ -4369,7 +4369,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
             
             /* 
              *   Otherwise, we're reachable if the current actor state doesn't
-             *   have a DefaulTopic that might block us, or if our convKeys
+             *   have a DefaultTopic that might block us, or if our convKeys
              *   overlap with that of the actor's activeKeys
              */
             
@@ -4416,8 +4416,8 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
          *   If the author has indicated a suggestAs property, use it to
          *   determine which list property we should test for, otherwise use the
          *   first one in our own list, which should correspond to the topic
-         *   suggestion lister's default behaviour. By this means we simulate
-         *   the command the sugggestion lister will suggest; e.g. if it would
+         *   suggestion lister's default behavior. By this means we simulate
+         *   the command the suggestion lister will suggest; e.g. if it would
          *   suggest ASK ABOUT FOO we test whether this topic entry is reachable
          *   via an ASK ABOUT command, so we want to test whether its the best
          *   response for its matchObj from the askTopic list.
@@ -4461,7 +4461,7 @@ class ActorTopicEntry: ReplaceRedirector, TopicEntry
 
 /* 
  *   CommandTopicHelper is a mix-in class for use with CommandTopic and
- *   DefaultCommantTopic to provide some common handling for both. Its base
+ *   DefaultCommandTopic to provide some common handling for both. Its base
  *   class LCommandTopicHelper (which provides a method for reconstructing the
  *   text of a command issued to an actor) must be defined in the
  *   language-specific part of the library.
@@ -4794,7 +4794,7 @@ class ImpHelloTopic: HelloTopic
 
 /* 
  *   An ExpHelloTopic is one that handles an explicit greeting; i.e. it is used to start a
- *   conversation only when the player character explcitly greets an actor, but not when some other
+ *   conversation only when the player character explicitly greets an actor, but not when some other
  *   conversational command is used before the conversation is underway.
  */
 
@@ -4833,7 +4833,7 @@ class ActorHelloTopic: HelloTopic
         /* Carry out the inherited handling. */
         inherited(fromActor);
         
-        /* Issue a constay tag */-
+        /* Issue a convstay tag */-
         "<.convstay>";
     }
 ;
@@ -5122,7 +5122,7 @@ class DefaultAnyNonSayTopic: DefaultAnyTopic
 ;
 
 /* 
- *   A DefaultConvstayTopic is a specialised form of DefaultAnyTopic for use in a ConvNode. It
+ *   A DefaultConvstayTopic is a specialized form of DefaultAnyTopic for use in a ConvNode. It
  *   automatically adds a <.convstay> (or optionally, <.convstayt>) tag to any response so the game
  *   author doesn't need to type it. Additionally, unlike a normal DefaultAnyTopic it also matches
  *   KISS, HIT and TOUCH commands, so that these won't result in players accidentally breaking out
@@ -5137,7 +5137,7 @@ class DefaultConvstayTopic: DefaultAnyTopic
     
     /* 
      *   If we've matched kissTopicObj. hitTopicObj or touchTopicObj then display our
-     *   nonConvResponse, otherwiae carry out our inherited handling.
+     *   nonConvResponse, otherwise carry out our inherited handling.
      */
     handleTopic()
     {
@@ -5234,7 +5234,7 @@ class DefaultConversationTopic: DefaultTopic
 ;
 
 /* 
- *   A DefaultConversationTopic is a DefaultConverationTopic that matches any strictly
+ *   A DefaultConversationTopic is a DefaultConversationTopic that matches any strictly
  *   conversational command apart from SAY.
  */
 class DefaultNonSayTopic: DefaultConversationTopic
@@ -5410,7 +5410,7 @@ class TellTalkShowTopic: ActorTopicEntry
 
 /* 
  *   SpecialTopic is the base class for two kinds of TopicEntry that extend the
- *   conversation system beyong basic ask/tell: SayTopic and QueryTopic. The
+ *   conversation system beyond basic ask/tell: SayTopic and QueryTopic. The
  *   SpecialTopic class defines the common handling but is not used directly in
  *   game code, which will use either SayTopic or QueryTopic
  */
@@ -5527,7 +5527,7 @@ class SpecialTopic: ActorTopicEntry
     tellMatchObj = nil
     
     /* 
-     *   For a SpeciallTopic make constructing a name property automatically the
+     *   For a SpecialTopic make constructing a name property automatically the
      *   default.
      */
     autoName = true
@@ -5747,7 +5747,7 @@ class SayTopic: SpecialTopic
     {
         /* 
          *   We don't try to construct a name if we have one already or if we
-         *   don't have a matchObhj.
+         *   don't have a matchObj.
          */
         if(name == nil && matchObj != nil)
             /* 
@@ -5823,7 +5823,7 @@ class InitiateTopic: ActorTopicEntry
     reasonInvoked = (agendaItem ? agendaItem.reasonInvoked : nil)
     
     /* 
-     *   Was the reason we were invoked the DefaultTopicReason, meaning that our ConvAngendaItem was
+     *   Was the reason we were invoked the DefaultTopicReason, meaning that our ConvAgendaItem was
      *   invoked via a DefaultAgendaTopic?
      */
     defaultInvocation = (reasonInvoked == DefaultTopicReason)
@@ -5880,7 +5880,7 @@ class AltTopic: ActorTopicEntry
 
 
 /* 
- *   A NodeContinuationTopic is aspecial kind of InitiateTopic that can be used
+ *   A NodeContinuationTopic is a special kind of InitiateTopic that can be used
  *   to prompt the player/pc when particular convKeys have been activated. It is
  *   generally used when a Conversation Node is active to remind the player that
  *   the player character's conversation partner is waiting for an answer.
@@ -5952,14 +5952,14 @@ class NodeEndCheck: EndConvBlocker, InitiateTopic
      *   display a message saying why the conversation may not be ended.
      *
      *   For most games, however, it will be easier to leave this method as it is and employ one or
-     *   more of the endBlockTravel, endBlockTravel and endBlockBoredom properies to define what
-     *   happenes.
+     *   more of the endBlockTravel, endBlockTravel and endBlockBoredom properties to define what
+     *   happens.
      */    
     canEndConversation(reason)
     {
         /* 
-         *   Our response depends on the value of the reaaon parameter, which should be one of
-         *   endConvBye, encConvLeave, or endConvBoredom.
+         *   Our response depends on the value of the reason parameter, which should be one of
+         *   endConvBye, endConvLeave, or endConvBoredom.
          */
         
         switch(reason)
@@ -6021,7 +6021,7 @@ class NodeEndCheck: EndConvBlocker, InitiateTopic
     
     /* 
      *   We can optionally define one or more of these three properties (game code needs to define
-     *   at least one of them for this NodeEndCheck objecct to have any effect, unless we've
+     *   at least one of them for this NodeEndCheck object to have any effect, unless we've
      *   overridden canEndConversation to handle in in some other way.
      *
      *   Any of these three properties can be defined as one of:
@@ -6044,8 +6044,8 @@ class NodeEndCheck: EndConvBlocker, InitiateTopic
     // sayBlockActor() {}
     
     /* 
-     *   The method that handles prop (a proprty pointer) according to its property type. For the
-     *   possibilities, see the immediately preceeding comment.
+     *   The method that handles prop (a property pointer) according to its property type. For the
+     *   possibilities, see the immediately preceding comment.
      */
     handleBlock(prop)
     {
@@ -6115,8 +6115,8 @@ class NodeEndCheck: EndConvBlocker, InitiateTopic
     
     /* 
      *   The default value canEndConversation should return if nothing else intervenes. By default
-     *   this is true, to allow ending the conversation by default, but in particular cass we could
-     *   set this to nil to sllently rule out ending the conversation.
+     *   this is true, to allow ending the conversation by default, but in particular cases we could
+     *   set this to nil to silently rule out ending the conversation.
      */
     defaultVal = true;
 ;
@@ -6360,7 +6360,7 @@ modify conversationManager
             switch (tag)
             {
                 /* 
-                 *   We distiguish between information that is revealed *to* the
+                 *   We distinguish between information that is revealed *to* the
                  *   player char (by using a <.reveal> tag) and information
                  *   imparted by the player char to other characters (using the
                  *   <.inform> tag). Game authors do not have to observe this
@@ -6461,8 +6461,8 @@ modify conversationManager
                 convnodeSetTurn = libGlobal.totalTurns;
                 
                 /* 
-                 *   We deliberatelty don't put a BREAK; statement here since we
-                 *   need to fall through ro the convstay behaviour to ensure that
+                 *   We deliberately don't put a BREAK; statement here since we
+                 *   need to fall through ro the convstay behavior to ensure that
                  *   our keys aren't obliterated as soon as they're set.
                  */                
             case 'convstay':
@@ -6813,7 +6813,7 @@ modify conversationManager
         
         /* 
          *   If this is a private conversation (informOverheard = nil), just set
-         *   the informed tage on our respondingActor alone.
+         *   the informed tag on our respondingActor alone.
          */
         else
         {
@@ -6996,7 +6996,7 @@ modify AgendaManager
         {    
             foreach(local cur in valToList(val))
             {
-                /* Check that cur is a valid value nefore doing anything with it. */
+                /* Check that cur is a valid value before doing anything with it. */
                 if(getActor.checkAgenda(cur))
                 {
                     /* Add cut to our agendaList. */
@@ -7108,7 +7108,7 @@ modify AgendaManager
     }    
     
     /* 
-     *   Check whether ag is an AgendsItem belonging to our Actor. If it isn't, issue a warning
+     *   Check whether ag is an AgendaItem belonging to our Actor. If it isn't, issue a warning
      *   message and return nil. Otherwise return true to allow our caller to go ahead adding this
      *   agendaItem to the relevant agendaList(s).
      */
@@ -7190,16 +7190,16 @@ class AgendaItem: object
      *   in its invokeItem() method; an item that's to be repeated until some success condition
      *   obtains can override isDone to return the success condition.
      *
-     *   In some cases, it may be more convenient to set the endCondirion property to define when
+     *   In some cases, it may be more convenient to set the endCondition property to define when
      *   isDone should be set to true.
      */     
     isDone = nil
     
     /* 
      *   If specified, an expression or method that evaluates to true when this AgendaItem has
-     *   oompleted its task and wants to set isDone to true. This is checked both immediately before
+     *   completed its task and wants to set isDone to true. This is checked both immediately before
      *   and immediately after invokeItem() is called (since calling invokeItem might change the
-     *   game state). This is provided as a conveniant alteranative to handling isDone from with
+     *   game state). This is provided as a convenient alternative to handling isDone from with
      *   invokeItem(), which may still be necessary in some cases, such as when you want an
      *   AgendaItem simply to execute once (although you can also use the executeOnce property for
      *   that).
@@ -7248,7 +7248,7 @@ class AgendaItem: object
              /* 
               *   If we've met our end condition, set isDone to true to show that we're done. We
               *   test this again here in case invokeItem() changed the game state in a relevant
-              *   way. Also set our isDone to true if ww've been set up to execute once only.
+              *   way. Also set our isDone to true if we've been set up to execute once only.
               */
             if(endCondition || executeOnce)
                 isDone = true;
@@ -7256,7 +7256,7 @@ class AgendaItem: object
         finally
         {
             /* 
-             *   Resst libGlobal.agendaItem to nil so it's not carried over to a context in which
+             *   Reset libGlobal.agendaItem to nil so it's not carried over to a context in which
              *   it's no longer valid.
              */
             libGlobal.agendaItem = nil;
@@ -7314,12 +7314,12 @@ class AgendaItem: object
     report(msg, prop=&canSee) { senseSay(msg, getActor, prop); }
     
     /*  
-     *   Another convensence method; calling actorSay() on an AgendaItem calls actorSay() on its
+     *   Another convenience method; calling actorSay() on an AgendaItem calls actorSay() on its
      *   associated Actor.
      */
     actorSay(msg) { getActor.actorSay(msg); }
     
-    /* Calling initiateConversation) on its aasociated Actor. */
+    /* Calling initiateConversation) on its associated Actor. */
     initiateConversation(state, str)
     {
         getActor.initiateConversation(state, str);
@@ -7384,7 +7384,7 @@ class ConvAgendaItem: AgendaItem
             
             /* 
              *   Copy our reason invoked to libGlobal, to make available to code elsewhere, e.g. sn
-             *   InititeTopic triggered by our invokeItem() method.
+             *   InitiateTopic triggered by our invokeItem() method.
              */                 
             libGlobal.reasonInvoked = reasonInvoked;
             
@@ -7788,7 +7788,7 @@ class FollowAgendaItem: AgendaItem
     
     /*   
      *   Give this agendaItem a high priority to make sure it is used in
-     *   response to a FOLLOW ccmmand in preference to any other AgendaItems
+     *   response to a FOLLOW command in preference to any other AgendaItems
      *   that may be pending.
      */
     agendaOrder = 1
@@ -8120,7 +8120,7 @@ suggestedTopicLister: object
             
             /* 
              *   If the numberSuggestions option is set, then we need to update the
-             *   suggeestionEnumerator with each opttion displayed and add the appropriate number
+             *   suggestionEnumerator with each option displayed and add the appropriate number
              *   before each topic suggestion.
              */
             if(numberSuggestions)
@@ -8174,7 +8174,7 @@ suggestedTopicLister: object
     linkSuggestions = (systemInfo(SysInfoInterpClass) == SysInfoIClassHTML)
     
     /* 
-     *   Do we want the topic suggestions to be numnered so that the player can just choose one by
+     *   Do we want the topic suggestions to be numbered so that the player can just choose one by
      *   entering the approrpriae number. By default we don't but game code can override, or the
      *   player can use the NUMBER TOPICS command to toggle this on and off.
      */

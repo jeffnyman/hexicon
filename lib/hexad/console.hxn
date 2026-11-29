@@ -10,7 +10,7 @@
  *   and functions defined in input.hxn and output.hxn instead of directly
  *   calling the functions defined here.  The reason for separating these
  *   functions is so that we can substitute the Web UI versions for games
- *   that wish to use the Web UI insetad of the traditional console UI.  
+ *   that wish to use the Web UI instead of the traditional console UI.  
  */
 
 /* include the library header */
@@ -215,9 +215,9 @@ aHref(href, txt?, title?, flags = 0)
  *   we'll simply return the text without the hyperlink; otherwise, we'll return the text with a
  *   hyperlink to the given HREF.
  *
- *   The fmt paramater defines the format to be applied to the nyperlink. It should be provided in
+ *   The fmt parameter defines the format to be applied to the hyperlink. It should be provided in
  *   the form 'open text|close text', for example '<b><FONT COLOR=GREEN>|</FONT></b>' to have the
- *   hyperlink diaplayed in bold green type.
+ *   hyperlink displayed in bold green type.
  *   
  *   If the display text is included, we'll generate the entire link,
  *   including the <A HREF> tag, the hyperlinked text contents, and the
@@ -231,7 +231,7 @@ aHref(href, txt?, title?, flags = 0)
 aHrefFmt(fmt, href, txt?, title?, flags = 0)
 {
     /* 
-     *   Provided fmt is a string, split it into an array of strings delimited by the | characer.
+     *   Provided fmt is a string, split it into an array of strings delimited by the | character.
      *   Otherwise set fmts to the empty string ''.
      */
     local fmts = typeOf(fmt) == TypeString ? fmt.split('|') : '';
@@ -262,7 +262,7 @@ aHrefFmt(fmt, href, txt?, title?, flags = 0)
 /* 
  *   Generate a string to show hyperlinked text, with alternate text if
  *   we're not in HTML mode.  If we're in HTML mode, we'll return
- *   linkedTxt linked to the given HREF; if we're in plain text mode,
+ *   linkedText linked to the given HREF; if we're in plain text mode,
  *   we'll return the alternate text as-is.  
  */
 aHrefAlt(href, linkedText, altText, title?)

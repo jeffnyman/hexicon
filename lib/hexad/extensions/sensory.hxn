@@ -145,7 +145,7 @@ modify SensoryEmanation
     
     /*  
      *   Our emanation schedule. If this is just nil we won't show any emanation
-     *   meessages at all. Otherwise this should be a list of numbers. The first
+     *   messages at all. Otherwise this should be a list of numbers. The first
      *   number is the first interval between emanations, the second number the
      *   second interval and so on. When we get to the end of the list we keep
      *   using the last number in the list as the interval. If the last entry in
@@ -465,7 +465,7 @@ class SensoryEvent: object
             cur.(notifyProp)(self, obj);
         
         /*  
-         *   Presumablty obj has just made its presence known to the player
+         *   Presumably obj has just made its presence known to the player
          *   character, even if it wasn't before.
          */
         obj.setKnown();
@@ -480,7 +480,7 @@ class SensoryEvent: object
     
     /*   
      *   The property pointer relating to the Q method that needs to be called
-     *   to determined whethet this SensoryEvent can be sensed (e.g. &canHear).
+     *   to determined whether this SensoryEvent can be sensed (e.g. &canHear).
 	 *   [DEFINED IN SENSORY EXTENSION]
      */
     senseProp = nil

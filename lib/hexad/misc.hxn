@@ -598,7 +598,7 @@ libGlobal: object
     /*
      *   The current library messages object.  This is the source object
      *   for messages that don't logically relate to the actor carrying out
-     *   the comamand.  It's mostly used for meta-command replies, and for
+     *   the command.  It's mostly used for meta-command replies, and for
      *   text fragments that are used to construct descriptions.
      *   
      *   This message object isn't generally used for parser messages or
@@ -816,7 +816,7 @@ libGlobal: object
     
     /*
      *   Mark a tag as revealed.  This adds an entry for the tag to the revealedNameTab table and to
-     *   the informedNamedTab of the player character (who might, in principle, change during the
+     *   the informedNameTab of the player character (who might, in principle, change during the
      *   course of the game). We simply set the table entry to 'true'; the presence of the tag in
      *   the table constitutes the indication that the tag has been revealed.
      *
@@ -876,7 +876,7 @@ libGlobal: object
         local val = revealedNameTab[tag];
         
         /* 
-         *   Return eiher whether val is not nil, or val itself, according to the value of
+         *   Return either whether val is not nil, or val itself, according to the value of
          *   story.revealedTrueOrFalseOnly.
          */
         return story.revealedTrueOrFalseOnly ? (val != nil) : val;
@@ -1753,7 +1753,7 @@ tryNum(val)
 
 /* 
  *   Function to return the string representation of val. This is essentially the same as the
- *   built-in function toSrring with the added ability of also working with enuma.
+ *   built-in function toString with the added ability of also working with enums.
  */
 str(val, radix?, isSigned?)
 {
@@ -2001,7 +2001,7 @@ modify Object
     
     /* 
      *   Call a function by calling this method. This allows us to write code in embedded
-     *   expressions it mught otherwise be tricky to write, e.g. "<<(cf{: myProp = nil })>>".
+     *   expressions it might otherwise be tricky to write, e.g. "<<(cf{: myProp = nil })>>".
      */
     cf(func)  {  func();  }
     
@@ -2129,7 +2129,7 @@ modify ProgramObject
      *   except that after the method or property has been copied to obj, it is effectively deleted
      *   from self by being set to nil. The idea is that if this method is called at preinit and the
      *   method or property is no longer needed on self once it has been copied to obj, some
-     *   unneeded code or data may be excluded from the final build (althouth I'm not sure whether
+     *   unneeded code or data may be excluded from the final build (although I'm not sure whether
      *   that will happen).
      */
     moveMethod(obj, prop, newProp = prop)
@@ -2576,7 +2576,7 @@ class LibraryError: Exception
 ;
 
 /*
- *   A generic "argument mistmatch" error.  The library uses this for
+ *   A generic "argument mismatch" error.  The library uses this for
  *   functions that use matchProto() to handle multiple argument list
  *   variations: when none of the allowed argument lists are found, the
  *   function throws this error. 
@@ -2999,10 +2999,10 @@ getPlayerChar()
  *   getPlayerChar() nothing else has yet defined the player character. The findPlayerChar()
  *   function first iterates through every Thing defined in the game until it finds one that defines
  *   isInitialPlayChar =  true. If it finds one it sets now.player to this value and returns the
- *   player char object. Otherwise it creaates a new Player object, moves it into the first room it
+ *   player char object. Otherwise it creates a new Player object, moves it into the first room it
  *   finds, sets now.player to the new Player object, issues a warning to the game author that no
  *   player char object has been explicitly defined in game code, and returns the new Player object.
- *   This enaures that the calling function, getPlsyerChar(), will always be able to return a
+ *   This ensures that the calling function, getPlayerChar(), will always be able to return a
  *   non-nil object.
  */     
 findPlayerChar()    
@@ -3019,7 +3019,7 @@ findPlayerChar()
                 /* Store the PC's identity in story */
                 story.protagonist = obj;
                 
-                /* Set the player char to the objec we've found. */
+                /* Set the player char to the object we've found. */
 //                libGlobal.playerChar = obj;
                 
                 /* Return our player char object. */
@@ -3034,7 +3034,7 @@ findPlayerChar()
     /* Find a room */
     local loc = firstObj(Room);
     
-    /* But not the dummy locations unknownDsst_ and varDest_ defined in the library. */
+    /* But not the dummy locations unknownDest_ and varDest_ defined in the library. */
     while(loc is in (unknownDest_, varDest_))
         loc = nextObj(loc, Room);
     
@@ -3083,7 +3083,7 @@ isValidIdentifierName(str)
  *   decimal places, e.g. decimalStr(123, 2) -> '1.23'. This provides a way of presenting integer
  *   values, such as currency, as ones including decimal fractions. For example, we could use an
  *   integer property (balance, say) in cents or pence but display it in dollars or pounds via
- *   "$<<decimalStr(balance, 2)>>" or "£<<decimalStr(balance)>> (since decimalPlaced deftults to 2).
+ *   "$<<decimalStr(balance, 2)>>" or "£<<decimalStr(balance)>> (since decimalPlaces defaults to 2).
  */
 decimalStr(val, decimalPlaces = 2)
 {
@@ -3137,7 +3137,7 @@ class Tip: object
     
     /* 
      *   Mark this tip as having been shown. If for any reason we need to make a previously shown
-     *   tipa act as if it had not been shown, we can call makeShown(nil).
+     *   tip act as if it had not been shown, we can call makeShown(nil).
      */
     makeShown(stat = true)  {  isShown = stat; }
     
@@ -3291,7 +3291,7 @@ Carrier: ExtLocType
 
 /* 
  *   A ViaType is an object used to define the preposition to use to describe
- *   various kinds of PushTravel. The language-specific part of the libary needs
+ *   various kinds of PushTravel. The language-specific part of the library needs
  *   to override the various ViaType objects to give the names of the
  *   prepositions in the target language.
  */
@@ -3318,7 +3318,7 @@ transient displayProbe: object
 
 /*  
  *   The failVerifyObj is intended for internal library use only as a fallback value for now.verifyIobj
- *   or now.verifyDobj when these might otherwise evailuate to nil and potentially cause nil object
+ *   or now.verifyDobj when these might otherwise evaluate to nil and potentially cause nil object
  *   reference runtime errors. Since this is never intended to be a valid verify result,
  *   failVerifyObj is designed to fail the verify stage of any action.
  */
@@ -3347,7 +3347,7 @@ class Mood: object
 
 
 /* 
- *   A Stance object can be used to represent the stance of an actor towards the player character
+ *   A Stance object can be used to represent the stance of an actor toward the player character
  *   (neutral, friendly, hostile, etc.).
  */
 class Stance: object
@@ -3358,7 +3358,7 @@ class Stance: object
     name = nil
     
     /* 
-     *   The score is a measure of how positive or negative an actor with this stance is towards the
+     *   The score is a measure of how positive or negative an actor with this stance is toward the
      *   player character. Each Stance object defines its own score.
      */
     score = 0
@@ -3369,7 +3369,7 @@ class Stance: object
     operator []= (x, y) { x.setStanceToward(y, self); }
     operator - (x) {return self.score - x.score; }
     
-    /* Get a list of actors who have this stance towards x */
+    /* Get a list of actors who have this stance toward x */
     operator * (x)
     {
         local vec = new Vector;
@@ -3382,7 +3382,7 @@ class Stance: object
         return vec.toList();
     }
     
-    /* Get a list of actors x holds this stance towards */
+    /* Get a list of actors x holds this stance toward */
     operator [](x)
     {
         local vec = new Vector;
@@ -3401,11 +3401,11 @@ class Stance: object
 /* 
  *   Default multimethods for action handling. We make them match Mentionable dobj and iobj so that
  *   if game code wants to define a Multimethod matching Thing and Thing it will take precedence.
- *   The library action multikmethods all do nothing at all but need to exist so the action handling
- *   for ITActions libary actions can call them.
+ *   The library action multimethods all do nothing at all but need to exist so the action handling
+ *   for ITActions library actions can call them.
  *
- *   User-defined action multimethods should return nil if they want to add their behaviour to the
- *   library's behavious or true if they want to replace the library methods.
+ *   User-defined action multimethods should return nil if they want to add their behavior to the
+ *   library's behavior or true if they want to replace the library methods.
  */     
 //verifyPutIn(Mentionable dobj, Mentionable iobj) { }
 //checkPutIn(Object dobj, Object iobj) { }

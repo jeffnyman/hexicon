@@ -23,7 +23,7 @@ import hexad;
  *   out implicit actions to be met; their verify routines are part of the
  *   verify stage, as always.
  *
- *   The second carries an action out, looks at the game afterwards, and
+ *   The second carries an action out, looks at the game afterward, and
  *   puts everything back as it was with the VM's undo:
  *
  *       wouldSucceed(bob, Open, frontDoor)
@@ -53,7 +53,7 @@ import hexad;
  *                                              the reversion extension
  *
  *   The first argument is one action, [actor, action, objects...], or a
- *   list of them carried out in turn. What can be asked afterwards, until
+ *   list of them carried out in turn. What can be asked afterward, until
  *   the next imagining:
  *
  *       imagined.ran            whether it could run (not inside another)
@@ -415,7 +415,7 @@ hypothetical: object
         hypotheticalAnswer.val = nil;
         hypotheticalAnswer.ending = nil;
 
-        /* The dice are put back afterwards, as everything else is. */
+        /* The dice are put back afterward, as everything else is. */
         local dice = randomize(nil);
         local txt;
         savepoint();

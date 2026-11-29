@@ -61,7 +61,7 @@ class Room: TravelConnector, Thing
     
     /*
      *   Are compass directions allowed for travel from this room? By default
-     *   we'll allow thema anywhere, but game code may wish to override this for
+     *   we'll allow them anywhere, but game code may wish to override this for
      *   rooms that are aboard a vessel.
      */
     allowCompassDirections = true
@@ -119,7 +119,7 @@ class Room: TravelConnector, Thing
     isDestinationKnown = (visited)
     
     /* 
-     *   Our name as a deatination to be used in the explicit exit lister. By default we use our
+     *   Our name as a destination to be used in the explicit exit lister. By default we use our
      *   theName.
      */
     destName = theName
@@ -210,12 +210,12 @@ class Room: TravelConnector, Thing
         traveler.actionMoveInto(dest);
         
         /* 
-         *   See if the travel connector we've just traveled via defines an exit location (a nester
+         *   See if the travel connector we've just traveled via defines an exit location (a nested
          *   room) within us that we should end up in,.
          */
         local loc = conn.exitLocation(self);
         
-        /* If so, move thea traveler into that nested room. */
+        /* If so, move the traveler into that nested room. */
         if(loc && loc.isIn(self))
             traveler.actionMoveInto(loc);    
 
@@ -452,7 +452,7 @@ class Room: TravelConnector, Thing
     
     /* 
      *   Flag, do we want to prevent out script firing after a LISTEN command? By default we do
-     *   because otherwise the respose to a LISTEN command might clash with an atmospheric message
+     *   because otherwise the response to a LISTEN command might clash with an atmospheric message
      *   appearing on the same turn.
      */
     noScriptAfterListen = true
@@ -695,7 +695,7 @@ class Room: TravelConnector, Thing
     }
     
     
-    /* Rooms are generally large emough to allow them to be smelt or listened to. */    
+    /* Rooms are generally large enough to allow them to be smelt or listened to. */    
     smellSize = large
     soundSize = large
     
@@ -813,7 +813,7 @@ class Room: TravelConnector, Thing
     }
     
     /* 
-     *   We always want to use the interiorDesx of a Room when looking around within it (assuming no
+     *   We always want to use the interiorDesc of a Room when looking around within it (assuming no
      *   Boothlike object intervenes.
      */
     useInteriorDesc = true
@@ -1236,7 +1236,7 @@ class Door: TravelConnector, Thing
 
 /* Base mix-in class for defining various types of double-sided (two-way) travel connectors */
 class DSBase: object
-   /* The two rooms we connnect. */
+   /* The two rooms we connect. */
     room1 = nil
     room2 = nil 
     
@@ -1392,7 +1392,7 @@ class DSCon: DSBase, MultiLoc
     }
     
     /* 
-     *   Normally room1 & room2 will be specified as rooms, In csse they're not (because, for
+     *   Normally room1 & room2 will be specified as rooms, In case they're not (because, for
      *   example, we want to locate one end of a DSConn in an Enterable), we check whether they
      *   after adding this DSConn to its two locations, If either location isn't a Room, we change
      *   the room1/room2 to reflect the Outermost room (so that travel vis this DSConn still works
@@ -1408,7 +1408,7 @@ class DSCon: DSBase, MultiLoc
             locn1 = room1;
             
             /* 
-             *   Upate our roomX property to return the OutermostRoom of this location. Rather than
+             *   Update our roomX property to return the OutermostRoom of this location. Rather than
              *   making this a static value we make it an expression in case the object we're
              *   attached to moves.
              */
@@ -1449,7 +1449,7 @@ class DSDoor: DSCon, Door
     makeOpen(stat) { isOpen = stat; }
     
     /* 
-     *   As we're a double-sided door, we only need to manage our own isOLocked status; we don't
+     *   As we're a double-sided door, we only need to manage our own isLocked status; we don't
      *   need to refer to our other side.
      */    
     makeLocked(stat) { isLocked = stat; }
@@ -1623,7 +1623,7 @@ class TravelConnector: object
     travelVia(actor)
     {
         /* 
-         *   The traveler is the object actually doing the travelling; usually
+         *   The traveler is the object actually doing the traveling; usually
          *   it's just the actor, but if the actor is in a vehicle, it will be
          *   the vehicle.
          */
@@ -1749,7 +1749,7 @@ class TravelConnector: object
      */
     hasBeenTraversedBy(traveler)
     {
-        /* Return true if traveler is in our travdersedBy list. */
+        /* Return true if traveler is in our traversedBy list. */
         return traversedBy.indexOf(traveler) != nil;
     }    
     
@@ -1768,7 +1768,7 @@ class TravelConnector: object
         
         
          /* 
-          *   Finall, carry out before travel notifications in all the regions
+          *   Finally, carry out before travel notifications in all the regions
           *   the traveler starts out in.
           */
         foreach(local reg in actor.getOutermostRoom.allRegions)
@@ -1780,7 +1780,7 @@ class TravelConnector: object
     {
         /* 
          *   Call the after travel notification for every object that's in scope for this actor plus
-         *   anything else in our notirication list.
+         *   anything else in our notification list.
          */
          
         local notifyList = Q.scopeList(actor).toList.appendUnique(valToList(travelNotificationList));
@@ -1796,7 +1796,7 @@ class TravelConnector: object
         
     }
 
-    /* List of additional actors to be notified that this actor has travelled. */
+    /* List of additional actors to be notified that this actor has traveled. */
     travelNotificationList = []    
         
     /*  
@@ -1820,7 +1820,7 @@ class TravelConnector: object
      *   character. Typically we might just display some text describing the
      *   travel here, but this method could be used for any side-effects of the
      *   travel. If the TravelConnector is mixed in with an EventList class then
-     *   the default behaviour is to call the doScript() method here to drive
+     *   the default behavior is to call the doScript() method here to drive
      *   the EventList.
      */
     travelDesc() 
@@ -1854,7 +1854,7 @@ class TravelConnector: object
         }
         
         /* 
-         *   Next, check if this TravelConnector has any staging locations, and if so, wheteher the
+         *   Next, check if this TravelConnector has any staging locations, and if so, whether the
          *   traveler is in one of them. If not, disallow the travel.
          */
         if(stagingLocations)
@@ -1901,7 +1901,7 @@ class TravelConnector: object
     
     /* 
      *   Display a message to say that an actor is departing via this connector.
-     *   On the base class the default behaviour is to describe the departure
+     *   On the base class the default behavior is to describe the departure
      *   via a compass direction. The actor in question would normally be an NPC
      *   visible to the player character.
      */
@@ -1979,7 +1979,7 @@ class TravelConnector: object
     /* 
      *   The message to display if stagingLocations is not nil and the traveler is not in one of our
      *   staging locations. It may often be better to pre-empt the display of this generic message
-     *   by defining a checkReach() method on this TravelConnector if it's a physicsl one.
+     *   by defining a checkReach() method on this TravelConnector if it's a physical one.
      */
     sayNotInStagingLocation(traveler)
     {
@@ -1991,7 +1991,7 @@ class TravelConnector: object
     /* 
      *   Optionally specify a nested room within our destination room a traveler traveling via
      *   should be moved to on entering this room. If this returns anything that's not in our
-     *   destination room it will be igonored.     
+     *   destination room it will be ignored.     
      */
     exitLocation(dest) { }
     
@@ -2011,7 +2011,7 @@ class TravelConnector: object
         {
             /* 
              *   For now, we just call the travelVia() method on the
-             *   TravelConnector. Subsequentlly we might add appropriate code
+             *   TravelConnector. Subsequently we might add appropriate code
              *   for the other action phases.
              */
             travelOnCommand(self, now.actor);
@@ -2070,7 +2070,7 @@ class TravelConnector: object
     /* 
      *   If we display a message for pushing something via us, we probably don't also want the
      *   travelDesc describing the actor's travel. Game code can override if both messages are
-     *   wanted when push-travelling.
+     *   wanted when push-traveling.
      */
     suppressTravelDescForPushTravel = true
     
@@ -2079,7 +2079,7 @@ class TravelConnector: object
 /* 
  *   Mix-in class for use with a TravelConnector whose destination may vary. To use a VarDest list
  *   it before the TravelConnector class in the class list of your object/class definition and use
- *   its caldDest method to define the expression or method yielding the connector's destination.
+ *   its calcDest method to define the expression or method yielding the connector's destination.
  *   This is only necessary if the value of this method might change in the course of one turn (when
  *   it will be evaluated multiple times), as may, for example, occur if it contains an element of
  *   randomness.
@@ -2269,7 +2269,7 @@ class TravelBarrier: object
     
     /* 
      *   Check whether traveler can pass through this connector. If it can,
-     *   return true; otherise explain why travel is disallowed and return nil.
+     *   return true; otherwise explain why travel is disallowed and return nil.
      */    
     checkTravelBarrier(traveler, connector)
     {
@@ -2341,7 +2341,7 @@ class Direction: object
         forEachInstance(Direction, { dir: dir.initializeDirection() });
 
         /* 
-         *   sort the direction list according to the individual Directin
+         *   sort the direction list according to the individual Direction
          *   objects' defined sorting orders 
          */
         allDirections.sort(SortAsc, {a, b: a.sortingOrder - b.sortingOrder});
@@ -2361,7 +2361,7 @@ class Direction: object
     
     /* 
      *   A Class property containing a Vector of all the directions defined in
-     *   the game (the 16 defined in the library plus any additionasl custom
+     *   the game (the 16 defined in the library plus any additional custom
      *   directions defined in game code)
      */
     allDirections = static new Vector(12)
@@ -2833,7 +2833,7 @@ class Region: object
      *   Should the briefGoTo option be used in this region (i.e. traveling from one room in the
      *   region to another is all done in one turn without the need for CONTINUE and without
      *   intervening rooms descriptions, even if several steps are involved)? Note that the value of
-     *   this setting has no effect if story.briefGoTo is true, since then the briedGoTo setting
+     *   this setting has no effect if story.briefGoTo is true, since then the briefGoTo setting
      *   is always in effect.
      */
     
@@ -2887,7 +2887,7 @@ regionPreinit: PreinitObject
 /* 
  *   Function to handle what will probably be non-travel in a direction that doesn't point to exit.
  *   The loc parameter specifies the room we're attempting travel from. For use as a common routine
- *   called by TravelAction, PushTravelDir and UnlistedProxyConnnector.
+ *   called by TravelAction, PushTravelDir and UnlistedProxyConnector.
  *.
  */
 nonTravel(loc, dir)
@@ -3035,7 +3035,7 @@ class ProxyExit: MultiLoc, Decoration
     
     /* 
      *   The SpecialTravelAction (e.g. Path or PassageAction) that we trigger when a player tries to
-     *   travel through us. Note that such actions will normally also need to be user-desfined.
+     *   travel through us. Note that such actions will normally also need to be user-defined.
      */
     travelAction = nil 
     
@@ -3046,7 +3046,7 @@ class ProxyExit: MultiLoc, Decoration
     }
      
     /* 
-     *   The verious actions we want to trigger travel vis our associated exitAction. Instances may
+     *   The various actions we want to trigger travel vis our associated exitAction. Instances may
      *   need to add or change these depending on what type of object we're representing.
      */
     dobj Enter as TravelVia

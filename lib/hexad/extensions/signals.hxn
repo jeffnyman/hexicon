@@ -144,7 +144,7 @@ DefSignal(feel, feel);
  /*
   * MODIFICATIONS TO ProgramObject for SIGNALS EXTENSION
   *
-  * Add handling for emiting, handling and dispatching signals. 
+  * Add handling for emitting, handling and dispatching signals. 
   */
 modify ProgramObject
     /* Emit a signal  [SIGNALS EXTENSION] */
@@ -341,7 +341,7 @@ modify TAction
     
 	/*
 	 * If this action defines an associated signal, then have the direct object emit the signal
-	 * after carrrying out out inherited handling. [SIGNALS EXTENSION]
+	 * after carrying out out inherited handling. [SIGNALS EXTENSION]
 	 */
     doAction()
     {

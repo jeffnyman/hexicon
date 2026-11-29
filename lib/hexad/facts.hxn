@@ -8,8 +8,8 @@ import hexad;
 
 /* 
  *   A Fact encapsulates an item of knowledge (or supposed knowledge) keyed on the fact tags in the
- *   appropriate object's informedNameTab. Note that for the purposes of thid module, a Fact is not
- *   something that is necessarily true, but simply somethhing that some actor or Consultable in the
+ *   appropriate object's informedNameTab. Note that for the purposes of this module, a Fact is not
+ *   something that is necessarily true, but simply something that some actor or Consultable in the
  *   game has asserted to be true.
  */
 class Fact: object
@@ -29,7 +29,7 @@ class Fact: object
     name = nil
     
     /* 
-     *   Our descripition. This should a single-quoted string with no closing punctuation that could
+     *   Our description. This should a single-quoted string with no closing punctuation that could
      *   follow 'that'; for example 'Spain is a country in Europe' or 'it rained yesterday'
      */
     desc = nil
@@ -47,11 +47,11 @@ class Fact: object
      */        
     qualifiedDesc(source, topic, sender)
     {       
-        /* Start by searhing for an expression in square brackets */
+        /* Start by searching for an expression in square brackets */
         local rexS = regexSearch(sourcepat, desc);
         
         /* 
-         *   This will be a string containing the gobalParamName of the subject of the sentence we
+         *   This will be a string containing the globalParamName of the subject of the sentence we
          *   want to construct.
          */
         local obj = nil;
@@ -101,7 +101,7 @@ class Fact: object
                 obj = tag;
                 
                 /* 
-                 *   If we've been invoked by a FactHelper (such as FactThough) and we're only
+                 *   If we've been invoked by a FactHelper (such as FactThought) and we're only
                  *   listing one source for this fact (e.g. 'Bob told you that...'), then we've
                  *   already provided the grammatical subject of the sentence (e.f, 'Bob') so now we
                  *   want to use a pronoun (e.g. 'his') instead of repeating the name, provided the
@@ -132,7 +132,7 @@ class Fact: object
                     repstr = '{the subj ' + tag + '}';
             }
             
-            /* Replace our [*] pattern with the paramater string we've just created. */
+            /* Replace our [*] pattern with the parameter string we've just created. */
             qDesc = qDesc.findReplace(rm, repstr);
             
             /* Then search for the next [*] match in our qDesc string. */
@@ -186,7 +186,7 @@ class Fact: object
         return vec.toList();
     }
     
-    /* Initialise this fact at preInit. */
+    /* Initialize this fact at preInit. */
     initializeFact()
     {
         /* Run through all the actors (or other sources) in out initiallyKnownBy list. */
@@ -222,21 +222,21 @@ class Fact: object
     /* 
      *   LookUpTable containing lists of which sources have imparted this Fact to which actor;
      *   actor defaults to now.player we use a LookUpTable here in case the player character
-     *   changes during the courss of play.
+     *   changes during the course of play.
      */     
     sourcesTab = nil
     
     /* 
      *   LookUpTable containing lists of whom actor has imparted this Fact; actor defaults to
      *   now.player we use a LookUpTable here in case the player character changes during the
-     *   courss of play.
+     *   course of play.
      */
     targetsTab = nil
     
     /* Add a source (of information) to our sourcesTab table. */
     addSource(source, actor = now.player)
     {
-        /* If we haven't created a sourceTab Map yet, do so now. */
+        /* If we haven't created a sourcesTab Map yet, do so now. */
         if(sourcesTab == nil)
             sourcesTab = new Map(5,5);
         
@@ -254,7 +254,7 @@ class Fact: object
                                
     }
     
-    /* Add a target to our targetTab table */
+    /* Add a target to our targetsTab table */
     addTarget(target, actor = now.player)
     {
         /* If we haven't created a targetsTab Map yet, do so now. */
@@ -275,7 +275,7 @@ class Fact: object
     }
     
     /* 
-     *   Get a list of the sources who have imparted this Fact to actor; actor dafaults to the
+     *   Get a list of the sources who have imparted this Fact to actor; actor defaults to the
      *   player character and must normally have been the player character at some point for this to
      *   return anything but an empty list.
      */
@@ -285,7 +285,7 @@ class Fact: object
     }
     
     /* 
-     *   Get a list of the targets actor has imparted this Fact to; actor dafaults to the player
+     *   Get a list of the targets actor has imparted this Fact to; actor defaults to the player
      *   character and must normally have been the player character at some point for this to return
      *   anything but an empty list.
      */
@@ -302,14 +302,14 @@ class Fact: object
      */
     sourceIntro(listSources)
     {
-        /* Start by creating an emptry string. */
+        /* Start by creating an empty string. */
         local srcList = '';
         
         /* Reset the list of sources we're listing. */
         sourcesListed = [];
         
         /* 
-         *   Only add to it if our caller actually wants to show a list of sources (thia allows the
+         *   Only add to it if our caller actually wants to show a list of sources (this allows the
          *   caller to insert a call to sourceIntro() passing the value or a user defined property
          *   to determine whether anything is listed or not).
          */
@@ -415,7 +415,7 @@ class Fact: object
         
     /* 
      *   Our priority (what is our relevant importance). Facts with a higher priority will be listed
-     *   earlier in any list of facts. We set a defaul priority of 100.
+     *   earlier in any list of facts. We set a default priority of 100.
      */
     priority = 100
     
@@ -426,7 +426,7 @@ class Fact: object
     listOrder = 1
     
     /*   
-     *   Deduct our listOrder from our priority to get the adjustedPriority that will actualy be
+     *   Deduct our listOrder from our priority to get the adjustedPriority that will actually be
      *   used to sort facts in the desired order. This allows game authors to use either property
      *   (or possibly a combination of both) to determine the listing order.
      */
@@ -448,10 +448,10 @@ class Fact: object
     relevant = true
     
     /* 
-     *   Our constructor for creating a new Fact object dynamically under progrem control. name_ is
-     *   the fact tag name; desc_ is the Fact's descroption; topics_ is the list of topics to which
+     *   Our constructor for creating a new Fact object dynamically under program control. name_ is
+     *   the fact tag name; desc_ is the Fact's description; topics_ is the list of topics to which
      *   this new Fact relates; initiallyKnownBy_ is the actor or list of actors who start out
-     *   knowing aboout this new Fact.
+     *   knowing about this new Fact.
      */
     construct(name_, desc_, topics_, initiallyKnownBy_)
     {       
@@ -541,7 +541,7 @@ factManager: PreinitObject
        
     /* 
      *   Get the player character's comment on the fact whose name is tag when it is retrieved in
-     *   relation to topic (typically by a THINK ABOUT topic commannd).
+     *   relation to topic (typically by a THINK ABOUT topic command).
      */
     getPcComment(tag, topic)
     {
@@ -608,7 +608,7 @@ factManager: PreinitObject
 ;
 
 /* 
- *   Mix-in class for use with IopicEntries (typically Thoughts or ConsultTopics, though game
+ *   Mix-in class for use with TopicEntries (typically Thoughts or ConsultTopics, though game
  *   authors are free to experiment with mixing it in with ActorTopicEntries, probably most usefully
  *   AskTopics or DefaultAskTopics), to provide additional functionality relating to Facts, in
  *   particular to generate a suitably formatted list of facts relating to the topic the TopicEntry
@@ -682,7 +682,7 @@ class FactHelper: object
        
     /* 
      *   The prefix to be used to a list of facts. We specify nothing here since subclasses will
-     *   override as approprite.
+     *   override as appropriate.
      */
     prefix = ''
     
@@ -781,7 +781,7 @@ class FactHelper: object
                 /* 
                  *   Create a list of strings each of which starts with our factIntro (typically
                  *   'that') then (if requested) the list of sources who imparted this purported
-                 *   fact to the Player Character, then the qualfied description of the fact.
+                 *   fact to the Player Character, then the qualified description of the fact.
                  */
                 local factListStr = factList.mapAll({x: factIntro + ' ' + x.sourceIntro(listSources) + 
                                       x.qualifiedDesc(getActor, topicMatched, self)});
@@ -885,7 +885,7 @@ class FactHelper: object
      *   Do we want our topicResponse() method to update the list of sources on the Facts it lists?
      *   We probably if we're mixed in with a ConsultTopic (to note the corresponding Consultable as
      *   the source of information) but not if we're mixed in with a Thought (since the Player
-     *   Character must already effecitvely be a potential source of the information they're
+     *   Character must already effectively be a potential source of the information they're
      *   recalling).
      */
     updateSources = true
@@ -898,7 +898,7 @@ class FactHelper: object
        
     /* 
      *   Do we want to insert line breaks between each item in a list of fact descriptions (so that
-     *   we get a vertical list of facts or list them all in a continous sentence (addLineBreas =
+     *   we get a vertical list of facts or list them all in a continuous sentence (addLineBreaks =
      *   nil, the default).
      */
     addLineBreaks = nil    
@@ -973,7 +973,7 @@ class FactThought: FactHelper, Thought
     noFactsMsg = msgText(no thoughts, 'Nothing relevant {dummy} {comes} to mind. ')
     
     /* 
-     *   Enable a Tnought to show the player character's comment on a fact that's being listed as
+     *   Enable a Thought to show the player character's comment on a fact that's being listed as
      *   being thought about.
      */        
     alreadyKnewMsg(fact)
@@ -985,7 +985,7 @@ class FactThought: FactHelper, Thought
         local txt = fact.getPcComment(getActor, topicMatched);
          
         /* 
-         *   If we find a comment, prepend a space to sepaarate it from the description of the fact
+         *   If we find a comment, prepend a space to separate it from the description of the fact
          *   and then return the result. We then skip adding any 'but you already knew that' message
          *   since it would seem redundant - or overkill - to show both comments.
          */
@@ -1001,7 +1001,7 @@ class FactThought: FactHelper, Thought
     
         
     /* 
-     *   It makes senss to list sources on a Thought, since for the most part we'll be listing what
+     *   It makes sense to list sources on a Thought, since for the most part we'll be listing what
      *   the player character has been told, not what the PC necessarily believes to be the case (as
      *   it otherwise would appear without attribution of the facts) and it's conceivable that
      *   different sources may have given conflicting information to the Player Character, so it
@@ -1018,17 +1018,17 @@ class FactThought: FactHelper, Thought
     
     /* 
      *   There's no point updating Facts with the sources of the Player Character's own thought; the
-     *   response to THINK ABOUT X should report on what the Player Charater already knows without
+     *   response to THINK ABOUT X should report on what the Player Character already knows without
      *   changing the game state.
      */
     updateSources = nil
 ;
 
 /* 
- *   Givde a Fact a new description. This may be useful when story developments change the PC's
+ *   Give a Fact a new description. This may be useful when story developments change the PC's
  *   perspective on a Fact, e.g. from 'Mavis wants you to retrieve a letter' to 'Mavis asked you to
  *   retrieve a letter but you've done that now'. tag is the string tag (name) of the Fact you want
- *   to chanage and newdesc is the new desc you want to give it. 
+ *   to change and newdesc is the new desc you want to give it. 
  */
 redescFact(tag, newdesc)
 {
@@ -1043,7 +1043,7 @@ redescFact(tag, newdesc)
 modify TopicEntry
     /* 
      *   Reveal the fact corresponding to tag and return its description. The optional msg parameter
-     *   can customoize the way the description is displayed, and can be a single-quoted string (to
+     *   can customize the way the description is displayed, and can be a single-quoted string (to
      *   be used as a description of the fact) an integer (indexing the fact's factDescs list, a
      *   property pointer, in which case the corresponding method will be called on the fact with
      *   self as an argument, or a function pointer, in which case the function will be executed
@@ -1068,7 +1068,7 @@ modify TopicEntry
         
         /* 
          *   The person supplying this fact will be our actor, that is, the player character's
-         *   currenly interlocutor.
+         *   currently interlocutor.
          */
         narrator = getActor();
         
@@ -1110,7 +1110,7 @@ modify TopicEntry
      *   or SayTopic. The actor parameter, if specified, should be the actor being informed, which
      *   will usually be the current interlocutor in a conversational context.
      *
-     *   The optionsl msg parameter works the same way as for revealFact. The optional actor
+     *   The optional msg parameter works the same way as for revealFact. The optional actor
      *   parameter defines the actor who is being informed of this fact, and defaults to getActor,
      *   who will usually be the conversational partner here. The actor parameter can be omitted and
      *   the msg parameter placed second and will still be interpreted correctly via its typeOf.
@@ -1121,7 +1121,7 @@ modify TopicEntry
         if(tag == nil) return nil;        
         
         /* 
-         *   If the secong parameter has been supplied as integer or single-quoted string, treat it
+         *   If the second parameter has been supplied as integer or single-quoted string, treat it
          *   as the third (msg) parameter and set the actor parameter to the default getActor.
          */
         if(typeOf(actor) is in (TypeInt, TypeString, TypeProp, TypeFunction))
@@ -1181,7 +1181,7 @@ modify TopicEntry
 
     
     /* 
-     *   Simply display the descrption of the Fact corresponding to tag without changing the game
+     *   Simply display the description of the Fact corresponding to tag without changing the game
      *   state. This might conceivably be of use, for example, in a Thought.
      */
     factText(tag, actor = getActor)
@@ -1215,7 +1215,7 @@ modify TopicEntry
             
             /* 
              *   If it's an integer, return the corresponding element of our fact's factDescs list,
-             *   provided the mash is in range.
+             *   provided the msg is in range.
              */
         case TypeInt:
             if(msg > 0 && msg <= fact.factDescs.length)
@@ -1243,7 +1243,7 @@ modify TopicEntry
      *   create it and then call revealFact() to reveal and display it. name_ is the new fact tag
      *   name; desc_ is the fact's description; msg is the optional msg parameter for displaying the
      *   fact description in the context of this TopicEntry; topics? is the list of topics this new
-     *   facts relates to - we default to this TopicEmtry's matchObj; initiallyKnownBy is the actor
+     *   facts relates to - we default to this TopicEntry's matchObj; initiallyKnownBy is the actor
      *   or list of actor's this Fact starts out already known by - we default to getActor, the
      *   conversation partner the player character is talking to at this point.
      */
@@ -1267,7 +1267,7 @@ modify TopicEntry
      *   exist, we create it and then call informFact() to reveal and display it. name_ is the new
      *   fact tag name; desc_ is the fact's description; msg is the optional msg parameter for
      *   displaying the fact description in the context of this TopicEntry; topics? is the list of
-     *   topics this new facts relates to - we default to this TopicEmtry's matchObj;
+     *   topics this new facts relates to - we default to this TopicEntry's matchObj;
      *   initiallyKnownBy is the actor or list of actor's this Fact starts out already known by - we
      *   default to now.player, the person most likely to be informing the current interlocutor of
      *   the new fact at this point.
@@ -1297,7 +1297,7 @@ modify TopicEntry
 modify ActorTopicEntry
     /* 
      *   The knowledge tag associated with this ActorTopicEntry. If it's nil, we ignore it. This is
-     *   the tag for a fact our actor is being told about in response to something we'vr asked.
+     *   the tag for a fact our actor is being told about in response to something we've asked.
      */
     aTag = nil
     
@@ -1357,7 +1357,7 @@ modify ActorTopicEntry
     }   
 ;
 
-/* Modificstions to SayTopic to work with Facts. */
+/* Modifications to SayTopic to work with Facts. */
 modify SayTopic
     /* 
      *   The modification allows the user to specify a tTag and extraVocab instead of a
@@ -1400,7 +1400,7 @@ modify SayTopic
      *   The matchPattern of a SayTopic normally contains what will be the vocab string of the Topic
      *   created for the SayTopic to match on. The fact name only provides the name part of this, so
      *   we make provision for supplying additional vocab after the name part. For example if the
-     *   fact you want to impart ihas the desc 'you love her', you might want to set extraVocab to
+     *   fact you want to impart has the desc 'you love her', you might want to set extraVocab to
      *   'i' to produce the vocab 'you love her; i' so that it will match 'I love you' as well as
      *   'you love her'.
      */    
@@ -1422,14 +1422,14 @@ modify InitiateTopic
             /* Attempt to find the fact with name top. */
             local fact = now.fact(top);
             
-            /* I've we've found a fact, proceed accordinglay. */
+            /* I've we've found a fact, proceed accordingly. */
             if(fact)
             {
                 /* Note the fact we have matched. */
 //                topicMatched = fact;
                 
                 /* 
-                 *   If our topicResponse is going to reveal information about thio fact, set out
+                 *   If our topicResponse is going to reveal information about this fact, set out
                  *   rTag (= aTag) to the fact name just matched.
                  */
                 if(revealing)
@@ -1437,7 +1437,7 @@ modify InitiateTopic
                 
                 /* 
                  *   Note that we don't set tTag otherwise, since if the actor isn't imparting new
-                 *   information but instead asking a queastion, we must assume that no factual
+                 *   information but instead asking a question, we must assume that no factual
                  *   information has yet been conveyed in either direction.
                  */
                 
@@ -1451,7 +1451,7 @@ modify InitiateTopic
         return inherited(top);
     }
     
-    /* Flag: is the actor revealing information abouut the flag matched? */
+    /* Flag: is the actor revealing information about the flag matched? */
     revealing = true   
 ;
 
@@ -1466,7 +1466,7 @@ modify AltTopic
     /* Take our rTag from our location's aTag */
     aTag = location.aTag
     
-    /* Take our matchoObj from our location's matchObj */
+    /* Take our matchObj from our location's matchObj */
     matchObj = location.matchObj
     
     /* Take our revealing flag from our location's revealing */
@@ -1474,8 +1474,8 @@ modify AltTopic
 ;
 
 /* 
- *   modify actorPreinit so that factMananger's happens first. This ensures that factManager's
- *   factTab has been populated and is availabe to actor-related object preinitialization.
+ *   modify actorPreinit so that factManager's happens first. This ensures that factManager's
+ *   factTab has been populated and is available to actor-related object preinitialization.
  */
 modify actorPreinit
     execBeforeMe = inherited + factManager;   
@@ -1490,7 +1490,7 @@ modify thingPreinit
  *   topicEntryList. This consists of a list of items each of which is itself a list; item{1],
  *   passed at the topkey parameter, is the Thing or Topic to be matched; item[2], passed at the txt
  *   parameter, is either the text to be displayed or a fact name string for a fact whose
- *   descriptiopn we want displayed.
+ *   description we want displayed.
  */
 modify Consultable
      setTopicResponse(top, topkey, txt)
@@ -1537,7 +1537,7 @@ modify Consultable
 ;
 
 #ifdef __DEBUG
-/* Debgugging command to list all the Facts defined in the game. */
+/* Debugging command to list all the Facts defined in the game. */
 verb ListFacts 'list' 'facts':
     verbPhrase = 'list/listing facts'
 ;

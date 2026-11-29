@@ -2524,7 +2524,7 @@ verb LookUp for ConsultAbout
     iobjReply = topicPhrase
     
     /* 
-     *   This VerbRule effectively reverses the grammtical roles of its action's direct and indirect
+     *   This VerbRule effectively reverses the grammatical roles of its action's direct and indirect
      *   objects.
      */
     rolesReversed = true

@@ -7,7 +7,7 @@ import hexad;
  *
  *   Version 2.1  24-Jan-25
  *
- *   The LookDir extension provides better handling the LookDir action, which handles cdmmands of
+ *   The LookDir extension provides better handling the LookDir action, which handles commands of
  *   the form LOOK <DIR>, e.g., LOOK NORTH.
  *
  *   To use it, define xxxLook properties on each room where you want to provide a view in the xxx
@@ -65,7 +65,7 @@ modify LookDir
 /* Modifications to Room to handle LookDir */
 modify Room
 /* 
- *   If all else has failed, this method will attempt to display a suitablle message saying what the
+ *   If all else has failed, this method will attempt to display a suitable message saying what the
  *   actor can see in the dir direction.  Game code can tweak this to a small extent, but if there
  *   are many instances where you want to describe the view in a particular direction you might find
  *   it easier to use the xxxLook properties, which are consulted first.
@@ -88,7 +88,7 @@ modify Room
         }
         
         /* 
-         *   The propery we need to work with is that correspdoning to the direction we're looking
+         *   The property we need to work with is that correspdoning to the direction we're looking
          *   in.
          */
         local prop = dir.dirProp;
@@ -111,7 +111,7 @@ modify Room
             /* 
              *   If prop is a method or a double-quoted string, first see is we can find a
              *   destination from the extra dest info stored on libGlobal. If we don't find one,
-             *   simply tell the player that there oculd be an exit leading in the direction they're
+             *   simply tell the player that there could be an exit leading in the direction they're
              *   looking, since we can't generate anything more detailed. If we do, fall through to
              *   the next case, which handles objects.
              */
@@ -123,7 +123,7 @@ modify Room
                 sayCouldGoThatWay(dir);
                 break;
             }
-            /* Deliberately fall through if we reaach here. */    
+            /* Deliberately fall through if we reach here. */    
             
             /* If prop holds an object, start by noting what the object is. */
         case TypeObject:    
@@ -164,7 +164,7 @@ modify Room
             }
             
             /* 
-             *   If obj is some king of physical travel connector such as a Door, Passage or
+             *   If obj is some kind of physical travel connector such as a Door, Passage or
              *   Stairway say that it lies in the direction we're looking in.
              */
             if(obj.ofKind(Door) || obj.ofKind(Passage) || obj.ofKind(StairwayUp) ||
@@ -182,7 +182,7 @@ modify Room
                 local ent = getOutermostRoom. allContents.valWhich({x: x.connector == obj 
                     && x.ofKind(Enterable)});
                 
-                /* If we find one, display a suiteable message relating to it. */
+                /* If we find one, display a suitable message relating to it. */
                 if(ent)
                     showMsg(enterable with door, '\^{1} {i} {see} {2} enterable via {3}. ', 
                          dir.departureName, ent.aName, obj.aName);
@@ -194,7 +194,7 @@ modify Room
             }
             
             /* 
-             *   If obj is an AskConector, list the possible connectors it leads to, provided we
+             *   If obj is an AskConnector, list the possible connectors it leads to, provided we
              *   have any physical connectors to list.
              */
             if(defined(AskConnector) && obj.ofKind(AskConnector))
@@ -330,7 +330,7 @@ modify Thing
         local viewDescribed = nil;
         
         /* 
-         *   Work outwards from this object, which should be the actor's immmediate container, to
+         *   Work outwards from this object, which should be the actor's immediate container, to
          *   its outermost visible parent to find an object that defines the appropriate xxxLook
          *   property and then use it to describe the view in that direction (if any is found).
          *   Otherwise, if we're looking down and we have a floor object, describe the floor object.
@@ -366,7 +366,7 @@ modify Thing
     /* By default, translate LOOK DOWN into examining our floor object if we have one. */
     downLook()
     {
-        /* If we have a floor objecgt, examine it. */
+        /* If we have a floor object, examine it. */
         if(floorObj)
             doInstead(Examine, floorObj);
         /* Otherwise say there's nothing special to see. */
@@ -394,7 +394,7 @@ modify Thing
     /* 
      *   Service method to find the next containing object that should handle a lookDir, working out
      *   from loc. We carry on looping outwards until we find a Room or a container for which
-     *   handleLockDir is true of which we can't see out of.
+     *   handleLookDir is true of which we can't see out of.
      */
     getLookDirHandler(loc)
     {        
@@ -408,7 +408,7 @@ modify Thing
     
     /* 
      *   Are we a candidate object for calling lookDir() on? By default we are we can't see out from
-     *   us. Game code can overried on nested rooms whose lookDir() method we always want to use,
+     *   us. Game code can override on nested rooms whose lookDir() method we always want to use,
      *   such as a partially enclosed Booth.
      */     
     handleLookDir = !canSeeOut

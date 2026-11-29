@@ -540,7 +540,7 @@ class GameInfoModuleID: MetadataModuleID
  *.  htmlByline - the main author credit as an HTML fragment
  *.  authorEmail - the authors' names and email addresses (in GameInfo format)
  *.  desc - a short blurb describing the game, in plain text format
- *.  htmlDesc - the descriptive blurb as an HTML ragment
+ *.  htmlDesc - the descriptive blurb as an HTML fragment
  *.  version - the game's version string
  *   
  *   In addition, you can override the following settings if you don't like

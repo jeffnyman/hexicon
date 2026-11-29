@@ -4,7 +4,7 @@ import hexad;
 /*
  *   *************************************************************************** thoughtsuggs.hxn
  *
- *   This module provides the Thought Sugestions extension.
+ *   This module provides the Thought Suggestions extension.
  *
  *   Version 1.0  07-Dec-2024
  *
@@ -18,7 +18,7 @@ import hexad;
 
 
 /* 
- *   The Thought Suggestions extension modifies the behaviour of the THINK action to display a list
+ *   The Thought Suggestions extension modifies the behavior of the THINK action to display a list
  *   of suggested topics the player could think about.
  */
 modify Think
@@ -49,8 +49,8 @@ modify Think
             }
                                    
             /* 
-             *   If a TboughtManager object has been defined in this game, call its
-             *   showSuggections() method to list suggested topics to think about.
+             *   If a ThoughtManager object has been defined in this game, call its
+             *   showSuggestions() method to list suggested topics to think about.
              */
             if(libGlobal.thoughtManagerObj != nil)
                 libGlobal.thoughtManagerObj.showSuggestions();
@@ -109,8 +109,8 @@ thoughtSuggestionLister: suggestedTopicLister
 ;
 
 /* 
- *   Modifications to the TboughtManager class to allow it to work witht the Tbought Suggestions
- *   extenstion.
+ *   Modifications to the ThoughtManager class to allow it to work with the Tbought Suggestions
+ *   extension.
  */
 modify ThoughtManager
     
@@ -151,14 +151,14 @@ modify ThoughtManager
 modify Thought
     /* 
      *   A Thought should be suggested as a Thought by thoughtSuggestionLister; we need to specify
-     *   that here since suggestedTopicLister, from which thoughtSuggestionLister inhgerits, needs
+     *   that here since suggestedTopicLister, from which thoughtSuggestionLister inherits, needs
      *   this information.
      */
     suggestAs = Thought
     
     /* 
      *   The listOrder can be used to determine the order in which Thought suggestions are listed.
-     *   Thoughts with a lower listOrder will be listed before Tboughts with a higher listOrder. By
+     *   Thoughts with a lower listOrder will be listed before Thoughts with a higher listOrder. By
      *   default we give all Thoughts a listOrder of 100.
      */
     listOrder = 100
@@ -173,8 +173,8 @@ modify Thought
     
     /* 
      *   An expression that should evaluate to true when we no lomger want this Thought to be
-     *   suggested. This needs to be overriden by game code if desired; the extension makes no
-     *   attempt to update curiositySatisifed to true when, say, a Thought topic has been suggested
+     *   suggested. This needs to be overridden by game code if desired; the extension makes no
+     *   attempt to update curiositySatisfied to true when, say, a Thought topic has been suggested
      *   once or so many times, as each game will probably want to handle this in a different way.
      */
     curiositySatisfied = nil
@@ -219,7 +219,7 @@ modify Thought
 /* 
  *   A PreParsr that traps numerical input (e.g. a command consisting purely of an integer, such as
  *   2), and translates it into the THINK ABOUT command in the latest list of enumerated thought
- *   suggesstions.
+ *   suggestions.
  */ 
 
 enumTboughtSuggestionsPreparser: StringPreParser

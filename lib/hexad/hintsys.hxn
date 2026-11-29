@@ -21,7 +21,7 @@ property scoreCount;
 property achieved;
 property eventList;
 
-/* HintOpener provides some properties common to Goal and ExtraHint, in particuar
+/* HintOpener provides some properties common to Goal and ExtraHint, in particular
  * those relating to opening and closing Goals and ExtraHints.
  */
 class HintOpener: object
@@ -219,7 +219,7 @@ class HintMenuObject: object
  *   question, such as "How do I get past the guard?") and an ordered list
  *   of hints.  The hints are usually ordered from most general to most
  *   specific.  The idea is to let the player control how big a hint they
- *   get; we start with a small nudge and work towards giving away the
+ *   get; we start with a small nudge and work toward giving away the
  *   puzzle completely, so the player can stop as soon as they see
  *   something that helps.
  *   
@@ -327,7 +327,7 @@ class Goal: MenuTopicItem, HintMenuObject, HintOpener
     {
         /* 
          *   If we're currently Undiscovered, and our openWhenSeen object
-         *   has been seen by the player charater, change our state to
+         *   has been seen by the player character, change our state to
          *   Open.  Likewise, if our gating achievement has been scored,
          *   open the goal.  
          */
@@ -864,7 +864,7 @@ extraHintStyleTag: StyleTag 'extrahint' '<.p><i>' '</i><.p>';
 
 /*  
  *   The extraHintManager carries out the work of starting and stopping the 
- *   display of ExtraHints, and determing which, if any, ExtraHint is ready 
+ *   display of ExtraHints, and determining which, if any, ExtraHint is ready 
  *   to be displayed.
  */
 extraHintManager: PreinitObject

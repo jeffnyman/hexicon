@@ -464,7 +464,7 @@ clockManager: PreinitObject
         return new Date(curDate[1], curDate[2], curDate[3], t[2], t[3], 0, 0);
     }
 
-    /* Retutn the date and time of the last event as a Date object. [SUBTIME EXTENSION] */
+    /* Return the date and time of the last event as a Date object. [SUBTIME EXTENSION] */
     lastEventDate()
     {
         return lastEvent ? eventDate(lastEvent.eventTime) : nil;
@@ -656,7 +656,7 @@ class ClockEvent: object
  *   Schrodinger's cat as though it's for real, maybe to make QM seem more
  *   exotic to laypersons, but most physicists today wouldn't consider the
  *   experiment to be possible as literally stated.  Physicists today
- *   might think of it as a valid metaphor to decribe systems where all of
+ *   might think of it as a valid metaphor to describe systems where all of
  *   the components are on an atomic or subatomic scale, but no one today
  *   seriously thinks you can create an actual cat that's simultaneously
  *   alive and dead.  

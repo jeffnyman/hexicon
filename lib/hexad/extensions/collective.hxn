@@ -24,7 +24,7 @@ class Collective: Thing
     /* 
      *   A list of one or more tokens, any of which might be used to refer to me
      *   as a plural object. E.g. if the Collective is a bunch of grapes,
-     *   pluralTokes might be ['grapes']. This is used so that I'm chosen in
+     *   pluralTokens might be ['grapes']. This is used so that I'm chosen in
      *   preference to individual objects (e.g. grapes) when the player's
      *   command includes one of these plural tokens, but an individual object
      *   (e.g. a grape) is preferred otherwise.
@@ -141,7 +141,7 @@ class Collective: Thing
     
     collectiveAction(np, cmd) { return nil; }
     
-    /* Overidden for COLLECTIVE EXTENSION */
+    /* Overridden for COLLECTIVE EXTENSION */
     preinitThing
     {
         inherited();
@@ -163,7 +163,7 @@ class Collective: Thing
 class DispensingCollective: Collective
     
     /*  
-     *   If definesd the class of object that is created and dispensed when an
+     *   If defined, the class of object that is created and dispensed when an
      *   actor takes from this DispensingCollective. [COLLECTIVE EXTENSION]
      */
     dispensedClass = nil
@@ -296,8 +296,8 @@ class DispensingCollective: Collective
     dispenserName = theName
     
     /* 
-     *   The name to use when reportingt that we can't take any more items from us. Normally this
-     *   will be our dispenser name, but particularl where the DispensingCollective represents a
+     *   The name to use when reporting that we can't take any more items from us. Normally this
+     *   will be our dispenser name, but particularly where the DispensingCollective represents a
      *   plural, such as trees in an orchard, we might want to use something different, e.g. 'any of
      *   the apple trees'.
      */
@@ -456,7 +456,7 @@ class DispensingCollective: Collective
         return cmd.action == TakeFrom; 
     }
     
-    /* Overidden for COLLECTIVE EXTENSION */
+    /* Overridden for COLLECTIVE EXTENSION */
     preinitThing
     {
         inherited();

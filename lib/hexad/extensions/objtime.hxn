@@ -191,7 +191,7 @@ modify Action
     /*   
      *   The number of seconds it takes to carry out this action. By default we
      *   assume every action takes one minute, but this can be overridden either
-     *   globally on the Action class or individually on each actiom.
+     *   globally on the Action class or individually on each action.
      *   [OBJTIME EXTENSION]
      */
     timeTaken = 60
@@ -395,7 +395,7 @@ addTime(secs)
     
 /* 
  *   Make the current action take secs time in total; this overrides any
- *   previously calcuated time for this action.
+ *   previously calculated time for this action.
  *  [OBJTIME EXTENSION]
  */     
 takeTime(secs)

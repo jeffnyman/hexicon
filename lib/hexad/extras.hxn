@@ -106,7 +106,7 @@ class Odor: SensoryEmanation
 
     /*
      *   And SMELL on its own smells it as its description says, unless it
-     *   has a smellDesc of its own: an odour is a smell, so what is said of
+     *   has a smellDesc of its own: an odor is a smell, so what is said of
      *   it is what it smells like.
      */
     smellDesc() { desc; }   
@@ -121,7 +121,7 @@ class Odor: SensoryEmanation
     
     /*   
      *   For the same reason we want to use our tooFarAwayToSmellMsg for our
-     *   tooFarWayToSeeDetailMsg.
+     *   tooFarAwayToSeeDetailMsg.
      */
     tooFarAwayToSeeDetailMsg = tooFarAwayToSmellMsg    
     
@@ -163,8 +163,8 @@ class Noise: SensoryEmanation
     sightSize = soundSize
     
     /*   
-     *   For the same reason we want to use our tooFarAwayToHearlMsg for our
-     *   tooFarWayToSeeDetailMsg.
+     *   For the same reason we want to use our tooFarAwayToHearMsg for our
+     *   tooFarAwayToSeeDetailMsg.
      */
     tooFarAwayToSeeDetailMsg = tooFarAwayToHearMsg
     
@@ -259,7 +259,7 @@ class Surface: Thing
     
     /* 
      *   List what's on me. We put this in a separate method to make it easier
-     *   to customise on a per object basis.
+     *   to customize on a per object basis.
      */
     listContentsOn(lst)
     {
@@ -268,7 +268,7 @@ class Surface: Thing
 ;
 
 /* 
- *   A Plaftorm is a Surface that the player character (and other actors) can
+ *   A Platform is a Surface that the player character (and other actors) can
  *   get on.
  */
 class Platform: Surface
@@ -388,7 +388,7 @@ class Distant: ProxyDest, Decoration
     
     /* 
      *   The base Decoration class includes GoTo as a decorationAction. For a
-     *   Distant object (e.g. the sun or moon or a distanct mountain) this will
+     *   Distant object (e.g. the sun or moon or a distant mountain) this will
      *   often be inappropriate. Where an object is 'locally distant' as it
      *   were, i.e. a sign mounted high up on a wall, you can override the
      *   destination property to give the location that a GO TO action should
@@ -567,7 +567,7 @@ class Unthing: Decoration
     preinitThing()
     {
         /* 
-         *   If we have an unObject defined but no vocab defined, set our vocab to be the vocsb of
+         *   If we have an unObject defined but no vocab defined, set our vocab to be the vocab of
          *   out unObject and then initialize our vocab and name from it.
          */
         if(unObject && vocab == nil)
@@ -711,7 +711,7 @@ class Heavy: Fixture
  *   An Immovable is something that can't be picked up, although it may not be
  *   immediately obvious that it can't be moved. For that reason we rule out
  *   taking an Immovable at the check stage rather than the verify stage (this
- *   is what distinquished an Immovable from a Fixture).
+ *   is what distinguished an Immovable from a Fixture).
  */
 class Immovable: Thing
     
@@ -741,7 +741,7 @@ class Immovable: Thing
  */
 class StairwayUp: TravelConnector, Thing
     
-    /* Climbing a StairwayUp is equivalent to travelling via it. */
+    /* Climbing a StairwayUp is equivalent to traveling via it. */
     dobj Climb
     {        
         action() { travelOnCommand(self, now.actor); }        
@@ -807,7 +807,7 @@ class StairwayUp: TravelConnector, Thing
  */
 class StairwayDown: TravelConnector, Thing
     
-    /* Climbing down a StairwayDown is equivalent to travelling via it. */
+    /* Climbing down a StairwayDown is equivalent to traveling via it. */
     dobj ClimbDown
     {       
         action { travelOnCommand(self, now.actor); }
@@ -872,7 +872,7 @@ class DSStairway: DSCon, StairwayUp
      *   that points to us on its up or down property, so game code need not specify the upper or
      *   lower end unless neither room at the ends of this stairway point to us via up or down,
      *   either directly or via an asExit() macro. If the ends need to be specified manually, there
-     *   is no need to specify both, since whiohever end is explicitly defined will implicitly
+     *   is no need to specify both, since whichever end is explicitly defined will implicitly
      *   define what the other end is.
      */     
     upperEnd = nil
@@ -881,7 +881,7 @@ class DSStairway: DSCon, StairwayUp
     lowerEnd = nil
     
     /* 
-     *   initialise this SymStairway by first carrying out the inherited initialization and then
+     *   initialize this SymStairway by first carrying out the inherited initialization and then
      *   trying to determine which end of the stairway is the upperEnd and which the lowerEnd.
      */
     preinitThing
@@ -995,7 +995,7 @@ class DSStairway: DSCon, StairwayUp
     byEnd(arg) { return inUpper ? arg[1] : arg[2]; }
     
     /* 
-     *   Retuen 'down' or 'up' depending on whether we're at the upper or lower end of the stairway.
+     *   Return 'down' or 'up' depending on whether we're at the upper or lower end of the stairway.
      */
     upOrDown = inUpper ? downDir.name : upDir.name
     
@@ -1084,7 +1084,7 @@ class Passage: TravelConnector, Thing
             through {1}. ', theName);
     }
 
-    /* Going through a Passage is equivalent to travelling via it. */
+    /* Going through a Passage is equivalent to traveling via it. */
     dobj GoThrough
     {        
         preCond = [travelPermitted, touchObj]
@@ -1271,14 +1271,14 @@ class Enterable: ProxyDest, Fixture
 
 /* 
  *   A ProxyRoom is a Passage that can stand in for that Room (or the way into that Room) from a
- *   neighbouring location. If its destination property is defined as the room to which it leads,
+ *   neighboring location. If its destination property is defined as the room to which it leads,
  *   then it will 'borrow' its vocab from that destination room, so the only property we *need* to
  *   define is its destination, which we can do via its template, e.g.
  *.
  *.      proxyRedRoom: ProxyRoom -> redRoom;
  *.
  *   The ProxyRoom class is intended primarily for use with AskConnectors, but game authors may well
- *   find other uses for it, not least to represent any neighbouring rooms mentioned in room
+ *   find other uses for it, not least to represent any neighboring rooms mentioned in room
  *   descriptions.
  */     
 class ProxyRoom: ProxyDest, Passage    

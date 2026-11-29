@@ -708,17 +708,17 @@ class Mentionable: LMentionable
     
     /* 
      *   An alternative vocab string to be used when useAltVocabWhen is true, or list of
-     *   altenative strings to be used under various conditions.
+     *   alternative strings to be used under various conditions.
      */
     altVocab = nil
     
     /* 
      *   A condition that must be true for us to change (or maintain) our vocab to our
      *   altVocab. If it returns nil we revert back to our original vocab. If we return -1
-     *   the change to altVocab becomes permanent and our updateVocab methdd won't be
+     *   the change to altVocab becomes permanent and our updateVocab method won't be
      *   executed any more.
      *
-     *   But if altViocab is defined as a list, we return nil to return to our
+     *   But if altVocab is defined as a list, we return nil to return to our
      *   originalVocab, 0 to return to our original vocab and keep it for the rest of the
      *   game, n (where n > 0) to change our vocab to the nth item in our altVocab list or
      *   -n to change our vocab to the nth item in our altVocab list and then keep it
@@ -751,7 +751,7 @@ class Mentionable: LMentionable
     /* 
      *   This is called every turn on every Thing listed in libGlobal.altVocabLst. By
      *   default it carries out alternation between our original vocab and our altVocab
-     *   according to the value of useAltVocabWhen. Game code can override this methed to
+     *   according to the value of useAltVocabWhen. Game code can override this method to
      *   do something different, but must give altVocab a non-nil value for this method to
      *   be invoked each turn, or each turn when this Thing is in scope.
      *
@@ -912,7 +912,7 @@ matchToken(tok, words, cmp)
          *   
          *   - It's stronger, meaning that it's not truncated while the
          *   earlier match was, or not approximated while the earlier
-         *   match was.  We only want to keep the strongest matche(es),
+         *   match was.  We only want to keep the strongest match(es),
          *   so if we have a prior match, forget it.
          *   
          *   - It's equally strong.  We might have found another
@@ -1010,7 +1010,7 @@ class State: LState
     /*
      *   Match a token from the object name for the given state value.
      *   Mentionable.matchName() calls this to see if a token applies
-     *   because of the object's current conditdion.  'tok' is the token
+     *   because of the object's current condition.  'tok' is the token
      *   string; 'state' is the object's value for the state property; and
      *   'cmp' is the string comparator to use for the string comparisons.
      *   Returns a combination of MatchXxx flags, or zero if the token
@@ -1292,7 +1292,7 @@ class Thing:  ReplaceRedirector, Mentionable
      *   Do we want to use our interior desc even if we can see out to an enclosing location? By
      *   default we don't, but we may want to change this to true on Booths (or other enterable
      *   containers) where the immediate surroundings would be more apparent to someone viewing from
-     *   within than those of the enlosing location.
+     *   within than those of the enclosing location.
      */
     useInteriorDesc = nil
     
@@ -1425,7 +1425,7 @@ class Thing:  ReplaceRedirector, Mentionable
           
         /* 
          *   First mention the actor's immediate container, if it isn't the
-         *   object we're looking around within. Then list the oontainer's
+         *   object we're looking around within. Then list the container's
          *   contents immediately after.
          */        
         local loc = now.actor.location;                
@@ -1637,7 +1637,7 @@ class Thing:  ReplaceRedirector, Mentionable
         /* 
          *   Sort the contList in listOrder. Although we're listing the contents
          *   of each item in the contList, it seems good to mention each item's
-         *   contents in the listOrder order of the item. Amongst other things
+         *   contents in the listOrder order of the item. Among other things
          *   this helps give a consistent ordering for the listing of 
          *   SubComponents.
          */
@@ -1657,7 +1657,7 @@ class Thing:  ReplaceRedirector, Mentionable
             /* 
              *   Don't list the inventory of any actors, or of any items that
              *   don't want their contents listed, or any items we can't see in
-             *   if the actor isnt' in them.
+             *   if the actor isn't in them.
              *   or of any items that don't have any contents to list.
              */
             if(obj.contType == Carrier 
@@ -1921,7 +1921,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         /* 
          *   Then display our list of contents, unless we're a Carrier (an actor
-         *   carrying our oontents) or our contentsListedInExamine is nil.
+         *   carrying our contents) or our contentsListedInExamine is nil.
          */
         if(contType != Carrier && areContentsListedInExamine)
         {          
@@ -1948,8 +1948,8 @@ class Thing:  ReplaceRedirector, Mentionable
     mentioned = nil
     
     /* 
-     *   Simpply return the value of contentsListedInExamine. We supply this extra step to faciliate
-     *   overrrding this in senseRegion.hxn to allow for remotv viewing.
+     *   Simply return the value of contentsListedInExamine. We supply this extra step to facilitate
+     *   overriding this in senseRegion.hxn to allow for remote viewing.
      */
     areContentsListedInExamine = contentsListedInExamine
     
@@ -2005,9 +2005,9 @@ class Thing:  ReplaceRedirector, Mentionable
     /*   
      *   Is this item listed before or after the list of miscellaneous contents
      *   in the room. By default we'll show the specialDesc of items before
-     *   miscellaneous items in a room description but afterwards otherwise:
+     *   miscellaneous items in a room description but afterward otherwise:
      *   this places specialDescs in a more logical order in relation to the
-     *   text of listers used to list the contents of obejcts other than rooms.
+     *   text of listers used to list the contents of objects other than rooms.
      */    
     specialDescBeforeContents = (location && location.ofKind(Room))
     
@@ -2108,7 +2108,7 @@ class Thing:  ReplaceRedirector, Mentionable
     contentsSublisted = contentsListed
     
     /*  
-     *   Fllag: should the Player Character be listed as being in this object as part of a room
+     *   Flag: should the Player Character be listed as being in this object as part of a room
      *   description (this is often useful but may sometimes look redundant)? By default we take out
      *   value from contentsListedInLook.
      */
@@ -2305,12 +2305,12 @@ class Thing:  ReplaceRedirector, Mentionable
     /* 
      *   The maximum length (largest linear dimension) we can accommodate being put inside us. A
      *   value of nil means we don't want to check length. By default the maximum length we can
-     *   accomodate is equal to our own length, but some open containers (e.g. a shopping bag) might
-     *   be able to accomodate longer objects that stick out of their top or side.
+     *   accommodate is equal to our own length, but some open containers (e.g. a shopping bag) might
+     *   be able to accommodate longer objects that stick out of their top or side.
      */
     maxLength = length
     
-    /*   Check whether our length can fit inside our potentl container's maximum legth. */
+    /*   Check whether our length can fit inside our potentl container's maximum length. */
     fitsLength(cont)
     {
         /* 
@@ -2509,7 +2509,7 @@ class Thing:  ReplaceRedirector, Mentionable
     isLocked = lockability not in (nil, notLockable)
         
     /* 
-     *   Make us locked or ublocked. We define this as a method so that
+     *   Make us locked or unlocked. We define this as a method so that
      *   subclasses such as Door can override to produce side effects (such as
      *   locking or unlocking the other side).
      */    
@@ -2740,7 +2740,7 @@ class Thing:  ReplaceRedirector, Mentionable
         if(newCont != nil)
             newCont.notifyInsert(self); 
         
-        /* Note which room we're in before the moce. */
+        /* Note which room we're in before the move. */
         local oldRoom = trackedLocation;
         
         /* Carry out the move. */
@@ -2760,7 +2760,7 @@ class Thing:  ReplaceRedirector, Mentionable
         local newRoom;
         
         /* 
-         *   If we're recording location history for this object and we'v moved to a new room,
+         *   If we're recording location history for this object and we've moved to a new room,
          *   update our location history.
          */
         if(locationHistoryLength && oldRoom != (newRoom = trackedLocation))
@@ -2799,13 +2799,13 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   Flag, if location tracking is active, do we want to track only the rooms this object has
-     *   been in, or track every location its been directl in. By default we only track rooms.
+     *   been in, or track every location its been directly in. By default we only track rooms.
      */
     trackRoomsOnly = true
     
     
     /* 
-     *   The location we're tracking is this obect's outermost location if trackRoomsOnly is true or
+     *   The location we're tracking is this object's outermost location if trackRoomsOnly is true or
      *   its location otherwise. This property can be overridden in user code if tracking some other
      definition of location is desired, e,g, trackedLocation = (isIn(me) ? me : location).
      */
@@ -2832,7 +2832,7 @@ class Thing:  ReplaceRedirector, Mentionable
         locationHistory = valToList(locationHistory)  + newRoom;
         
         /* 
-         *   If the resultant list islonger than our required locatio0n history length, truncate our
+         *   If the resultant list is longer than our required location history length, truncate our
          *   locationHistory list accordingly.
          */
         if(locationHistory.length > locationHistoryLength)
@@ -2845,7 +2845,7 @@ class Thing:  ReplaceRedirector, Mentionable
      */
     getPreviousLocation()
     {
-        /* Obtain the index of the last but one enty in our locationHistory list. */
+        /* Obtain the index of the last but one entry in our locationHistory list. */
         local idx = valToList(locationHistory).length - 1;
         
         /* 
@@ -2975,7 +2975,7 @@ class Thing:  ReplaceRedirector, Mentionable
         return location.isIn(cont);
     }
     
-    /* Are either oont or in cont ? */
+    /* Are we cont, or in cont? */
     isOrIsIn(cont)
     {
         return self == cont || isIn(cont);
@@ -3076,7 +3076,7 @@ class Thing:  ReplaceRedirector, Mentionable
                 obj.listOrder = listOrder;
         }
         
-        /* Set us as knowning about everything in our initiallyKnown lisr. */
+        /* Set us as knowing about everything in our initiallyKnown list. */
         foreach(local item in valToList(initiallyKnowsAbout))
             setKnowsAbout(item);
         
@@ -4058,12 +4058,12 @@ class Thing:  ReplaceRedirector, Mentionable
     /*  Mark the player character as having seen this Thing. */
     setSeen() { now.player.setHasSeen(self); }
     
-    /*  Test whether this Thing has seen obbj. */
+    /*  Test whether this Thing has seen obj. */
     hasSeen(obj) { return obj.(seenProp); }
        
     /*  
      *   Test whether this Thing knows about obj, which it does either if it has seen this obj or
-     *   its knownProp (by default, familiar) is true, or, if obj is passsed as a string tag, if we
+     *   its knownProp (by default, familiar) is true, or, if obj is passed as a string tag, if we
      *   have been informed about it.
      */   
     knowsAbout(obj)
@@ -4082,7 +4082,7 @@ class Thing:  ReplaceRedirector, Mentionable
             
             /* 
              *   If obj is a single-quoted string, assume it's a knowledge tag and test for our
-             *   being informed abnout it.
+             *   being informed about it.
              */
         case TypeString:
             return informedAbout(obj);
@@ -4318,7 +4318,7 @@ class Thing:  ReplaceRedirector, Mentionable
      *   the relevant CommandRule is executed to provide a convenient entrypoint to intervene in an action
      *   before it can do anything at all (typically when the actor is tied up, paralysed, or
      *   otherwise temporarily incapacitated, which might require the intervention of three or four
-     *   simlar CommandRules to trap). the object combination to execute: this is an [action, dobj, iobj,
+     *   similar CommandRules to trap). the object combination to execute: this is an [action, dobj, iobj,
      *...] list.
      */
     
@@ -4374,7 +4374,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   The ThoughtManager object associated with this Thing (if this Thing does any thinking);
-     *   this is only relevant if thoughts.hxn is present and this Thing becomea a player character.
+     *   this is only relevant if thoughts.hxn is present and this Thing becomes a player character.
      */
     myThoughtManager = nil
     
@@ -4387,7 +4387,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   A Hook for the postures extension. In the main library this just evaluates to an empty
-     *   string, although it could be overridden to a posture psrticiple such as 'standing' or
+     *   string, although it could be overridden to a posture participle such as 'standing' or
      *   'sitting'. The postures extension will handle this automatically.
      */
     postureDesc = ''
@@ -4401,7 +4401,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
      /* 
       *   If I declare this object to be a decoration (i.e. isDecoration = true)
-      *   then its default behaviour will be to display its notImportantMsg for
+      *   then its default behavior will be to display its notImportantMsg for
       *   every action except Examine or GoTo. We can extend the actions it will
       *   respond to by adding them to the list in the decorationActions
       *   property.
@@ -4680,7 +4680,7 @@ class Thing:  ReplaceRedirector, Mentionable
     /* By default a Thing is takeable if it's not fixed in place */
     isTakeable = (!isFixed)
     
-    /* Make TOUCH act the sane as FEEL */
+    /* Make TOUCH act the same as FEEL */
     dobj Touch as Feel
     
     dobj Take    
@@ -4777,7 +4777,7 @@ class Thing:  ReplaceRedirector, Mentionable
      *   Note that we don't provide any handling for the hiddenIn property here,
      *   on the assumption that items hidden in something may well stay there
      *   when it's moved; but this method can always be overridden to provide
-     *   custom behaviour.
+     *   custom behavior.
      */    
     revealOnMove()
     {
@@ -4916,7 +4916,7 @@ class Thing:  ReplaceRedirector, Mentionable
         
         /* 
          *   If the BagOfHolding class is defined and the actor doesn't have enough spare bulk
-         *   capacity or maxItemCarried capacity, see if the BagOfHolding class can deal with it by
+         *   capacity or maxItemsCarried capacity, see if the BagOfHolding class can deal with it by
          *   moving something to a BagOfHolding.
          */
         if(defined(BagOfHolding) 
@@ -4945,7 +4945,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   Flag: can our contents be dropped when we're in the actor's inventory (if they can, an
-     *   implicit TaksFrom us will be performed to enable the Drop). By default they can't.
+     *   implicit TakeFrom us will be performed to enable the Drop). By default they can't.
      */
     canDropContents = nil
     
@@ -4958,7 +4958,7 @@ class Thing:  ReplaceRedirector, Mentionable
             
             /* 
              *   This object cannot be dropped if game code deems it to be undroppable for reasons
-             *   beyond throse enforced in the objCarried PreCondition.
+             *   beyond those enforced in the objCarried PreCondition.
              */            
             if(!isDroppable)
                 illogical(cannotDropMsg);           
@@ -5570,7 +5570,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   By default our lookInMsg just says the actor finds nothing of interest
-     *   in us; this could be overridden for an objecy with a more interesting
+     *   in us; this could be overridden for an object with a more interesting
      *   interior.
      */
     lookInMsg = msgText(look in, '{I} {find} nothing of interest in {the
@@ -5593,7 +5593,7 @@ class Thing:  ReplaceRedirector, Mentionable
     }
     
     /*  
-     *   Report what was found hidded in/under/behind us. We make this a
+     *   Report what was found hidden in/under/behind us. We make this a
      *   separate method so that it can be easily customized on individual
      *   objects.
      */
@@ -5642,7 +5642,7 @@ class Thing:  ReplaceRedirector, Mentionable
                 if(hiddenUnder.length > 0)                
                     moveHidden(&hiddenUnder, self);                    
                 
-                /* If there's nothing under us, simply display our lookUnerMsg */
+                /* If there's nothing under us, simply display our lookUnderMsg */
                 if(contents.length == 0)
                     display(&lookUnderMsg);  
                 
@@ -6271,7 +6271,7 @@ class Thing:  ReplaceRedirector, Mentionable
     
     /* 
      *   Note: we don't use isLockable, because this is not a binary property;
-     *   there are different kings of lockability and defining an isLockable
+     *   there are different kinds of lockability and defining an isLockable
      *   property in addition would only confuse things and might break the
      *   logic.
      */    
@@ -7321,7 +7321,7 @@ class Thing:  ReplaceRedirector, Mentionable
      *   chair TO the bookcase before being able to reach the top shelf by
      *   standing on the chair, since you could then check the value of the
      *   chair's movedTo property before deciding whether the top shelf was
-     *   accesssible.
+     *   accessible.
      */
     dobj MoveTo
     {
@@ -7814,7 +7814,7 @@ class Thing:  ReplaceRedirector, Mentionable
             
             /* 
              *   If we have a resolved iobj and it's the same as us (the dobj) or our tentative iobj
-             *   list contains only us (the dobj) the player is trying to take us from ourselvdes,
+             *   list contains only us (the dobj) the player is trying to take us from ourselves,
              *   which we rule out as impossible.
              */
             if((now.iobj == self)
@@ -8146,7 +8146,7 @@ class Thing:  ReplaceRedirector, Mentionable
                     
                     
                     /* 
-                     *   If the fastGoTo option is active, continue moving towards the destination
+                     *   If the fastGoTo option is active, continue moving toward the destination
                      *   until either we reach it our we're prevented from going any further.
                      */
                     while((fastGo)
@@ -9980,7 +9980,7 @@ class Thing:  ReplaceRedirector, Mentionable
     }
     
     /* 
-     *   Do we allow an implicit say command to be directed to this object? Normally we don't. Thuis
+     *   Do we allow an implicit say command to be directed to this object? Normally we don't. This
      *   property is only really meaningful on the Actor class but we define it here because it's
      *   needed by parser.hxn.
      */
@@ -10329,7 +10329,7 @@ class Player: Actor
 
 /*  
  *   A Key is any object that can be used to lock or lock selected items whose
- *   lockabilty is lockableWithKey. We define all the special handling on the
+ *   lockability is lockableWithKey. We define all the special handling on the
  *   Key class rather than on the items to be locked and/or unlocked.
  */
 class Key: Thing
@@ -10735,10 +10735,10 @@ class SubComponent : Thing
     nameAs(parent) {}
 
     /*
-     *   If we're an enterable container then we and our parent object may alternate as the parser'c
+     *   If we're an enterable container then we and our parent object may alternate as the parser's
      *   choice when the player refers to us. In such a case, this method makes this SubComponent
      *   and its parent facets of each other so that if the player refers to us with the appropriate
-     *   pronound (probably iT) the parser will pick whichever of the SubComponent and the parent is
+     *   pronoun (probably iT) the parser will pick whichever of the SubComponent and the parent is
      *   in scope.
      */
     initializeSubComponent(parent) 
@@ -11189,7 +11189,7 @@ class Topic: Mentionable
     newlyCreated = nil
 ;
 
-/* Stub definitions to allow Actor to be modfied in actor.hxn */
+/* Stub definitions to allow Actor to be modified in actor.hxn */
 class EndConvBlocker: object;
 class AgendaManager: object;
 class ActorTopicDatabase: TopicDatabase;

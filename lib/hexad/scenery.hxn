@@ -12,11 +12,11 @@ import hexad;
  *   intended principally for Decorations for which we just want a description.
  *
  *   Note that we shouldn't define any vocab or description on the Scenery object itself, but we
- *   should put it in the location where we want the Decoration objects it creates to be lccated.
+ *   should put it in the location where we want the Decoration objects it creates to be located.
  */ 
 class Scenery: PreinitObject
     /* 
-     *   The list of vocab, descriptions and optionally notImportantMsgs for each of our Decoratio
+     *   The list of vocab, descriptions and optionally notImportantMsgs for each of our Decoration
      *   objects. Each item in the list should be a list of two or three items of the form
      *.
      *   [vocab, desc]
@@ -98,7 +98,7 @@ class Scenery: PreinitObject
             obj.vocab = voc;
             
             /* 
-             *   Initialize our new object's vocab (and other propertites such as its name) from its
+             *   Initialize our new object's vocab (and other properties such as its name) from its
              *   vocab string.
              */
             obj.initVocab();
@@ -111,7 +111,7 @@ class Scenery: PreinitObject
             
             /* 
              *   Initialize the location of our new object, provided we're defined as being
-             *   initially present. We delegate this to a separate method so sublcasses can
+             *   initially present. We delegate this to a separate method so subclasses can
              *   override.
              */
             if(initiallyPresent)
@@ -132,7 +132,7 @@ class Scenery: PreinitObject
                 case TypeObject:
                     /* 
                      *   Retrieve notImp's notImportantMsg as a floating method. We do it this way
-                     *   to prevent premature evaluation of any message substition paraeeters.
+                     *   to prevent premature evaluation of any message substition parameters.
                      */
                     local m = notImp.getMethod(&notImportantMsg);
                     
@@ -208,13 +208,13 @@ class Scenery: PreinitObject
     
     /* 
      *   Flag: are our decoration items initially present in our location? By default they are, but
-     *   there may be circumstances (e.g. changhe from night time to daytime) when we want them to
+     *   there may be circumstances (e.g. change from night time to daytime) when we want them to
      *   start out off stage.
      */
     initiallyPresent = true
     
     /* 
-     *   For the base Scenery claas, create a new object of the ScenItem class and returnb a
+     *   For the base Scenery class, create a new object of the ScenItem class and return a
      *   reference to it.
      */
     newObj() { return new ScenItem; }
@@ -260,7 +260,7 @@ class Scenery: PreinitObject
 
 /* 
  *   A Scenery object we want to act like a MultiLoc, that is one that creates a series of MultiLoc
- *   Scenery objects. Note that a MultiLccScenery object is *not* itself a MultiLoc, so cannot be
+ *   Scenery objects. Note that a MultiLocScenery object is *not* itself a MultiLoc, so cannot be
  *   defined as MultiLoc, Scenery. Rather it is an object that creates a set of MultiLoc Scenery
  *   objects (of the MultiScenItem class), which will take their locations from our location
  *   properties.
@@ -270,7 +270,7 @@ class MultiLocScenery: Scenery
     newObj() { return new MultiScenItem; }
     
     /* 
-     *   Initialze the location or set of locations each of the decorations we are to create is to
+     *   Initialize the location or set of locations each of the decorations we are to create is to
      *   appear in.
      */
     initLocation(obj)
@@ -325,7 +325,7 @@ class MultiLocScenery: Scenery
     }
     
      /* 
-     *   We can call moveIOutOf() on us to call it on each of the MultiLoc decorations we have
+     *   We can call moveOutOf() on us to call it on each of the MultiLoc decorations we have
      *   created.
      */
     moveOutOf(loc)

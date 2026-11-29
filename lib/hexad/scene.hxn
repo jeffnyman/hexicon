@@ -32,7 +32,7 @@ sceneManager: InitObject, Event
     eventOrder = 200
     
     /* 
-     *   Flagg: Do we want to allow the starting or ending of one Scene to trigger the starting or
+     *   Flag: Do we want to allow the starting or ending of one Scene to trigger the starting or
      *   ending of another Scene. By default we do.
      */
     sameTurnTrigger = true
@@ -60,7 +60,7 @@ sceneManager: InitObject, Event
         
         /* 
          *   We repeat the loop through all the Scenes in case starting or ending a Scene should
-         *   tigger the start or end of another Scene.
+         *   trigger the start or end of another Scene.
          */
         do
         { 
@@ -102,7 +102,7 @@ sceneManager: InitObject, Event
                 }
                 
                 /* 
-                 *   If the scene is happening, call its eachTurn() method, unless we've alreasy
+                 *   If the scene is happening, call its eachTurn() method, unless we've already
                  *   called it.
                  */
                 if(scene.isHappening && turnVec.indexOf(scene) == nil)
@@ -246,7 +246,7 @@ class Scene: object
     /* Flag to show whether this scene has ever happened. */
     hasHappened = (endedAt != nil)
     
-    /* The numbter of times this scene has happened. */
+    /* The number of times this scene has happened. */
     timesHappened = 0
     
     /*  A user defined flag showing how the scene ended */
@@ -265,7 +265,7 @@ class Scene: object
     afterAction() { }
     
     /* 
-     *   The number of turms this Scene has been active. Is this Scene is not happening, return -1.
+     *   The number of turns this Scene has been active. Is this Scene is not happening, return -1.
      */
     turnsActive = (isHappening ? now.turns - startedAt : -1)
     
@@ -281,7 +281,7 @@ class Scene: object
     preAction(lst) { }
     
     /* 
-     *   Service method usede internally on the library to ensure that preAction() is called only on
+     *   Service method used internally on the library to ensure that preAction() is called only on
      *   currently active scenes.
      */
     tryPreAction(lst)

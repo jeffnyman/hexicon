@@ -143,13 +143,13 @@ containerInteriorVisible: containerOpen
             obj = obj.remapIn;
         
         /* 
-         *   If the object is transparent or the actor is inside it, thie preconidition is met, so
+         *   If the object is transparent or the actor is inside it, thie precondition is met, so
          *   we return true.
          */
         if(obj.isTransparent || now.actor.isIn(obj))
             return true;
         
-        /* Otherwse use the containerOpen handling. */
+        /* Otherwise use the containerOpen handling. */
         return inherited(obj, allowImplicit);    
     }
 ;
@@ -170,13 +170,13 @@ containerInteriorAccessible: containerOpen
             obj = obj.remapIn;
         
         /* 
-         *   If the actor is inside us, thie preconidition is met, so
+         *   If the actor is inside us, thie precondition is met, so
          *   we return true.
          */
         if(now.actor.isIn(obj))
             return true;
         
-        /* Otherwse use the containerOpen handling. */
+        /* Otherwise use the containerOpen handling. */
         return inherited(obj, allowImplicit);    
     }
 ;
@@ -1074,7 +1074,7 @@ objCarried: PreCondition
         
         /*
          *   If the object isn't directly in the actor and the object's location doesn't allow
-         *   objects to be dropoped from it, then it doesn't count as being in the actor's inventory
+         *   objects to be dropped from it, then it doesn't count as being in the actor's inventory
          *   for the purpose of dropping.
          */
         else if(obj.location != now.actor && !obj.location.canDropContents)

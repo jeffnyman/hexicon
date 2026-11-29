@@ -209,7 +209,7 @@ class DynamicSenseRegion: SenseRegion, DynamicRegion
     }
     
     /* 
-     *   When we expamd a Region we need to ensure that its sensory connections are set up for the
+     *   When we expand a Region we need to ensure that its sensory connections are set up for the
      *   rooms it now contains.
      */    
     expandRegion(rm)

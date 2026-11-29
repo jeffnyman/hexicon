@@ -337,7 +337,7 @@ class TIAAction: TIAction
         /* 
          *   If neither the action stage for the direct object nor the action
          *   stage for the direct object nor the action stage for the accessory
-         *   obect produced any output then add the indirect and accessory
+         *   object produced any output then add the indirect and accessory
          *   objects to the list of indirect and accessory objects that could be
          *   reported on, and add the current direct object to the list of
          *   direct objects to be reported on at the report stage.

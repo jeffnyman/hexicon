@@ -14,7 +14,7 @@ import hexad;
  */
 
 /* 
- *   A SimpleAttachabe is a Thing that can be attached to other things or have
+ *   A SimpleAttachable is a Thing that can be attached to other things or have
  *   other things attached to it in the special case in which the attached
  *   objects are located in the object to which they are attached.
  *   SimpleAttachable is also the base class for other types of attachable.
@@ -46,7 +46,7 @@ class SimpleAttachable: Thing
     /* A SimpleAttachable can have (some) other things detached from it */
     canDetachFromMe = true    
     
-    /* The list of things I'm currentl attached to */
+    /* The list of things I'm currently attached to */
     attachedToList = []
     
     /* The object, if any, I'm currently attached to*/
@@ -117,7 +117,7 @@ class SimpleAttachable: Thing
         makeDetachedFrom(obj);
     }
     
-    /* FRemove obj the list of objeccts attached to us */
+    /* FRemove obj the list of objects attached to us */
     makeDetachedFrom(obj)
     {
         attachedToList -= obj;
@@ -418,7 +418,7 @@ class SimpleAttachable: Thing
     
     /*   
      *   Allow detachment through a simple DETACH command. (If this is nil
-     *   detachment might still be programatically possible, e.g. by UNSCREWing
+     *   detachment might still be programmatically possible, e.g. by UNSCREWing
      *   something).
      */    
     isDetachable = true
@@ -635,7 +635,7 @@ class Attachable: NearbyAttachable
         attachd to {1}. ', now.verifyIobj.theName) 
     
     /* 
-     *   I'm attached to obj in the broad sense of having an attachement
+     *   I'm attached to obj in the broad sense of having an attachment
      *   relationship with obj either if obj is attached to me or if obj is in
      *   the list of things to which I'm attached.
      */
@@ -699,7 +699,7 @@ class PlugAttachable: object
      *   relationship, then the socketCapacity defines the total number of items
      *   that can be plugged into it once. By default we'll assume that a socket
      *   can only have one thing plugged into it at a time, but this can readily
-     *   be overridded for items that can take more.
+     *   be overridden for items that can take more.
      */
     socketCapacity = 1
     

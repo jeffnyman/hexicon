@@ -11,7 +11,7 @@ import hexad;
  *   NewbieGrammar.h extension for Inform 6, itself based on observation of 
  *   some of the non-standard things newcomers to IF tend to type. The idea 
  *   is to get the parser to recognize these commands, at least to the 
- *   extent of giving the player who issues them some help towards typing 
+ *   extent of giving the player who issues them some help toward typing 
  *   more useful commands rather than giving a standard (and probably 
  *   unhelpful) parser error message
  *
@@ -289,7 +289,7 @@ playerHelper: InitObject
      *   goes on to display a message suggesting sources of help.
      *
      *   This method can usefully be called at the end of the
-     *   story.showIntro() method, but it's up to game authors to incluse it
+     *   story.showIntro() method, but it's up to game authors to include it
      *   there if they want it/
      */
     offerHelp()

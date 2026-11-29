@@ -17,14 +17,14 @@ import hexad;
  *   to darkness, a brightness of 1 is a self-illuminating object (or isVisibleInDark) that doesn't
  *   illuminate anything else, a brightness of 2 provides dim light that's sufficient for examining
  *   one's environment but not enough to read by, a brightness of 3 is normal light, and a
- *   brightness of 4 is an especially bright light, but game code can implement a differnent scale
+ *   brightness of 4 is an especially bright light, but game code can implement a different scale
  *   if desired.
  *
  *   There are limitations to the realism of this brightness model, for example it doesn't
  *   accumulate the brightness of multiple light sources, and offers only limited handling of light
  *   sources in remote locations in the same SenseRegion. Also, apart from imposing a minimum
  *   brightness level required for reading and providing the means to model loss of brightness at a
- *   distance or through a semi-transparent medium, it has very little impact on game behaviour out
+ *   distance or through a semi-transparent medium, it has very little impact on game behavior out
  *   of the box; for the most part, it is up to game code to decide what it wants to do with the
  *   brightness mechanism provided.
  */
@@ -64,7 +64,7 @@ modify Thing
      *   objects, and travel through an obscuring medium reduces it to medium light (3).
      *
      *   There is nothing to stop game code using a higher value still to model a a super-powerful
-     *   light source if that seems suitable to the situation being modelled in the game, but this
+     *   light source if that seems suitable to the situation being modeled in the game, but this
      *   probably will only rarely be necessary.
      *
      *   Note that the special value -1 is reserved as an invalid level, used to flag certain events
@@ -127,7 +127,7 @@ modify Thing
             local sl = Q.scopeList(lightProbe_).toList();
             
             /* 
-             *   If we've included the SensseRegion extension and our enclosing room is in at least
+             *   If we've included the SenseRegion extension and our enclosing room is in at least
              *   one SenseRegion, then add all the potential light sources in all the rooms in all
              *   the SenseRegions we're located in to our scope list.
              */
@@ -294,14 +294,14 @@ modify Thing
     accumulatedBrightnessWithin()
     {
         /* 
-         *   First call the brightessWithin() method to ensure we update the lightSources property
+         *   First call the brightnessWithin() method to ensure we update the lightSources property
          *   and also so we can store the value as it returns as the maximum brightness of any
          *   individual available light source.
          */
         local maxBrightness = brightnessWithin();
         
         /*  
-         *   Return the value of our accumlateBrightness() method. By default this will simply be
+         *   Return the value of our accumulateBrightness() method. By default this will simply be
          *   our maxBrightness.
          */
         return accumulateBrightness(maxBrightness);
@@ -310,7 +310,7 @@ modify Thing
     
     /* 
      *   [BRIGHTNESS EXTENSION] The accumulateBrightness() method is a stub (or hook) for a
-     *   user-defined algorithm for accumulating the brightness of multiple ligjt sources if this is
+     *   user-defined algorithm for accumulating the brightness of multiple light sources if this is
      *   desired. By default we simply return the value of the maxBrightness parameter that is
      *   passed to us (which is the brightness returned by the latest call to brightnessWithin()),
      *   but game code can override this method to provide some other calculation of accumulated
@@ -329,7 +329,7 @@ modify Thing
     /* 
      *   [BRIGHTNESS EXTENSION]
      *
-     *   Change the definition of having sufficient light to see by to have an accumulated brightess
+     *   Change the definition of having sufficient light to see by to have an accumulated brightness
      *   within greater than our illumination threshold. We only do this if the light probe is
      *   off-stage, however, since otherwise we'll cause a stack overflow via a circular reference
      *   while the brightnessWithin is being calculated; if the lightProbe_ is in use we accordingly
@@ -359,9 +359,9 @@ modify Thing
      *
      *   The illumination threshold is the available brightness (returned by the brightnessWithin
      *   method) that needs to be exceeded in our interior to be able to examine objects or look
-     *   around or satisfy other visibility criteris (mostly where the objVisible precondition is
+     *   around or satisfy other visibility criteria (mostly where the objVisible precondition is
      *   applies to the current action). The default illuminationThreshold is 1, which mimics the
-     *   behaviour of Hexad in the absence of this
+     *   behavior of Hexad in the absence of this
      *   extension. 
      */
     illuminationThreshold = 1

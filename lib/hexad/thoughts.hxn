@@ -11,7 +11,7 @@ import hexad;
 property thinkDesc;
 
 /* 
- *   The base clase for a thought manager object. To use this in a game create a
+ *   The base class for a thought manager object. To use this in a game create a
  *   single object of this class and locate a number of Thought objects in it
  *   (with the + notation) to represent responses to THINK ABOUT
  */
@@ -20,7 +20,7 @@ class ThoughtManager: PreinitObject, TopicDatabase
     /* Carry out the ThoughtManager's preinitialization */
     execute()
     {
-        /* Register this object as the game's intial thoughtManager object. */
+        /* Register this object as the game's initial thoughtManager object. */
         if(thinker == nil || thinker == story.protagonist)
         {
             libGlobal.thoughtManagerObj = self;
@@ -50,7 +50,7 @@ class ThoughtManager: PreinitObject, TopicDatabase
         if(match == nil)
             say(noThoughtMsg);
         
-        /* Otherwise have our best match display its reponse. */
+        /* Otherwise have our best match display its response. */
         else
             match.handleResponse();
     }
@@ -70,7 +70,7 @@ class ThoughtManager: PreinitObject, TopicDatabase
     /* 
      *   The person whose thoughts are located in this ThoughtManager. If the player character never
      *   changes in this game and/or you only define one ThoughtManager, this can be left at nil;
-     *   otherwise you should override this property to point to the actor whose thoughta are being
+     *   otherwise you should override this property to point to the actor whose thoughts are being
      *   managed by this object.
      */
     thinker = nil    
@@ -121,7 +121,7 @@ class DefaultThought: Thought
     {
         /* 
          *   If the topic we matched defines a thinkDesc property, use that thinkDesc property to
-         *   preovide our response. Otherwise use our topicResponse.
+         *   provide our response. Otherwise use our topicResponse.
          */
         if(!((topicMatched.hasProp(&thinkDesc) && topicMatched.propType(&hinkDesc) != TypeNil)
             && topicMatched.displayAlt(&thinkDesc, location.noThoughtMsg)))        

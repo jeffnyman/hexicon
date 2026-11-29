@@ -123,10 +123,10 @@ class EventListItem: PreinitObject
     {
         /* 
          *   If possible, get our myListObj to use the next item in its list, so that it behaves as
-         *   if we werem't here. However, we need to make sure it's safe to do that without getting
+         *   if we weren't here. However, we need to make sure it's safe to do that without getting
          *   into an infinite loop, so to be on the safe side we check (1) that there's at least one
          *   item in the list which our myListObj could invoke (i.e. something that's not an
-         *   EventListItem that can't fire) and (2) that myListOnj is not a StopEventList that's
+         *   EventListItem that can't fire) and (2) that myListObj is not a StopEventList that's
          *   reached its end, which might then repeatedly try to invoke us.
          */
         if(myListObj.(whichList).indexWhich({x: !(x.ofKind(EventListItem) && !x.canFire())})
@@ -148,7 +148,7 @@ class EventListItem: PreinitObject
     /* 
      *   The response to use if all else fails, that is if there we cannot fire ourselves and there
      *   is no non-EventListItem (which could be used in our place) in the eventList to which we
-     *   belong. This could, for exmple, display another message or it could just do nothing, which
+     *   belong. This could, for example, display another message or it could just do nothing, which
      *   is the default. We only need to supply something here if we belong to an EventList that
      *   should display something every turn, for example as a response to a DefaultTopic or else if
      *   we are or may be the final item in a StopEventList.
@@ -193,7 +193,7 @@ class EventListItem: PreinitObject
     
     /* 
      *   The maximum number of times we want this EventListItem to fire. The default value of nil
-     *   means that this EventListItem can fire an unlimited unmber of times. For an EventListItem
+     *   means that this EventListItem can fire an unlimited number of times. For an EventListItem
      *   that fires only once, set maxFireCt to 1 or use the ELI1 subclass.
      */
     maxFireCt = nil
@@ -201,7 +201,7 @@ class EventListItem: PreinitObject
     /*   
      *   An alternative condition (which could be defined as a method) which, if true, causes this
      *   EventListItem to be finished with (set to isDone = true). Note that isDone will be set to
-     *   try either if this EventListItem exceeds its maaFireCt or if its doneWhen method/property
+     *   try either if this EventListItem exceeds its maxFireCt or if its doneWhen method/property
      *   evaluates to true.
      */
     doneWhen = nil
@@ -260,7 +260,7 @@ class EventListItem: PreinitObject
     
     /* 
      *   Add this EventListItem to the whichList list of myListObj_. If specificied, whichList must
-     *   be supplied as a property, and otherwise defaults to &eventList. A minimium interval
+     *   be supplied as a property, and otherwise defaults to &eventList. A minimum interval
      *   between firings of this EventList item can optionally be specified in the minInterval_
      *   parameter, but there is no need to do this if this EventList already defines its own
      *   minInterval or doesn't require one.
@@ -320,7 +320,7 @@ modify EventList
      *   Flag, do we want to reset the list each time we've run through all our items? By default we
      *   don't, but this might ba en appropriate place to call resetList() if we do want to call it.
      *   Note that this is in any case irrelevant on the base EventList class but may be relevant on
-     *   some of its subclaases (CyclicEventList, RandomEventList and ShuffledEventList).
+     *   some of its subclasses (CyclicEventList, RandomEventList and ShuffledEventList).
      */
     resetEachCycle = nil
     
@@ -333,7 +333,7 @@ modify EventList
         /* Add the item to the specified list. */
         self.(prop) += item;
         
-        /* Chache our new eventList length. */
+        /* Cache our new eventList length. */
         eventListLen = eventList.length;
     }
        
@@ -344,7 +344,7 @@ modify CyclicEventList
     {
         /* 
          *   If we want to reset our eventList each cycle to clear out any spent EventListItems and
-         *   our current script state has reache our eventList's length (so that we're at the end of
+         *   our current script state has reached our eventList's length (so that we're at the end of
          *   a cycle), then call our resetList() method.
          */
         if(resetEachCycle && curScriptState >= eventListLen)
@@ -360,9 +360,9 @@ modify CyclicEventList
 modify ShuffledEventList
         
     /* 
-     *   For the EventListItem extenstion we modify this method so that it first chooses any as yet
+     *   For the EventListItem extension we modify this method so that it first chooses any as yet
      *   unused EventListItem from our eventList that's now ready to fire. If none is found, we use
-     *   the inherited behaviour to select the next item indicated by our shuffledList_ .
+     *   the inherited behavior to select the next item indicated by our shuffledList_ .
      */
     getNextRandom()
     {       
@@ -438,7 +438,7 @@ modify RandomEventList
          *   For a RandomEventList we regard a 'cycle' as being the firing of the number of items in
          *   the eventList (regardless of whether each individual item has been fired). So we
          *   increment our fireCt each time we're called, and then reset it to zero once it reaches
-         *   our eventLiatLen. Then, if thie RandeomEventList wants to resetEachCycle, we clear out
+         *   our eventListLen. Then, if thie RandomEventList wants to resetEachCycle, we clear out
          *   any spent EventListItems.
          */         
         if(++fireCt >= eventListLen)
@@ -486,7 +486,7 @@ modify RandomFiringScript
         if(lst.length < 1)
             return nil;
         
-        /* Sort the list in ascendcing order of their missedTurns. */
+        /* Sort the list in ascending order of their missedTurns. */
         lst = lst.sort({a, b: a.missedTurn - b.missedTurn});
         
         /* 

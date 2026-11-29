@@ -123,7 +123,7 @@ dictionary property noun, nounApostS;
 #define MatchPrep      0x0001
 
 /* 
- *   matched a weak token (which we'll treat as equivalent to matchimg a
+ *   matched a weak token (which we'll treat as equivalent to matching a
  *   preposition).
  */
 #define MatchWeak      0x0001
@@ -852,7 +852,7 @@ DefaultTopic template ->location? "topicResponse" | [eventList];
 DefaultConsultTopic template ->location? "topicResponse" | [eventList];
 DefaultThought template ->location? "topicResponse" | [eventList];
 
-/* miscellanous topics just specify the response text or list */
+/* miscellaneous topics just specify the response text or list */
 MiscTopic template ->location? "topicResponse" | [eventList];
 MiscTopic template ->location? [firstEvents] [eventList];
 NodeContinuationTopic template ->location? "topicResponse" | [eventList];
@@ -922,7 +922,7 @@ enum masculine, feminine, neuter;
 /*
  *   libGlobal.libMessageObj: the current library messages object.  This
  *   is the source object for messages that don't logically relate to the
- *   actor carrying out the comamand.  It's mostly used for meta-command replies, and for text
+ *   actor carrying out the command.  It's mostly used for meta-command replies, and for text
  *   fragments that are used to construct descriptions.
  *   
  *   This message object isn't generally used for parser messages or action
@@ -1310,7 +1310,7 @@ string template <<add * secs>> addTime;
 #define pcKnows(obj) (now.player.knowsAbout(obj))
 
 
-/* is the topic key or object known to the NPC we're in conversaation with? */
+/* is the topic key or object known to the NPC we're in conversation with? */
 #define npcKnows(obj) (getActor.knowsAbout(obj))
 
 
@@ -1405,7 +1405,7 @@ SymPassage template 'vocab' [rooms] "desc"?;
  
 string template <<* by room>> byRoomFunc;
 
-/* Equivalent template for DSCon objects in main linrary. */
+/* Equivalent template for DSCon objects in main library. */
 DSCon template 'vocab' @room1 @room2 "desc"?;
 
 DSTravelConnector template @room1 @room2;
@@ -1470,7 +1470,7 @@ EventListItem template @myListObj? ~isReady? +minInterval? *maxFireCt? "invokeIt
 #define aMoodIn(actor, mood_...) \
     (actor.mood is in (mood_#foreach: mood_##Mood:, :))
 
-/* Set stances towards the player character */
+/* Set stances toward the player character */
 #define aSetStance(actor, st_) (actor.setStanceToward(now.player, st_ ## Stance))
 
 /* Set moods */

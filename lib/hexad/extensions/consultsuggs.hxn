@@ -58,7 +58,7 @@ consultableSuggestionLister: suggestedTopicLister
      *.
      *   The first element of the list is a pointer to the list property to use on this
      *   lister object to hold the particular sublist. The second element of each list is a property
-     *   pointer used to identify which sublist a ConsultTopixc belongs in, according to its own
+     *   pointer used to identify which sublist a ConsultTopic belongs in, according to its own
      *   includeInList property. The third element is the type of topic entry a topic entry should
      *   be suggested as if it is explicitly requested in its suggestAs property. The fourth element
      *   is the text to use when introducing the corresponding section of the list (or nil if no
@@ -158,7 +158,7 @@ modify ConsultTopic
     
     /* 
      *   The listOrder can be used to determine the order in which ConsultTopic suggestions are
-     *   listed. Thoughts with a lower listOrder will be listed before Tboughts with a higher
+     *   listed. Thoughts with a lower listOrder will be listed before Thoughts with a higher
      *   listOrder. By default we give all Thoughts a listOrder of 100.
      */
     listOrder = 100
@@ -173,8 +173,8 @@ modify ConsultTopic
     
     /* 
      *   An expression that should evaluate to true when we no lomger want this ConsultTopic to be
-     *   suggested. This needs to be overriden by game code if desired; the extension makes no
-     *   attempt to update curiositySatisifed to true when, say, a Thought topic has been suggested
+     *   suggested. This needs to be overridden by game code if desired; the extension makes no
+     *   attempt to update curiositySatisfied to true when, say, a Thought topic has been suggested
      *   once or so many times, as each game will probably want to handle this in a different way.
      */
     curiositySatisfied = nil
@@ -221,7 +221,7 @@ modify ConsultTopic
 /* 
  *   A PreParsr that traps numerical input (e.g. a command consisting purely of an integer, such as
  *   2), and translates it into the THINK ABOUT command in the latest list of enumerated thought
- *   suggesstions.
+ *   suggestions.
  */ 
 
 enumConsultableSuggestionsPreparser: StringPreParser

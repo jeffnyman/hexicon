@@ -9,7 +9,7 @@ import hexad;
  *   the degree of belief enums likely, dubious, unlikely and untrue, together with true.
  *
  *   To do this it defines a set of corresponding wrapper objects bTrue, bLikely, bDubious,
- *   bUnlikely, and bUntrue, which asssign a probability score to each of these possible values.
+ *   bUnlikely, and bUntrue, which assign a probability score to each of these possible values.
  *
  *   To perform calculations with the belief values, it's necessary to wrap them in the
  *   corresponding wrapper object (of the BelVal class). This can be done with the BV() macro; e.g.
@@ -26,13 +26,13 @@ import hexad;
  *.     BV(a) << BV(b)  test whether a.score < b.score
  *.     BV(a) >>> BV(b) test whether a.score >= b.score
  *
- *   One major limiation of this extension is that it does not repreaent how most people reason
+ *   One major limiation of this extension is that it does not represent how most people reason
  *   about probabilities in practice. A second, related, limitation is that the probabilities
  *   assigned to each enum (except for true and untrue, at 100 and 0 respectively) are somewhat
  *   arbitrary, e.g. should calling something 'likely' assign it a probability of 55% or 95%?
  *
  *   The extension does allow for further gradations if desired. For example one could define
- *   additional enums such as veryLikely and veryUnlikely and then define correspdonding objects of
+ *   additional enums such as veryLikely and veryUnlikely and then define corresponding objects of
  *   the BelVal class:
  *
  *.  bVeryLikely: BelVal status = veryLikely score = 90;
@@ -68,7 +68,7 @@ beliefManager: PreinitObject
     
     
     
-//    /* Function to compute the result of belielf type 1 AND belief type 2 */
+//    /* Function to compute the result of belief type 1 AND belief type 2 */
 //    and(belief1, belief2)
 //    {
 //        local b1 = convert(belief1);
@@ -80,7 +80,7 @@ beliefManager: PreinitObject
 //        return intToVal((b1 * b2) /100);
 //    }
 //    
-//    /* Function to compute the result of belielf type 1 OR belief type 2 */
+//    /* Function to compute the result of belief type 1 OR belief type 2 */
 //    or(belief1, belief2)
 //    {
 //        local b1 = convert(belief1);
@@ -94,7 +94,7 @@ beliefManager: PreinitObject
     
 //    /* 
 //     *   Function to compare two belief types and return the numerical difference between them. A
-//     *   poaitive result means belief 1 is believed that belief 2, a negative result that it is less
+//     *   positive result means belief 1 is believed that belief 2, a negative result that it is less
 //     *   believed, and a result of 0 that the belief1 = belief 2
 //     */
 //    comp(belief1, belief2)
@@ -115,7 +115,7 @@ beliefManager: PreinitObject
         local vec = new Vector();
         
         /* 
-         *   Obtain the list of value's from BelVal's valTab, which contains the initial boundary
+         *   Obtain the list of values from BelVal's valTab, which contains the initial boundary
          *   values for converting numerical probabilities to belief enums.
          */
         local vals = BelVal.valTab.valsToList();
@@ -124,13 +124,13 @@ beliefManager: PreinitObject
         local keys = BelVal.valTab.keysToList();
         
         /* 
-         *   Store the minumum key value. This should be the probability below which we regard
+         *   Store the minimum key value. This should be the probability below which we regard
          *   something as untrue.
          */
         local minVal = keys.minVal(); 
         
         /* 
-         *   Iterate through all BelVal objects in the game to constuct a vector containing all
+         *   Iterate through all BelVal objects in the game to construct a vector containing all
          *   their scores.
          */
         for(local val = firstObj(BelVal); val != nil; val = nextObj(val, BelVal))
@@ -163,7 +163,7 @@ beliefManager: PreinitObject
             /* 
              *   If we don't already have an entry for the top item of the pair and the bottom item
              *   is not the last in our list, store the mid-point score aa a key in our valTab table
-             *   with the correspdonding enum as its key (to establish the minimum score for that
+             *   with the corresponding enum as its key (to establish the minimum score for that
              *   value).             
              */
             if(vals.indexOf(top.status) == nil && i < vec.length - 1)
@@ -171,7 +171,7 @@ beliefManager: PreinitObject
                 BelVal.valTab[score] = top.status;
             }
             /* 
-             *   Otherwise, if we're at the penultime item, set the mimimum score for the final item
+             *   Otherwise, if we're at the penultime item, set the minimum score for the final item
              *   (which should be untrue) to zero after setting the lower boundary for the next item
              *   up (by default unlikely) to what was previously the score for the final item. This
              *   might be a small number, so that we can regard a probability of less than, say 3%,
@@ -187,7 +187,7 @@ beliefManager: PreinitObject
         }
         
         /* 
-         *   Create a sorted list of the boundary values we've just stored in BekVal's valTab table
+         *   Create a sorted list of the boundary values we've just stored in BelVal's valTab table
          *   and store them in BelVal's boundaries property, for BelVal to use to turn a probability
          *   into a belief enum.
          */
@@ -218,7 +218,7 @@ class BelVal: object
     status = nil    
     
     /* 
-     *   Overridden operators to allow 'logical' calulations to be performed on belief enums; to use
+     *   Overridden operators to allow 'logical' calculations to be performed on belief enums; to use
      *   these operators we must either use the associated objects (e.g. bTrue for true) or wrap the
      *   enum in the BV macro, e.g. BV(true); the latter method will be needed when dealing with
      *   variables, e.g. BV(val) when val might be any of the enums
@@ -251,7 +251,7 @@ class BelVal: object
     /* A list of the boundary scores between different belief enums. */
     boundaries = nil
    
-    /* The score (probabiity as a number from 1 to 100) associated with this value. */
+    /* The score (probability as a number from 1 to 100) associated with this value. */
     score = 0
 
     

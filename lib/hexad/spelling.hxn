@@ -511,7 +511,7 @@ class SpellingHistory: object
         
         /*  
          *   Don't try to correct an OrdinalRangeError; the player will have typed a number out of
-         *   range and the correnction will probably be confusing.
+         *   range and the correction will probably be confusing.
          */
         if(err.ofKind(OrdinalRangeError))
             return nil;

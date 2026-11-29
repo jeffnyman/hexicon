@@ -102,7 +102,7 @@ exitLister: PreinitObject
     
     /* 
      *   flag; do we want to list exits that are just single-quoted string properties; by default we
-     *   don'y because they dont't trigger beforeTravel notifications and just say why travel that
+     *   don't because they don't trigger beforeTravel notifications and just say why travel that
      *   way isn't possible.
      *.
      */

@@ -396,7 +396,7 @@ class Consultable: TopicDatabase, Thing
      */
     scoreObject(cmd, role, lst, m) 
     {
-        /* Carry out the inherited handlind */
+        /* Carry out the inherited handling */
         inherited(cmd, role, lst, m); 
         
         /* 
@@ -428,8 +428,8 @@ class Consultable: TopicDatabase, Thing
     /* 
      *   A list of the ConsultTopics we want to create, each item in the list should be a
      *   two-element list in the form of [match, topic-response], where match is what we want the
-     *   ConsultTopic to match and topic-responsse is what we want the ConsultTopic's topicResponse
-     *   to be. match can be an object (Topic or Thing), a list of objects, or a match patter.
+     *   ConsultTopic to match and topic-response is what we want the ConsultTopic's topicResponse
+     *   to be. match can be an object (Topic or Thing), a list of objects, or a match pattern.
      *   topic-response will normally be a single-quoted string but could be a function pointer or
      *   floating method. A third entry can be supplied, which will be used as the matchScore, but
      *   this is probably seldom useful.
@@ -451,7 +451,7 @@ class Consultable: TopicDatabase, Thing
         
     }
     
-    /* Create a ConsultTopic corrersponding to item */
+    /* Create a ConsultTopic corresponding to item */
     preinitTopic(item)
     {
         /* Make sure that item is expressed as a list. */
@@ -462,7 +462,7 @@ class Consultable: TopicDatabase, Thing
         
         /* 
          *   Set up a local variable to hold the object, list of objects, or matchPattern our new
-         *   ConscultTopic is to match.
+         *   ConsultTopic is to match.
          */
         local topkey;
         
@@ -494,7 +494,7 @@ class Consultable: TopicDatabase, Thing
          */
         switch(typeOf(topkey))
         {
-            /*If it's an object or list, assign it to the matcchObj property. */
+            /*If it's an object or list, assign it to the matchObj property. */
         case TypeObject:
         case TypeList:
             top.matchObj = topkey;

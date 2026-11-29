@@ -88,7 +88,7 @@ class SenseRegion: Region
             rm.linkedRooms = rm.linkedRooms.appendUnique(roomList - rm);      
             
             /* 
-             *   Sort each room's sensory room lists in ascending orfer of their
+             *   Sort each room's sensory room lists in ascending order of their
              *   remoteRoomListOrder(pov) from the pov of that room.
              */
             rm.visibleRooms = rm.sortRoomSublist(rm.visibleRooms, rm);
@@ -173,7 +173,7 @@ class SenseRegion: Region
     
     /* 
      *   Flag: do we want the touchObj PreCondition to move the actor from one
-     *   Room in the SenseRegion to another by implicit action to allow an actio
+     *   Room in the SenseRegion to another by implicit action to allow an action
      *   to proceed? By default we set this to the value of contSpace, since if
      *   contSpace is true (i.e. we're using this SenseRegion to model a fairly
      *   small continuous space, such as a room) it probably makes sense for
@@ -369,7 +369,7 @@ modify Room
             o.location.ofKind(Room)});
     }
     
-    /* Show the removeSpecialDesc of each item in the second list of specials */
+    /* Show the remoteSpecialDesc of each item in the second list of specials */
     showSecondRemoteSpecials(pov)
     {
         foreach(local obj in remoteSecondSpecialList)
@@ -451,7 +451,7 @@ modify Room
     
     /* 
      *   Should we look around on entering this room? Normally we should, unless
-     *   both the room obj is travelling from and the room it's travelling to
+     *   both the room obj is traveling from and the room it's traveling to
      *   (normally this room) both belong in a SenseRegion whose contSpace
      *   property is true.
      */
@@ -507,7 +507,7 @@ modify Room
     }
     
     /* 
-     *   If we're ezamined from a remote location, display our remoteDesc rather than look around
+     *   If we're examined from a remote location, display our remoteDesc rather than look around
      *   within us.
      */
     dobj Examine
@@ -625,7 +625,7 @@ modify Thing
         /* 
          *   Sort the contList in listOrder. Although we're listing the contents
          *   of each item in the contList, it seems good to mention each item's
-         *   contents in the listOrder order of the item. Amongst other things
+         *   contents in the listOrder order of the item. Among other things
          *   this helps give a consistent ordering for the listing of 
          *   SubComponents.
          */
@@ -810,7 +810,7 @@ modify Thing
      *   this object is from a remote location. If it's small, it can't be seen
      *   from a remote location at all. It it's medium, the object can be seen,
      *   but it's not possible to discern any detail. If it's large, it can be
-     *   seen and described. Note that this behaviour is only the default,
+     *   seen and described. Note that this behavior is only the default,
      *   however, since it can be changed by overriding the isVisibleFrom() and
      *   remoteDesc() methods. Note also that sightSize is not related to the
      *   bulk property (unless you override sightSize to make it so).
@@ -1092,7 +1092,7 @@ modify Thing
         /* 
          *   If we haven't been picked up by a general command that may not have
          *   been intended to apply specifically to us, or we're in the same
-         *   room as the actor, we don'd need to do any filtering, so stop here.
+         *   room as the actor, we don't need to do any filtering, so stop here.
          */
         if(mode != All || isIn(loc))
             return;        
@@ -1143,7 +1143,7 @@ modify Thing
     
     /* 
      *   Are our contents visible remotely from pov? By default we'll assume they are, but in some
-     *   case they mignt not be, for example if the remote viewing location is too far away or the
+     *   case they might not be, for example if the remote viewing location is too far away or the
      *   viewing angle from the remote location wouldn't allow seeing into us.
      */
     contentsVisibleFrom(pov) { return true; }
@@ -1181,7 +1181,7 @@ modify Thing
 
 /* 
  *   The scopeProbe_ is a dummy object used by the SenseRegion class to add
- *   items from Pther rooms in the SenseRegion to scope.
+ *   items from Other rooms in the SenseRegion to scope.
  */
 scopeProbe_: Thing
 ;

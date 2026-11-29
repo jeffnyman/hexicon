@@ -5,7 +5,7 @@ import hexad;
  *   
  *   This is the English implementation of the generic language interfaces.
  *   All of the code here is English-specific, so other language modules
- *   will replace the actual implementation.  However, somef of the methods
+ *   will replace the actual implementation.  However, some of the methods
  *   and properties are part of the generic interface - this means that
  *   each language module must define methods and properties with these
  *   names, and with the abstract behavior described.  How they actually
@@ -604,7 +604,7 @@ class LMentionable: object
 
         /* 
          *   if the short name is all in title case, and 'proper' isn't
-         *   explicitly set or we're repacing vocab, mark it as a proper name 
+         *   explicitly set or we're replacing vocab, mark it as a proper name 
          */
         if ((hasProp(&proper, PropDefGetClass) == Mentionable || replacingVocab)
             && regexMatch(properNamePat, shortName) != nil)
@@ -683,7 +683,7 @@ class LMentionable: object
 
             /* 
              *   If this word is one of our prepositions, enter it without
-             *   a part of speech - it doesn't count towards a match when
+             *   a part of speech - it doesn't count toward a match when
              *   parsing input, since it's so non-specific, but it's not
              *   rejected either.  
              *   
@@ -937,7 +937,7 @@ class LMentionable: object
             vlist[1] = vlist[1].findReplace('+', ilist[1]);
             
             /* 
-             *   For the second and third parts, unless they atart with - add in
+             *   For the second and third parts, unless they start with - add in
              *   the inherited adjectives and nouns.
              */
             
@@ -2231,7 +2231,7 @@ modify Command
         
         /* 
          *   If there's a full stop or semicolon in the command line (indicating more than one
-         *   command on the line), remove any again commaands from the tok list that follow the
+         *   command on the line), remove any again commands from the tok list that follow the
          *   punctuation so we don't end up repeating an again command until there's a stack
          *   overflow. We don't want to remove G or AGAIN if it occurs before the punctuation since
          *   it might be a legitimate part of the original command, e.g., PUSH BUTTON G.
@@ -2242,7 +2242,7 @@ modify Command
         /* Split the string into a list at full stops and/or semi-colons       */        
         local lst = str.split(R'<period>|;');
             
-        /* Remove any instances of again commmands from the list */
+        /* Remove any instances of again commands from the list */
         lst = lst.subset({x: x.toLower().trim() not in ('g', 'again')});
         
         /* Put the command string back together from the adjusted list. */
@@ -2315,15 +2315,15 @@ modify Thing
     
     /* 
      *   Get the list suffix for miscellaneous items within our Room when the actor (usually the
-     *   player character) is inside this Thing. If the misxListSuffix is defined (non-nil) on this
-     *   Thing, or if our location is nil (presumaby because we're a Room rather than some kind of
+     *   player character) is inside this Thing. If the miscListSuffix is defined (non-nil) on this
+     *   Thing, or if our location is nil (presumably because we're a Room rather than some kind of
      *   nested room). then return our miscListSuffix.
      *
      *   We do it this way to allow game code to either customize our misc list suffix (which, by
      *   default, is just 'here' on the actor's location (if it's a nested room) or on the actor's
-     *   Room, in which caas the pov parameter can be used to vary the suffix according to the
-     *   actor's lcoation (which may save work if, for example, the room contains several booths and
-     *   we want the same prefix for eacn one).
+     *   Room, in which case the pov parameter can be used to vary the suffix according to the
+     *   actor's location (which may save work if, for example, the room contains several booths and
+     *   we want the same prefix for each one).
      */
     getMiscListSuffix(pov)
     {
@@ -2334,8 +2334,8 @@ modify Thing
     
     /* 
      *   The suffix to display at the end of a list of the miscellaneous items directly in our room
-     *   , e.g. 'lying on the floor' would customize llst to "You see X, Y, and Z lying on the
-     *   floor" instead of the defauult "!You see X, Y, and Z here."
+     *   , e.g. 'lying on the floor' would customize list to "You see X, Y, and Z lying on the
+     *   floor" instead of the default "!You see X, Y, and Z here."
      */
     miscListSuffix = nil
           
@@ -2378,7 +2378,7 @@ modify Room
     
     /* 
      *   By default the list suffix for items directly in a Room is simply 'here'. This can be
-     *   changed for individual Rooms or overrideen on the Room class. or by overriding the Room's
+     *   changed for individual Rooms or overridden on the Room class. or by overriding the Room's
      *   getMiscListSuffix(pove) method, or by using a CustomMessages object.
      */
     miscListSuffix = msgText(misc list suffix, '{here}');
@@ -3082,7 +3082,7 @@ spelledToInt(str)
     /* Try parsing the tokens against the spelledNumber production */
     local lst = spelledNumber.parseTokens(toks, cmdDict);
     
-    /*  If there's a vlid result, convert it to an integer. */
+    /*  If there's a valid result, convert it to an integer. */
     if(lst.length > 0)
         return lst[1].numval();
     
@@ -3168,7 +3168,7 @@ modify ItemLister
         
                
         /* 
-         *   If this object hyas been moved to another object, and we want to show information about
+         *   If this object has been moved to another object, and we want to show information about
          *   this notional location, add ' {by the whatever)' to the name.
          */
         if(o.movedTo != nil && showMovedToInfo)
@@ -3242,7 +3242,7 @@ modify ItemLister
     showSubListing = (now.actor == now.player)
 ;
 
-/* English-language modfications to the base ListGroup class. */
+/* English-language modifications to the base ListGroup class. */
 modify ListGroup
     /* 
      *   Show a simple list of items lst using lister. Here we just create a simple and list: "a, b,
@@ -4065,7 +4065,7 @@ askAmbiguous(cmd, role, names)
     
     
     /* 
-     *   If the option to enumerate the dimabigiation possibilites is set, then prefix every item in
+     *   If the option to enumerate the dimabigiation possibilities is set, then prefix every item in
      *   the list with a number, provided we have no more than 20 options (the parser seems unable
      *   to cope with more than this).
      */
@@ -4164,11 +4164,11 @@ askMissingLiteralQ(action, role)
  *   Get the question to ask for a missing literal. We do this more straightforwardly than for a
  *   missing noun, since the context usually provides less information. The action parameter can be
  *   either the action we want to perform (as it is whenever called by the library) or a
- *   correspondind Command object) allowed for consistancy with askMissingNoun).
+ *   corresponding Command object) allowed for consistancy with askMissingNoun).
  */
 literalRoleQuestion(action, role)
 {
-    /* If the action argument was provided as a Command, exttract the associated action. */
+    /* If the action argument was provided as a Command, extract the associated action. */
     if(action.ofKind(Command))
         action = action.action;
     
@@ -4204,7 +4204,7 @@ announceBestChoice(action, obj, role)
      */
     local pat = R'(<lparen>.*?<rparen>)';
     
-    /* Pull out the first parenthesised section */
+    /* Pull out the first parenthesized section */
     local rm = regexSearch(pat, vp);
     
     /* 
@@ -4229,13 +4229,13 @@ announceBestChoice(action, obj, role)
     
     /* 
      *   Although we probably want the announcement to be enclosed in parentheses, this should be
-     *   defined by the <.aasume> style tag, so we replace the surrounding parentheses with the
+     *   defined by the <.assume> style tag, so we replace the surrounding parentheses with the
      *   appopriate style tags.
      */
     ann = ann.findReplace('(', '<.assume>');
     ann = ann.findReplace(')', '<./assume>');
     
-    /*  Display the annoucement */
+    /*  Display the announcement */
     "<<ann>>\n";
 }
 
@@ -4671,7 +4671,7 @@ englishMessageParams: MessageParams
         
         /* 
          *   {prev} provides a singular or plural subject for an ensuing verb,
-         *   matching the plurarity of a previous list, without displaying any
+         *   matching the plurality of a previous list, without displaying any
          *   text
          */
         [ 'prev', { ctx, params: cmdInfo(ctx, prevDummy_, &dummyName, vSubject) } ],
@@ -4689,7 +4689,7 @@ englishMessageParams: MessageParams
         
         
         /* 
-         *   {aac} can be used to enure multiple verbs following the same actor continue to agree in
+         *   {aac} can be used to ensure multiple verbs following the same actor continue to agree in
          *   person and number with the actor, e.g. "{I} yell{s/ed} and {aac} drop{s/?ed} my guard
          *   and {aac} scream{s/ed}.
          */ 
@@ -4809,7 +4809,7 @@ englishMessageParams: MessageParams
     ['inprep' , { ctx, params: cmdInfo(ctx, params[2], &objInPrep, vObject) } ], 
 
 /* 
- *   {into obj} - the appropriate movement preposition (inro, onto, under or
+ *   {into obj} - the appropriate movement preposition (into, onto, under or
  *   behind) followed by the theName of the object (e.g. 'into the bath')
  */
     [ 'into', { ctx, params: cmdInfo(ctx, params[2], &objIntoName, vObject) } ],
@@ -4938,7 +4938,7 @@ englishMessageParams: MessageParams
         
         [ 'actionliststr', {ctx, params: now.actionListStr } ],
 
-        /* conj <verb> <type> congugate a regular verb */
+        /* conj <verb> <type> conjugate a regular verb */
         ['conj', {ctx, params: conjugateRegular(ctx, params) } ],
 
         ['posture', {ctx, params: ctx.subj.postureDesc } ]
@@ -5158,7 +5158,7 @@ modify englishMessageParams
 
 /*
  *   Regular verb conjugator.  This takes the list of CustomVocab
- *   verbParmas tokens built during preinit, and returns the
+ *   verbParams tokens built during preinit, and returns the
  *   appropriate conjugation for the subject and tense.  
  */
 conjugate(ctx, params)
@@ -5873,7 +5873,7 @@ modify Action
     
     /* 
      *   Construct the announcement of an implicit action according to whether
-     *   the implict action succeeds (success = true) or fails (success = nil)
+     *   the implicit action succeeds (success = true) or fails (success = nil)
      *
      *   [Required]
      */
@@ -6323,7 +6323,7 @@ class LCommandTopicHelper: object
             txt = txt.findReplace('(dobj)', getName(myAction.curDobj));
            
         /* 
-         *   If the matched action has an indirect object, replacc the string
+         *   If the matched action has an indirect object, replace the string
          *   'iobj' in our txt string with the name of the indirect object
          */
         if(myAction.curIobj != nil)        
@@ -6477,7 +6477,7 @@ takePathCommandRule: CommandRule 'take PathPassage'
     
     /* 
      *   But this only applies if the command is actually 'take' and not a
-     *   synonymn like 'get' or 'pick up'
+     *   synonym like 'get' or 'pick up'
      */
     strict = true
     
@@ -6506,7 +6506,7 @@ decimalPreParser: StringPreParser
 ;
 
 /* 
- *   PreParser to convert a number input by the player (e.g. 1 or 2) in response to a diambiguation
+ *   PreParser to convert a number input by the player (e.g. 1 or 2) in response to a disambiguation
  *   prompt into the corresponding ordinal (e.g., first or second) so that the parser will recognize
  *   it as choosing one of the options.
  */
@@ -6515,14 +6515,14 @@ disambigPreParser: StringPreParser
     doParsing(str, which)
     {
         /* 
-         *   If we are disammguating and the option to enumerate the list of possible responsses is
+         *   If we are disammguating and the option to enumerate the list of possible responses is
          *   set, then see if the player has entered a number and convert it to its corresponding
          *   ordinal (e.g. '1' to 'first')
          */
         if(which == rmcDisambig && story.enumerateDisambigOptions)
         {
             
-            /* First strip our any extraneous bracekts the player may have typed. */
+            /* First strip our any extraneous brackets the player may have typed. */
             local str2 = str.findReplace(['(', ')'], '');
             
             /* Then try to convert the player's input into an integer. */                       
@@ -6530,7 +6530,7 @@ disambigPreParser: StringPreParser
             
             /* 
              *   If we have an integer and it's less than the number of ordinals that we define, and
-             *   it's within the allowable range of disambig options then return the ccrresponding
+             *   it's within the allowable range of disambig options then return the corresponding
              *   ordinal number.
              */
             if(num && num <= ordinals.length && num > 0)
@@ -6550,7 +6550,7 @@ disambigPreParser: StringPreParser
     
     /* 
      *   The list of ordinal numbers. We only list the first 20 here since it seems highly unlikely
-     *   that a player would be presented with a list of more than twelve diambiguation options. In
+     *   that a player would be presented with a list of more than twelve disambiguation options. In
      *   any case the parser seems unable to cope with a response of more than 'twentieth'.
      */
     ordinals = ['first', 'second', 'third', 'fourth' ,'fifth', 'sixth', 'seventh',
@@ -6579,7 +6579,7 @@ modify SpecialVerb
 /* 
  *   Define a Map that translates the names of various enums into their string equivalents.
  *   This is used by the say() function to display the names of these enums. This is defined in the
- *   lnaguage-dependent part of the library to allow customization to other languages.
+ *   language-dependent part of the library to allow customization to other languages.
  */
 enumTabObj: object
     enumTab = 
@@ -6693,13 +6693,13 @@ modify MessageCtx
     
     /* 
      *   Has a pronoun just been used? It has it we've just used a pronoun property to generate the
-     *   messaage text relating to the subject.
+     *   message text relating to the subject.
      */
     pronounUsed = pronounProps.indexOf(sourceProp)
     
     
     /* 
-     *   The subject is effectively plural for the purponses of conjugation if it as actually plural
+     *   The subject is effectively plural for the purposes of conjugation if it as actually plural
      *   or we've just used a plural pronoun ('they') to refer to it.
      */
     subjEffectivelyPlural = subj.plural || (pronounUsed && subj.pronoun.plural)

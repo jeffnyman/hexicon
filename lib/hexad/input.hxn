@@ -797,7 +797,7 @@ commentPreParser: StringPreParser
      *   If you don't want to allow leading whitespace before the comment
      *   prefix, you can simply change this to '' - a pattern consisting of
      *   an empty string always matches zero characters, so it will prevent
-     *   us from skipping any leading charactres in the player's input.  
+     *   us from skipping any leading characters in the player's input.  
      */
     leadPat = static new Regex('<space>*')
 

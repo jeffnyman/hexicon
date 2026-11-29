@@ -54,7 +54,7 @@ class RemapCmd: object
     
     /* 
      *   The remapped (replacement) text (if provided). This should be in the form of a command the
-     *   parser can parse and exectute
+     *   parser can parse and execute
      */
     remappedCmd = nil
     
@@ -110,7 +110,7 @@ class RemapCmd: object
     }
 
     /* 
-     *   A list containing the actoin and objects defined by a call to doInstead in our execute
+     *   A list containing the action and objects defined by a call to doInstead in our execute
      *   routine, or nil if doInstead() wasn't used. For internal use only
      */
     doInsteadItems = nil    
@@ -1017,7 +1017,7 @@ modify Parser
 ////////////////////////////////////////////////////
 
 /*
- *   This is only emabled for testing the tokenizer and parser if you want to see how it
+ *   This is only enabled for testing the tokenizer and parser if you want to see how it
  *   operates.  You will need to run tok_test2() from somewhere (I usually put it in
  *   showIntro for quick/easy/immediate access
  */

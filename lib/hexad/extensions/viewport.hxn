@@ -98,8 +98,8 @@ class Viewport: object
     isViewing = true
     
 	/*
-	 *  For the VIEWPORT EXTENSION add desribing rooms visible through this viewport 
-	 *  to the inherited behaviour 
+	 *  For the VIEWPORT EXTENSION add describing rooms visible through this viewport 
+	 *  to the inherited behavior 
 	 */
     dobj LookThrough
     {
@@ -224,7 +224,7 @@ modify Room
      */
     describeRemotely()
     {
-        /* Begin by showing the room's roomRemoteDes() */
+        /* Begin by showing the room's roomRemoteDesc() */
         roomRemoteDesc(now.actor);
         
         /* 
@@ -246,7 +246,7 @@ modify Room
  */
 QViewport: Special
    /*
-    * When the VIEWPORT EXTENSION is in use, make objects in remote rooms visisble
+    * When the VIEWPORT EXTENSION is in use, make objects in remote rooms visible
 	* once they have been viewed via a Viewport. 
  	*/
     canSee(a, b)

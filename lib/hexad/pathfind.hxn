@@ -240,7 +240,7 @@ pcRouteFinder: Pathfinder
                 local conn = loc.(dir.dirProp);
                 
                 /* 
-                 *   If it leads to a non-nil destination that the pc knowns,
+                 *   If it leads to a non-nil destination that the pc knows,
                  *   note the path to this object. This will be the path that
                  *   got us to this location plus the one additional step.
                  */    
@@ -308,7 +308,7 @@ pcRouteFinder: Pathfinder
  *   destination (e.g., two doors that lie to the east) which player needs to choose between when
  *   trying to travel in the relevant direction. If routefinding finds a route through an
  *   AskConnector, the choice will be made on the player's behalf when executing a GO TO or CONTINUE
- *   commsnd.
+ *   command.
  */
 class AskConnector: TravelConnector
     
@@ -329,7 +329,7 @@ class AskConnector: TravelConnector
     
     /* 
      *   The travel action to be used if when we ask the player to choose one of our options. This
-     *   defaults to TravelVia, which is suitable for just about anything, but could be overriden to
+     *   defaults to TravelVia, which is suitable for just about anything, but could be overridden to
      *   GoThrough or Enter if they seen a better choice in any given case.
      */
     travelAction = TravelVia
@@ -339,7 +339,7 @@ class AskConnector: TravelConnector
      *   Our destination normally depends on which of our options the player chooses, but if a route
      *   finder is trying to find a route for us, our destination needs to be whichever of our
      *   options leads to the player's desired destinations. Note that the value returned by this
-     *   mathod is relevant only to the poRouteFinder when it's trying to find a path or to the exit
+     *   method is relevant only to the pcRouteFinder when it's trying to find a path or to the exit
      *   lister when deciding how to colour exits.
      */     
     getDestination(origin)       
@@ -374,8 +374,8 @@ class AskConnector: TravelConnector
         }
         
         /* 
-         *   Note out target destionation, the room the player is trying to reach via the GO TO
-         *   commasnd just issued.
+         *   Note out target destination, the room the player is trying to reach via the GO TO
+         *   command just issued.
          */
         local target = now.dobj.getOutermostRoom;
                 
@@ -391,7 +391,7 @@ class AskConnector: TravelConnector
         
         /* 
          *   Otherwise recursively run through all the destinations we immediately lead to in order
-         *   to establich whether any of them lies on a path to our target. If we find one, return
+         *   to establish whether any of them lies on a path to our target. If we find one, return
          *   it.
          */
         foreach(dest in dests)
@@ -414,7 +414,7 @@ class AskConnector: TravelConnector
 
     /* 
      *   Find which of the destinations led to by our options list would be on the route to target
-     *   from loc and add any we find to our destTab tablle.
+     *   from loc and add any we find to our destTab table.
      */
     findDestFor(loc, target, origin)
     {

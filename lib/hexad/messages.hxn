@@ -53,7 +53,7 @@ Narrator: object
  */
 class VerbTense: object
     /*
-     *   Tense name.  This is just an identifier for internal and degugging
+     *   Tense name.  This is just an identifier for internal and debugging
      *   purposes, so we don't bother farming it out to the language module
      *   for translation. 
      */
@@ -190,7 +190,7 @@ buildMessage(id, txt, [args])
     txt = langAdjust(txt);
     
     /* 
-     *   First look for a tense-swithing message substitution of the form
+     *   First look for a tense-switching message substitution of the form
      *   {present-string|past-string} and choose whichever is appropriate to the
      *   tense of the game.
      */   
@@ -1096,7 +1096,7 @@ class MessageParams: object
                 ctx.subj = oldSubj;
             
             /* 
-             *   If we've been forcing present tense, now restore the previous tensse. If oldTense
+             *   If we've been forcing present tense, now restore the previous tense. If oldTense
              *   is an object, assume it's a Tense object and set Narrator.tense back to it,
              *   otherwise restore the previous value of story.usePastTense on the assumption
              *   that Narrator.tense is getting its value from there.
@@ -1353,7 +1353,7 @@ class MessageParams: object
          *   the way the object parameter was specified, but rather than
          *   allowing this to cause a run-time error down the track, substitute
          *   a dummy object and note the offending src parameter on an
-         *   appropiate property so that the text presented should make it clear
+         *   appropriate property so that the text presented should make it clear
          *   where the problem lies.
          */
         

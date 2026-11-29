@@ -55,7 +55,7 @@ Q: object
         { return Special.first(&inLight).inLight(a); }
     
     /* 
-     *   Is B in gthe light from the perspective of A, where A may be either inside or outside B?
+     *   Is B in the light from the perspective of A, where A may be either inside or outside B?
      */
     inLightFor(a, b)
         { return Special.first(&inLightFor).inLightFor(a); }
@@ -424,7 +424,7 @@ QDefaults: Special
         
         /* 
          *   Set up a local variable to hold the check message that may result from running the
-         *   appropriatte checkReach() method.
+         *   appropriate checkReach() method.
          */
         local checkMsg = nil;
         
@@ -522,14 +522,14 @@ QDefaults: Special
             /* 
              *   If the common containing parent of a and b is the location of b, then having left
              *   the location of a we'll have got where we need to go, so we can just return the
-             *   list of issuess we've accumulated so far.
+             *   list of issues we've accumulated so far.
              */
             loc = a.commonContainingParent(b);
             if(b.location == loc)
                 return issues;
             
             /* 
-             *   If we reach here, a should be moved to the common containaing parent, which should
+             *   If we reach here, a should be moved to the common containing parent, which should
              *   then be the starting location for moving inwards to the location of b.
              */
             startLoc = loc;            
@@ -567,7 +567,7 @@ QDefaults: Special
                 locList = locList.prepend(loc);
                 
                 /* 
-                 *   Then set loc to the next location working outwards towards the actor's
+                 *   Then set loc to the next location working outwards toward the actor's
                  *   location.
                  */
                 loc = loc.location;                
@@ -575,7 +575,7 @@ QDefaults: Special
             
             
             /* 
-             *   Loop through the locations in the list we've just constructed working inwards trom
+             *   Loop through the locations in the list we've just constructed working inwards from
              *   the actor's location.
              */
             foreach(loc in locList)
@@ -1184,7 +1184,7 @@ class ScopeList: object
  *   An object describing a reach problem; such objects are used by the Query
  *   object to communicate problems with one object touching another to the
  *   touchObj PreCondition (see also precond.hxn). ReachProblem objects are
- *   normally created dynamicallty as required, although it is usually one of
+ *   normally created dynamically as required, although it is usually one of
  *   the subclasses of ReachProblem that it used.
  */
 class ReachProblem: object
@@ -1253,7 +1253,7 @@ class ReachProblemBlocker: ReachProblem
         /* 
          *   If the obstructor is closed but openable, there's a possibility that we could remove
          *   the obstruction by opening it, so we'll allow the action to go ahead but give it a
-         *   sligjtly lower logical rank to nudge the parser towards choosing a more accessible
+         *   slightly lower logical rank to nudge the parser toward choosing a more accessible
          *   object if one is available.
          */
         if(!obstructor_.isOpen && obstructor_.isOpenable)               
@@ -1268,7 +1268,7 @@ class ReachProblemBlocker: ReachProblem
     
     /* 
      *   If we've passed the verify stage the obstructor must be closed and openable, so all we need
-     *   to do here is to attampt to open the obstructor and see if that's resolved the problem with
+     *   to do here is to attempt to open the obstructor and see if that's resolved the problem with
      *   reaching.
      */
     check(allowImplicit)    
@@ -1464,7 +1464,7 @@ class ReachProblemReachIn: ReachProblem
     check(allowImplicit)
     {
         /* 
-         *   first check that the target and/or blocker is directly or indiractly in the actor's 
+         *   first check that the target and/or blocker is directly or indirectly in the actor's 
          *   location so that there is a possible path inwards.
          */
         if(!target.isIn(now.actor.location))

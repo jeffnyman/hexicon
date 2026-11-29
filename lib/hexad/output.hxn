@@ -109,7 +109,7 @@ withQuotes(txt)
  *   
  *   The output manager is transient because we don't want its state to be
  *   saved and restored; the output manager state is essentially part of
- *   the intepreter user interface, which is not affected by save and
+ *   the interpreter user interface, which is not affected by save and
  *   restore.  
  */
 transient outputManager: object
@@ -333,7 +333,7 @@ class OutputStream: PreinitObject
     /* 
      *   A Version of captureOutput that ignores an Exit Exception. This can be
      *   used to attempt to retrieve the string value of an output filter that
-     *   threw an exit exeption.
+     *   threw an exit exception.
      */
     captureOutputIgnoreExit(func, [args])    
     {
@@ -899,7 +899,7 @@ class CaptureFilter: OutputFilter
  *   "Switchable" capture filter.  This filter can have its blocking
  *   enabled or disabled.  When blocking is enabled, we capture
  *   everything, leaving nothing to the underlying stream; when disabled,
- *   we pass everything through to the underyling stream unchanged.  
+ *   we pass everything through to the underlying stream unchanged.  
  */
 class SwitchableCaptureFilter: CaptureFilter
     /* filter the text */
@@ -914,7 +914,7 @@ class SwitchableCaptureFilter: CaptureFilter
 
     /*
      *   Blocking enabled: if this is true, we'll capture all text passed
-     *   through us, leaving nothing to the underyling stream.  Blocking
+     *   through us, leaving nothing to the underlying stream.  Blocking
      *   is enabled by default.  
      */
     isBlocking = true
@@ -977,8 +977,8 @@ class StyleTag: object
     closeText = ''
 
     /*
-     *   On a display that shows HTML, the class of the page's that what the
-     *   tag holds is put in, so that a style sheet can style it, or nil for
+     *   On a display that shows HTML, the class of the element of the page
+     *   that what the tag holds is put in, so that a style sheet can style it, or nil for
      *   none: Hexad's own text gets a class of its tag's name
      *   (<span class="parser">). htmlElement is the element it is put in:
      *   'span' within a line, 'div' for a line of its own.
@@ -1663,7 +1663,7 @@ transient commandSequencer: OutputFilter
   *   <q> and </q> tags into the appropriate HTML entities rather than leaving
   *   it to the HTML rendering engine in the interpreter. The quoteFilter
   *   OutputFilter keeps its own track of whether a double quote or a single
-  *   quote is rquired next, and resets this count at the start of each turn.
+  *   quote is required next, and resets this count at the start of each turn.
   */
 quoteFilter: OutputFilter, InitObject
     filterText(ostr, txt) 

@@ -45,7 +45,7 @@ modify MenuItem
      *   top-level menu; we run the entire menu display process, and return when the user exits from
      *   the menu tree. The MenuItem version of prop shouldn't be called with an argument, but it's
      *   possible that a caller intended the Object version of display, so we provide an optional
-     *   parameter slot to alllow for this.
+     *   parameter slot to allow for this.
      *
      */
     display(prop?)
@@ -648,7 +648,7 @@ modify MenuTopicItem
             /* 
              *   check to see if they want to return to the previous menu;
              *   if we're out of items to show, return to the previous
-             *   menu on any other keystrok as well 
+             *   menu on any other keystroke as well 
              */
             if (loc == M_PREV || self.lastDisplayed == len)
                  return M_PREV;

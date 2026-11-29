@@ -554,7 +554,7 @@ action Inventory: IAction
             /* Construct a list of what the actor is wearing */
             local wornList = now.actor.contents.subset({o: o.wornBy == now.actor });
             
-            /* Construst a list of what the actor is carrying */
+            /* Construct a list of what the actor is carrying */
             local carriedList = now.actor.contents.subset({o: o.wornBy == nil &&
                 o.isFixed == nil});
             
@@ -596,7 +596,7 @@ action Inventory: IAction
             now.actor.myInventoryLister.show(now.actor.contents, 0);
         }
         
-        /* Mark eveything just listed as having been seen. */
+        /* Mark everything just listed as having been seen. */
         now.actor.contents.forEach({x: x.noteSeen()});
     }
    
@@ -608,7 +608,7 @@ action Inventory: IAction
     splitListing = (inventoryStyle != InventoryTall)
     
     
-    /* Our current inventtory style, wide, tall, or hybrid. */
+    /* Our current inventory style, wide, tall, or hybrid. */
     inventoryStyle = InventoryWide
 ;
 
@@ -846,8 +846,8 @@ Go: TravelAction
     travelProp = nil
     
     /* 
-     *   Is rhis travel permitted in the dark? By default we don't permit this but subclasses can
-     *   override (for example if implememting travel via a magic work like XYZZY where light levels
+     *   Is this travel permitted in the dark? By default we don't permit this but subclasses can
+     *   override (for example if implementing travel via a magic work like XYZZY where light levels
      *   may not be relevant).
      */
     darkTravelAllowed = nil
@@ -878,7 +878,7 @@ Go: TravelAction
         
         /* 
          *   Otherwise, if our location doesn't define our travelProp property or that property is
-         *   nil, call our fsllback() method and stop there.
+         *   nil, call our fallback() method and stop there.
          */     
         if(!loc.hasProp(travelProp) || loc.propType(travelProp) == nil)
         {
@@ -888,7 +888,7 @@ Go: TravelAction
         
         /* 
          *   Otherwise, carry out the action appropriate to the type of whatever's defined on our
-         *   locatoions travelProp property.
+         *   locations travelProp property.
          */
         switch(loc.propType(travelProp))
         {
@@ -912,7 +912,7 @@ Go: TravelAction
                 noGoodHereMsg;
             break;
             /* 
-             *   If we're pointing to a double quoted string or method, call the methor or display
+             *   If we're pointing to a double quoted string or method, call the method or display
              *   the string.
              */
         case TypePrintString:
@@ -933,7 +933,7 @@ Go: TravelAction
             else 
                 noteRetval(loc, conn);                                
             break;
-            /* If we're pointing to a aingle-quoted string, simply display the string */
+            /* If we're pointing to a single-quoted string, simply display the string */
         case TypeString:
             say(loc.travelProp);
             break;
@@ -970,7 +970,7 @@ Go: TravelAction
     /* 
      *   A chance to do something else with the return value of a method, triggered by travel,
      *   defined on a direction property of a Room. loc is the room in question (where the travel
-     *   started from) and val is the return value from the method. The detault is to display the
+     *   started from) and val is the return value from the method. The default is to display the
      *   val if val is a single-quoted string but do nothing otherwise, but game code can override.
      */
     noteRetval(loc, val)
@@ -983,7 +983,7 @@ Go: TravelAction
     getOutOfNested(conn)
     {
         /* 
-         *   If we requuire the traveler to be out of any nested room, delagate handling this to
+         *   If we require the traveler to be out of any nested room, delegate handling this to
          *   TravelAction.
          */
         if(requireOutOfNested)
@@ -1217,7 +1217,7 @@ action Continue: IAction
         /* 
          *   If we are in fastGo mode and we want each step of the journey to take a turn, then
          *   carry out the end of turn processing, unless we are taking the final step, in which
-         *   case we should get the end of turn processing from the originating GO TO commsnd.
+         *   case we should get the end of turn processing from the originating GO TO command.
          */
         if(fastGo && turnPerStep && idx && idx < path.length - 1)
         {
@@ -1445,7 +1445,7 @@ action Take(dobj): TAction
     allowAll = true
     
     /* 
-     *   Do we want failed attempts at taking a group of objects to be reported after succesful
+     *   Do we want failed attempts at taking a group of objects to be reported after successful
      *   ones; by default, we do.
      */
     reportFailureAfterSuccess = true
@@ -1453,7 +1453,7 @@ action Take(dobj): TAction
     /* 
      *   Flag, do we want to use the more sophisticated handling of attempts to take a group of
      *   objects with a single indefinite plural? By default we probably do, but this flag is
-     *   provided in case games encounter a problem with this behaviour.
+     *   provided in case games encounter a problem with this behavior.
      */
     advancedGroupHandling = reportFailureAfterSuccess
     /* 
@@ -1514,7 +1514,7 @@ action Take(dobj): TAction
             
             /* 
              *   We next need to check whether taking some or all of the remaining takeable items
-             *   would result in exceeding the actor's carrying capacity. We beging by noting how
+             *   would result in exceeding the actor's carrying capacity. We begin by noting how
              *   much carrying capacity the actor has free before taking the additional items.
              */            
             local bulkCapacityRemaining = cmd.actor.bulkCapacity - cmd.actor.getCarriedBulk();
@@ -1524,7 +1524,7 @@ action Take(dobj): TAction
             
             /*   
              *   Set up a list to contain any items that would exceed the the actor's carrying
-             *   capactity.
+             *   capacity.
              */
             local exceedList = [];
             
@@ -1553,7 +1553,7 @@ action Take(dobj): TAction
                     if(d.obj.bulk > bulkCapacityRemaining || itemCapacityRemaining < 1)
                         exceedList += d;
                     
-                    /* Dedcrement the number of additional items the actor can carry. */
+                    /* Decrement the number of additional items the actor can carry. */
                     itemCapacityRemaining--;
                     
                     /* Decrement the actor's spare bulk capacity by the bulk of this item. */
@@ -1562,7 +1562,7 @@ action Take(dobj): TAction
             }
             
             /* 
-             *   If our exceeedList contains any items (i.e. items the actor would have no room left
+             *   If our exceedList contains any items (i.e. items the actor would have no room left
              *   to hold), remove those items from the list of items to be taken and display a
              *   message listing the items that exceed the actor's capacity.
              */
@@ -1604,9 +1604,9 @@ action Drop(dobj): TAction
     }  
     
     /* 
-     *   Flag, do we want to use the more sophisticated handling of attempts to dropk a group of
+     *   Flag, do we want to use the more sophisticated handling of attempts to drop a group of
      *   objects with a single indefinite plural? By default we probably do, but this flag is
-     *   provided in case games encounter a problem with this behaviour.
+     *   provided in case games encounter a problem with this behavior.
      */
     advancedGroupHandling = true
     
@@ -2411,7 +2411,7 @@ action PushTravelDir(dobj): TAction
         
         /* 
          *   first find out what our direction might take us to; if it's an object that defines the
-         *   PushTravlVia property, change the action to PushTravelVia that connector
+         *   PushTravelVia property, change the action to PushTravelVia that connector
          */
         
     retry:
@@ -2847,7 +2847,7 @@ ThinkAbout: TopicAction
             if(libGlobal.thoughtManagerObj != nil)
                 libGlobal.thoughtManagerObj.handleTopic(cmd.dobj.topicList);            
             
-            /* Otherwise see if we can redirect it to the object's thuinkDesc property. */
+            /* Otherwise see if we can redirect it to the object's thinkDesc property. */
             else
             {
                 /* Set up a local variable to hold the list of topics matched by this command. */
@@ -2855,7 +2855,7 @@ ThinkAbout: TopicAction
                 
                 /* 
                  *   Remove all the newly created Topics from the list of topics matched by this
-                 *   commnand, provided that will leave at least one topic remaining.
+                 *   command, provided that will leave at least one topic remaining.
                  */
                 if(tList.length > 1 && tList.indexWhich({t: t.newlyCreated == nil}))
                     tList = tList.subset({t: t.newlyCreated == nil});                

@@ -446,14 +446,9 @@ modify ProgramObject
 ///////////////////////////////////
 
 
-/* 
- *   The code below references an everything object that it didn't previously define. I assume the
- *   definition should he aa follows:
- */
-
 /*
- *   MM: Eric -- this everything object was part of the original Test file; and I did not
- *   change it as it seemed to work
+ *   Every Thing in the game, for the testing commands that go through all of
+ *   them.
  */
 
 everything: object
@@ -972,7 +967,7 @@ verb GListTests ('list' | 'l') 'tests' (| 'fully' -> fully | 'sorted' -> sorted)
  */
 action GTest: LiteralAction
     /* 
-     *   We override exec() rather than exeAction() here, since we want to skip
+     *   We override exec() rather than execAction() here, since we want to skip
      *   all the normal turn sequence routines such as before and after
      *   notifications and advancing the turn count.
      */
@@ -1237,7 +1232,7 @@ allNewTests: object
     lst_ = nil  // the tests that are found
 ;
 
-/* Modificatiion to allow assert to test for the presence of particular strings in game output. */
+/* Modification to allow assert to test for the presence of particular strings in game output. */
 modify aioSay(txt)
 {
     if(allNewTests.isTesting)

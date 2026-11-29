@@ -106,7 +106,7 @@ archwayProxy: ProxyExit
 
 /* 
  *   The following multiXXXMsgs can be defined on the relevant properties of rooms that have more
- *   than one doorway/pasaage/path and/or archway mentioned in their room description.
+ *   than one doorway/passage/path and/or archway mentioned in their room description.
  */
 modify Room
     /* 
@@ -117,7 +117,7 @@ modify Room
         which way you want to go. ')
     
     /* 
-     *   This can be attached to the pasageway property of a Room with multiple pasaages to explain
+     *   This can be attached to the pasageway property of a Room with multiple passages to explain
      *   that the player has to choose which way to go.
      */
     multiPassageMsg = showMsg(multi passage, 'More than one pasageway leads off from here; you\'ll have

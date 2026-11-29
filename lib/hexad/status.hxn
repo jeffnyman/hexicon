@@ -158,7 +158,7 @@ enum StatusModeApi, StatusModeTag, StatusModeText, StatusModeBrowser;
  *   
  *   At the more complex level, a game can modify showStatusHtml and/or
  *   showStatusText.  Modifying these routines provides complete control
- *   over the formatting of the entir status line.  If a game wants to use
+ *   over the formatting of the entire status line.  If a game wants to use
  *   something other than the traditional left/right display, it must
  *   modify these methods.
  *   

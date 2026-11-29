@@ -112,8 +112,8 @@ class RuleBook: PreinitObject
      *   needs to return to avoid the RuleBook stopping at that Rule (rather
      *   than going on to consider more Rules). By default this is null, which
      *   means by default a Rule that does not explicitly return a value (and so
-     *   effectivelt returns nil) will stop the RuleBook. If you want the
-     *   default behaviour for this RuleBook to be not for Rules to stop the
+     *   effectively returns nil) will stop the RuleBook. If you want the
+     *   default behavior for this RuleBook to be not for Rules to stop the
      *   book, then override this to nil. [RULES EXTENSION]
      */
     contValue = null
@@ -176,7 +176,7 @@ rulePreinit:PreinitObject
 class Rule: object
     /* 
      *   Our location is the RuleBook with which we start out being associated.
-     *   Normally this will be defined by locating a Rule inside its RukeBook
+     *   Normally this will be defined by locating a Rule inside its RuleBook
      *   using the + notation. [RULES EXTENSION]
      */
     location = nil
@@ -316,7 +316,7 @@ class Rule: object
         if(hasProp(&who))
             p += 10;
         
-        /* an 'action' has prioity over no 'action' */
+        /* an 'action' has priority over no 'action' */
         if(hasProp(&action))
         {
             p += 5;
@@ -482,7 +482,7 @@ class Rule: object
         
         /* 
          *   Interpret 'when' as simply a routine that returns true or nil
-         *   aocording to some condition defined by the author; so we simply
+         *   according to some condition defined by the author; so we simply
          *   test whether when returns nil if the property is defined.
          */        
         if(hasProp(&when) && when() == nil)
@@ -546,7 +546,7 @@ class Rule: object
         
         /* 
          *   If we have a matchObj defined, test whether it matches our current
-         *   rulebook's matchjObj.
+         *   rulebook's matchObj.
          */
         if(hasProp(&matchObj))
         {
@@ -560,7 +560,7 @@ class Rule: object
                  *   rulebook's match obj is of the appropriate kind. Since an
                  *   object is always of its own kind, this tests either whether
                  *   the rulebook's matchObj appears in our matchObj list or
-                 *   whether it belongs to one of the classes in our matchObh
+                 *   whether it belongs to one of the classes in our matchObj
                  *   list.
                  */
                 if(typeOf(mList[1]) == TypeObject)
@@ -571,7 +571,7 @@ class Rule: object
                 /* 
                  *   Otherwise, if we're not testing for an object, simply test
                  *   whether the value of our rulebook's matchObj is equal to
-                 *   anyhting in our matchObj property.
+                 *   anything in our matchObj property.
                  */
                 else if(mList.indexOf(mo) == nil)
                     return nil;               
@@ -799,7 +799,7 @@ class ThinkRules: PreinitObject, RuleBook
     {
         /* 
          *   Register this rulebook with the Think action as the rulebook to use for THINK commands,
-         *   provvided the Think action doesn't already define another rulebook for the purpose.
+         *   provided the Think action doesn't already define another rulebook for the purpose.
          */
         if(Think.thinkRuleBook == nil)
             Think.thinkRuleBook = self;

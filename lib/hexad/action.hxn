@@ -50,7 +50,7 @@ class Action: ReplaceRedirector
     exec(cmd)
     {                
         
-        /* Resest actionFailed to nil */
+        /* Reset actionFailed to nil */
         actionFailed = nil;
         
         /* Reset the scope list */
@@ -610,8 +610,8 @@ class Action: ReplaceRedirector
     /* 
      *   Flag, do we want an action that fails at the verify stage to count as a turn (in other
      *   words, if an action fails at the verify stage, do we want to advance the turn
-     *   counter,excecute daemons, and do all the other turn sequence stuff)? By default we do,
-     *   since this has long been the standard behaviour, but game code can override this to nil
+     *   counter,execute daemons, and do all the other turn sequence stuff)? By default we do,
+     *   since this has long been the standard behavior, but game code can override this to nil
      *   either globally on the Action class on on individual actions to cause failure at the verify
      *   stage to abort the remainder of the turn sequence.
      */
@@ -982,7 +982,7 @@ class Action: ReplaceRedirector
      *   Can ALL be used with this action? By default we take our value from
      *   story.allVerbsAllowAll, though basic inventory-handling actions in
      *   the library will override this. This property is really only relevant
-     *   on TAction and its descendents, but we define it here just to make sure
+     *   on TAction and its descendants, but we define it here just to make sure
      *   no cases are missed.
      */
     allowAll = (story.allVerbsAllowAll)
@@ -1044,7 +1044,7 @@ class Action: ReplaceRedirector
      *   Method to get the reports to be displayed immediately after any implicit action reports
      *   that have been stored via a call to reportPostImplicit(). The language-specific part of the
      *   library should call this method to append the text it returns to the implicit action
-     *   reports it generatees.
+     *   reports it generates.
      */
     getPostImplicitReports()
     {
@@ -1417,7 +1417,7 @@ class TravelAction: Action
             doTravelViaConn(loc);      
         
         /*  
-         *   Otherwise, our direction of travel is trying to take us towards nil, a string, or a
+         *   Otherwise, our direction of travel is trying to take us toward nil, a string, or a
          *   method, in which case call the nonTravel() function to handle it.
          */
         else
@@ -1519,7 +1519,7 @@ class TravelAction: Action
     /* 
      *   A chance to do something else with the return value of a method, triggered by travel,
      *   defined on a direction property of a Room. loc is the room in question (where the travel
-     *   started from), dir is the directiion of travel, dest is the destination of the travel, val
+     *   started from), dir is the direction of travel, dest is the destination of the travel, val
      *   is the return value from the method, and actor is the actor involved in the travel. By
      *   default we do nothing here but game code can override.
      */
@@ -1543,9 +1543,9 @@ class TravelAction: Action
 
 
 /* 
- *   This function can be called from a check nethod to prevent the display of text from within the
+ *   This function can be called from a check method to prevent the display of text from within the
  *   check method halting the action. Calling it from anywhere else will have no effect. It's use is
- *   in conjunction with the TAction class defined immediatelty below.
+ *   in conjunction with the TAction class defined immediately below.
  */
 noHalt()
 {
@@ -1580,7 +1580,7 @@ class TAction: Action
     
     /* 
      *   A Map containing the verify results for this action. This is
-     *   keyes on the object being verified, with the value being the worst
+     *   keys on the object being verified, with the value being the worst
      *   verify result encountered for that object so far.
      */
     verifyTab = nil
@@ -1606,7 +1606,7 @@ class TAction: Action
     
     /* 
      *   The current object being processed (in a TAction, always the curDObj;
-     *   in a TI Action either the curDobj or the curIOoj).
+     *   in a TI Action either the curDobj or the curIobj).
      */
     curObj = nil
     
@@ -1776,7 +1776,7 @@ class TAction: Action
     /* 
      *   Flag: do we want the object name to appear before a check stage failure
      *   message if multiple objects are involved in the action. By default we
-     *   do, otherwise it might not be clear which object the message referes
+     *   do, otherwise it might not be clear which object the message refers
      *   to.
      */        
     announceMultiCheck = true
@@ -1809,7 +1809,7 @@ class TAction: Action
     /* 
      *   This flag is used internally by the library to track whether the output of any text from a
      *   check() should stop the action, which it normally should. Game code should not directly
-     *   override this property or change its value, other than indrectly via the noHalt() function.
+     *   override this property or change its value, other than indirectly via the noHalt() function.
      */         
     haltOnMessageInCheck = true
     
@@ -1878,7 +1878,7 @@ class TAction: Action
         {           
             /* 
              *   If we passed obj as a list for use with a multi-method, replace it with the first
-             *   elemeent in the list in case we need to call announceObj(obj).
+             *   element in the list in case we need to call announceObj(obj).
              */
             if(typeOf(obj) == TypeList)
                 obj = obj[1];
@@ -1904,7 +1904,7 @@ class TAction: Action
             
             /* 
              *   Display our failure message. If this command is processing more than one direct
-             *   object, and we want to report failed attempts after successrul ones, use
+             *   object, and we want to report failed attempts after successful ones, use
              *   reportAfter() so that the failure reports come after the report of any actions that
              *   were successful, otherwise display the failure message straight away.
              */
@@ -1923,7 +1923,7 @@ class TAction: Action
             }
             
             /* 
-             *   Note the outcome of the action -- it failed unless haltOnMesageInCheck was set to
+             *   Note the outcome of the action -- it failed unless haltOnMessageInCheck was set to
              *   nil.
              */
             actionFailed = haltOnMessageInCheck;
@@ -2022,7 +2022,7 @@ class TAction: Action
         
         /* 
          *   If this is an implicit action, add an implicit action report describing it to the
-         *   pending implicit action reports for this comand.S
+         *   pending implicit action reports for this command.S
          */        
         if(isImplicit)
             buildImplicitActionAnnouncement(true, nil);
@@ -2058,7 +2058,7 @@ class TAction: Action
         actionList += curDobj;
         
         /* 
-         *   Return true to tell our caller we succesfully completed the action.
+         *   Return true to tell our caller we successfully completed the action.
          */
         return true;
     }
@@ -2227,7 +2227,7 @@ class TAction: Action
     
     /* 
      *   Where an action does take objects, we'll normally want duplicate objects to be treated as a
-     *   single object rather than having the same action attempted several times on the aame
+     *   single object rather than having the same action attempted several times on the same
      *   object.
      */
     combineDuplicateObjects = true
@@ -2330,7 +2330,7 @@ class TIAction: TAction
             return nil;
         
         /* 
-         *   If mmCheckResult is an integer (probablly 2) skip the other checks and deemed us to
+         *   If mmCheckResult is an integer (probably 2) skip the other checks and deemed us to
          *   have passed the check stage.
          */
         if(typeOf(mmCheckResult) == TypeInt)
@@ -2568,7 +2568,7 @@ class TIAction: TAction
     /* 
      *   Determine whether or not this action requires touching dobj or iobj. If obj is not supplied
      *   (or is supplied as nil) it will default to dobj.  This allows, for example, using
-     *   now.action.requireesTouching(vase) to test whether the current action would require the actor
+     *   now.action.requiresTouching(vase) to test whether the current action would require the actor
      *   to be able to touch the vase as either dobj or iobj.
      */
     requiresTouching(dobj = now.dobj, iobj?)
@@ -2770,7 +2770,7 @@ class TopicTAction: TAction
      *   Is the topic the grammatical Indirect object of this command? This is
      *   used by Redirector.doOtherAction() to encapsulate the appropriate
      *   string in a ResolvedTopic. The topic is the grammatical iobj if its the
-     *   second object involved in the commamd, e.g. ASK BOB ABOUT FIRE, where
+     *   second object involved in the command, e.g. ASK BOB ABOUT FIRE, where
      *   FIRE is the topic.
      */
     topicIsGrammaticalIobj = true
@@ -2880,7 +2880,7 @@ tryImplicitAction(action, [objs])
 
     /* 
      *   Create a new copy of the action we're to try executing so we don't
-     *   contaminate the properties of the same action if it'e being used
+     *   contaminate the properties of the same action if it's being used
      *   elsewhere in the call chain.
      */ 
     action = action.createInstance();
@@ -3175,7 +3175,7 @@ execNestedAction(isReplacement, actor, action, [objs])
 }
 
 /* 
- *   Ask for a missing object to fulfil role in action. If findBest is true (the default), first see
+ *   Ask for a missing object to fulfill role in action. If findBest is true (the default), first see
  *   if there's a uniquely best match to fill the role, and if so execute the action with that
  *   object. Otherwise ask the player to supply an object.
  */
@@ -3217,7 +3217,7 @@ askMissingObject(action, role, findBest = true)
     
     /* 
      *   If we want to find the object that's the best match to the missing object, now do so.
-     *   usually this wiil be the case but occasionally we may want to force the player to make a
+     *   usually this will be the case but occasionally we may want to force the player to make a
      *   choice.
      */
     if(findBest)
@@ -3315,7 +3315,7 @@ askMissingObject(action, role, findBest = true)
 
     /* 
      *   When the player's response is reparsed, we only want to resolve the
-     *   nound for the role we're asking about here, so tell the command which
+     *   noun for the role we're asking about here, so tell the command which
      *   role we want to resolve for.
      */    
     now.command.npToResolve = role;
@@ -3404,7 +3404,7 @@ askChooseObject(action, role, msg)
 /*  
  *   Verify Results: objects of this class are created by macros like
  *   logicalRank() and illogical() that are used in verify routines and stored
- *   in the verTab table of the current action.
+ *   in the verbTab table of the current action.
  */
 class VerifyResult: object
     /* 
