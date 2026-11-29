@@ -1,0 +1,50 @@
+/* Calder Ridge's look, on a display that shows it: a night. */
+
+/* The whole game: a dark page, and type that reads well on it. */
+body {
+  background: #11161c;
+  color: #d8dee5;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Hexad's own text, by its classes: the room's name, and its asides. */
+.roomname {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #a9c8e2;
+}
+
+.notification,
+.parser {
+  color: #98a3b0;
+  font-size: 0.9em;
+}
+
+/* The game's own class: what is typed or printed, on paper. */
+.paper {
+  display: block;
+  margin: 0.6em 1.5em;
+  padding: 0.6em 0.9em;
+  border-left: 3px solid #b23a2e;
+  background: #ece6d6;
+  color: #1f1d18;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9em;
+}
+
+/* A player who asks for light gets the same night, at dawn. */
+@media (prefers-color-scheme: light) {
+  body {
+    background: #f4f1ea;
+    color: #22262b;
+  }
+
+  .roomname {
+    color: #2b4a66;
+  }
+
+  .notification,
+  .parser {
+    color: #5d6670;
+  }
+}

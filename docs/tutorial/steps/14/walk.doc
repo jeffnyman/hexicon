@@ -1,0 +1,1187 @@
+<pane id="1" create></pane>
+<title>Calder Ridge</title>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font><br>
+</pane>
+Your phone buzzes at ten past one. It’s Sam.<br>
+<br>
+“Are you there? Are you actually there?” He sounds as if he hasn’t slept since the lights. “Okay. Somewhere past the trees there’s a fence, and past the fence is the Calder Ridge Annex, and in the annex is whatever came down a week ago. I just need you to look.”<br>
+<br>
+You tell him you’re looking. Then you put the phone in your pocket, still on the call, and get out of the car.<br>
+<br>
+<div class="roomname">Service Road</div>
+<span class="roomdesc">A dirt road ends here, at a turning place in the pines. Your car is pulled off under the trees, its lights off. To the north a chain-link fence crosses the road, with a gate in it, and beyond it the annex is a few low roofs against the ridge. A track follows the fence east. </span><br>
+<br>
+<span class="roomcontents"></span><span class="inputline">><span class="inputline"><kbd>about</kbd>
+</span></span><i>Calder Ridge</i> is a game of finding things out. Look at everything, read what can be read, and tell Sam what you find: TALK TO SAM, ASK SAM ABOUT, TELL SAM ABOUT. Computers are logged in to, and their files looked up: LOOK UP EMAIL ON COMPUTER.<br>
+<br>
+You can be caught, and the night ends at six, but UNDO is always offered. HINT helps when you are stuck. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>credits</kbd>
+</span></span><i>Calder Ridge</i> was written for the Hexicon tutorial, as an example of a game made with Hexicon and Hexad. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>hint</kbd>
+</span></span><span class="notification">(Warning: Some people don’t like built-in hints, since the temptation to ask for help prematurely can become overwhelming when hints are so close at hand.  If you’re worried that your willpower won’t hold up, you can disable hints for the rest of this session by typing <a href="hints off">HINTS OFF</a>.  If you still want to see the hints now, type <a href="hint">HINT</a>.)</span> <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>hint</kbd>
+</span></span><pane id="2" create></pane>
+<pane id="2" clear></pane>
+<pane id="2"><body bgcolor="statusbg" text="statustext">
+Hints<tab align="right"><b>Q</b>=Quit <b>P</b>=Previous Menu<br>
+<tab align="right"><b>U</b>=Up <b>D</b>=Down <b>ENTER</b>=Select<br>
+</pane>
+<pane id="3" create></pane>
+<pane id="2" clear></pane>
+<pane id="2"><body bgcolor="statusbg" text="statustext">
+Hints<tab align="right"><b>Q</b>=Quit <b>P</b>=Previous Menu<br>
+<tab align="right"><b>U</b>=Up <b>D</b>=Down <b>ENTER</b>=Select<br>
+</pane>
+<pane id="3" clear></pane>
+<pane id="3"><body bgcolor="bgcolor" text="text">
+<table><tr><td width="10"></td><td>><a plain href="1">How do I get past the fence?</a><br>
+</td></tr>
+</table>
+</pane>
+<pane id="2" clear></pane>
+<pane id="2"><body bgcolor="statusbg" text="statustext">
+How do I get past the fence?<tab align="right"><b>Q</b>=Quit <b>P</b>=Previous Menu<br>
+<a href="previous"><font size="-1">Previous</font></a> <tab align="right"><b>U</b>=Up <b>D</b>=Down <b>ENTER</b>=Select<br>
+</pane>
+<pane id="3" clear></pane>
+<pane id="3"><body bgcolor="bgcolor" text="text">
+<table><tr><td width="10"></td><td>The gate is chained. Does the fence go all the way down everywhere? [1/3] <a href="next"><font size="-1">Next</font></a><br>
+</td></tr>
+</table>
+</pane>
+<pane id="3" clear></pane>
+<pane id="3"><body bgcolor="bgcolor" text="text">
+<table><tr><td width="10"></td><td>The gate is chained. Does the fence go all the way down everywhere? [1/3]<br>
+Follow the fence east, along the track. [2/3] <a href="next"><font size="-1">Next</font></a><br>
+</td></tr>
+</table>
+</pane>
+<pane id="3" delete></pane>
+<pane id="2" delete></pane>
+<span class="parser">Done.</span> <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Fence Line</div>
+<span class="roomdesc">A strip of trodden grass runs east along the fence, between the chain link and the trees. Here a ditch passes under the fence through a concrete culvert, wide enough to crawl through. The road is back to the west. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Fence Line</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/1</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>enter culvert</kbd>
+</span></span>You get down into the ditch and crawl through the culvert, on your elbows in the cold water, and come up inside the fence. <br>
+<br>
+<div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+</span>“Is that the flatbed?” Sam says. “That’s it. That’s the truck I saw.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/2</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Guard Post</div>
+<span class="roomdesc">A hut of painted block by the gate, with a window onto the yard and a desk under it. A rota is pinned to the wall beside a tall steel locker. The chair is pushed back, and the coat hook by the door is empty: the guard is out on his rounds. The hut is built against the admin building, and a glass door in its north wall leads in. The yard is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the desk you see a thermos.<br>
+<br>
+In the locker you see a jacket.<br>
+<br>
+</span>“If that’s the guard’s hut, he’ll be back,” Sam says. “Don’t hang around.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/3</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>open drawer</kbd>
+</span></span>Opening the desk  reveals a logbook.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/4</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>read logbook</kbd>
+</span></span>The last page, in block capitals: “2300 YARD CLEAR. 0000 YARD CLEAR. HANGAR LOCKED AS ORDERED. 0100 YARD CLEAR.” Below it, in another hand: “Spare card is under the desk, same as always. Don’t lose this one.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/5</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>look under desk</kbd>
+</span></span>Under the desk you find a keycard, which you take. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/6</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><span class="assume">(first opening the glass door)</span><br>
+<br>
+<div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span>“You’re in? You’re actually in.” Sam laughs, too loud. “Find the director’s office. If there’s anything, it’s there.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/7</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <font color="green"><a plain href="west" title="Go west">west</a></font> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Records Office</div>
+<span class="roomdesc">A narrow room of filing cabinets, with a photocopier at the end. The lobby is back to the east. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Records Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/8</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>open cabinets</kbd>
+</span></span>Opening the filing cabinets  reveals some folders, some photographs, and an invoice.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Records Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/9</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>x photographs</kbd>
+</span></span>Glossy photographs of an “alien being” on a gurney: gray, rubbery, with enormous black eyes. In the third one you can see the zipper at the back of its neck. They are almost funny. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Records Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">1/10</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="parser">If you’d prefer not to be notified about score changes in the future, type NOTIFY OFF.</span><br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>read invoice</kbd>
+</span></span>It reads: <p><span class="paper">GREYLINE PRACTICAL EFFECTS, Burbank. Creature fabrication, two (2). Photography, eighteen plates, to be leaked. Total due: $48,000.</span> <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Records Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/11</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>tell sam about photographs</kbd>
+</span></span>“I’m here,” you say quietly.<br>
+<br>
+“Good. Good.” Sam is whispering too, though he’s forty miles away. “Keep talking to me. What do you see?” <br>
+<br>
+You tell Sam about the photographs, and the zipper, and the invoice.<br>
+<br>
+There is a long silence. “Fakes,” he says at last. “Okay. Okay. Or that’s what they want you to think.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Records Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/12</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span></p>
+<div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/13</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Locker Room</div>
+<span class="roomdesc">Staff lockers line both walls, with a bench between them. A cleaner’s cart is parked by the door. The lobby is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the cart you see a keyring.<br>
+<br>
+On the keyring you see a brass key.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Locker Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/14</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>take keyring</kbd>
+</span></span>Taken. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Locker Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/15</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/16</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>unlock director's door</kbd>
+</span></span><span class="assume">(with the brass key)</span><br>
+Unlocked.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/17</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><span class="assume">(first opening the director’s door)</span><br>
+<br>
+<div class="roomname">Director’s Office</div>
+<span class="roomdesc">A corner office, carpeted and quiet, with a broad desk and a computer on it, a glass case on a stand, a squat safe in the corner, and a window over the yard. The door to the lobby is south. </span><br>
+<br>
+<span class="roomcontents">A long yellow crank handle leans in the corner, with a tag tied to it. <br>
+<br>
+On the desk you see some photographs.<br>
+<br>
+In the case you see a fragment.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">2/18</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>x photographs</kbd>
+</span></span>Photographs of “alien technology”: a glowing blue “antigravity drive” on a workbench. The paint on it looks wet, and there is a thumb in the corner of one. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">3/19</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>open case</kbd>
+</span></span>Opening the case  reveals a fragment.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">3/20</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>read fragment</kbd>
+</span></span>The label reads: PRESS KIT, SAMPLE C. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">4/21</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>open drawer</kbd>
+</span></span>Opening the desk  reveals a memo.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">4/22</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>read memo</kbd>
+</span></span>It reads: <p><span class="paper">OPERATION LANTERN. The town has its lights; let it have its aliens. The materials are to be found, photographed, and passed about. Let these leak, and let them laugh. Nobody laughed at goes looking for the truth.</span> <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/23</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>tell sam about memo</kbd>
+</span></span>You read Sam the memo.<br>
+<br>
+“Let them laugh,” he repeats. “That’s me. I’m the one they’re laughing at.” And then, quieter: “So what’s it covering?” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/24</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>score</kbd>
+</span></span>In 24 turns you have scored  5 of a total 20 points. To see your complete list of achievements, use the <a href="full score" title="show full score">FULL SCORE</a> command.  <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/24</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>take handle</kbd>
+</span></span>Taken. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/25</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span></p>
+<div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/26</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span><div class="roomname">Guard Post</div>
+<span class="roomdesc">A hut of painted block by the gate, with a window onto the yard and a desk under it. A rota is pinned to the wall beside a tall steel locker. The chair is pushed back, and the coat hook by the door is empty: the guard is out on his rounds. The hut is built against the admin building, and a glass door in its north wall leads in. The yard is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the desk you see a thermos.<br>
+<br>
+In the desk you see a logbook.<br>
+<br>
+In the locker you see a jacket.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/27</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/28</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span>You crawl back out through the culvert. <br>
+<br>
+<div class="roomname">Fence Line</div>
+<span class="roomdesc">A strip of trodden grass runs east along the fence, between the chain link and the trees. Here a ditch passes under the fence through a concrete culvert, wide enough to crawl through. The road is back to the west. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Fence Line</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/29</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Service Road</div>
+<span class="roomdesc">A dirt road ends here, at a turning place in the pines. Your car is pulled off under the trees, its lights off. To the north a chain-link fence crosses the road, with a gate in it, and beyond it the annex is a few low roofs against the ridge. A track follows the fence east. </span><br>
+<br>
+<span class="roomcontents"></span>“You’re out? You’re out.” Sam lets out a long breath. “Okay. Is that everything? Are you done?” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/30</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>no</kbd>
+</span></span>“Not yet,” you say.<br>
+<br>
+“Then go back in,” Sam says. “Carefully.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/31</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Fence Line</div>
+<span class="roomdesc">A strip of trodden grass runs east along the fence, between the chain link and the trees. Here a ditch passes under the fence through a concrete culvert, wide enough to crawl through. The road is back to the west. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Fence Line</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/32</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span>You get down into the ditch and crawl through the culvert, on your elbows in the cold water, and come up inside the fence. <br>
+<br>
+<div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/33</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Guard Post</div>
+<span class="roomdesc">A hut of painted block by the gate, with a window onto the yard and a desk under it. A rota is pinned to the wall beside a tall steel locker. The chair is pushed back, and the coat hook by the door is empty: the guard is out on his rounds. The hut is built against the admin building, and a glass door in its north wall leads in. The yard is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the desk you see a thermos.<br>
+<br>
+In the desk you see a logbook.<br>
+<br>
+In the locker you see a jacket.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/34</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/35</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>put handle in socket</kbd>
+</span></span>You put the crank handle in the socket. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/36</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>turn handle</kbd>
+</span></span>The crank turns stiffly, and the door rises with a shriek of steel, a foot off the ground. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/37</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>turn handle</kbd>
+</span></span>Another long turn, and the door is waist high: enough to duck under. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/38</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><div class="roomname">Hangar</div>
+<span class="roomdesc">A hangar of corrugated steel, cold and echoing, lit by work lamps on stands. Something the size of a small truck stands in the middle of it, and a workbench runs along one wall. The great door is to the south. </span><br>
+<br>
+<span class="roomcontents">A plastic cover is draped over it. <br>
+<br>
+On the workbench you see a badge and a clipboard.<br>
+<br>
+</span>“The hangar,” Sam breathes. “Tell me what’s in there. Tell me everything.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/39</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>pull cover</kbd>
+</span></span>You take hold of the plastic and drag. It slides off with a hiss and heaps on the floor, and the thing beneath is uncovered. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">5/40</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>x craft</kbd>
+</span></span>Smaller than you thought it would be: a capsule of dull gray panels, three meters long, with a hatch in one side and a curved window over two seats. There are rivets. There are fasteners. To all appearances, someone built it. A small plate is riveted by the hatch. It’s closed. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">6/41</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>read plate</kbd>
+</span></span>KESTREL AEROSPACE, HOLLIS FALLS. EST. 2049. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">7/42</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>read notes</kbd>
+</span></span>“Power: none. No input we can find, and nothing that looks like a fuel. The controls answer nothing.” And underlined, at the bottom: “Nobody here knows how you would fly it.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/43</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>tell sam about plate</kbd>
+</span></span>You read Sam the plate.<br>
+<br>
+“Hollis Falls?” Sam says. “That’s the next town over. There’s no Kestrel Aerospace in Hollis Falls. And twenty forty-nine is—” He stops. “That’s a typo. It has to be a typo.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/44</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>take badge</kbd>
+</span></span>Taken. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hangar</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/45</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span><div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+In the socket you see a crank handle.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/46</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Guard Post</div>
+<span class="roomdesc">A hut of painted block by the gate, with a window onto the yard and a desk under it. A rota is pinned to the wall beside a tall steel locker. The chair is pushed back, and the coat hook by the door is empty: the guard is out on his rounds. The hut is built against the admin building, and a glass door in its north wall leads in. The yard is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the desk you see a thermos.<br>
+<br>
+In the desk you see a logbook.<br>
+<br>
+In the locker you see a jacket.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/47</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/48</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <font color="green"><a plain href="down" title="Go down">down</a></font><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>down</kbd>
+</span></span><span class="assume">(first opening the steel door)</span><br>
+<br>
+<div class="roomname">In the dark</div>
+<span class="roomdesc">It is pitch black. Above you, a thin line of light shows under the door at the top of the stairs, and far off to the north another. </span><br>
+<br>
+Your phone gives two short beeps. The call has dropped: there is no signal down here. <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">In the dark</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/49</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>turn on flashlight</kbd>
+</span></span>Done.<br>
+<br>
+<div class="roomname">Corridor</div>
+<span class="roomdesc">A concrete corridor at the foot of the stairs, with pipes along the ceiling. A door to the west is marked LAB, and one to the east COLD ROOM. At the north end, light leaks from under a door marked COMMS. The stairs go back up. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Corridor</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/50</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <font color="green"><a plain href="west" title="Go west">west</a></font> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Lab</div>
+<span class="roomdesc">A laboratory, long and windowless, with benches down the middle and a terminal at the far end. The corridor is east. </span><br>
+<br>
+<span class="roomcontents"></span>Somewhere a door bangs, and footsteps start: the guard, on his round. <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/51</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/52</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/53</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/54</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/55</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/56</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/57</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/58</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/59</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/60</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/61</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/62</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/63</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/64</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/65</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/66</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/67</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/68</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/69</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/70</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/71</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/72</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/73</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/74</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/75</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>wait</kbd>
+</span></span>Time  passes. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/76</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Corridor</div>
+<span class="roomdesc">A concrete corridor at the foot of the stairs, with pipes along the ceiling. A door to the west is marked LAB, and one to the east COLD ROOM. At the north end, light leaks from under a door marked COMMS. The stairs go back up. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Corridor</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/77</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><div class="roomname">Comms Room</div>
+<span class="roomdesc">A small room of radio sets and screens, lit green by a radar display that sweeps and sweeps. The corridor is south. </span><br>
+<br>
+<span class="roomcontents">You can see a printout here.<br>
+<br>
+</span>Your phone buzzes. It’s Sam, calling back. “What happened? You went dead on me.” <br>
+<br>
+“Screens? A radar room?” Sam says. “If something came down, they saw it come.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Comms Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">8/78</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>read printout</kbd>
+</span></span>It reads: <p><span class="paper">02:14:07. No return. 02:14:08. RETURN, 1,200 FT, STATIONARY.</span> </p>
+<p>Someone has circled it and written: “No track before. It didn’t come from anywhere.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Comms Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">9/79</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span></p>
+<div class="roomname">Corridor</div>
+<span class="roomdesc">A concrete corridor at the foot of the stairs, with pipes along the ceiling. A door to the west is marked LAB, and one to the east COLD ROOM. At the north end, light leaks from under a door marked COMMS. The stairs go back up. </span><br>
+<br>
+<span class="roomcontents"></span>Your phone gives two short beeps. The call has dropped: there is no signal down here. <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Corridor</span></a><tab align="right"><a plain href="full score"><span class="statusscore">9/80</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <font color="green"><a plain href="east" title="Go east">east</a></font> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Cold Room</div>
+<span class="roomdesc">A cold white room, with a refrigeration unit humming in one wall and two steel tables in the middle, each with a shape on it under a white sheet. A clipboard hangs on the wall, and a steel tray stands by the door. The corridor is west. </span><br>
+<br>
+<span class="roomcontents">On the tray you see a coin and a device.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Cold Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">9/81</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>pull sheet</kbd>
+</span></span>You fold the first sheet back, and then the second. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Cold Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">9/82</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>x bodies</kbd>
+</span></span>A man and a woman, perhaps thirty, in gray coveralls. They are very still. They are plainly, ordinarily human, and that is somehow worse than anything in the photographs. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Cold Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">10/83</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>read clipboard</kbd>
+</span></span>“Subjects A and B, adult, human. Dental fillings of a composite in use nowhere. Each has a subdermal implant at the left wrist, of no known make or purpose.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Cold Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">11/84</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>x coin</kbd>
+</span></span>A quarter, like any other, but for its date: 2063. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Cold Room</span></a><tab align="right"><a plain href="full score"><span class="statusscore">12/85</span></a><br>
+<b>Exits:</b> <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Corridor</div>
+<span class="roomdesc">A concrete corridor at the foot of the stairs, with pipes along the ceiling. A door to the west is marked LAB, and one to the east COLD ROOM. At the north end, light leaks from under a door marked COMMS. The stairs go back up. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Corridor</span></a><tab align="right"><a plain href="full score"><span class="statusscore">12/86</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Lab</div>
+<span class="roomdesc">A laboratory, long and windowless, with benches down the middle and a terminal at the far end. The corridor is east. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">12/87</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>log in to terminal</kbd>
+</span></span>You hold the engineer’s badge to the reader. The screen wakes: ENGINEERING, and one file, KESTREL DRIVE, CRAFT LOG. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">12/88</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>look up log on terminal</kbd>
+</span></span>The craft’s log, copied from its drive. The entries are dated, and the dates run on from one to the next: 14 MARCH 2066, CROSSING APPROVED. 2 AUGUST 2066, CALIBRATION TO FORTY-ONE YEARS. 30 SEPTEMBER 2066, ALL CHECKS NOMINAL. And the last entry is not in 2066 at all. It is dated last Thursday, at 02:14, and says only: ARRIVED. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lab</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/89</span></a><br>
+<b>Exits:</b> <a plain href="east" title="Go east">east</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>east</kbd>
+</span></span><div class="roomname">Corridor</div>
+<span class="roomdesc">A concrete corridor at the foot of the stairs, with pipes along the ceiling. A door to the west is marked LAB, and one to the east COLD ROOM. At the north end, light leaks from under a door marked COMMS. The stairs go back up. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Corridor</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/90</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="up" title="Go up">up</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>up</kbd>
+</span></span><div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span>Your phone buzzes. It’s Sam, calling back. “What happened? You went dead on me.” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/91</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="down" title="Go down">down</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>north</kbd>
+</span></span><div class="roomname">Director’s Office</div>
+<span class="roomdesc">A corner office, carpeted and quiet, with a broad desk and a computer on it, a glass case on a stand, a squat safe in the corner, and a window over the yard. The door to the lobby is south. </span><br>
+<br>
+<span class="roomcontents">On the desk you see some photographs.<br>
+<br>
+In the desk you see a memo.<br>
+<br>
+In the case you see a fragment.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/92</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>look under keyboard</kbd>
+</span></span>Under the keyboard you find a note, which you take. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/93</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>read note</kbd>
+</span></span>In the director’s hand: LANTERN. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/94</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>log in to computer</kbd>
+</span></span>You type the password from the note, LANTERN, and the director’s screen opens: his mail, and his files. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">13/95</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>look up email on computer</kbd>
+</span></span>His mail is mostly about budgets. One message is not. It is from R. Mendel, Engineering, to the director: “Harold. Stop calling it the visitor. It isn’t from out there. It’s from out then.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">14/96</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>look up safe on computer</kbd>
+</span></span>A file called PERSONAL holds a few lines: his doctor’s number, his daughter’s birthday, and “SAFE 7 8 47. The date the Bureau began, and why.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">14/97</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>unlock safe</kbd>
+</span></span>You turn the dial: seven, eight, forty-seven. Something inside the door gives with a clunk. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">14/98</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>open safe</kbd>
+</span></span>Opening the safe  reveals a file.<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">14/99</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>read file</kbd>
+</span></span>Typed, on onionskin: “Roswell, New Mexico. A craft observed where no track had been. Its occupant, one, deceased, of ordinary human appearance. The craft could not be made to operate. The account given to the press: a weather balloon.” And clipped to it, in a newer hand: “The Bureau exists for this. If it ever happens again, give them their aliens.” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Director’s Office</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/100</span></a><br>
+<b>Exits:</b> <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by one point.)</span> <br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span><div class="roomname">Lobby</div>
+<span class="roomdesc">A low lobby, carpeted in brown, lit only by the exit sign over the glass door to the south. A board on the wall lists the offices. The records office is to the west, and the staff locker room to the east. A door to the north has the director’s name on it, and a steel door in the corner leads down. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Lobby</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/101</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a> &nbsp; <a plain href="west" title="Go west">west</a> &nbsp; <a plain href="down" title="Go down">down</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span><div class="roomname">Guard Post</div>
+<span class="roomdesc">A hut of painted block by the gate, with a window onto the yard and a desk under it. A rota is pinned to the wall beside a tall steel locker. The chair is pushed back, and the coat hook by the door is empty: the guard is out on his rounds. The hut is built against the admin building, and a glass door in its north wall leads in. The yard is back to the west. </span><br>
+<br>
+<span class="roomcontents">On the desk you see a thermos.<br>
+<br>
+In the desk you see a logbook.<br>
+<br>
+In the locker you see a jacket.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Guard Post</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/102</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Motor Pool</div>
+<span class="roomdesc">A gravel yard inside the fence, under floodlights that are off. The annex keeps its vehicles here, though only one is left: a flatbed truck, backed up to the hangar to the north. The guard post is to the east, and the culvert comes out in a ditch to the south. </span><br>
+<br>
+<span class="roomcontents">A tarp lies folded on the gravel by the flatbed. <br>
+<br>
+In the socket you see a crank handle.<br>
+<br>
+</span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Motor Pool</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/103</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="east" title="Go east">east</a> &nbsp; <a plain href="south" title="Go south">south</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>south</kbd>
+</span></span>You crawl back out through the culvert. <br>
+<br>
+<div class="roomname">Fence Line</div>
+<span class="roomdesc">A strip of trodden grass runs east along the fence, between the chain link and the trees. Here a ditch passes under the fence through a concrete culvert, wide enough to crawl through. The road is back to the west. </span><br>
+<br>
+<span class="roomcontents"></span><pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Fence Line</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/104</span></a><br>
+<b>Exits:</b> <a plain href="north" title="Go north">north</a> &nbsp; <a plain href="west" title="Go west">west</a><br>
+</pane>
+<span class="inputline">><span class="inputline"><kbd>west</kbd>
+</span></span><div class="roomname">Service Road</div>
+<span class="roomdesc">A dirt road ends here, at a turning place in the pines. Your car is pulled off under the trees, its lights off. To the north a chain-link fence crosses the road, with a gate in it, and beyond it the annex is a few low roofs against the ridge. A track follows the fence east. </span><br>
+<br>
+<span class="roomcontents"></span>“You’re out? You’re out.” Sam lets out a long breath. “Okay. Is that everything? Are you done?” <pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/105</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+<br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>yes</kbd>
+</span></span>“I’m done,” you say.<br>
+<br>
+“Then tell me,” Sam says. “All of it. So what is it?” <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/106</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+(You could say it’s aliens, say it’s nothing, say it’s a cover-up, or say it’s a time machine.)<br>
+<br>
+<span class="notification">(Enumeration and/or hyperlinking of topic suggestions can be toggled on and off using the commands ENUM SUGGS and/or HYPER SUGGS respectively.)</span><br>
+<br>
+<span class="inputline">><span class="inputline"><kbd>say it's a time machine</kbd>
+</span></span>“It’s a time machine,” you say.<br>
+<br>
+“How do you know?” Sam asks, and he doesn’t sound as if he is arguing.<br>
+<br>
+You tell him that the craft was made by a company founded in 2049, that they carried a coin dated 2063, that the craft’s log runs from 2066 to last Thursday, and that the engineers believe it came from the future. <br>
+<br>
+And you tell him about the file in the safe, and Roswell, and the weather balloon.<br>
+<br>
+Sam doesn’t say anything for a long time. Behind you, the annex is dark. In the hangar the craft waits for a morning when someone will know how to fly it, and on its drive, after ARRIVED, there is nothing at all.<br>
+<br>
+“Come home,” Sam says at last. “We have a lot to write.” <br>
+<br>
+<span class="notification">(Your <a href="full score" title="Show full score">score</a> has just increased by five points.)</span> <br>
+<br>
+*** YOU FOUND THE TRUTH ***<br>
+<br>
+<br>
+In 106 turns you have scored  20 of a total 20 points. <br>
+<br>
+Would you like to <a href="restart" title="Start the story over from the beginning">RESTART</a> the story, <a href="undo" title="Undo the last move">UNDO</a> the last move, see your <a href="full score" title="Show full score">FULL SCORE</a>, <a href="restore" title="Restore a saved position">RESTORE</a> a saved position, or <a href="quit" title="Leave the story">QUIT</a>?<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">20/106</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+><span class="inputline"><kbd>full score</kbd>
+</span>In 106 turns you have scored  20 of a total 20 points. Your score consists of:<br>
+15 points for learning fifteen of the things there were to learn at the annex<br>
+5 points for finding the truth<br>
+<br>
+Would you like to <a href="restart" title="Start the story over from the beginning">RESTART</a> the story, <a href="undo" title="Undo the last move">UNDO</a> the last move, see your <a href="full score" title="Show full score">FULL SCORE</a>, <a href="restore" title="Restore a saved position">RESTORE</a> a saved position, or <a href="quit" title="Leave the story">QUIT</a>?<br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">20/106</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
+</pane>
+><span class="inputline"><br>
+<br>

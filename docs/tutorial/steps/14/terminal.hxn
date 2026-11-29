@@ -1,0 +1,153 @@
+// Calder Ridge: LOG IN, a command of the game's own, and the two computers
+// it logs in to.
+
+import hexad;
+
+// A new action, LOG IN, which takes one object: what is logged in to.
+action LogIn(dobj): TAction;
+
+// The words that mean it: LOG IN, LOG IN TO, LOG ON TO, LOG INTO, LOGIN.
+verb LogIn ('log' ('in' | 'on') | 'log' ('in' | 'on') ('to' | 'onto') | 'log' 'into'
+    | 'login' | 'login' 'to') singleDobj:
+    verbPhrase = 'log/logging in (to what)'
+    missingQ = 'what do you want to log in to'
+;
+
+// What LOG IN does to anything that is not a computer.
+modify Thing
+    dobj LogIn
+    {
+        verify() { illogical(cannotLogInMsg); }
+    }
+    cannotLogInMsg = '{The subj dobj} {is} not something you can log in to. '
+;
+
+// A computer: logged in to, and then consulted, as a book is, with LOOK UP
+// ... ON. Each computer says what logging in needs.
+class Computer: Consultable, Fixture
+    loggedIn = nil
+
+    dobj LogIn
+    {
+        verify()
+        {
+            if (loggedIn)
+                illogicalAlready('You’re logged in already. ');
+        }
+        action()
+        {
+            loggedIn = true;
+            logInMsg();
+        }
+        report() { }
+    }
+;
+
+// What a computer says when it is consulted about what it has no file on,
+// or before anyone is logged in.
+class ComputerDefault: DefaultConsultTopic
+    topicResponse()
+    {
+        if (location.loggedIn)
+            "Nothing comes up for that. ";
+        else
+            "The screen asks you to log in first. ";
+    }
+;
+
+// The lab's terminal, which takes an engineer's badge.
+
+labTerminal: Computer 'terminal; lab computer; screen reader'
+    "A computer terminal, with a badge reader beside its keyboard. <<if
+        loggedIn>>Its screen says ENGINEERING, and lists one file: KESTREL
+        DRIVE, CRAFT LOG.<<else>>Its screen is dark.<<end>> "
+    location = lab
+
+    dobj LogIn
+    {
+        check()
+        {
+            if (!badge.isIn(me))
+                "The terminal wants a badge to log in. ";
+        }
+    }
+    logInMsg()
+    {
+        "You hold the engineer’s badge to the reader. The screen wakes:
+        ENGINEERING, and one file, KESTREL DRIVE, CRAFT LOG. ";
+    }
+;
+
++ ConsultTopic @tCraftLog
+    "The craft’s log, copied from its drive. The entries are dated, and the
+    dates run on from one to the next: 14 MARCH 2066, CROSSING
+    APPROVED. 2 AUGUST 2066, CALIBRATION TO FORTY-ONE YEARS. 30 SEPTEMBER
+    2066, ALL CHECKS NOMINAL. And the last entry is not in 2066 at all. It
+    is dated last Thursday, at 02:14, and says only: ARRIVED.<.reveal
+    craftLog> "
+    isActive = (location.loggedIn)
+;
+
++ ComputerDefault;
+
+// The director's computer, which takes his password.
+
+directorsComputer: Computer 'computer; director’s director\'s; screen monitor'
+    "A computer on the director’s desk. <<if loggedIn>>Its screen shows his
+        mail and his files.<<else>>It asks for a password.<<end>> "
+    location = directorsOffice
+
+    dobj LogIn
+    {
+        check()
+        {
+            if (!now.revealed(directorsPassword))
+                "It asks for a password, and you don’t know it. ";
+        }
+    }
+    logInMsg()
+    {
+        "You type the password from the note, LANTERN, and the director’s
+        screen opens: his mail, and his files. ";
+    }
+;
+
++ ConsultTopic @tEmail
+    "His mail is mostly about budgets. One message is not. It is from R.
+    Mendel, Engineering, to the director: <q>Harold. Stop calling it the
+    visitor. It isn’t from out there. It’s from out then.</q><.reveal
+    staffEmail> "
+    isActive = (location.loggedIn)
+;
+
++ ConsultTopic @tSafe
+    "A file called PERSONAL holds a few lines: his doctor’s number, his
+    daughter’s birthday, and <q>SAFE 7 8 47. The date the Bureau began, and
+    why.</q><.reveal safeCombination> "
+    isActive = (location.loggedIn)
+;
+
++ ComputerDefault;
+
+// The keyboard, with what is under it.
+keyboard: Fixture 'keyboard; director’s director\'s; keys'
+    "The director’s keyboard. "
+    location = directorsOffice
+    hiddenUnder = [passwordNote]
+;
+
+passwordNote: Thing 'note; sticky yellow; paper'
+    "A yellow sticky note. "
+    readDesc = "In the director’s hand: LANTERN.<.reveal directorsPassword> "
+;
+
+// What the computers' files are about: topics, which can be looked up.
+tCraftLog: Topic 'craft log; craft’s craft\'s kestrel; log drive file';
+tEmail: Topic 'email; staff; mail message messages';
+tSafe: Topic 'safe combination; safe; combination personal file';
+
+// What the player learns from them.
+craftLog: Fact 'the craft’s log runs from 2066 to last Thursday';
+staffEmail: Fact 'the engineers believe it came from the future';
+safeCombination: Fact 'the director’s safe opens to 7 8 47';
+directorsPassword: Fact 'the director’s password is LANTERN';

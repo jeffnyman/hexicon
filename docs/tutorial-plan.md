@@ -252,6 +252,15 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The score, recommended:** a point a fact, fifteen, and five for the truth. Roswell scores as the other facts do; the plan's "adds to the score" is that point.
 - **A gap the writing found, and mended in Hexad** (the user, 2026-11-29): nothing told a game when a fact was revealed, so the score looked every minute, with a daemon. A fact's `whenRevealed()` is now called the first time it is revealed, and the chapter scores with it, by `modify Fact`.
 
+14. **Finishing**: the game's look, `calder-ridge.css`, named by the manifest's `stylesheets` (a night palette, Hexad's `roomname`, `notification`, and `parser`, and `@media (prefers-color-scheme: light)`); a class of the game's own, `paper`, for the memo, the invoice, and the radar's printout; the story's `showAbout()` and `showCredit()`; the rich display recorded as `walk.doc`; words for players on the way through (`playerTitle`, `tellPlayer`); the `Walkthrough` of the thirteen scenarios, fifty steps from the road to the truth, printed for the author and for players; and the whole game checked by `hexicon test --walkthroughs`, 28 passed.
+
+The tutorial is written: fourteen chapters, and the game in seven sources, with its tests and its look.
+
+- **doc-check takes longer:** about two and a half minutes now, most of it the day shift's scenario, which plays the night to six, in each of chapters 8 to 14.
+
 ## Open, for the user
 
-- **The closing beat** of the full ending.
+- **The closing beat** of the full ending, drafted in chapter 12.
+- **The names the writing made up:** Dr. H. Calloway (Harold) and R. Mendel; Greyline Practical Effects, Kestrel Aerospace, Hollis Falls; LANTERN; the memo's, the log's, and Sam's words.
+- **The ending's two blank lines** after its banner, which are Hexad's (chapter 8).
+- **The ENUM SUGGS notice** after the first list of suggestions, which is Hexad's (chapter 12).

@@ -1,0 +1,13 @@
+# Calder Ridge, a game for Hexicon.
+
+[game]
+name = "Calder Ridge"
+libraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]
+sources = ["start", "guard", "phone", "evidence", "terminal", "ending", "hints"]
+tests = ["tests"]
+image = "calder-ridge.hxg"
+# Its look, on a display that shows it.
+stylesheets = ["calder-ridge.css"]
+
+[defines]
+LANGUAGE = "english"
