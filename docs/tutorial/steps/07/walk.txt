@@ -1,0 +1,48 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>look under desk
+<line>north
+<line>east
+<line>take keyring
+<line>west
+<line>unlock director's door
+<line>north
+<line>take handle
+<line>south
+<line>south
+<line>west
+<line>put handle in socket
+<line>turn handle
+<line>turn handle
+<line>north
+<line>take badge
+<line>south
+<line>east
+<line>north
+<line>x steel door
+<line>down
+<line>x pipes
+<line>listen
+<line>x phone
+<line>up
+<line>down
+<line>north
+<line>south
+<line>turn on flashlight
+<line>x pipes
+<line>x flashlight
+<line>west
+<line>x terminal
+<line>east
+<line>east
+<line>listen
+<line>x tables
+<line>turn off flashlight
+<line>look
+<line>listen
+<line>west
+<line>turn on flashlight
+<line>west
+<line>up

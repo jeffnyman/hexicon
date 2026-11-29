@@ -207,6 +207,11 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The craft's evidence waits for chapter 10.** The hull plate and the engineers' notes are not in the hangar yet. The craft's description says only that it looks built by people.
 - **A gap the writing found, and mended in Hexad.** OPEN GREAT DOOR, which can't be opened, said why. After it, going north into the door said "(first trying to open the great door)", and nothing more, every time. An action leaves out a failure message that is the same as the one it showed last, for a command with several objects. An implicit action is a new instance of the action, and it inherited the message the last explicit command showed. So once the player had tried OPEN, the implied OPEN never said why. A locked door was not affected, since its failure is a `check()`, not a `verify()`. `tryImplicitAction()` and `nestedActorAction()` now start the new instance with no message shown (see [the Hexad plan](hexad-plan.md)).
 
+7. **Lights Out**: the steel door made a `Door`, opened by the badge's rule; the corridor, the lab, and the cold room dark (`isLit = nil`), the corridor with a `darkDesc` of its own; what can be done in the dark (an exit to a lit room, `visibleInDark` on the stair door and the phone, LISTEN); the comms room lit by its screens; and the phone in the player's pocket, with a `Flashlight, Component` on it. Two scenarios: *finding the way below*, and *the steel door without the badge*, with `holding`.
+
+- **The phone comes into the game here, as a light.** The plan had it in chapter 9, "a thing with states". Its flashlight is the light the dark needs, and chapter 9 gives it the call, the signal, and the battery.
+- **The lab and the cold room have only their furniture.** Their evidence is chapter 10's and the terminal chapter 11's. The cold room's two steel tables are empty for now.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.

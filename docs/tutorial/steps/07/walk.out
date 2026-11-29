@@ -1,0 +1,291 @@
+Your phone buzzes at ten past one. It’s Sam.
+
+“Are you there? Are you actually there?” He sounds as if he hasn’t slept since
+the lights. “Okay. Somewhere past the trees there’s a fence, and past the fence
+is the Calder Ridge Annex, and in the annex is whatever came down a week ago. I
+just need you to look.”
+
+You tell him you’re looking. Then you put the phone in your pocket, still on
+the call, and get out of the car.
+
+Service Road
+A dirt road ends here, at a turning place in the pines. Your car is pulled off
+under the trees, its lights off. To the north a chain-link fence crosses the
+road, with a gate in it, and beyond it the annex is a few low roofs against the
+ridge. A track follows the fence east.
+
+>east
+Fence Line
+A strip of trodden grass runs east along the fence, between the chain link and
+the trees. Here a ditch passes under the fence through a concrete culvert, wide
+enough to crawl through. The road is back to the west.
+
+>enter culvert
+You get down into the ditch and crawl through the culvert, on your elbows in
+the cold water, and come up inside the fence.
+
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>look under desk
+Under the desk you find a keycard, which you take.
+
+>north
+(first opening the glass door)
+
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>east
+Locker Room
+Staff lockers line both walls, with a bench between them. A cleaner’s cart is
+parked by the door. The lobby is back to the west.
+
+On the cart you see a keyring.
+
+On the keyring you see a brass key.
+
+>take keyring
+Taken.
+
+>west
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>unlock director's door
+(with the brass key)
+Unlocked.
+
+>north
+(first opening the director’s door)
+
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk and a window over the
+yard. The door to the lobby is south.
+
+A long yellow crank handle leans in the corner, with a tag tied to it.
+
+>take handle
+Taken.
+
+>south
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>south
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>west
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>put handle in socket
+You put the crank handle in the socket.
+
+>turn handle
+The crank turns stiffly, and the door rises with a shriek of steel, a foot off
+the ground.
+
+>turn handle
+Another long turn, and the door is waist high: enough to duck under.
+
+>north
+Hangar
+A hangar of corrugated steel, cold and echoing, lit by work lamps on stands.
+Something the size of a small truck stands in the middle of it, and a workbench
+runs along one wall. The great door is to the south.
+
+A plastic cover is draped over it.
+
+On the workbench you see a badge.
+
+>take badge
+Taken.
+
+>south
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+In the socket you see a crank handle.
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>north
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>x steel door
+A steel door with a card reader of its own, whose light is green. Stairs go
+down behind it. It’s closed.
+
+>down
+(first opening the steel door)
+
+In the dark
+It is pitch black. Above you, a thin line of light shows under the door at the
+top of the stairs, and far off to the north another.
+
+>x pipes
+You see no pipes here.
+
+(If this was an accidental misspelling, you can correct it by typing OOPS
+followed by the corrected word now. Any time the story points out an unknown
+word, you can correct a misspelling using OOPS as your next command.)
+
+>listen
+You hear nothing out of the ordinary.
+
+>x phone
+Your phone, the call to Sam still on its screen. It has a flashlight on the
+back.
+
+>up
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>down
+In the dark
+It is pitch black. Above you, a thin line of light shows under the door at the
+top of the stairs, and far off to the north another.
+
+>north
+Comms Room
+A small room of radio sets and screens, lit green by a radar display that
+sweeps and sweeps. The corridor is south.
+
+>south
+In the dark
+It is pitch black. Above you, a thin line of light shows under the door at the
+top of the stairs, and far off to the north another.
+
+>turn on flashlight
+Done.
+
+Corridor
+A concrete corridor at the foot of the stairs, with pipes along the ceiling. A
+door to the west is marked LAB, and one to the east COLD ROOM. At the north
+end, light leaks from under a door marked COMMS. The stairs go back up.
+
+>x pipes
+Pipes, lagged in silver, along the ceiling.
+
+>x flashlight
+The little flashlight on the back of your phone, on.
+
+>west
+Lab
+A laboratory, long and windowless, with benches down the middle and a terminal
+at the far end. The corridor is east.
+
+>x terminal
+A computer terminal, its screen dark.
+
+>east
+Corridor
+A concrete corridor at the foot of the stairs, with pipes along the ceiling. A
+door to the west is marked LAB, and one to the east COLD ROOM. At the north
+end, light leaks from under a door marked COMMS. The stairs go back up.
+
+>east
+Cold Room
+A cold white room, with a refrigeration unit humming in one wall and two steel
+tables in the middle. The corridor is west.
+
+>listen
+A low hum, and now and then a click.
+
+>x tables
+Two steel tables, empty, with drains in them.
+
+>turn off flashlight
+Done.
+You are plunged into darkness.
+
+>look
+In the dark
+It is pitch black; you can’t see a thing.
+
+>listen
+A low hum, and now and then a click.
+
+>west
+It’s too dark to see where you’re going.
+
+It’s not clear where you can go from here.
+
+>turn on flashlight
+Done.
+
+Cold Room
+A cold white room, with a refrigeration unit humming in one wall and two steel
+tables in the middle. The corridor is west.
+
+>west
+Corridor
+A concrete corridor at the foot of the stairs, with pipes along the ceiling. A
+door to the west is marked LAB, and one to the east COLD ROOM. At the north
+end, light leaks from under a door marked COMMS. The stairs go back up.
+
+>up
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>
