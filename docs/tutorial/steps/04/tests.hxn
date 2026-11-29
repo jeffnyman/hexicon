@@ -1,0 +1,33 @@
+// Calder Ridge's scenarios: the tests its manifest names, which
+// hexicon test plays.
+
+import hexad;
+
+// Into the yard: the fence is in the way, and the culvert goes under it.
+reachYard: Scenario 'reaching the yard'
+    'The gate is chained, and the culvert runs under the fence.'
+;
++ Step 'north' 'The gate is in the way.'
+    expect = (me.isIn(serviceRoad))
+;
++ Step 'east' 'The culvert is along the fence.'
+    expect = (me.isIn(fenceLine))
+;
++ Step 'enter culvert' 'It comes out inside the fence.'
+    expect = (me.isIn(motorPool))
+;
+
+// The spare keycard: the logbook says where it is.
+findCard: Scenario 'finding the keycard'
+    'The guard keeps a spare card under his desk, as his logbook says.'
+    after = reachYard
+;
++ Step 'east' 'The guard post is east of the yard.'
+    expect = (me.isIn(guardPost))
+;
++ Step 'open drawer. read logbook' 'The logbook says where the spare card is.'
+    mentions = 'under the desk'
+;
++ Step 'look under desk' 'It is taped there.'
+    expect = (keycard.isIn(me))
+;

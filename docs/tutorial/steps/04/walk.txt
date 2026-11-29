@@ -1,0 +1,18 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>x desk
+<line>take thermos
+<line>put thermos on desk
+<line>open drawer
+<line>read logbook
+<line>look under desk
+<line>x keycard
+<line>x locker
+<line>open locker
+<line>take jacket
+<line>wear it
+<line>put logbook in locker
+<line>close locker
+<line>look

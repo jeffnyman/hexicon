@@ -161,8 +161,8 @@ That is one spine of locks, with the rooms off each free to be explored in any o
 | 1 | The call | the service road; Sam rings | a project, `story`, a room, building and playing | none yet |
 | 2 | The perimeter | the fence line, the culvert, the yard | rooms, exits, the map, writing text | none yet |
 | 3 | What you see | the flatbed, the guard post | things, scenery, words, descriptions | **the first**: reaching the yard |
-| 4 | Searching | lockers, desks, filing cabinets | containers, surfaces, hidden things | finding the keycard |
-| 5 | Getting in | the admin doors, the director's office | doors, locks, keys | into the director's office |
+| 4 | Searching | the guard post's desk and locker, the logbook | containers, a thing with parts, hidden things | finding the keycard |
+| 5 | Getting in | the admin doors, the lobby, the records office's filing cabinets, the locker room, the director's office | doors, locks, keys | into the director's office |
 | 6 | Lights out | the stairwell, the corridor | darkness, light sources | finding the way below |
 | 7 | The guard | his rounds, the rota, hiding | a character who moves; events in time; the caught ending | getting past him |
 | 8 | The phone | Sam's calls, the signal, the battery | talking to someone who isn't there; a thing with states | a call dropped and resumed |
@@ -188,6 +188,13 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
   - **The build seemed to report that error twice.** It didn't: the two reports came from two commands run one after the other, `hexicon build` and then `hexicon test`, which builds the game again. Each said it once (checked 2026-11-29 with the compiler of the time, in a plain game and in chapter 3's, with and without its tests).
   - **A weak word names the thing on its own when nothing else fits.** X COAT, with no coat in the room, is the coat hook. That is right for the tutorial, but [the guide](guide/things-and-rooms.md) said a weak word "does not name the thing on its own". The guide now says it gives way.
   - **The guide's Getting Started still named a key as a string**, `openWhenRevealed = 'island'`, from before keys were objects; it is `island` now.
+
+## Written (2026-11-29, continued)
+
+4. **Searching**: the guard's desk as one thing with a top and a drawer (`remapOn`, `remapIn`, `subLocation`), the logbook that says where to look, the keycard in `hiddenUnder` and why it is defined last, the locker (`OpenableContainer`) and a `Wearable` jacket, and the second scenario, *finding the keycard*, which starts `after` the first and checks with `mentions`.
+
+- **The filing cabinets and lockers moved to chapter 5.** The plan had them in chapter 4, but they are in the admin building, which the keycard opens in chapter 5. Chapter 4 searches the guard post instead.
+- **The guard's locker is recommended as chapter 7's hiding place.** Chapter 4 says so.
 
 ## Open, for the user
 

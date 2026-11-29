@@ -5,6 +5,7 @@ One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a
 1. [The Call](01-the-call.md): starting a game, the story, the first room, and building and playing it.
 2. [The Perimeter](02-the-perimeter.md): rooms and exits, a passage, the map, and writing the game's text.
 3. [What You See](03-what-you-see.md): things, their words, what can be taken, scenery, one thing in several rooms, and the first test.
+4. [Searching](04-searching.md): a thing with a top and a drawer, what starts where, things hidden under others, a locker, and a scenario that goes on from another.
 
 More chapters are to come; [the plan](../tutorial-plan.md#the-chapters) lists them.
 
