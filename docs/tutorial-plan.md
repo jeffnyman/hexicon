@@ -10,15 +10,17 @@ A long-form tutorial: one original game, built up chapter by chapter, with a run
 - **The truth: a time machine** emerged in the present. It terrified the government, and the best cover it could think of was to play on the idea of an alien craft. The conspiracy is real; the aliens are its cover story.
 - **The travelers died.** So the government has no working time machine, only one it cannot figure out how to use (the user, 2026-11-28). Nothing in the game suggests the travelers came for anyone in it.
 - **The names** below stand: the Calder Ridge Annex, the Bureau of Atmospheric Survey, Sam.
+- **The title: *Calder Ridge*** (the user, 2026-11-29).
 - **An entirely fictional facility**, and agency, and people. Real UFO history may be named as the Bureau's own precedent: its files show Roswell was the same thing, a nod to UFO culture (the user, 2026-11-28). No real person is named.
 - **About 12 to 15 rooms**, and about 14 chapters.
+- **The map**, below, and what opens what (the user, 2026-11-29).
 - **Testing from chapter 3 on**: every chapter from then ends with a scenario for what it added.
 - **Its own track**, `docs/tutorial/`, beside the guide. The tutorial builds one game; the guide stays the place to look things up, and each chapter links to the guide pages that go deeper.
 - **Its conventions**, settled earlier:
   - `<.p>` for paragraphs, and `\b` only for a blank line meant as one;
   - the real characters typed (’ and —);
   - one space after a sentence;
-  - Hexad's core only, with no extensions.
+  - Hexad's core only, with no extensions, but for the scenarios extension that the tests need, from chapter 3 (the user, 2026-11-29).
 
 ## How it is built
 
@@ -102,7 +104,7 @@ Open: a closing beat for the full ending. It must not suggest the travelers came
 
 ## The map
 
-Thirteen rooms. Recommended (2026-11-29), for the user to settle; the first four are written.
+Thirteen rooms (the user, 2026-11-29); the first four are written.
 
 | Room | Its ways out |
 |---|---|
@@ -138,13 +140,13 @@ Below, down from the Lobby:
  Lab -- Corridor -- Cold Room
 ```
 
-The stairwell of the first draft is folded into the corridor. **What opens what**, recommended, so the layers come in their order:
+The stairwell of the first draft is folded into the corridor. **What opens what**, so the layers come in their order:
 - the guard's keycard, in the guard post's desk (chapter 4), opens the admin doors;
 - the director's key, in the locker room, opens the director's door (chapter 5);
 - the hangar door's crank handle is in the director's office, so the hangar comes after the admin building's hoax;
 - an engineer's badge, in the hangar, opens the stair door, so what is below comes last.
 
-That is one spine of locks, with the rooms off each free to be explored in any order. A looser order (two ways below, or the hangar open from the start) would make the turns less certain. That is the trade, and it is for the user.
+That is one spine of locks, with the rooms off each free to be explored in any order. A looser order (two ways below, or the hangar open from the start) would make the turns less certain; the user chose the spine.
 
 ## Characters
 
@@ -179,8 +181,8 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 2. **The Perimeter**: exits as rooms and as strings, one-way exits, the culvert as a `Passage` (a thing and an exit, with a `travelDesc`), the map, and the habits of writing the text.
 3. **What You See**: a `Thing` and its senses, vocabulary in its four parts, weak words, what can't be taken (`Fixture`, `Heavy`, `Decoration`, `Distant`), `scenery` and what a line reads, a `MultiLoc`, the guard post, and the first scenario, *reaching the yard*.
 
-- **The working title is *Calder Ridge*.** It is in the manifests and the story, and changes in four places a chapter if the user names the game otherwise.
-- **The scenarios extension is the one extension.** "Hexad's core only" stands for the game. Its tests need `extensions/scenarios`, from chapter 3, since that is where scenarios are; the chapter says so.
+- **The title is *Calder Ridge***, the working title kept (the user, 2026-11-29).
+- **The scenarios extension is the one extension** (the user, 2026-11-29). "Hexad's core only" stands for the game. Its tests need `extensions/scenarios`, from chapter 3, since that is where scenarios are; the chapter says so.
 - **Gaps the writing found:**
   - **`car` can't name an object.** It is a method of lists, `car()`, and a game's object can't share a name with a property. The tutorial's car is `hatchback`, and chapter 3 explains it. A game will meet this with other everyday words that are also properties. Possible: let an object's name shadow a property that no class of the game's defines.
   - **The build reported that error twice**, the same message and line.
@@ -189,7 +191,5 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 
 ## Open, for the user
 
-- **The game's title**: *Calder Ridge* until then.
 - **The closing beat** of the full ending.
-- **The map**, above, and what opens what.
-- **The format of a chapter**, judged from the first three, before the rest are written.
+- **`car` and the names an object can't have**: see [the language plan](language-plan.md).

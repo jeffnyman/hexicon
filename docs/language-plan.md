@@ -386,6 +386,25 @@ Two habits of TADS 3's that came along by inertia, found in a survey of what was
 
 No old spelling is kept: each is an unknown option, which a test checks with the long form and `=`. The tools that run Hexicon (program-check, game-check, doc-check, `hexicon test`) use the new ones, and with them every check is the same. Dated records, here and in the other plans, keep the options of their time.
 
+### 8. The names an object can't have (proposed, 2026-11-29)
+
+The tutorial's car could not be called `car`: `"car" is already the name of a property, so it cannot also name an object`. A name is one thing's throughout a program, as in TADS 3, and every property's name is taken from every object, the library's properties included. The user worried about it (2026-11-29).
+
+**What `car()` is.** A list's first element, as Lisp names it; `cdr()` is the rest of the list. `[1, 2, 3].car()` is 1, and `.cdr()` is `[2, 3]`. Of an empty list, each is nil. Both are the VM's own list methods, numbers 7 and 8. Hexad uses them six times, one `car()` and five `cdr()`s: a character's route, the two debugging ASSERT commands, a message's arguments, and a location's history. The guide's language example uses both, once, in a line its page quotes. No game in the playground uses either. `lst[1]` and `lst.sublist(2)` say the same, except that `lst[1]` of an empty list is an error.
+
+**`car` is not alone.** Trying ordinary nouns as objects' names found these taken:
+- **by the built-in methods:** `car`, `match`, `find`, `sort`, `join`, `split`, `length`;
+- **by Hexad's properties:** `first`, `location`, `name`, `desc`, and any other word that Hexad uses as a property name.
+
+A match is a classic thing to find in a game, and Hexad has thousands of properties. So renaming `car` frees one word, and the rest stay taken.
+
+**Options:**
+- **A. Remove `car()` and `cdr()`.** They are jargon, and `lst[1]` and `lst.sublist(2)` cover them. Hexad's six uses and the guide's line change, and the methods' numbers are left empty. Renaming them instead, to `head()` and `tail()`, would take two more nouns (a statue's head, a dog's tail).
+- **B. Let an object's name take a word that is a property's.** `car: Fixture` would then be allowed; `car` alone in code means the object, and `x.car`, `&car`, and `car = ...` in an object's definition still mean the property. Inside a method of a class that defines the property, `car` alone is its own property, as now, so the library's code means what it did. The name the object hides would be a warning, not an error, where it is one of the game's own properties.
+- **C. Both.** A cleans up the jargon, and B frees every other word.
+
+Recommended: C, with B the change that matters. A is small and can be done first.
+
 ## Open questions
 
 1. How far should the language go? This plan is conservative: TADS 3 plus checks and declarations. A bolder language is possible, at the cost of the converter round trip and of authors reading it on sight. With TADS 3 to be retired, reading it on sight matters less over time than it does now.
