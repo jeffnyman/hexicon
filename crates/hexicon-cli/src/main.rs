@@ -133,8 +133,10 @@ commands:
                                HTML: every class and object its sources
                                and libraries define, with what each is
                                built on, its properties and methods, and
-                               the comments above them; in the folder
-                               reference, unless -o names another
+                               the comments above them; its source
+                               files, functions, actions, and messages;
+                               in the folder reference, unless -o names
+                               another
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it

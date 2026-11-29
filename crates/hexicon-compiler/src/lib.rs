@@ -33,7 +33,9 @@ mod wording;
 pub use compile::{
     CompileOptions, Compiled, RuntimeSymbol, RuntimeValue, compile, compile_program,
 };
-pub use docs::{DocMember, DocObject, DocPlace, Documented, document};
+pub use docs::{
+    DocFile, DocFunction, DocMember, DocMessage, DocObject, DocPlace, DocVerb, Documented, document,
+};
 pub use lex::Tok;
 pub use manifest::MANIFEST;
 pub use project::{

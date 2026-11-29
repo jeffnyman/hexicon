@@ -5014,6 +5014,77 @@ mod documented {
     }
 
     #[test]
+    fn a_function_is_documented_and_the_files_are_kept() {
+        let mut files = Files::default().with(
+            "lib.hxn",
+            "// Twice what it is given.
+twice(n)
+{
+    return n * 2;
+}
+_main(args) { return twice(1); }
+",
+        );
+        let found = document(&mut files, &["lib.hxn"], &CompileOptions::default());
+        let twice = found.functions.iter().find(|f| f.name == "twice").unwrap();
+        assert_eq!(twice.declaration, "twice(n)");
+        assert_eq!(twice.comment, "Twice what it is given.");
+        assert_eq!(twice.place.line, 2);
+        // The system library's own, whose names start with _, are left out.
+        assert!(found.functions.iter().all(|f| !f.name.starts_with('_')));
+        let file = found.files.iter().find(|f| f.name == "lib.hxn").unwrap();
+        assert_eq!(file.lines[1], "twice(n)");
+    }
+
+    #[test]
+    fn the_grammar_and_the_messages_are_read_from_the_text() {
+        let lines: Vec<String> = [
+            "verb Toll 'toll' singleDobj:",
+            "    verbPhrase = 'toll/tolling (what)'",
+            ";",
+            "verb Peal for Toll [badness 50] 'peal'",
+            "    singleDobj:",
+            "    cannotTollMsg = msgText(cannot toll, '{The subj dobj} {is} not",
+            "        something you can toll. ')",
+            "    lateMsg = msgText(too late,",
+            "        'Too late. ')",
+            "    showMsg(id, txt);",
+        ]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+        let mut verbs = Vec::new();
+        crate::docs::scan_verbs("game.hxn", &lines, &mut verbs);
+        let found: Vec<(&str, &str, u32)> = verbs
+            .iter()
+            .map(|v| (v.action.as_str(), v.words.as_str(), v.place.line))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("Toll", "'toll' singleDobj", 1),
+                ("Toll", "'peal' singleDobj", 4)
+            ]
+        );
+        let mut messages = Vec::new();
+        crate::docs::scan_messages("game.hxn", &lines, &mut messages);
+        let found: Vec<(&str, &str)> = messages
+            .iter()
+            .map(|m| (m.id.as_str(), m.text.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    "cannot toll",
+                    "{The subj dobj} {is} not something you can toll."
+                ),
+                ("too late", "Too late."),
+            ]
+        );
+    }
+
+    #[test]
     fn a_modify_adds_to_what_it_modifies() {
         let found = documented();
         let thing = found.objects.iter().find(|o| o.name == "Thing").unwrap();

@@ -64,11 +64,68 @@ pub struct DocObject {
     pub from_library: bool,
 }
 
+/// A function.
+#[derive(Debug, Clone)]
+pub struct DocFunction {
+    /// Its name.
+    pub name: String,
+    /// The line that declares it: its name and parameters.
+    pub declaration: String,
+    /// The comment above it, without its comment marks.
+    pub comment: String,
+    /// Where it is defined.
+    pub place: DocPlace,
+    /// It is defined in a library's source, not the game's.
+    pub from_library: bool,
+}
+
+/// A rule of the grammar for an action: `verb Toll 'toll' singleDobj`.
+#[derive(Debug, Clone)]
+pub struct DocVerb {
+    /// The action it is for: its own name, or the one after `for`.
+    pub action: String,
+    /// What the player types, as the rule says it, up to its colon.
+    pub words: String,
+    /// Where it is defined.
+    pub place: DocPlace,
+}
+
+/// A message a game can give text of its own for: the id of a
+/// `msgText()` or a `showMsg()`, and its text.
+#[derive(Debug, Clone)]
+pub struct DocMessage {
+    /// Its id: `cannot take`.
+    pub id: String,
+    /// Its text, as the source has it, without its quotes.
+    pub text: String,
+    /// Where it is.
+    pub place: DocPlace,
+}
+
+/// A source file, and its text.
+#[derive(Debug, Clone)]
+pub struct DocFile {
+    /// The file, as the build names it.
+    pub name: String,
+    /// Its lines.
+    pub lines: Vec<String>,
+    /// It is a library's, not the game's.
+    pub from_library: bool,
+}
+
 /// What [`document`] found.
 #[derive(Debug, Default)]
 pub struct Documented {
     /// The classes and named objects, in the order they are defined.
     pub objects: Vec<DocObject>,
+    /// The functions, in the order they are defined.
+    pub functions: Vec<DocFunction>,
+    /// The rules of the actions' grammar, in the order they are defined.
+    pub verbs: Vec<DocVerb>,
+    /// The messages, in the order they are defined.
+    pub messages: Vec<DocMessage>,
+    /// The source files read, in the order they were first read.
+    pub files: Vec<DocFile>,
     /// What stopped the reading, if anything did.
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -110,6 +167,9 @@ pub fn document(
     // The second reading, knowing what all of them define.
     let mut texts: HashMap<String, Vec<String>> = HashMap::new();
     let mut by_name: HashMap<String, usize> = HashMap::new();
+    // The files, in the order they were first read, each with whether it
+    // is a library's.
+    let mut order: Vec<(String, bool)> = Vec::new();
     for (index, source) in sources.iter().enumerate() {
         let from_library = options.from_library.get(index) == Some(&true);
         let mut pp = match start(files, source, options) {
@@ -130,6 +190,19 @@ pub fn document(
             return documented;
         }
         let names: Vec<String> = pp.file_names();
+        for name in &names {
+            if !order.iter().any(|(seen, _)| seen == name) {
+                order.push((name.clone(), from_library));
+            }
+        }
+        collect_functions(
+            &prog,
+            &names,
+            from_library,
+            files,
+            &mut texts,
+            &mut documented.functions,
+        );
         collect(
             &prog,
             &names,
@@ -140,7 +213,261 @@ pub fn document(
             &mut documented.objects,
         );
     }
+    for (name, from_library) in order {
+        let lines = match texts.remove(&name) {
+            Some(lines) => lines,
+            None => read_lines(files, &name),
+        };
+        // Files that are only part of the build, with nothing in them
+        // the game or a library wrote, are left out.
+        if lines.is_empty() {
+            continue;
+        }
+        scan_verbs(&name, &lines, &mut documented.verbs);
+        scan_messages(&name, &lines, &mut documented.messages);
+        documented.files.push(DocFile {
+            name,
+            lines,
+            from_library,
+        });
+    }
     documented
+}
+
+/// A file's lines, or none if it cannot be read.
+fn read_lines(files: &mut dyn SourceFiles, name: &str) -> Vec<String> {
+    files
+        .read(name)
+        .map(|bytes| {
+            String::from_utf8_lossy(&bytes)
+                .replace("\r\n", "\n")
+                .split('\n')
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Add the functions one source defines to `functions`.
+fn collect_functions(
+    prog: &Program,
+    file_names: &[String],
+    from_library: bool,
+    files: &mut dyn SourceFiles,
+    texts: &mut HashMap<String, Vec<String>>,
+    functions: &mut Vec<DocFunction>,
+) {
+    for func in &prog.funcs {
+        if func.is_extern || func.is_mm_base {
+            continue;
+        }
+        let Some(body) = func.body else {
+            continue;
+        };
+        let Some((file, brace)) = prog.bodies.get(body).and_then(|(body, _)| body.start) else {
+            continue;
+        };
+        let name = String::from_utf8_lossy(&func.name).into_owned();
+        // The functions the compiler makes have names no source writes,
+        // and a name that starts with `_` is the system library's own.
+        if name.is_empty() || !name.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            continue;
+        }
+        let file_name = file_names.get(file).cloned().unwrap_or_default();
+        let lines = texts
+            .entry(file_name.clone())
+            .or_insert_with(|| read_lines(files, &file_name));
+        let start = start_of(lines, brace, &name);
+        let at = functions.iter().position(|f| f.name == name);
+        let function = DocFunction {
+            declaration: declaration(lines, start, start),
+            comment: comment_above(lines, start),
+            place: DocPlace {
+                file: file_name,
+                line: start,
+            },
+            from_library,
+            name,
+        };
+        // A function defined again (`replace`, `modify`) is the later one.
+        match at {
+            Some(at) => functions[at] = function,
+            None => functions.push(function),
+        }
+    }
+}
+
+/// The rules of the actions' grammar in a file: each a line that starts
+/// with `verb`, `modify verb`, or `replace verb`, to the colon that ends
+/// what the player types.
+pub(crate) fn scan_verbs(file: &str, lines: &[String], verbs: &mut Vec<DocVerb>) {
+    for (index, line) in lines.iter().enumerate() {
+        let rest = line
+            .strip_prefix("modify ")
+            .or_else(|| line.strip_prefix("replace "))
+            .unwrap_or(line);
+        let Some(rest) = rest.strip_prefix("verb ") else {
+            continue;
+        };
+        // The rule's name, and what it is for.
+        let mut words = rest.split_whitespace();
+        let Some(name) = words.next() else {
+            continue;
+        };
+        let name = name.trim_end_matches(':');
+        let mut action = name.to_owned();
+        let mut text = String::new();
+        let mut taken = rest[rest.find(name).unwrap_or(0) + name.len()..]
+            .trim()
+            .to_owned();
+        if let Some(after) = taken.strip_prefix("for ") {
+            let after = after.trim_start();
+            let end = after.find(char::is_whitespace).unwrap_or(after.len());
+            action = after[..end].trim_end_matches(':').to_owned();
+            taken = after[end..].trim().to_owned();
+        }
+        // On to the colon that ends the words, outside a string.
+        let mut next = index + 1;
+        loop {
+            if !text.is_empty() {
+                text.push(' ');
+            }
+            text.push_str(&taken);
+            if let Some(at) = rule_colon(&text) {
+                text.truncate(at);
+                break;
+            }
+            match lines.get(next) {
+                Some(line) if next < index + 12 => {
+                    taken = line.trim().to_owned();
+                    next += 1;
+                }
+                _ => break,
+            }
+        }
+        // A rule's badness, `[badness 500]`, is not what the player types.
+        let text = match text.trim_start().strip_prefix('[') {
+            Some(rest) => rest
+                .split_once(']')
+                .map_or(rest, |(_, after)| after)
+                .to_owned(),
+            None => text,
+        };
+        verbs.push(DocVerb {
+            action,
+            words: text.split_whitespace().collect::<Vec<_>>().join(" "),
+            place: DocPlace {
+                file: file.to_owned(),
+                line: index as u32 + 1,
+            },
+        });
+    }
+}
+
+/// Where a grammar rule's words end: its first colon outside a string.
+fn rule_colon(text: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for (at, c) in text.char_indices() {
+        if let Some(q) = quote {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == q {
+                quote = None;
+            }
+            continue;
+        }
+        match c {
+            '\'' | '"' => quote = Some(c),
+            ':' => return Some(at),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The messages in a file: each `msgText(id, ...)` and `showMsg(id,
+/// ...)`, its id, and its text, read on while its string is open.
+pub(crate) fn scan_messages(file: &str, lines: &[String], messages: &mut Vec<DocMessage>) {
+    for (index, line) in lines.iter().enumerate() {
+        let code = line.trim_start();
+        if code.starts_with("//") || code.starts_with('*') || code.starts_with("/*") {
+            continue;
+        }
+        for marker in ["msgText(", "showMsg("] {
+            let mut from = 0;
+            while let Some(at) = line[from..].find(marker) {
+                let start = from + at + marker.len();
+                from = start;
+                // The marker as a name of its own, not the end of another.
+                let before = line[..start - marker.len()].chars().next_back();
+                if before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_') {
+                    continue;
+                }
+                let Some(comma) = line[start..].find(',') else {
+                    continue;
+                };
+                let id = line[start..start + comma].trim();
+                // An id is words, not code: no quotes, no calls.
+                if id.is_empty() || id.contains(['\'', '"', '(', ')', '.']) {
+                    continue;
+                }
+                let mut text = line[start + comma + 1..].trim().to_owned();
+                let mut next = index + 1;
+                // The text can start on the next line, and run on while
+                // its string is open.
+                while (text.is_empty() || unfinished(&text))
+                    && next < lines.len()
+                    && next < index + 20
+                {
+                    if !text.is_empty() {
+                        text.push(' ');
+                    }
+                    text.push_str(lines[next].trim());
+                    next += 1;
+                }
+                let text = message_text(&text);
+                // A one-word "id" with no text written in place is a
+                // variable, in the code that shows messages, not an id.
+                if text.is_empty() && !id.contains(' ') {
+                    continue;
+                }
+                messages.push(DocMessage {
+                    id: id.to_owned(),
+                    text,
+                    place: DocPlace {
+                        file: file.to_owned(),
+                        line: index as u32 + 1,
+                    },
+                });
+            }
+        }
+    }
+}
+
+/// A message's text: what its first string says, without its quotes.
+fn message_text(text: &str) -> String {
+    let text = text.trim_start();
+    let Some(q) = text.chars().next().filter(|c| matches!(c, '\'' | '"')) else {
+        return String::new();
+    };
+    let mut out = String::new();
+    let mut escaped = false;
+    for c in text[1..].chars() {
+        if escaped {
+            out.push(c);
+            escaped = false;
+        } else if c == '\\' {
+            escaped = true;
+        } else if c == q {
+            break;
+        } else {
+            out.push(c);
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// Add what one source defines to `objects`.

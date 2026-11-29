@@ -403,8 +403,13 @@ Decided (the user, 2026-11-29): the reference is generated, not committed; its p
 - **Tried:** chapter 14 of the tutorial, *Calder Ridge*, and its libraries: 1,666 classes and objects, in three and a half seconds.
 - **Tests:** two of the compiler's, for a class's comment, a property's, a declaration over two lines, a method's, and a `modify`.
 
+**Second installment (2026-11-29).**
+- **`document()` gives more:** the functions (from the line that starts with each one's name, above its body's brace; those whose names start with `_`, the system library's own, are left out), the rules of the actions' grammar (each line that starts `verb`, `modify verb`, or `replace verb`, its action, its own or the one after `for`, and its words, to the colon that ends them, without its badness), the messages (each `msgText(id, ...)` and `showMsg(id, ...)` outside a comment, its id and its text, which may start on the next line; a one-word id with no text written in place is a variable, and left out), and the source files, each with its lines and whether it is a library's.
+- **The pages:** a bar on each, to the indexes; `files.html`, the game's files and then the libraries', each with its length and what it defines, and a page for each file, its lines numbered and each an anchor (`#L120`); `functions.html`, each with its declaration, its place, and its comment; `actions.html`, every object built on `Action`, with its comment's first sentence and the words of each rule for it, and where; `messages.html`, each id, its text, or "made by the code" where the code builds it, and where. Every place, on every page, links to its line.
+- **Tried:** chapter 14 of the tutorial: 1,755 pages, among them 84 files' pages, 141 functions, 269 actions, and 729 messages; a check of every link in them, 326,725, found none broken.
+- **Tests:** two more of the compiler's: a function and the files kept; and the grammar's rules and the messages read from a file's text.
+
 **Next installments, recommended:**
-- indexes of the files, functions, macros, templates, actions and their grammar, and messages (the `msgText` ids a game can replace), with a page for each source file, its lines numbered, for the pages to link to;
 - a search box, from an index the pages carry;
-- a check, as doc-check does for the guide, that the reference is written without a problem, and that a page says what its source does;
-- the functions, enums, templates, and grammar rules on their own pages.
+- a check, as doc-check does for the guide, that the reference is written, and that every link in it leads somewhere (the second installment's was a script of the session's);
+- the macros, templates, and enums, which are not yet in it.
