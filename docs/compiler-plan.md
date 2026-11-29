@@ -424,4 +424,9 @@ Decided (the user, 2026-11-29): the reference is generated, not committed; its p
 - **doc-check** writes Hexad's reference too, and checks its links (282,620) and that its extensions' page has the rules extension.
 - **Tests:** two of the compiler's, the files in a built-in folder and the libraries a project read; four of the CLI's: Hexad documented with its extensions and no game (no game's file among its files), an unknown library said to be unknown, an extension's name, and a file's first comment.
 
-**Possible later:** the members a class inherits listed in full on its page, each with its comment, as DocGen did, not only by name; a page for each message, or the messages on the pages of the classes that have them; and Hexad's reference published with the web player.
+**Fifth installment (2026-11-29).**
+- **What a class inherits, in full:** its page has each member it inherits and does not define itself, as its own are written (declaration, place, stages, comment), under the class it comes from, nearest first; each class's are in a group closed until opened (`<details>`), headed with the class and how many it gives, so the page opens on the class's own. Decided (the user, 2026-11-29): in full, and on classes' pages only; an object's page keeps their names, each linked to where it is written, since what an object inherits in full is mostly its class's page again.
+- **What it costs:** Hexad's reference is 56 MB, not 28; Actor's page, the largest, 461 KB; it is written in the same two and a half seconds.
+- **Tests:** one more of the CLI's: a class with what it inherits in full and not what it defines itself, and an object with the names.
+
+**Possible later:** a page for each message, or the messages on the pages of the classes that have them; and Hexad's reference published with the web player.

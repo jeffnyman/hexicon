@@ -100,6 +100,22 @@ ul.tree {
   font-size: 0.95em;
 }
 
+/* A class's inherited members, each class's closed until opened. */
+details.inherited {
+  border-top: 1px solid var(--rule);
+  padding: 0.3em 0;
+}
+
+details.inherited > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.3em 0;
+}
+
+details.inherited[open] > summary {
+  margin-bottom: 0.5em;
+}
+
 nav.bar {
   padding: 0.5em 1em;
   border-bottom: 1px solid var(--rule);

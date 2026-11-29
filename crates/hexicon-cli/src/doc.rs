@@ -1031,23 +1031,7 @@ impl<'a> Site<'a> {
             members.sort_by_key(|m| m.name.to_lowercase());
             let _ = writeln!(body, "<h2>{heading}</h2>");
             for member in members {
-                let stages = if member.stages.is_empty() {
-                    String::new()
-                } else {
-                    format!(
-                        "<p class=\"stages\">Stages: {}</p>\n",
-                        html(&member.stages.join(", "))
-                    )
-                };
-                let _ = write!(
-                    body,
-                    "<div class=\"member\" id=\"{}\">\n<h3><code>{}</code></h3>\n\
-                     <p class=\"where\">{}</p>\n{stages}{}</div>\n",
-                    attr(&anchor(&member.name)),
-                    html(&member.declaration),
-                    self.place(&member.place, "../"),
-                    paragraphs(&member.comment)
-                );
+                body.push_str(&self.member(member));
             }
         }
 
@@ -1060,6 +1044,35 @@ impl<'a> Site<'a> {
                 continue;
             };
             let page = &self.pages[&ancestor.name];
+            // A class's page has them in full, each class's apart and
+            // closed until opened; an object's, by name.
+            if object.is_class {
+                let mut members: Vec<_> = ancestor
+                    .members
+                    .iter()
+                    .filter(|m| seen.insert(m.name.as_str()))
+                    .collect();
+                if members.is_empty() {
+                    continue;
+                }
+                members.sort_by_key(|m| (Kind::of(m) == Kind::Handler, m.name.to_lowercase()));
+                let _ = writeln!(
+                    inherited,
+                    "<details class=\"inherited\">\n<summary>From {} <span class=\"from\">({} {})</span></summary>",
+                    self.link(&ancestor.name, false),
+                    members.len(),
+                    if members.len() == 1 {
+                        "member"
+                    } else {
+                        "members"
+                    }
+                );
+                for member in members {
+                    inherited.push_str(&self.member(member));
+                }
+                inherited.push_str("</details>\n");
+                continue;
+            }
             let mut lines: Vec<String> = Vec::new();
             for handlers in [false, true] {
                 let mut names: Vec<&str> = ancestor
@@ -1109,6 +1122,27 @@ impl<'a> Site<'a> {
             body.push_str(&inherited);
         }
         page(&format!("{}: {title}", object.name), "../", &body)
+    }
+
+    /// A member, in full: its declaration, where it is defined, its
+    /// stages if it is a handler, and its comment; an anchor of its name.
+    fn member(&self, member: &hexicon_compiler::DocMember) -> String {
+        let stages = if member.stages.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<p class=\"stages\">Stages: {}</p>\n",
+                html(&member.stages.join(", "))
+            )
+        };
+        format!(
+            "<div class=\"member\" id=\"{}\">\n<h3><code>{}</code></h3>\n\
+             <p class=\"where\">{}</p>\n{stages}{}</div>\n",
+            attr(&anchor(&member.name)),
+            html(&member.declaration),
+            self.place(&member.place, "../"),
+            paragraphs(&member.comment)
+        )
     }
 
     /// What an object is built on, however far up, each once, in the
@@ -1376,6 +1410,66 @@ mod tests {
             site.index(&title)
                 .contains("every class and object the library defines")
         );
+    }
+
+    #[test]
+    fn a_class_has_what_it_inherits_in_full_and_an_object_by_name() {
+        use hexicon_compiler::{DocMember, DocObject, DocPlace};
+        let place = |line| DocPlace {
+            file: "lib.hxn".to_owned(),
+            line,
+        };
+        let member = |name: &str, comment: &str, line| DocMember {
+            name: name.to_owned(),
+            declaration: format!("{name} = nil"),
+            comment: comment.to_owned(),
+            place: place(line),
+            is_method: false,
+            stages: Vec::new(),
+        };
+        let object = |name: &str, is_class, superclasses: &[&str], members| DocObject {
+            name: name.to_owned(),
+            is_class,
+            superclasses: superclasses.iter().map(|s| (*s).to_owned()).collect(),
+            place: place(1),
+            comment: String::new(),
+            modified_in: Vec::new(),
+            members,
+            from_library: true,
+        };
+        let documented = hexicon_compiler::Documented {
+            objects: vec![
+                object(
+                    "Base",
+                    true,
+                    &[],
+                    vec![
+                        member("isLit", "Whether it gives light.", 2),
+                        member("weight", "How heavy it is.", 3),
+                    ],
+                ),
+                // Its own weight takes the place of Base's.
+                object(
+                    "Lamp",
+                    true,
+                    &["Base"],
+                    vec![member("weight", "A lamp's.", 9)],
+                ),
+                object("lamp", false, &["Lamp"], Vec::new()),
+            ],
+            ..Default::default()
+        };
+        let site = Site::new(&documented, true);
+        let class = site.object_page("A game", &documented.objects[1]);
+        assert!(class.contains("<details class=\"inherited\">"));
+        assert!(class.contains("(1 member)"));
+        assert!(class.contains("Whether it gives light."));
+        // What it defines itself is not inherited.
+        assert!(!class.contains("How heavy it is."));
+        let instance = site.object_page("A game", &documented.objects[2]);
+        assert!(!instance.contains("<details"));
+        assert!(!instance.contains("Whether it gives light."));
+        assert!(instance.contains("Base.html#isLit"));
     }
 
     #[test]
