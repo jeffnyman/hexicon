@@ -1,0 +1,49 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>look under desk
+<line>north
+<line>east
+<line>take keyring
+<line>west
+<line>unlock director's door
+<line>north
+<line>x computer
+<line>log in to computer
+<line>look up email on computer
+<line>look under keyboard
+<line>read note
+<line>login computer
+<line>x computer
+<line>look up email on computer
+<line>look up safe on computer
+<line>look up weather on computer
+<line>log in to computer
+<line>log in to desk
+<line>unlock safe
+<line>open safe
+<line>read file
+<line>tell sam about file
+<line>tell sam about email
+<line>take handle
+<line>south
+<line>south
+<line>west
+<line>put handle in socket
+<line>turn handle
+<line>turn handle
+<line>north
+<line>take badge
+<line>south
+<line>east
+<line>north
+<line>down
+<line>turn on flashlight
+<line>west
+<line>look up log on terminal
+<line>log on to terminal
+<line>look up craft log on terminal
+<line>x terminal
+<line>log in
+<line>terminal

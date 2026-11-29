@@ -231,6 +231,13 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **Names, for the user to change:** Greyline Practical Effects, of Burbank (a real city, as Roswell is a real place, and no real company); Kestrel Aerospace, of Hollis Falls; the memo's words.
 - **The way through takes longer, and still beats the guard.** With the evidence, the walkthrough reaches the lab just before two, and the guard's round reaches the corridor some minutes after. Chapter 14's walkthrough should keep that margin.
 
+11. **The Terminal**: `terminal.hxn`, the fifth source; the action LOG IN (`action LogIn(dobj): TAction`), its grammar, with the forms without TO added once LOG IN alone was not understood, and `modify Thing` for what is no computer; the game's own `Computer` class (`Consultable, Fixture`, with `loggedIn`, the stages of LOG IN, and a `logInMsg()` each computer gives); the lab's terminal, logged in to with the badge, with the craft's log; the director's computer, whose password is a fact, from a note under his keyboard, with the staff email and the safe's combination; `ConsultTopic`s active while logged in, a `ComputerDefault` class of `DefaultConsultTopic`, and `Topic`s to look up; the safe's `dobj Unlock`, and TURN DIAL as it; the Roswell file in the safe, the deepest layer, and Sam's answers to the log, the email, and the file. Three scenarios: *reading the craft's log*, *the director's files* (after the guard's round, so the way back up is clear), and *the computer without the password*.
+
+- **The craft's log, recommended:** dated entries from March to September 2066, CALIBRATION TO FORTY-ONE YEARS, and a last entry dated last Thursday at 02:14, the radar log's minute: ARRIVED. The closing beat, still the user's, may add to it.
+- **The safe's combination is 7 8 47,** the date of Roswell's press release, in a file of the director's that says it is the date the Bureau began, and why.
+- **Names, for the user to change:** R. Mendel, of Engineering, who writes the email; Harold, the director's first name (Dr. H. Calloway); LANTERN, his password.
+- **No typing:** the password is known, as a fact, and LOG IN uses it. A game that wanted the player to type it would take the player's words, as a `LiteralAction` does (TYPE).
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.
