@@ -134,7 +134,8 @@ commands:
                                and libraries define, with what each is
                                built on, its properties and methods, and
                                the comments above them; its source
-                               files, functions, actions, and messages;
+                               files, functions, actions, messages,
+                               macros, and enumerations; and a search;
                                in the folder reference, unless -o names
                                another
   preinit [--unspecified <file>] <game> <new-game> [args...]

@@ -34,12 +34,18 @@ a game gives.
 The examples are built and played side by side, each in a folder of its
 own, and what each says is printed in their order, as if one at a time.
 
+The reference `hexicon doc` writes is checked too, for the tutorial's
+last chapter's game: it has to be written without a problem, and every
+link in it has to lead to a page there, and to the place on it the link
+names.
+
 Exit status: 0 if all is as it should be, 1 otherwise.
 """
 
 import argparse
 import concurrent.futures
 import os
+from urllib.parse import unquote
 import re
 import shutil
 import subprocess
@@ -205,6 +211,64 @@ def check_example(name, source, hexicon, accept, problems, log):
     log.append(f"SAME {name} (rich) ({document.count(chr(10))} lines)")
 
 
+def check_reference(hexicon, problems, log):
+    """Write the reference of the tutorial's last chapter's game, and
+    check that every link in it leads somewhere."""
+    chapters = sorted(
+        name for name in os.listdir(STEPS) if os.path.isdir(os.path.join(STEPS, name))
+    ) if os.path.isdir(STEPS) else []
+    if not chapters:
+        return
+    source = os.path.join(STEPS, chapters[-1])
+    out = os.path.join(OUT, "reference")
+    shutil.rmtree(out, ignore_errors=True)
+    done = subprocess.run(
+        [hexicon, "doc", "--library-path", os.path.join(ROOT, "lib"), "-o", out],
+        cwd=source,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        check=False,
+    )
+    said = (done.stdout + done.stderr).replace("\r\n", "\n").strip()
+    if done.returncode != 0 or not said.startswith("Wrote the reference"):
+        problems.append(f"the reference: hexicon doc said:\n{said}")
+        return
+    # Every page's anchors, and then every link.
+    anchors = {}
+    pages = []
+    for folder, _, names in os.walk(out):
+        for name in names:
+            if name.endswith(".html"):
+                path = os.path.join(folder, name)
+                page = text(path)
+                anchors[os.path.normcase(os.path.abspath(path))] = set(
+                    re.findall(r'id="([^"]+)"', page)
+                )
+                pages.append((path, page))
+    links = 0
+    broken = []
+    for path, page in pages:
+        for href in re.findall(r'href="([^"]+)"', page):
+            if href.endswith(".css"):
+                continue
+            target, _, anchor = href.partition("#")
+            target = unquote(target)
+            full = os.path.normcase(
+                os.path.abspath(os.path.join(os.path.dirname(path), target) if target else path)
+            )
+            links += 1
+            if full not in anchors or (anchor and unquote(anchor) not in anchors[full]):
+                broken.append(f"{os.path.relpath(path, out)}: {href}")
+    if broken:
+        shown = "\n".join(broken[:10])
+        problems.append(
+            f"the reference: {len(broken)} of its {links} links lead nowhere:\n{shown}"
+        )
+        return
+    log.append(f"SAME reference of tutorial/{chapters[-1]} ({len(pages)} pages, {links} links)")
+
+
 KINDS = {
     "hexicon": "sources",
     "toml": "sources",
@@ -304,12 +368,22 @@ def main():
         check_example(name, source, args.hexicon, args.accept, found, log)
         return found, log
 
+    def reference():
+        found, log = [], []
+        check_reference(args.hexicon, found, log)
+        return found, log
+
     problems = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+        written = pool.submit(reference)
         for found, log in pool.map(check, examples):
             for line in log:
                 print(line)
             problems.extend(found)
+        found, log = written.result()
+        for line in log:
+            print(line)
+        problems.extend(found)
     check_pages(guide, steps, problems)
     for problem in problems:
         print("DIFF " + problem)

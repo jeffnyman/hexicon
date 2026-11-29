@@ -34,7 +34,8 @@ pub use compile::{
     CompileOptions, Compiled, RuntimeSymbol, RuntimeValue, compile, compile_program,
 };
 pub use docs::{
-    DocFile, DocFunction, DocMember, DocMessage, DocObject, DocPlace, DocVerb, Documented, document,
+    DocEnum, DocFile, DocFunction, DocMacro, DocMember, DocMessage, DocObject, DocPlace,
+    DocTemplate, DocVerb, Documented, document,
 };
 pub use lex::Tok;
 pub use manifest::MANIFEST;

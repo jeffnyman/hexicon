@@ -151,3 +151,38 @@ table.messages td {
   text-align: left;
   vertical-align: top;
 }
+
+nav.bar form.search {
+  display: inline;
+}
+
+nav.bar input,
+#query {
+  font: inherit;
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--page);
+  color: var(--text);
+}
+
+#query {
+  width: 100%;
+  max-width: 30em;
+  font-size: 1.1em;
+}
+
+ul.results {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul.results li {
+  margin: 0.3em 0;
+}
+
+ul.results .kind,
+ul.results .what {
+  color: var(--muted);
+  font-size: 0.9em;
+}

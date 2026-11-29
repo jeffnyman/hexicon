@@ -409,7 +409,11 @@ Decided (the user, 2026-11-29): the reference is generated, not committed; its p
 - **Tried:** chapter 14 of the tutorial: 1,755 pages, among them 84 files' pages, 141 functions, 269 actions, and 729 messages; a check of every link in them, 326,725, found none broken.
 - **Tests:** two more of the compiler's: a function and the files kept; and the grammar's rules and the messages read from a file's text.
 
-**Next installments, recommended:**
-- a search box, from an index the pages carry;
-- a check, as doc-check does for the guide, that the reference is written, and that every link in it leads somewhere (the second installment's was a script of the session's);
-- the macros, templates, and enums, which are not yet in it.
+**Third installment (2026-11-29).**
+- **Search:** a box in every page's bar opens `search.html`, which finds names as they are typed, from `search-index.js`, a script of every name in the reference (each with its kind, what it is part of or its comment's first sentence, and its page): the classes and objects, their properties, methods, and handlers, the functions, messages, macros, enumerations' values, and files. A name that is what is typed comes first, then one that starts with it, then one that has it. It is a plain script, so it works from the disk, offline. *Calder Ridge*'s is 11,000 names, a megabyte.
+- **Macros, templates, and enumerations**, read from the text as the grammar's rules are: each `#define`, with its parameters, its expansion on to the lines a backslash continues it onto, and its comment; each line that starts with a class's name and `template`, to its semicolon; and each `enum` and `enum token`, its values, and its comment. A class's templates are on its page; the macros and enumerations have `macros.html`, each an anchor for the search.
+- **The grammar's productions are left out** (`nounList`, and the classes of their rules, `nounList(terminal)`): 532 pages of *Calder Ridge*'s were theirs. The actions' page has what a player can type.
+- **doc-check checks the reference**: it writes the reference of the tutorial's last chapter's game, beside the examples, and every link in it has to lead to a page there and to the place on it the link names (1,225 pages, 308,401 links).
+- **Tests:** one more of the compiler's, for the macros, templates, and enumerations read from a file's text.
+
+**Possible later:** the members a class inherits listed in full on its page, each with its comment, as DocGen did, not only by name; a page for each message, or the messages on the pages of the classes that have them; and the reference of Hexad alone, without a game, for publishing with the web player.

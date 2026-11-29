@@ -23,6 +23,10 @@ use crate::preprocess::DiskFiles;
 /// The style sheet the pages share.
 const STYLE: &str = include_str!("doc.css");
 
+/// What the search page runs: it reads the index of names,
+/// `search-index.js`, and lists those that match what is typed.
+const SEARCH: &str = include_str!("doc-search.js");
+
 pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
     let mut project_args: Vec<String> = Vec::new();
     let mut out: Option<&str> = None;
@@ -110,6 +114,11 @@ fn write_pages(out: &Path, title: &str, documented: &Documented) -> std::io::Res
     std::fs::create_dir_all(out.join("objects"))?;
     std::fs::create_dir_all(out.join("files"))?;
     std::fs::write(out.join("reference.css"), STYLE)?;
+    std::fs::write(out.join("search.js"), SEARCH)?;
+    std::fs::write(
+        out.join("search-index.js"),
+        Site::new(documented).search_index(),
+    )?;
     let site = Site::new(documented);
     let mut count = 0;
     for (name, page) in [
@@ -118,6 +127,8 @@ fn write_pages(out: &Path, title: &str, documented: &Documented) -> std::io::Res
         ("functions.html", site.functions_index(title)),
         ("actions.html", site.actions_index(title)),
         ("messages.html", site.messages_index(title)),
+        ("macros.html", site.macros_index(title)),
+        ("search.html", site.search_page(title)),
     ] {
         std::fs::write(out.join(name), page)?;
         count += 1;
@@ -377,18 +388,24 @@ impl<'a> Site<'a> {
     }
 
     /// The messages a game can give text of its own for, by their ids.
-    fn messages_index(&self, title: &str) -> String {
+    /// The messages, in the order their page lists them: by id.
+    fn sorted_messages(&self) -> Vec<&'a hexicon_compiler::DocMessage> {
         let mut messages: Vec<_> = self.documented.messages.iter().collect();
         messages.sort_by_key(|m| (m.id.to_lowercase(), m.place.file.clone(), m.place.line));
+        messages
+    }
+
+    fn messages_index(&self, title: &str) -> String {
+        let messages = self.sorted_messages();
         let mut body = String::from(
             "<h1>Messages</h1>\n<p class=\"lede\">The messages Hexad and the game show by an \
              id, which a game can give text of its own for, with the text they have.</p>\n\
              <table class=\"messages\">\n<tr><th>Id</th><th>Text</th><th>Where</th></tr>\n",
         );
-        for message in messages {
+        for (n, message) in messages.iter().enumerate() {
             let _ = writeln!(
                 body,
-                "<tr><td><code>{}</code></td><td>{}</td><td>{}</td></tr>",
+                "<tr id=\"m{n}\"><td><code>{}</code></td><td>{}</td><td>{}</td></tr>",
                 html(&message.id),
                 if message.text.is_empty() {
                     "<span class=\"from\">(made by the code)</span>".to_owned()
@@ -400,6 +417,143 @@ impl<'a> Site<'a> {
         }
         body.push_str("</table>\n");
         page(&format!("Messages: {title}"), "", &body)
+    }
+
+    /// The macros, and the enumerations.
+    fn macros_index(&self, title: &str) -> String {
+        let mut macros: Vec<_> = self.documented.macros.iter().collect();
+        macros.sort_by_key(|m| (m.name.to_lowercase(), m.name.clone()));
+        let mut body = String::from(
+            "<h1>Macros and enumerations</h1>\n<p class=\"lede\">The macros the sources \
+             define, and the values of their enumerations.</p>\n<h2>Macros</h2>\n",
+        );
+        let mut seen: HashSet<&str> = HashSet::new();
+        for m in macros {
+            // A macro defined in several places, as a header's guard or
+            // for each language, has its anchor at the first.
+            let id = if seen.insert(m.name.as_str()) {
+                format!(" id=\"{}\"", attr(&m.name))
+            } else {
+                String::new()
+            };
+            let _ = write!(
+                body,
+                "<div class=\"member\"{id}>\n<h3><code>{}{}</code></h3>\n\
+                 <p class=\"where\">{}</p>\n<p><code>{}</code></p>\n{}</div>\n",
+                html(&m.name),
+                html(&m.params),
+                self.place(&m.place, ""),
+                html(&m.expansion),
+                paragraphs(&m.comment)
+            );
+        }
+        body.push_str("<h2>Enumerations</h2>\n");
+        for e in &self.documented.enums {
+            let ids: String = e
+                .names
+                .iter()
+                .map(|n| format!("<code id=\"e-{}\">{}</code>", attr(n), html(n)))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let _ = write!(
+                body,
+                "<div class=\"member\">\n<p>{}{ids}</p>\n<p class=\"where\">{}</p>\n{}</div>\n",
+                if e.is_token { "Kinds of token: " } else { "" },
+                self.place(&e.place, ""),
+                paragraphs(&e.comment)
+            );
+        }
+        page(&format!("Macros: {title}"), "", &body)
+    }
+
+    /// The search page: a box, and what matches it, from the index.
+    fn search_page(&self, title: &str) -> String {
+        let body = "<h1>Search</h1>\n<p><input id=\"query\" type=\"search\" \
+                    placeholder=\"A name: Thing, isLit, dobj Take, cannot take\" \
+                    autofocus></p>\n<p id=\"count\" class=\"where\"></p>\n\
+                    <ul id=\"results\" class=\"results\"></ul>\n\
+                    <script src=\"search-index.js\"></script>\n<script src=\"search.js\"></script>\n";
+        page(&format!("Search: {title}"), "", body)
+    }
+
+    /// The index the search page searches: every name, its kind, what
+    /// it is part of, and its page, as a script that sets `SEARCH`.
+    fn search_index(&self) -> String {
+        let mut entries: Vec<[String; 4]> = Vec::new();
+        for object in &self.documented.objects {
+            let page = format!("objects/{}", self.pages[&object.name]);
+            entries.push([
+                object.name.clone(),
+                if object.is_class { "class" } else { "object" }.to_owned(),
+                summary(&object.comment),
+                page.clone(),
+            ]);
+            for member in &object.members {
+                let kind = match Kind::of(member) {
+                    Kind::Property => "property",
+                    Kind::Method => "method",
+                    Kind::Handler => "handler",
+                };
+                entries.push([
+                    member.name.clone(),
+                    kind.to_owned(),
+                    object.name.clone(),
+                    format!("{page}#{}", anchor(&member.name)),
+                ]);
+            }
+        }
+        for function in &self.documented.functions {
+            entries.push([
+                function.name.clone(),
+                "function".to_owned(),
+                summary(&function.comment),
+                format!("functions.html#{}", function.name),
+            ]);
+        }
+        for (n, message) in self.sorted_messages().iter().enumerate() {
+            entries.push([
+                message.id.clone(),
+                "message".to_owned(),
+                message.text.chars().take(80).collect(),
+                format!("messages.html#m{n}"),
+            ]);
+        }
+        let mut seen: HashSet<&str> = HashSet::new();
+        for m in &self.documented.macros {
+            if seen.insert(m.name.as_str()) {
+                entries.push([
+                    m.name.clone(),
+                    "macro".to_owned(),
+                    summary(&m.comment),
+                    format!("macros.html#{}", m.name),
+                ]);
+            }
+        }
+        for e in &self.documented.enums {
+            for name in &e.names {
+                entries.push([
+                    name.clone(),
+                    "enum".to_owned(),
+                    String::new(),
+                    format!("macros.html#e-{name}"),
+                ]);
+            }
+        }
+        for file in &self.documented.files {
+            entries.push([
+                shown_file(&file.name),
+                "file".to_owned(),
+                String::new(),
+                format!("files/{}", self.file_pages[&file.name]),
+            ]);
+        }
+        let mut out = String::from("var SEARCH = [\n");
+        for entry in entries {
+            let fields: Vec<String> = entry.iter().map(|f| js_string(f)).collect();
+            let _ = writeln!(out, "[{}],", fields.join(","));
+        }
+        out.push_str("];\n");
+        out
     }
 
     /// A source file, its lines numbered, each line an anchor.
@@ -507,6 +661,27 @@ impl<'a> Site<'a> {
             self.where_defined(object)
         );
         body.push_str(&paragraphs(&object.comment));
+        let templates: Vec<String> = self
+            .documented
+            .templates
+            .iter()
+            .filter(|t| t.class == object.name)
+            .map(|t| {
+                format!(
+                    "<li><code>{}</code> <span class=\"from\">({})</span></li>",
+                    html(&t.text),
+                    self.place(&t.place, "../")
+                )
+            })
+            .collect();
+        if !templates.is_empty() {
+            let _ = write!(
+                body,
+                "<h2>Templates</h2>\n<p>What values written without names stand for, in an \
+                 object of the class:</p>\n<ul>\n{}</ul>\n",
+                templates.join("\n")
+            );
+        }
 
         // Its lineage, and what comes of it.
         let ancestors = self.ancestors(object);
@@ -746,9 +921,32 @@ fn page(title: &str, root: &str, body: &str) -> String {
          </head>\n<body>\n<nav class=\"bar\"><a href=\"{root}index.html\">Classes and \
          objects</a> <a href=\"{root}files.html\">Files</a> <a href=\"{root}functions.html\">\
          Functions</a> <a href=\"{root}actions.html\">Actions</a> <a \
-         href=\"{root}messages.html\">Messages</a></nav>\n<main>\n{body}</main>\n</body>\n</html>\n",
+         href=\"{root}messages.html\">Messages</a> <a href=\"{root}macros.html\">Macros</a> \
+         <form class=\"search\" action=\"{root}search.html\"><input name=\"q\" \
+         type=\"search\" placeholder=\"Search\" aria-label=\"Search\"></form></nav>\n\
+         <main>\n{body}</main>\n</body>\n</html>\n",
         html(title)
     )
+}
+
+/// A string as JavaScript writes one, in double quotes.
+fn js_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '<' => out.push_str("\\u003c"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// Text made safe for HTML.

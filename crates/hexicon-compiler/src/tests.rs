@@ -5085,6 +5085,76 @@ _main(args) { return twice(1); }
     }
 
     #[test]
+    fn macros_templates_and_enums_are_read_from_the_text() {
+        let lines: Vec<String> = [
+            "// Twice a value.",
+            "#define TWICE(x) ((x) * 2)",
+            "#define LONG a + \\",
+            "    b",
+            "Thing template 'vocab' \"desc\"?;",
+            "Room template 'roomTitle'",
+            "    \"desc\"?;",
+            "/* The colors. */",
+            "enum red, green,",
+            "    blue;",
+            "enum token tokWord;",
+        ]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+        let mut macros = Vec::new();
+        crate::docs::scan_macros("lib.h", &lines, &mut macros);
+        let found: Vec<(&str, &str, &str, &str)> = macros
+            .iter()
+            .map(|m| {
+                (
+                    m.name.as_str(),
+                    m.params.as_str(),
+                    m.expansion.as_str(),
+                    m.comment.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("TWICE", "(x)", "((x) * 2)", "Twice a value."),
+                ("LONG", "", "a + b", ""),
+            ]
+        );
+        let mut templates = Vec::new();
+        crate::docs::scan_templates("lib.h", &lines, &mut templates);
+        let found: Vec<(&str, &str)> = templates
+            .iter()
+            .map(|t| (t.class.as_str(), t.text.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("Thing", "Thing template 'vocab' \"desc\"?;"),
+                ("Room", "Room template 'roomTitle' \"desc\"?;"),
+            ]
+        );
+        let mut enums = Vec::new();
+        crate::docs::scan_enums("lib.h", &lines, &mut enums);
+        let found: Vec<(Vec<String>, bool, &str)> = enums
+            .iter()
+            .map(|e| (e.names.clone(), e.is_token, e.comment.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    vec!["red".to_owned(), "green".to_owned(), "blue".to_owned()],
+                    false,
+                    "The colors."
+                ),
+                (vec!["tokWord".to_owned()], true, ""),
+            ]
+        );
+    }
+
+    #[test]
     fn a_modify_adds_to_what_it_modifies() {
         let found = documented();
         let thing = found.objects.iter().find(|o| o.name == "Thing").unwrap();

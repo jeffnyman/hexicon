@@ -102,6 +102,47 @@ pub struct DocMessage {
     pub place: DocPlace,
 }
 
+/// A macro: `#define TWICE(x) ((x) * 2)`.
+#[derive(Debug, Clone)]
+pub struct DocMacro {
+    /// Its name.
+    pub name: String,
+    /// Its parameters, in their parentheses, if it has any: `(x)`.
+    pub params: String,
+    /// What it stands for, its lines joined.
+    pub expansion: String,
+    /// The comment above it, without its comment marks.
+    pub comment: String,
+    /// Where it is defined.
+    pub place: DocPlace,
+}
+
+/// A template, which says what values written without names stand for:
+/// `Room template 'roomTitle' "desc"?;`.
+#[derive(Debug, Clone)]
+pub struct DocTemplate {
+    /// The class it is for, or `object` for any.
+    pub class: String,
+    /// What it says, as the source has it: the class, `template`, and its
+    /// items.
+    pub text: String,
+    /// Where it is defined.
+    pub place: DocPlace,
+}
+
+/// The values of an enumeration, as one `enum` declares them.
+#[derive(Debug, Clone)]
+pub struct DocEnum {
+    /// The values, in order.
+    pub names: Vec<String>,
+    /// It declares kinds of token (`enum token`).
+    pub is_token: bool,
+    /// The comment above it, without its comment marks.
+    pub comment: String,
+    /// Where it is declared.
+    pub place: DocPlace,
+}
+
 /// A source file, and its text.
 #[derive(Debug, Clone)]
 pub struct DocFile {
@@ -124,6 +165,12 @@ pub struct Documented {
     pub verbs: Vec<DocVerb>,
     /// The messages, in the order they are defined.
     pub messages: Vec<DocMessage>,
+    /// The macros, in the order they are defined.
+    pub macros: Vec<DocMacro>,
+    /// The templates, in the order they are defined.
+    pub templates: Vec<DocTemplate>,
+    /// The enumerations, in the order they are declared.
+    pub enums: Vec<DocEnum>,
     /// The source files read, in the order they were first read.
     pub files: Vec<DocFile>,
     /// What stopped the reading, if anything did.
@@ -225,6 +272,9 @@ pub fn document(
         }
         scan_verbs(&name, &lines, &mut documented.verbs);
         scan_messages(&name, &lines, &mut documented.messages);
+        scan_macros(&name, &lines, &mut documented.macros);
+        scan_templates(&name, &lines, &mut documented.templates);
+        scan_enums(&name, &lines, &mut documented.enums);
         documented.files.push(DocFile {
             name,
             lines,
@@ -356,6 +406,124 @@ pub(crate) fn scan_verbs(file: &str, lines: &[String], verbs: &mut Vec<DocVerb>)
         verbs.push(DocVerb {
             action,
             words: text.split_whitespace().collect::<Vec<_>>().join(" "),
+            place: DocPlace {
+                file: file.to_owned(),
+                line: index as u32 + 1,
+            },
+        });
+    }
+}
+
+/// The macros a file defines: each `#define`, its name, its parameters,
+/// and what it stands for, on to the lines a backslash continues it onto.
+pub(crate) fn scan_macros(file: &str, lines: &[String], macros: &mut Vec<DocMacro>) {
+    for (index, line) in lines.iter().enumerate() {
+        let Some(rest) = line.trim_start().strip_prefix("#define") else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap_or(rest.len());
+        let name = &rest[..end];
+        if name.is_empty() {
+            continue;
+        }
+        // Parameters touch the name: `TWICE(x)`.
+        let mut after = &rest[end..];
+        let mut params = String::new();
+        if after.starts_with('(') {
+            if let Some(close) = after.find(')') {
+                params = after[..=close].to_owned();
+                after = &after[close + 1..];
+            }
+        }
+        let mut expansion = after.trim().to_owned();
+        let mut next = index + 1;
+        while expansion.ends_with('\\') && next < lines.len() {
+            expansion.pop();
+            expansion.push(' ');
+            expansion.push_str(lines[next].trim());
+            next += 1;
+        }
+        let expansion = expansion.split_whitespace().collect::<Vec<_>>().join(" ");
+        macros.push(DocMacro {
+            name: name.to_owned(),
+            params,
+            expansion: if expansion.chars().count() > 200 {
+                expansion.chars().take(197).collect::<String>() + "..."
+            } else {
+                expansion
+            },
+            comment: comment_above(lines, index as u32 + 1),
+            place: DocPlace {
+                file: file.to_owned(),
+                line: index as u32 + 1,
+            },
+        });
+    }
+}
+
+/// The templates a file defines: each line that starts with a class's
+/// name (or `object`) and `template`, on to the semicolon that ends it.
+pub(crate) fn scan_templates(file: &str, lines: &[String], templates: &mut Vec<DocTemplate>) {
+    for (index, line) in lines.iter().enumerate() {
+        let mut words = line.split_whitespace();
+        let (Some(class), Some("template")) = (words.next(), words.next()) else {
+            continue;
+        };
+        if !class.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+            continue;
+        }
+        let mut text = line.trim().to_owned();
+        let mut next = index + 1;
+        while !text.ends_with(';') && next < lines.len() && next < index + 8 {
+            text.push(' ');
+            text.push_str(lines[next].trim());
+            next += 1;
+        }
+        templates.push(DocTemplate {
+            class: class.to_owned(),
+            text: text.split_whitespace().collect::<Vec<_>>().join(" "),
+            place: DocPlace {
+                file: file.to_owned(),
+                line: index as u32 + 1,
+            },
+        });
+    }
+}
+
+/// The enumerations a file declares: each line that starts `enum`, and
+/// its values, to the semicolon.
+pub(crate) fn scan_enums(file: &str, lines: &[String], enums: &mut Vec<DocEnum>) {
+    for (index, line) in lines.iter().enumerate() {
+        let Some(rest) = line.strip_prefix("enum ") else {
+            continue;
+        };
+        let mut text = rest.trim().to_owned();
+        let mut next = index + 1;
+        while !text.contains(';') && next < lines.len() && next < index + 20 {
+            text.push(' ');
+            text.push_str(lines[next].trim());
+            next += 1;
+        }
+        let text = text.split(';').next().unwrap_or_default().trim();
+        let (is_token, text) = match text.strip_prefix("token ") {
+            Some(rest) => (true, rest),
+            None => (false, text),
+        };
+        let names: Vec<String> = text
+            .split(',')
+            .map(|n| n.trim().to_owned())
+            .filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+            .collect();
+        if names.is_empty() {
+            continue;
+        }
+        enums.push(DocEnum {
+            names,
+            is_token,
+            comment: comment_above(lines, index as u32 + 1),
             place: DocPlace {
                 file: file.to_owned(),
                 line: index as u32 + 1,
@@ -506,8 +674,15 @@ fn collect(
         };
         let name = String::from_utf8_lossy(&prog.objs[sym].name).into_owned();
         // Objects with no name of their own: anonymous ones, and those
-        // the compiler made.
-        if name.is_empty() || name.starts_with('.') || name.starts_with(' ') {
+        // the compiler made; and the grammar's productions and the classes
+        // of their rules (`nounList(terminal)`), which the actions' rules
+        // stand for.
+        if name.is_empty()
+            || name.starts_with('.')
+            || name.starts_with(' ')
+            || name.contains('(')
+            || prog.objs[sym].is_grammar_rule
+        {
             continue;
         }
         let (file, lines) = lines_of(def.file, files);
