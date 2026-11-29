@@ -14,6 +14,14 @@ import hexad;
  */
 class Fact: object
     /*
+     *   Called the first time this fact is revealed (<.reveal fact>, or
+     *   now.reveal(fact)), and not again. By default it does nothing: a game
+     *   gives it something to do, for one fact or, by modifying Fact, for
+     *   all of them.
+     */
+    whenRevealed() { }
+
+    /*
      *   A fact is its own key: <.reveal pilotAwaited>, now.revealed(pilotAwaited),
      *   getActor.informedAbout(pilotAwaited). Its name, if it has one, is only words: what a
      *   player can type for it (SAY), and its label in the debugging commands.

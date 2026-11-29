@@ -857,6 +857,15 @@ libGlobal: object
          */
         if(informOnReveal)
             now.player.setInformed(tag, arg);
+
+        /*
+         *   The first time it is revealed, the object revealed is told, by its
+         *   whenRevealed() method, if it has one: a Fact has one that does
+         *   nothing, for a game to give it something to do, such as award a
+         *   point.
+         */
+        if(val == nil && typeOf(tag) == TypeObject && tag.hasProp(&whenRevealed))
+            tag.whenRevealed();
     }
     
     

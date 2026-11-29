@@ -440,7 +440,7 @@ luckyGuess: Scenario 'a lucky guess'
 
 // A point for each thing learned, and only once each.
 pointsForLearning: Scenario 'points for what is learned'
-    'Each fact the player learns is a point, the minute it is learned.'
+    'Each fact the player learns is a point, the moment it is learned.'
     startAt = recordsOffice
 ;
 + Step 'open cabinets. x photographs' 'The first fact is a point.'

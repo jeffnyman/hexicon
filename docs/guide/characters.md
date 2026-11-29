@@ -196,7 +196,7 @@ What is revealed is `island`, a **fact**: something the player can learn, declar
 island: Fact;
 ```
 
-A tag names what it reveals by its name in the source, as `<.known chapel>` names the chapel, and the build checks the name: `<.reveal islnd>` is an error that asks whether `island` was meant. Anything named can be revealed (a fact, a thing, a topic), and `<.reveal name>` can be in anything the game prints; `now.reveal(island)` does the same from code.
+A tag names what it reveals by its name in the source, as `<.known chapel>` names the chapel, and the build checks the name: `<.reveal islnd>` is an error that asks whether `island` was meant. Anything named can be revealed (a fact, a thing, a topic), and `<.reveal name>` can be in anything the game prints; `now.reveal(island)` does the same from code. The first time a fact is revealed, its `whenRevealed()` method is called, which does nothing unless the game gives it something to do: award a point, say, for one fact, or, by `modify Fact`, for all of them. Anything else revealed that has a `whenRevealed()` has it called the same way.
 
 ### Several responses
 

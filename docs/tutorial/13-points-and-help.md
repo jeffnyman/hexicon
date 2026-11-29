@@ -39,25 +39,21 @@ The truth's points are awarded where the truth is told, in the time machine's an
 
 ## Scoring what is learned
 
-A point is scored the minute a fact is learned. Hexad doesn't tell a game when a fact is revealed, so the game looks, every minute, with a daemon of its own:
+A point is scored the moment a fact is learned. Hexad calls a fact's `whenRevealed()` method the first time it is revealed, and never again. A `Fact`'s own does nothing, so that a game can give it something to do. Here, `modify Fact` gives every fact the same thing to do:
 
 ```hexicon
-// Every minute, a point for each fact learned since the last minute.
-scoreKeeper: object
-    tick()
+// A point for each thing learned, the first time it is learned: a fact's
+// whenRevealed() is called then, and not again.
+modify Fact
+    whenRevealed()
     {
-        local learned = theCase.learned(theCase.allFacts).length();
-        while (learnedPoints.scoreCount < learned)
+        if (theCase.allFacts.indexOf(self) != nil)
             learnedPoints.awardPoints();
     }
 ;
-
-scoreStart: InitObject
-    execute() { new Daemon(scoreKeeper, &tick, 1); }
-;
 ```
 
-`while` repeats its statement as long as its condition holds: one award for each fact learned since the last look, so that reading two things in one turn scores two. `theCase.allFacts` is the list from chapter 12, so the score and the grading count the same things.
+`modify` changes a class as it changes an object, so this is the `whenRevealed()` of every fact in the game. The password and the safe's combination are facts, but not things to score. So a fact scores only if it is in `theCase.allFacts`, the list from chapter 12, which the grading counts too. `indexOf()` is nil for what isn't in a list. A single fact could have its own instead, in its definition, to do something only it does.
 
 ```transcript
 >x photographs
@@ -191,7 +187,7 @@ That is a `Check` added to *the truth*, the scenario that ends the way through. 
 ```hexicon
 // A point for each thing learned, and only once each.
 pointsForLearning: Scenario 'points for what is learned'
-    'Each fact the player learns is a point, the minute it is learned.'
+    'Each fact the player learns is a point, the moment it is learned.'
     startAt = recordsOffice
 ;
 + Step 'open cabinets. x photographs' 'The first fact is a point.'

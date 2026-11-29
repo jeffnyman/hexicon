@@ -18,18 +18,14 @@ learnedPoints: Achievement
 
 truthPoints: Achievement +5 "finding the truth";
 
-// Every minute, a point for each fact learned since the last minute.
-scoreKeeper: object
-    tick()
+// A point for each thing learned, the first time it is learned: a fact's
+// whenRevealed() is called then, and not again.
+modify Fact
+    whenRevealed()
     {
-        local learned = theCase.learned(theCase.allFacts).length();
-        while (learnedPoints.scoreCount < learned)
+        if (theCase.allFacts.indexOf(self) != nil)
             learnedPoints.awardPoints();
     }
-;
-
-scoreStart: InitObject
-    execute() { new Daemon(scoreKeeper, &tick, 1); }
 ;
 
 /*
