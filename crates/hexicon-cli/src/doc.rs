@@ -388,6 +388,11 @@ struct Site<'a> {
     children: HashMap<&'a str, Vec<&'a str>>,
     /// The reference is a game's, not a library's alone.
     game: bool,
+    /// Whose each message is, by its place among the messages: the
+    /// object it is written in, and the member, if it is in one.
+    owners: Vec<Option<(&'a str, Option<&'a str>)>>,
+    /// Each object's messages, by their places among the messages.
+    messages_of: HashMap<&'a str, Vec<usize>>,
 }
 
 impl<'a> Site<'a> {
@@ -439,6 +444,17 @@ impl<'a> Site<'a> {
             }
             file_pages.insert(file.name.clone(), page);
         }
+        let owners: Vec<_> = documented
+            .messages
+            .iter()
+            .map(|m| owner(documented, &m.place))
+            .collect();
+        let mut messages_of: HashMap<&str, Vec<usize>> = HashMap::new();
+        for (n, owner) in owners.iter().enumerate() {
+            if let Some((object, _)) = owner {
+                messages_of.entry(object).or_default().push(n);
+            }
+        }
         Self {
             documented,
             by_name,
@@ -446,6 +462,8 @@ impl<'a> Site<'a> {
             pages,
             children,
             game,
+            owners,
+            messages_of,
         }
     }
 
@@ -632,7 +650,7 @@ impl<'a> Site<'a> {
         let messages = self.sorted_messages();
         let mut body = format!(
             "<h1>Messages</h1>\n<p class=\"lede\">{}</p>\n\
-             <table class=\"messages\">\n<tr><th>Id</th><th>Text</th><th>Where</th></tr>\n",
+             <table class=\"messages\">\n<tr><th>Id</th><th>Text</th><th>Of</th><th>Where</th></tr>\n",
             if self.game {
                 "The messages Hexad and the game show by an id, which a game can give text of \
                  its own for, with the text they have."
@@ -644,13 +662,10 @@ impl<'a> Site<'a> {
         for (n, message) in messages.iter().enumerate() {
             let _ = writeln!(
                 body,
-                "<tr id=\"m{n}\"><td><code>{}</code></td><td>{}</td><td>{}</td></tr>",
+                "<tr id=\"m{n}\"><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 html(&message.id),
-                if message.text.is_empty() {
-                    "<span class=\"from\">(made by the code)</span>".to_owned()
-                } else {
-                    html(&message.text)
-                },
+                message_text(message),
+                self.owner_link(message, "objects/"),
                 self.place(&message.place, "")
             );
         }
@@ -658,7 +673,6 @@ impl<'a> Site<'a> {
         page(&format!("Messages: {title}"), "", &body)
     }
 
-    /// The macros, and the enumerations.
     /// The extensions: the sources in a library's folder `extensions`,
     /// each with what its first comment says and what it defines.
     fn extensions_index(&self, title: &str) -> String {
@@ -713,6 +727,7 @@ impl<'a> Site<'a> {
         page(&format!("Extensions: {title}"), "", &body)
     }
 
+    /// The macros, and the enumerations.
     fn macros_index(&self, title: &str) -> String {
         let mut macros: Vec<_> = self.documented.macros.iter().collect();
         macros.sort_by_key(|m| (m.name.to_lowercase(), m.name.clone()));
@@ -1035,6 +1050,39 @@ impl<'a> Site<'a> {
             }
         }
 
+        // The messages written in it.
+        if let Some(own) = self.messages_of.get(object.name.as_str()) {
+            let mut own: Vec<&hexicon_compiler::DocMessage> =
+                own.iter().map(|&n| &self.documented.messages[n]).collect();
+            own.sort_by_key(|m| (m.id.to_lowercase(), m.place.line));
+            let _ = write!(
+                body,
+                "<h2>Messages</h2>\n<p>The messages it shows by an id, which a game can give \
+                 text of its own for:</p>\n<table class=\"messages\">\n<tr><th>Id</th>\
+                 <th>Text</th><th>In</th><th>Where</th></tr>\n"
+            );
+            for message in own {
+                let member = self
+                    .owner_of(message)
+                    .and_then(|(_, member)| member)
+                    .map_or_else(String::new, |m| {
+                        format!(
+                            "<a href=\"#{}\"><code>{}</code></a>",
+                            attr(&anchor(m)),
+                            html(m)
+                        )
+                    });
+                let _ = writeln!(
+                    body,
+                    "<tr><td><code>{}</code></td><td>{}</td><td>{member}</td><td>{}</td></tr>",
+                    html(&message.id),
+                    message_text(message),
+                    self.place(&message.place, "../")
+                );
+            }
+            body.push_str("</table>\n");
+        }
+
         // What it inherits, from where: properties and methods, and
         // handlers, apart.
         let mut seen: HashSet<&str> = object.members.iter().map(|m| m.name.as_str()).collect();
@@ -1122,6 +1170,41 @@ impl<'a> Site<'a> {
             body.push_str(&inherited);
         }
         page(&format!("{}: {title}", object.name), "../", &body)
+    }
+
+    /// Whose a message is, the object and the member.
+    fn owner_of(
+        &self,
+        message: &hexicon_compiler::DocMessage,
+    ) -> Option<(&'a str, Option<&'a str>)> {
+        let at = self
+            .documented
+            .messages
+            .iter()
+            .position(|m| std::ptr::eq(m, message))?;
+        self.owners[at]
+    }
+
+    /// A link to the object a message is written in, and to its member,
+    /// from a page at the top with `objects/`, or from one in it with
+    /// `""`; nothing if it is in none (a function, the grammar).
+    fn owner_link(&self, message: &hexicon_compiler::DocMessage, prefix: &str) -> String {
+        let Some((object, member)) = self.owner_of(message) else {
+            return String::new();
+        };
+        let Some(page) = self.pages.get(object) else {
+            return html(object);
+        };
+        match member {
+            Some(member) => format!(
+                "<a href=\"{prefix}{}#{}\">{}.{}</a>",
+                attr(page),
+                attr(&anchor(member)),
+                html(object),
+                html(member)
+            ),
+            None => format!("<a href=\"{prefix}{}\">{}</a>", attr(page), html(object)),
+        }
     }
 
     /// A member, in full: its declaration, where it is defined, its
@@ -1219,6 +1302,50 @@ fn shown_file(file: &str) -> String {
         Some(at) => file[at + 5..].to_owned(),
         None => file,
     }
+}
+
+/// A message's text, or that the code makes it.
+fn message_text(message: &hexicon_compiler::DocMessage) -> String {
+    if message.text.is_empty() {
+        "<span class=\"from\">(made by the code)</span>".to_owned()
+    } else {
+        html(&message.text)
+    }
+}
+
+/// Whose what is at a place is: the object whose definition, or `modify`,
+/// the place is in, and its member that starts nearest above it there;
+/// none if it is in something else (a function, a rule of the grammar, a
+/// debugging action a build not for debugging leaves out).
+///
+/// A definition is told by its text: it starts at the line above that
+/// begins at the margin with a name or a `+`, as its members, and
+/// what is in them, do not. An object's place may be a line or two
+/// into its definition (a `modify`'s is its first member's), so each is
+/// taken back to the start of the definition it is in.
+fn owner<'a>(documented: &'a Documented, at: &DocPlace) -> Option<(&'a str, Option<&'a str>)> {
+    let lines = &documented.files.iter().find(|f| f.name == at.file)?.lines;
+    let start_of = |line: u32| {
+        (1..=line).rev().find(|&n| {
+            lines
+                .get(n as usize - 1)
+                .and_then(|l| l.chars().next())
+                .is_some_and(|c| c.is_alphabetic() || c == '+' || c == '_')
+        })
+    };
+    let start = start_of(at.line)?;
+    let object = documented.objects.iter().find(|object| {
+        std::iter::once(&object.place)
+            .chain(&object.modified_in)
+            .any(|p| p.file == at.file && start_of(p.line) == Some(start))
+    })?;
+    let member = object
+        .members
+        .iter()
+        .filter(|m| m.place.file == at.file && m.place.line >= start && m.place.line <= at.line)
+        .max_by_key(|m| m.place.line)
+        .map(|m| m.name.as_str());
+    Some((object.name.as_str(), member))
 }
 
 /// An extension's name as a manifest includes it (`extensions/rules`),
@@ -1470,6 +1597,97 @@ mod tests {
         assert!(!instance.contains("<details"));
         assert!(!instance.contains("Whether it gives light."));
         assert!(instance.contains("Base.html#isLit"));
+    }
+
+    #[test]
+    fn a_message_is_on_the_page_of_the_object_it_is_written_in() {
+        use hexicon_compiler::{DocFile, DocMember, DocMessage, DocObject, DocPlace};
+        let text = [
+            "class Lamp: object",                                   // 1
+            "    lit = nil",                                        // 2
+            "    dimMsg = msgText(lamp dim, 'The lamp dims. ')",    // 3
+            ";",                                                    // 4
+            "modify Lamp",                                          // 5
+            "    // A comment, at the members' margin.",            // 6
+            "    brightMsg = msgText(lamp bright, 'It shines. ')",  // 7
+            ";",                                                    // 8
+            "lampHelp()",                                           // 9
+            "{",                                                    // 10
+            "    showMsg(lamp help, 'Rub it. ');",                  // 11
+            "}",                                                    // 12
+            "action Polish: IAction",                               // 13
+            "    execAction(cmd) { showMsg(polished, 'Done. '); }", // 14
+            ";",                                                    // 15
+        ];
+        let place = |line| DocPlace {
+            file: "lamp.hxn".to_owned(),
+            line,
+        };
+        let member = |name: &str, line| DocMember {
+            name: name.to_owned(),
+            declaration: name.to_owned(),
+            comment: String::new(),
+            place: place(line),
+            is_method: false,
+            stages: Vec::new(),
+        };
+        let message = |id: &str, line| DocMessage {
+            id: id.to_owned(),
+            text: "text".to_owned(),
+            place: place(line),
+        };
+        let documented = hexicon_compiler::Documented {
+            // Polish is left out, as a debugging action is from a build
+            // not for debugging; the modify's place is its first member's.
+            objects: vec![DocObject {
+                name: "Lamp".to_owned(),
+                is_class: true,
+                superclasses: Vec::new(),
+                place: place(1),
+                comment: String::new(),
+                modified_in: vec![place(7)],
+                members: vec![
+                    member("lit", 2),
+                    member("dimMsg", 3),
+                    member("brightMsg", 7),
+                ],
+                from_library: true,
+            }],
+            messages: vec![
+                message("lamp dim", 3),
+                message("lamp bright", 7),
+                message("lamp help", 11),
+                message("polished", 14),
+            ],
+            files: vec![DocFile {
+                name: "lamp.hxn".to_owned(),
+                lines: text.iter().map(|s| (*s).to_owned()).collect(),
+                from_library: true,
+            }],
+            ..Default::default()
+        };
+        let owners: Vec<_> = documented
+            .messages
+            .iter()
+            .map(|m| super::owner(&documented, &m.place))
+            .collect();
+        assert_eq!(
+            owners,
+            [
+                Some(("Lamp", Some("dimMsg"))),
+                Some(("Lamp", Some("brightMsg"))),
+                None,
+                None
+            ]
+        );
+        let site = Site::new(&documented, true);
+        let page = site.object_page("A game", &documented.objects[0]);
+        assert!(page.contains("<h2>Messages</h2>"));
+        assert!(page.contains("<code>lamp bright</code>"));
+        assert!(page.contains("href=\"#brightMsg\""));
+        assert!(!page.contains("lamp help"));
+        let index = site.messages_index("A game");
+        assert!(index.contains("objects/Lamp.html#dimMsg\">Lamp.dimMsg</a>"));
     }
 
     #[test]

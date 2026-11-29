@@ -429,4 +429,9 @@ Decided (the user, 2026-11-29): the reference is generated, not committed; its p
 - **What it costs:** Hexad's reference is 56 MB, not 28; Actor's page, the largest, 461 KB; it is written in the same two and a half seconds.
 - **Tests:** one more of the CLI's: a class with what it inherits in full and not what it defines itself, and an object with the names.
 
-**Possible later:** a page for each message, or the messages on the pages of the classes that have them; and Hexad's reference published with the web player.
+**Sixth installment (2026-11-29).**
+- **Messages on the pages of what shows them:** each message is given to the class or object it is written in, and to the member it is in (`Thing.cannotTakeMsg`, a handler such as `dobj MoveTo`). That object's page has a table of them, each with its id, its text, the member, linked, and its place; and `messages.html` has a column of whose each is, linked. Thing's page has 309; of Hexad's 850 messages, 824 are given to an object.
+- **How a message is given:** by its file's text. A definition starts at a line that begins at the margin with a name or a `+`, and its members, indented, do not; a message is in the definition whose start is the nearest such line above it, and an object's place (which for a `modify` is its first member's line) is taken back to its start the same way. The message is that object's, if one is defined or modified there; one in a function, a rule of the grammar, or a debugging action that a build not for debugging leaves out (Hexad's 26) is no object's. Its member is the object's member that starts nearest above it in that definition.
+- **Tests:** one more of the CLI's: messages in a class, in its `modify`, in a function, and in an action the reference has not.
+
+**Possible later:** Hexad's reference published with the web player.
