@@ -19,32 +19,30 @@ mod method {
     pub const SUBLIST: u16 = 4;
     pub const INTERSECT: u16 = 5;
     pub const INDEX_OF: u16 = 6;
-    pub const CAR: u16 = 7;
-    pub const CDR: u16 = 8;
-    pub const INDEX_WHICH: u16 = 9;
-    pub const FOR_EACH: u16 = 10;
-    pub const VAL_WHICH: u16 = 11;
-    pub const LAST_INDEX_OF: u16 = 12;
-    pub const LAST_INDEX_WHICH: u16 = 13;
-    pub const LAST_VAL_WHICH: u16 = 14;
-    pub const COUNT_OF: u16 = 15;
-    pub const COUNT_WHICH: u16 = 16;
-    pub const GET_UNIQUE: u16 = 17;
-    pub const APPEND_UNIQUE: u16 = 18;
-    pub const APPEND: u16 = 19;
-    pub const SORT: u16 = 20;
-    pub const PREPEND: u16 = 21;
-    pub const INSERT_AT: u16 = 22;
-    pub const REMOVE_ELEMENT_AT: u16 = 23;
-    pub const REMOVE_RANGE: u16 = 24;
-    pub const FOR_EACH_ASSOC: u16 = 25;
-    pub const GENERATE: u16 = 26;
-    pub const SPLICE: u16 = 27;
-    pub const JOIN: u16 = 28;
-    pub const INDEX_OF_MIN: u16 = 29;
-    pub const MIN_VAL: u16 = 30;
-    pub const INDEX_OF_MAX: u16 = 31;
-    pub const MAX_VAL: u16 = 32;
+    pub const INDEX_WHICH: u16 = 7;
+    pub const FOR_EACH: u16 = 8;
+    pub const VAL_WHICH: u16 = 9;
+    pub const LAST_INDEX_OF: u16 = 10;
+    pub const LAST_INDEX_WHICH: u16 = 11;
+    pub const LAST_VAL_WHICH: u16 = 12;
+    pub const COUNT_OF: u16 = 13;
+    pub const COUNT_WHICH: u16 = 14;
+    pub const GET_UNIQUE: u16 = 15;
+    pub const APPEND_UNIQUE: u16 = 16;
+    pub const APPEND: u16 = 17;
+    pub const SORT: u16 = 18;
+    pub const PREPEND: u16 = 19;
+    pub const INSERT_AT: u16 = 20;
+    pub const REMOVE_ELEMENT_AT: u16 = 21;
+    pub const REMOVE_RANGE: u16 = 22;
+    pub const FOR_EACH_ASSOC: u16 = 23;
+    pub const GENERATE: u16 = 24;
+    pub const SPLICE: u16 = 25;
+    pub const JOIN: u16 = 26;
+    pub const INDEX_OF_MIN: u16 = 27;
+    pub const MIN_VAL: u16 = 28;
+    pub const INDEX_OF_MAX: u16 = 29;
+    pub const MAX_VAL: u16 = 30;
 }
 
 /// The name and calling interface of each list method, by method number.
@@ -56,8 +54,6 @@ const METHODS: &[(&str, NativeDesc)] = &[
     ("sublist", NativeDesc::optional(1, 1)),
     ("intersect", NativeDesc::fixed(1)),
     ("indexOf", NativeDesc::fixed(1)),
-    ("car", NativeDesc::fixed(0)),
-    ("cdr", NativeDesc::fixed(0)),
     ("indexWhich", NativeDesc::fixed(1)),
     ("forEach", NativeDesc::fixed(1)),
     ("valWhich", NativeDesc::fixed(1)),
@@ -245,11 +241,6 @@ impl Vm {
             }
             method::INDEX_OF => match self.seq_index_of(&items, self.arg(0), true)? {
                 Some(found) => Value::Int(found as i32 + 1),
-                None => Value::Nil,
-            },
-            method::CAR => items.first().copied().unwrap_or(Value::Nil),
-            method::CDR => match items.split_first() {
-                Some((_, rest)) => self.new_list(rest),
                 None => Value::Nil,
             },
             method::INDEX_WHICH | method::LAST_INDEX_WHICH => {

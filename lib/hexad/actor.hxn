@@ -1654,8 +1654,15 @@ modify Actor
         if(currentRoute == nil)
             return;
         
-        local ele = currentRoute.car();
-        currentRoute = currentRoute.cdr();
+        /* Take the first step off the route; an empty route is done. */
+        local ele = nil;
+        if(currentRoute.length() > 0)
+        {
+            ele = currentRoute[1];
+            currentRoute = currentRoute.sublist(2);
+        }
+        else
+            currentRoute = nil;
         local loc = getOutermostRoom();
         
         /* 

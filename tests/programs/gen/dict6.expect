@@ -1,4 +1,4 @@
-image: f69663e844094627e3dc0240c8dbd74180b612f0a36079df164410084fc6ba35
+image: 882fb40e3ff892ed3daf969e2a9c1d9784f51acebcab4fd1911fd2bb0adcaa0f
 --- messages
 warning: "noun2" is given a value here, but nothing reads it
   --> dict6.hxn:24

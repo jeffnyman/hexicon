@@ -959,11 +959,7 @@ builtin class List 'list/030008': Collection
     /* get the index of the first match for the given value */
     indexOf(val);
 
-    /* car/cdr - head/tail of list */
-    car();
-    cdr();
-
-    /* 
+/* 
      *   Find the first element for which the given condition is true, and
      *   return the index of the element.  Applies the callback function
      *   (which encodes the condition to evaluate) to each element in

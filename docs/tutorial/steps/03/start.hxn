@@ -40,7 +40,7 @@ serviceRoad: Room 'Service Road'
 + me: Player 'you'
 ;
 
-+ hatchback: Fixture 'car; your; hatchback'
++ car: Fixture 'car; your; hatchback'
     "Your hatchback, nosed in under the pines where it can’t be seen from the
     road. "
     cannotTakeMsg = 'It’s a car. '

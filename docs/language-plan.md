@@ -386,24 +386,33 @@ Two habits of TADS 3's that came along by inertia, found in a survey of what was
 
 No old spelling is kept: each is an unknown option, which a test checks with the long form and `=`. The tools that run Hexicon (program-check, game-check, doc-check, `hexicon test`) use the new ones, and with them every check is the same. Dated records, here and in the other plans, keep the options of their time.
 
-### 8. The names an object can't have (proposed, 2026-11-29)
+### 8. The names an object can't have (done, 2026-11-29)
 
-The tutorial's car could not be called `car`: `"car" is already the name of a property, so it cannot also name an object`. A name is one thing's throughout a program, as in TADS 3, and every property's name is taken from every object, the library's properties included. The user worried about it (2026-11-29).
+The tutorial's car could not be called `car`: `"car" is already the name of a property, so it cannot also name an object`. A name was one thing's throughout a program, as in TADS 3, and every property's name was taken from every object, the library's properties included. The user worried about it (2026-11-29).
 
-**What `car()` is.** A list's first element, as Lisp names it; `cdr()` is the rest of the list. `[1, 2, 3].car()` is 1, and `.cdr()` is `[2, 3]`. Of an empty list, each is nil. Both are the VM's own list methods, numbers 7 and 8. Hexad uses them six times, one `car()` and five `cdr()`s: a character's route, the two debugging ASSERT commands, a message's arguments, and a location's history. The guide's language example uses both, once, in a line its page quotes. No game in the playground uses either. `lst[1]` and `lst.sublist(2)` say the same, except that `lst[1]` of an empty list is an error.
+**What `car()` was.** A list's first element, as Lisp names it; `cdr()` was the rest of the list. `[1, 2, 3].car()` was 1, and `.cdr()` was `[2, 3]`. Of an empty list, each was nil. Both were the VM's own list methods, numbers 7 and 8. Hexad used them six times, one `car()` and five `cdr()`s: a character's route, the two debugging ASSERT commands, a message's arguments, and a location's history. The guide's language example used both, once, in a line its page quotes. No game in the playground used either.
 
-**`car` is not alone.** Trying ordinary nouns as objects' names found these taken:
+**`car` was not alone.** Trying ordinary nouns as objects' names found these taken:
 - **by the built-in methods:** `car`, `match`, `find`, `sort`, `join`, `split`, `length`;
-- **by Hexad's properties:** `first`, `location`, `name`, `desc`, and any other word that Hexad uses as a property name.
+- **by Hexad's properties:** `first`, `location`, `name`, `desc`, and every other word Hexad uses as a property name.
 
-A match is a classic thing to find in a game, and Hexad has thousands of properties. So renaming `car` frees one word, and the rest stay taken.
+**The options were:** A, remove `car()` and `cdr()`; B, let an object's name take a word that is a property's; C, both. Recommended C, and the user chose it (2026-11-29).
 
-**Options:**
-- **A. Remove `car()` and `cdr()`.** They are jargon, and `lst[1]` and `lst.sublist(2)` cover them. Hexad's six uses and the guide's line change, and the methods' numbers are left empty. Renaming them instead, to `head()` and `tail()`, would take two more nouns (a statue's head, a dog's tail).
-- **B. Let an object's name take a word that is a property's.** `car: Fixture` would then be allowed; `car` alone in code means the object, and `x.car`, `&car`, and `car = ...` in an object's definition still mean the property. Inside a method of a class that defines the property, `car` alone is its own property, as now, so the library's code means what it did. The name the object hides would be a warning, not an error, where it is one of the game's own properties.
-- **C. Both.** A cleans up the jargon, and B frees every other word.
+**A: `car()` and `cdr()` are gone.** They are gone from the VM's list class, whose later methods are numbered down by two, and from the system library's declaration of it. Hexad's uses read `lst[1]` and `lst.sublist(2)`. A character's route keeps what it did for an empty route: nothing to take, and the route over. The guide's line shows `sublist(2)` and `sublist(2, 2)`. Renaming them to `head()` and `tail()` would have taken two more nouns.
 
-Recommended: C, with B the change that matters. A is small and can be done first.
+**B: an object and a property can share a name.** The table of global names has the object, and the property is kept apart (`Program::hidden_props`), by the parser, by the merging of what each source makes known, and by the linker, in whichever order the two come.
+- **On its own, the name is the object.** `match.isLit`, `[match]`, and `location = match` mean the object.
+- **After a dot, after `&`, and where an object gives it a value, it is the property.** So is it in a template, a built-in class's list of methods, a grammar rule's properties, an export, and the properties the compiler needs by name.
+- **In a library's code, where there is a `self`, the name alone is the property**, as it was before the game had the object. A library is written without a game's objects in mind: Hexad's methods that read `location` read their own, whatever a game calls its objects. A game's own code has no such rule. Its methods write `self.name` for a property that an object of the game is also called, since the compiler does not know a library's classes' properties when it compiles a game's source.
+- **Giving the object a value is an error that says how to give the property one:** `"match" here is the object match, which can't be given a value; for this object's property, write self.match`.
+- **Not done:** code compiled while the game runs (the debugger's) does not know the properties kept apart, and takes such a name for the object.
+
+**Checked:**
+- A scratch game had objects called `car`, `match`, `find`, `sort`, `join`, `split`, `length`, `first`, `location`, `name`, and `desc`. It built, its objects could be examined and taken, and Hexad's room listing, which reads `location` and `name`, was right.
+- The compiler's tests gained three: a library and a game sharing names, the object defined before the property, and the error.
+- program-check gained `hand/sharednames`, which runs objects called `match` and `length` beside the properties of those names.
+- Two cases changed because what they tested is now allowed. `gen/e_addr2` (`&later`, then an object `later`) now builds. `gen/obj6` (an object `c` with a property `c`) now fails one line later, at `c = x`, with the new error. The other 49 cases' images changed only by the list methods' numbers.
+- Every game plays as it did, and chapter 3 of the tutorial calls its car `car`.
 
 ## Open questions
 

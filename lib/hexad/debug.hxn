@@ -618,7 +618,7 @@ action Assert: SystemAction
     exec(cmd)
     {
         /* Recreate the literal text */
-        local f = now.commandTokens.cdr();
+        local f = now.commandTokens.sublist(2);
         local expr = f.join('');
         local msg = 'assert FAILED';
         local res = nil;
@@ -688,7 +688,7 @@ verb AssertMsgClear 'assertMsgClear':
 action AssertMsg: SystemAction
     exec(cmd)
     {
-        local f = now.commandTokens.cdr();
+        local f = now.commandTokens.sublist(2);
         local expr = f.join(' ').toLower();
         local fnd = allNewTests.lastMsg.toLower();
 

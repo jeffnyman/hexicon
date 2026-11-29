@@ -332,7 +332,14 @@ pub(crate) fn resolve_exports(prog: &Program, generated: &mut Generated) -> Reso
                 )
             });
         }
-        let (kind, value, func) = match prog.globals.get(sym) {
+        // A name that is an object's and a property's is exported as the
+        // property: the libraries export properties by their names for
+        // the virtual machine, which knows nothing of a game's objects.
+        let found = match (prog.globals.get(sym), prog.hidden_props.get(sym)) {
+            (Some(Global::Obj(_)), Some(prop)) => Some(Global::Prop(*prop)),
+            (found, _) => found.copied(),
+        };
+        let (kind, value, func) = match found.as_ref() {
             Some(Global::Prop(prop)) => (datatype::PROP, u32::from(prog.props[*prop].id), None),
             Some(Global::Obj(obj)) => (datatype::OBJ, prog.objs[*obj].id, None),
             Some(Global::Func(func)) => (datatype::FUNCPTR, 0, Some(*func)),
@@ -1073,9 +1080,23 @@ impl Gen<'_> {
         *expr = self.fold_expr(taken);
     }
 
+    /// What is given a value, folded: a name that is an object's and a
+    /// property's is left for the generator to say what it is.
+    fn fold_target(&mut self, expr: Expr) -> Expr {
+        match expr {
+            Expr::Sym(name) if self.prog.hidden_props.contains_key(&name) => Expr::Sym(name),
+            other => self.fold_expr(other),
+        }
+    }
+
     fn fold_expr(&mut self, expr: Expr) -> Expr {
         match expr {
             Expr::Const(_) | Expr::Local(_) | Expr::AnonFunc { .. } => expr,
+            Expr::Sym(name)
+                if self.prog.from_library && self.prog.hidden_props.contains_key(&name) =>
+            {
+                Expr::Sym(name)
+            }
             Expr::Sym(name) => match self.prog.globals.get(&name) {
                 Some(Global::Func(func)) => Expr::constant(Value::FuncPtr(*func)),
                 // Only an object of the program's own kind is a
@@ -1197,11 +1218,12 @@ impl Gen<'_> {
             // The address of a property is a constant. What else a
             // name might be the address of is left for the generator.
             Expr::Addr(sub) => match &*sub {
-                Expr::Sym(name) => match self.prog.globals.get(name) {
-                    Some(Global::Prop(prop)) => {
-                        Expr::constant(Value::Prop(self.prog.props[*prop].id))
+                Expr::Sym(name) => match self.prog.prop_named(name) {
+                    Some(prop) => {
+                        self.prog.globals.get(name);
+                        Expr::constant(Value::Prop(self.prog.props[prop].id))
                     }
-                    _ => Expr::Addr(sub),
+                    None => Expr::Addr(sub),
                 },
                 _ => Expr::Addr(sub),
             },
@@ -1215,8 +1237,16 @@ impl Gen<'_> {
                 let obj = Box::new(self.fold_expr(*obj));
                 // The property's name is looked up like any other name,
                 // so the name of a function or an object becomes the
-                // function or the object, and is then no property.
-                let prop = Box::new(self.fold_expr(*prop));
+                // function or the object, and is then no property. A name
+                // that is an object's and a property's is the property.
+                let prop = match *prop {
+                    Expr::Sym(name)
+                        if !prop_is_expr && self.prog.hidden_props.contains_key(&name) =>
+                    {
+                        Box::new(Expr::Sym(name))
+                    }
+                    prop => Box::new(self.fold_expr(prop)),
+                };
                 let args = args.map(|args| {
                     args.into_iter()
                         .map(|arg| Arg {
@@ -1324,10 +1354,10 @@ impl Gen<'_> {
                 }
             }
             Expr::Assign(op, left, right) => {
-                let left = Box::new(self.fold_expr(*left));
+                let left = Box::new(self.fold_target(*left));
                 Expr::Assign(op, left, Box::new(self.fold_expr(*right)))
             }
-            Expr::IncDec(op, sub) => Expr::IncDec(op, Box::new(self.fold_expr(*sub))),
+            Expr::IncDec(op, sub) => Expr::IncDec(op, Box::new(self.fold_target(*sub))),
             Expr::If(first, second, third) => {
                 let first = self.fold_expr(*first);
                 let second = self.fold_expr(*second);
@@ -4516,8 +4546,8 @@ impl Gen<'_> {
     /// is a `self` for it to be a property of, with a warning; where
     /// there is none, it is reported as undefined.
     fn implied_global(&mut self, name: &[u8]) -> Option<Global> {
-        match self.prog.globals.get(name) {
-            Some(global) => Some(*global),
+        match self.bare_global(name) {
+            Some(global) => Some(global),
             None if self.self_available && !self.undefined_names.contains(name) => {
                 self.assume_prop(name);
                 Some(Global::Prop(self.prog.def_prop(name)))
@@ -4526,6 +4556,23 @@ impl Gen<'_> {
                 self.undefined(name);
                 None
             }
+        }
+    }
+
+    /// What a name on its own means. One that is both an object's and a
+    /// property's is the object; in a library's code, where there is a
+    /// `self`, it is the property, as it was before the game had the
+    /// object.
+    fn bare_global(&self, name: &[u8]) -> Option<Global> {
+        let found = self.prog.globals.get(name).copied();
+        match found {
+            Some(Global::Obj(_)) if self.prog.from_library && self.self_available => self
+                .prog
+                .hidden_props
+                .get(name)
+                .map(|prop| Global::Prop(*prop))
+                .or(found),
+            other => other,
         }
     }
 
@@ -4640,8 +4687,12 @@ impl Gen<'_> {
         let Expr::Sym(name) = sub else {
             return;
         };
-        // A name that is nothing yet is a property's.
+        // A name that is nothing yet is a property's, and one that is an
+        // object's and a property's is the property's.
         let global = match self.prog.globals.get(name) {
+            Some(Global::Obj(_)) if self.prog.hidden_props.contains_key(name) => {
+                Global::Prop(self.prog.hidden_props[name])
+            }
             Some(global) => *global,
             None => Global::Prop(self.prog.def_prop(name)),
         };
@@ -4869,8 +4920,11 @@ impl Gen<'_> {
             }
         };
         // A name is a property's; if it is nothing yet, it becomes
-        // one.
+        // one. An object of the name keeps the property apart.
         let global = match self.prog.globals.get(name) {
+            Some(Global::Obj(_)) if self.prog.hidden_props.contains_key(name) => {
+                Global::Prop(self.prog.hidden_props[name])
+            }
             Some(global) => *global,
             // A name already found to be nothing is noted as that, and
             // is no property.
@@ -4932,7 +4986,7 @@ impl Gen<'_> {
         // number is known.
         let as_const;
         let obj = match obj {
-            Expr::Sym(name) => match self.prog.globals.get(name) {
+            Expr::Sym(name) => match self.bare_global(name).as_ref() {
                 Some(Global::Obj(dict)) => {
                     as_const = Expr::constant(Value::Obj(self.prog.objs[*dict].id));
                     &as_const
@@ -5125,7 +5179,7 @@ impl Gen<'_> {
             }
             Expr::Sym(name) => {
                 // A property of `self`, whose value is the object.
-                match self.prog.globals.get(name).copied() {
+                match self.bare_global(name) {
                     Some(Global::Prop(obj_prop)) => {
                         if !self.self_available {
                             self.prop_needs_obj(obj_prop);
@@ -5211,7 +5265,7 @@ impl Gen<'_> {
                 (false, None)
             }
             Expr::Sym(name) => {
-                match self.prog.globals.get(name).copied() {
+                match self.bare_global(name) {
                     Some(Global::Prop(prop)) => self.gen_prop_self(prop, false),
                     Some(Global::Obj(dict)) => return (false, Some(self.prog.objs[dict].id)),
                     Some(_) => self.error(format!(
@@ -5368,10 +5422,9 @@ impl Gen<'_> {
         for_condition: bool,
     ) {
         const GET_NEXT: &[u8] = b"getNextIndex";
-        let prop = match self.prog.globals.get(GET_NEXT).copied() {
-            Some(Global::Prop(prop)) => prop,
-            None => self.prog.def_prop(GET_NEXT),
-            Some(_) => {
+        let prop = match self.prog.prop_or_new(GET_NEXT) {
+            Some(prop) => prop,
+            None => {
                 self.error("<<one of>> requires getNextIndex to be defined as a property");
                 return;
             }
@@ -5511,9 +5564,10 @@ impl Gen<'_> {
     /// The number of a property the compiler needs by name, which the
     /// program has to have.
     fn named_prop(&mut self, name: &[u8]) -> Option<u16> {
-        match self.prog.globals.get(name) {
-            Some(Global::Prop(prop)) => Some(self.prog.props[*prop].id),
-            _ => {
+        self.prog.globals.get(name);
+        match self.prog.prop_named(name) {
+            Some(prop) => Some(self.prog.props[prop].id),
+            None => {
                 self.error(format!(
                     "invalid '.' expression - the name \"{}\" is not a property",
                     show_name(name)
@@ -6591,7 +6645,15 @@ impl Gen<'_> {
                     if ignore_error || phase > 1 {
                         return false;
                     }
-                    self.error(format!("cannot assign to \"{}\"", show_name(name)));
+                    if self.prog.hidden_props.contains_key(name) {
+                        let name = show_name(name);
+                        self.error(format!(
+                            "\"{name}\" here is the object {name}, which can't be given a \
+                             value; for this object's property, write self.{name}"
+                        ));
+                    } else {
+                        self.error(format!("cannot assign to \"{}\"", show_name(name)));
+                    }
                     return true;
                 };
                 if !self.self_available {

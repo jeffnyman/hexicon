@@ -445,6 +445,7 @@ pub fn compile_program(
                 &|file| pp.file_name(file).to_owned(),
             );
         }
+        prog.from_library = from_library(index);
         let mut generated = emit::generate(
             &mut prog,
             options.debug,

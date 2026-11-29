@@ -4881,3 +4881,61 @@ replace verb LookAtWhat for Examine 'look' singleDobj: ;
         );
     }
 }
+
+mod shared_names {
+    use super::{CompileOptions, Files, messages_of};
+
+    /// A library and a game on it, and what building them says.
+    fn messages(library: &str, game: &str) -> Vec<String> {
+        let mut files = Files::default()
+            .with("lib.hxn", library)
+            .with("game.hxn", game);
+        let options = CompileOptions {
+            from_library: vec![true, false],
+            ..CompileOptions::default()
+        };
+        messages_of(crate::compile_program(
+            &mut files,
+            &["lib.hxn", "game.hxn"],
+            &options,
+        ))
+    }
+
+    // The library's class has a property, `match`, which its own
+    // method reads by its name alone.
+    const LIBRARY: &str = "class Thing: object match = nil weight = 1\n\
+                           \x20   lit() { return match; }\n\
+                           ;\n\
+                           _main(args) { return rock.lit(); }\n";
+
+    #[test]
+    fn an_object_can_be_called_what_a_property_is() {
+        let game = "match: Thing weight = 2;\n\
+                    rock: Thing match = true\n\
+                    \x20   heavier() { return match.weight > self.weight; }\n\
+                    \x20   which() { return [&match, self.match]; }\n\
+                    ;\n";
+        assert_eq!(messages(LIBRARY, game), Vec::<String>::new());
+    }
+
+    #[test]
+    fn an_object_defined_before_the_property_is_the_same() {
+        // The game's object comes first, and the library's property
+        // after: the files are put together in either order.
+        let library = "class Thing: object;\n_main(args) { return nil; }\n";
+        let game = "match: Thing;\nrock: Thing match = 3 count() { return self.match; };\n";
+        assert_eq!(messages(library, game), Vec::<String>::new());
+    }
+
+    #[test]
+    fn giving_the_object_a_value_says_how_to_give_the_property_one() {
+        let game = "match: Thing;\nrock: Thing strike() { match = true; };\n";
+        assert_eq!(
+            messages(LIBRARY, game),
+            [
+                "game.hxn(2): \"match\" here is the object match, which can't be given a value; \
+              for this object's property, write self.match"
+            ]
+        );
+    }
+}

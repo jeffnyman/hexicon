@@ -160,16 +160,16 @@ A string written `R'...'` is a **pattern**, a regular expression, in which `<dig
     "<<lst.length()>> <<lst[1]>> <<lst.sort()>>\n";
     lst += 4;                                   // a new list, with 4 added
     "<<lst>> <<lst.indexOf(2)>> <<lst.subset({x: x > 1})>>\n";
-    "<<lst.mapAll({x: x * 2})>> <<lst.car()>> <<lst.cdr()>>\n";
+    "<<lst.mapAll({x: x * 2})>> <<lst.sublist(2)>> <<lst.sublist(2, 2)>>\n";
 ```
 
 ```transcript
 3 3 1,2,3
 3,1,2,4 3 3,2,4
-6,2,4,8 3 1,2,4
+6,2,4,8 1,2,4 1,2
 ```
 
-A list never changes. `sort()` gives a new list, sorted, and leaves `lst` as it was; `+=` makes a new list and puts it in the variable. `subset()` keeps the elements a function says yes to, and `mapAll()` gives a list of what a function makes of each. `car()` is the first element, and `cdr()` the rest.
+A list never changes. `sort()` gives a new list, sorted, and leaves `lst` as it was; `+=` makes a new list and puts it in the variable. `subset()` keeps the elements a function says yes to, and `mapAll()` gives a list of what a function makes of each. `sublist(2)` is the list from its second element on, and `sublist(2, 2)` the two elements from the second.
 
 ## Tables
 
@@ -370,6 +370,15 @@ modify Dog
 ```
 
 Hexicon warns of a property given a value that nothing reads, when another of nearly the same name is read: a misspelling (see [Getting Started](getting-started.md)).
+
+### An object and a property of one name
+
+A name is one thing's in the whole program, Hexad's names included: a function, a class, and an enum can't share one. An object and a property can. A game can have a `match`, a `location`, or a `name` among its objects, though Hexad has properties called those, and lists have a `length()`:
+
+- **On its own, the name is the object**: `match.isLit`, `[match, candle]`, `location = match`.
+- **After a dot, after `&`, and where an object gives it a value, it is the property**: `rex.name`, `&name`, `name = 'Rex'`.
+- **In a method, `self.name` is the object's own property.** `name` alone is the object there too, so a game that has an object called `name` writes `self.name` for the property. Giving the object a value (`match = true`) is an error that says so.
+- **In a library's code it is the property**, as it was before the game had the object, since a library is written without a game's objects in mind. Hexad's methods that read `location` read their own `location`, whatever the game has called its objects.
 
 ## Exceptions
 

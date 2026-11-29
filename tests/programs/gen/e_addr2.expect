@@ -1,9 +1,3 @@
-image: none
+image: 0212ebf84e7e7d37f5f66e48f4b8ab9980bf9f15dc44154a93b0f24adf23ab15
 --- messages
-error: "later" is already the name of a property, so it cannot also name an object
-  --> e_addr2.hxn:2
-  |
-2 | later: object;
-  |
-  = a name belongs to one thing in the whole program, its libraries included, so this needs a name of its own
 --- output

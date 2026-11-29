@@ -1,0 +1,40 @@
+// A program to run: objects with the names of properties. An object can
+// be called what a property is called; the name on its own is the
+// object, and after a dot, after &, and where an object defines it, the
+// property.
+#include <systype.h>
+#include <general.h>
+#include <io.h>
+#include <vm.h>
+
+// A property the program gives, before the object of its name.
+box: object
+    match = 'the box’s own match'
+    length = 3
+    describe() { return 'a box with ' + self.match + ', beside ' + match.name; }
+;
+
+// Objects called what properties are: one of the program's own, and
+// one of a built-in class's methods.
+match: object
+    name = 'a match'
+;
+
+length: object
+    name = 'a tape measure'
+;
+
+_main(args)
+{
+    // On its own, the object.
+    print(match.name + '\n');
+    print(length.name + '\n');
+    // After a dot, the property, of objects and of lists.
+    print(box.match + '\n');
+    print('' + [1, 2, 3].length() + ' ' + box.length + '\n');
+    // Its address is the property's.
+    print('' + box.(&length) + ' ' + (typeOf(&length) == TypeProp ? 'a property' : 'no property') + '\n');
+    // In an object that defines it, the bare name in a method is still
+    // the object: self says which.
+    print(box.describe() + '\n');
+}

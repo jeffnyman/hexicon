@@ -707,6 +707,9 @@ pub(crate) struct Exports {
     /// else (see [`PropSym::weak`]).
     pub props: Vec<(Vec<u8>, bool)>,
     pub enums: Vec<EnumSym>,
+    /// The properties whose names are objects' too (see
+    /// [`Program::hidden_props`]).
+    pub hidden_props: Vec<Vec<u8>>,
 }
 
 /// What the source files of a program each made known, as each of them
@@ -729,6 +732,8 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
     let mut index: HashMap<Vec<u8>, usize> = HashMap::new();
     let mut used: Vec<Vec<u8>> = Vec::new();
     let mut all_fnsets: Vec<Vec<u8>> = Vec::new();
+    // The names that are both an object's and a property's.
+    let mut hidden: Vec<Vec<u8>> = Vec::new();
     for (file, exports) in all.into_iter().enumerate() {
         let Exports {
             used: _,
@@ -739,8 +744,14 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
             metas,
             props,
             enums,
+            hidden_props: file_hidden,
         } = exports;
         all_fnsets.extend(fnsets);
+        for name in file_hidden {
+            if !hidden.contains(&name) {
+                hidden.push(name);
+            }
+        }
         // Where each was in the file's own lists, whose order is kept.
         let mut by_name: HashMap<Vec<u8>, (usize, Rec)> = HashMap::new();
         let mut place = 0;
@@ -788,6 +799,14 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
                     continue;
                 }
                 (Rec::Prop((_, true)), Some(_)) => continue,
+                // An object and a property can share a name: the object
+                // has it, and the property is kept apart.
+                (Rec::Prop(_), Some(Rec::Obj(_))) => {
+                    if !hidden.contains(&name) {
+                        hidden.push(name.clone());
+                    }
+                    continue;
+                }
                 (Rec::Enum(new), Some(Rec::Enum(old))) => {
                     old.is_token |= new.is_token;
                     continue;
@@ -804,6 +823,18 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
                 index.get(&name).and_then(|at| recs[*at].as_ref()),
                 Some((_, Rec::Prop((_, true))))
             );
+            let old_prop = matches!(
+                index.get(&name).and_then(|at| recs[*at].as_ref()),
+                Some((_, Rec::Prop((_, false))))
+            );
+            let old_weak = if old_prop && matches!(rec, Rec::Obj(_)) {
+                if !hidden.contains(&name) {
+                    hidden.push(name.clone());
+                }
+                true
+            } else {
+                old_weak
+            };
             if old_weak {
                 let at = index.remove(&name).expect("the old one");
                 recs[at] = None;
@@ -821,6 +852,7 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
             .filter(|name| index.contains_key(name))
             .collect(),
         fnsets: all_fnsets,
+        hidden_props: hidden,
         ..Exports::default()
     };
     let mut kept: Vec<(u64, Rec)> = Vec::new();
@@ -906,6 +938,16 @@ pub(crate) struct Program {
     /// The properties declared (`property name;`): indexes into
     /// [`Program::props`].
     pub declared_props: Vec<usize>,
+    /// The properties whose names are objects' too, by name: indexes
+    /// into [`Program::props`]. The table of global names has the
+    /// object; where only a property can be meant (`x.car`, `&car`,
+    /// `car = ...` in an object), the name is this property.
+    pub hidden_props: HashMap<Vec<u8>, usize>,
+    /// The source is a library's. A name in its code that is both an
+    /// object's and a property's is the property, as it was before the
+    /// game had the object: a library is written without its games'
+    /// objects in mind.
+    pub from_library: bool,
 }
 
 /// What is known of a body that others are nested in.
@@ -1078,6 +1120,8 @@ impl Program {
             .collect();
         let funcs: Vec<FuncSym> = funcs;
         let props: Vec<(Vec<u8>, bool)> = props;
+        let mut hidden_props: Vec<Vec<u8>> = self.hidden_props.keys().cloned().collect();
+        hidden_props.sort();
         let metas: Vec<(MetaSym, Vec<u8>)> = metas;
         let mut order: Vec<Vec<u8>> = funcs
             .iter()
@@ -1100,6 +1144,7 @@ impl Program {
             metas,
             props,
             enums: self.enums.clone(),
+            hidden_props,
         }
     }
 
@@ -1191,6 +1236,59 @@ impl Program {
         }
         self.meta_table.push(MetaEntry { name: full, sym });
         self.meta_table.len() - 1
+    }
+
+    /// The property a name is, where only a property can be meant: the
+    /// global name's, or the one kept apart from an object of that name.
+    pub(crate) fn prop_named(&self, name: &[u8]) -> Option<usize> {
+        match self.globals.peek(name) {
+            Some(Global::Prop(prop)) => Some(*prop),
+            Some(Global::Obj(_)) => self.hidden_props.get(name).copied(),
+            _ => None,
+        }
+    }
+
+    /// The property a name is where only a property can be meant, which
+    /// it becomes if it is nothing yet, or only an object. Nothing comes
+    /// back if it is something else: a function, an enum.
+    pub(crate) fn prop_or_new(&mut self, name: &[u8]) -> Option<usize> {
+        match self.globals.get(name).copied() {
+            Some(Global::Prop(prop)) => Some(prop),
+            Some(Global::Obj(_)) => Some(self.hidden_prop(name)),
+            None => Some(self.def_prop(name)),
+            Some(_) => None,
+        }
+    }
+
+    /// The property kept apart from the object of a name, made if there
+    /// is none yet.
+    pub(crate) fn hidden_prop(&mut self, name: &[u8]) -> usize {
+        if let Some(prop) = self.hidden_props.get(name) {
+            return *prop;
+        }
+        self.props.push(PropSym {
+            name: name.to_vec(),
+            id: self.next_prop_id,
+            weak: false,
+            vocab: false,
+        });
+        self.next_prop_id += 1;
+        let prop = self.props.len() - 1;
+        self.hidden_props.insert(name.to_vec(), prop);
+        prop
+    }
+
+    /// An object takes a name a property has: the property is kept
+    /// apart. True if the name was a property's.
+    pub(crate) fn hide_prop(&mut self, name: &[u8]) -> bool {
+        match self.globals.peek(name).copied() {
+            Some(Global::Prop(prop)) => {
+                self.hidden_props.insert(name.to_vec(), prop);
+                self.globals.remove(name);
+                true
+            }
+            _ => false,
+        }
     }
 
     /// Give a property name a number, if it is not a property already.
@@ -1475,9 +1573,20 @@ impl<'p, 'a> Parser<'p, 'a> {
             prog.enums.push(sym);
         }
         for (name, weak) in known.props {
-            if prog.globals.peek(&name).is_none() {
-                let prop = prog.def_prop(&name);
-                prog.props[prop].weak = weak;
+            match prog.globals.peek(&name) {
+                None => {
+                    let prop = prog.def_prop(&name);
+                    prog.props[prop].weak = weak;
+                }
+                Some(Global::Obj(_)) if !weak => {
+                    prog.hidden_prop(&name);
+                }
+                _ => {}
+            }
+        }
+        for name in &known.hidden_props {
+            if matches!(prog.globals.peek(name), Some(Global::Obj(_))) {
+                prog.hidden_prop(name);
             }
         }
         prog.globals.load_order(&known.order);
@@ -2284,11 +2393,7 @@ impl<'p, 'a> Parser<'p, 'a> {
                 })
             } else {
                 // The name becomes a property's if it is nothing yet.
-                let prop = match self.prog.globals.get(&prop_name) {
-                    Some(Global::Prop(prop)) => Some(*prop),
-                    Some(_) => None,
-                    None => Some(self.prog.def_prop(&prop_name)),
-                };
+                let prop = self.prog.prop_or_new(&prop_name);
                 match prop {
                     None => {
                         self.error(format!(
@@ -6225,15 +6330,11 @@ impl Parser<'_, '_> {
                 Tok::Sym | Tok::Static => {
                     let prop_name = self.cur_text();
                     if let Some(index) = sym {
-                        let prop = match self.prog.globals.get(&prop_name) {
-                            Some(Global::Prop(prop)) => Some(*prop),
-                            Some(_) => {
-                                let message = self.taken(&prop_name, "property");
-                                self.error(message);
-                                None
-                            }
-                            None => Some(self.prog.def_prop(&prop_name)),
-                        };
+                        let prop = self.prog.prop_or_new(&prop_name);
+                        if prop.is_none() {
+                            let message = self.taken(&prop_name, "property");
+                            self.error(message);
+                        }
                         if let Some(prop) = prop {
                             self.prog.metas[index].props.push(prop);
                         }
@@ -6819,15 +6920,12 @@ impl Parser<'_, '_> {
     /// The property a name stands for in an object definition. A name
     /// that is nothing yet becomes a property.
     fn look_up_prop(&mut self, name: &[u8]) -> Option<usize> {
-        match self.prog.globals.get(name) {
-            Some(Global::Prop(prop)) => Some(*prop),
-            Some(_) => {
-                let message = self.taken(name, "property");
-                self.error(message);
-                None
-            }
-            None => Some(self.prog.def_prop(name)),
+        let prop = self.prog.prop_or_new(name);
+        if prop.is_none() {
+            let message = self.taken(name, "property");
+            self.error(message);
         }
+        prop
     }
 
     /// Whether an object has another among its superclasses, however
@@ -6914,6 +7012,11 @@ impl Parser<'_, '_> {
     ) -> FoundObj {
         let name = name.to_vec();
         let mut modify = None;
+        // An object can take a name a property has: the property is kept
+        // apart, for where only a property can be meant.
+        if redef == Redef::No {
+            self.prog.hide_prop(&name);
+        }
         let sym = match self.prog.globals.get(&name).copied() {
             Some(Global::Obj(obj))
                 if redef != Redef::No
@@ -7401,14 +7504,10 @@ impl Parser<'_, '_> {
                             }
                             Tok::Sym => {
                                 let name = self.cur_text();
-                                let prop = match self.prog.globals.get(&name).copied() {
-                                    Some(Global::Prop(prop)) => {
-                                        self.prog.props[prop].weak = false;
-                                        Some(prop)
-                                    }
-                                    None => Some(self.prog.def_prop(&name)),
-                                    Some(_) => None,
-                                };
+                                let prop = self.prog.prop_or_new(&name);
+                                if let Some(prop) = prop {
+                                    self.prog.props[prop].weak = false;
+                                }
                                 match prop {
                                     Some(prop) => props.push(prop),
                                     None => self.error_curtok(
@@ -7519,11 +7618,7 @@ impl Parser<'_, '_> {
             if self.next() == Tok::Arrow {
                 if self.next() == Tok::Sym {
                     let name = self.cur_text();
-                    let prop = match self.prog.globals.get(&name).copied() {
-                        Some(Global::Prop(prop)) => Some(prop),
-                        None => Some(self.prog.def_prop(&name)),
-                        Some(_) => None,
-                    };
+                    let prop = self.prog.prop_or_new(&name);
                     match prop {
                         Some(prop) => {
                             if tok {
@@ -9120,6 +9215,12 @@ impl Parser<'_, '_> {
             (name, op_args, _) = self.parse_op_name();
         }
         let existing = self.prog.globals.get(&name).copied();
+        // What the name is as a property, which an object of the name
+        // keeps apart.
+        let existing_prop = match existing {
+            Some(Global::Obj(_)) => self.prog.prop_named(&name).map(Global::Prop),
+            other => other,
+        };
         let mut new_prop = None;
         let mut is_value = false;
         let mut no_value = false;
@@ -9358,7 +9459,7 @@ impl Parser<'_, '_> {
                 }
                 return self.finish_obj_prop(
                     def,
-                    existing,
+                    existing_prop,
                     new_prop,
                     defined_prop,
                     &name,
@@ -9398,7 +9499,14 @@ impl Parser<'_, '_> {
             self.prog.bodies.push((body, None));
         }
 
-        self.finish_obj_prop(def, existing, new_prop, defined_prop, &name, obj_is_nested)
+        self.finish_obj_prop(
+            def,
+            existing_prop,
+            new_prop,
+            defined_prop,
+            &name,
+            obj_is_nested,
+        )
     }
 
     /// Give an object written in an expression a property.

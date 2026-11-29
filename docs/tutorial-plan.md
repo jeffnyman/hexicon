@@ -184,7 +184,7 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The title is *Calder Ridge***, the working title kept (the user, 2026-11-29).
 - **The scenarios extension is the one extension** (the user, 2026-11-29). "Hexad's core only" stands for the game. Its tests need `extensions/scenarios`, from chapter 3, since that is where scenarios are; the chapter says so.
 - **Gaps the writing found:**
-  - **`car` can't name an object.** It is a method of lists, `car()`, and a game's object can't share a name with a property. The tutorial's car is `hatchback`, and chapter 3 explains it. A game will meet this with other everyday words that are also properties. Possible: let an object's name shadow a property that no class of the game's defines.
+  - **`car` couldn't name an object.** It was a method of lists, `car()`, and no object could share a name with a property. The tutorial's car was `hatchback`, and chapter 3 explained why. Since done: `car()` and `cdr()` are gone, and an object can be called what a property is (the language plan's change 8). The car is `car`, and the explanation is gone.
   - **The build reported that error twice**, the same message and line.
   - **A weak word names the thing on its own when nothing else fits.** X COAT, with no coat in the room, is the coat hook. That is right for the tutorial, but [the guide](guide/things-and-rooms.md) said a weak word "does not name the thing on its own". The guide now says it gives way.
   - **The guide's Getting Started still named a key as a string**, `openWhenRevealed = 'island'`, from before keys were objects; it is `island` now.
@@ -192,4 +192,3 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 ## Open, for the user
 
 - **The closing beat** of the full ending.
-- **`car` and the names an object can't have**: see [the language plan](language-plan.md).

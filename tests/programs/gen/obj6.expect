@@ -1,9 +1,8 @@
 image: none
 --- messages
-error: "c" is already the name of an object, so it cannot also name a property
-  --> obj6.hxn:3
+error: "c" here is the object c, which can't be given a value; for this object's property, write self.c
+  --> obj6.hxn:4
   |
-3 | c: A, B c = 3;
+4 | d: A, B construct(x) { c = x; } ;
   |
-  = a name belongs to one thing in the whole program, its libraries included, so this needs a name of its own
 --- output

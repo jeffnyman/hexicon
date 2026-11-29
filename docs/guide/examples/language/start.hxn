@@ -69,7 +69,7 @@ lists()
     "<<lst.length()>> <<lst[1]>> <<lst.sort()>>\n";
     lst += 4;                                   // a new list, with 4 added
     "<<lst>> <<lst.indexOf(2)>> <<lst.subset({x: x > 1})>>\n";
-    "<<lst.mapAll({x: x * 2})>> <<lst.car()>> <<lst.cdr()>>\n";
+    "<<lst.mapAll({x: x * 2})>> <<lst.sublist(2)>> <<lst.sublist(2, 2)>>\n";
 }
 
 // ---------------------------------------------------------------------

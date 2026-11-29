@@ -274,6 +274,8 @@ impl Linker {
     fn find_or_def_prop(&mut self, name: &[u8]) -> Option<usize> {
         match self.prog.globals.peek(name).copied() {
             Some(Global::Prop(prop)) => Some(prop),
+            // An object of the name keeps the property apart.
+            Some(Global::Obj(_)) => Some(self.prog.hidden_prop(name)),
             Some(_) => None,
             None => Some(self.prog.def_prop(name)),
         }
@@ -370,7 +372,7 @@ impl Linker {
                         continue;
                     }
                     match self.prog.globals.peek(name).copied() {
-                        None | Some(Global::Prop(_)) => {
+                        None | Some(Global::Prop(_) | Global::Obj(_)) => {
                             maps.props[prop] = self.find_or_def_prop(name);
                         }
                         Some(old) => self.conflict(name, &old, global, object_file),
@@ -416,6 +418,17 @@ impl Linker {
                     Some(old) => self.conflict(name, &old, global, object_file),
                 },
             }
+        }
+
+        // The properties whose names are objects' too.
+        let mut hidden: Vec<(&Vec<u8>, usize)> = m
+            .hidden_props
+            .iter()
+            .map(|(name, prop)| (name, *prop))
+            .collect();
+        hidden.sort();
+        for (name, prop) in hidden {
+            maps.props[prop] = self.find_or_def_prop(name);
         }
 
         // The objects with no names, in the order they were made, and
@@ -615,6 +628,9 @@ impl Linker {
         let same_shared = |old: &ObjSym| {
             (old.is_dict && sym.is_dict) || (old.is_grammar_rule && sym.is_grammar_rule)
         };
+        // An object can take a name a property has: the property is kept
+        // apart.
+        self.prog.hide_prop(&sym.name);
         let index = match self.prog.globals.peek(&sym.name).copied() {
             None => {
                 if defined && sym.ext_redef {

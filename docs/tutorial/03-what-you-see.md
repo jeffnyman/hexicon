@@ -102,7 +102,7 @@ The tarp can be carried off. The flatbed can't, and the class it is made from sa
 A fixture can say why it can't be taken, with a `cannotTakeMsg` of its own:
 
 ```hexicon
-+ hatchback: Fixture 'car; your; hatchback'
++ car: Fixture 'car; your; hatchback'
     "Your hatchback, nosed in under the pines where it can’t be seen from the
     road. "
     cannotTakeMsg = 'It’s a car. '
@@ -113,8 +113,6 @@ A fixture can say why it can't be taken, with a `cannotTakeMsg` of its own:
 >take car
 It’s a car.
 ```
-
-The car's object is called `hatchback`, not `car`, since `car` is already the name of something of Hexad's. A name is one thing's throughout the game, Hexad's names included, and the build says so when one is taken. The words the player uses are another matter: CAR is the car, whatever its object is called.
 
 A thing that can't be taken is not listed among what the player can see. The room's description is where to mention it, as the road's mentions the car.
 

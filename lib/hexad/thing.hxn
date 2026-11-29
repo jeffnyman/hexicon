@@ -2836,7 +2836,7 @@ class Thing:  ReplaceRedirector, Mentionable
          *   locationHistory list accordingly.
          */
         if(locationHistory.length > locationHistoryLength)
-            locationHistory = locationHistory.cdr();    
+            locationHistory = locationHistory.sublist(2);
     }
     
     /* 

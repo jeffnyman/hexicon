@@ -162,7 +162,7 @@ buildMessage(id, txt, [args])
     if(typeOf(txt) == TypeList)
     {
         /* Get the tail of the txt list. */
-        local newArgs = txt.cdr(), tempArgs = [];
+        local newArgs = txt.sublist(2), tempArgs = [];
         
         /* Change txt to the first item in that list. */
         txt = txt[1];
