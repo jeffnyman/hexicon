@@ -106,7 +106,7 @@ fn show_hexicon(problem: &hexicon_compiler::pp::Diagnostic, kind: &str) -> Strin
 
 /// The folders of the `HEXICON_LIB` environment variable, for more
 /// libraries. The system library and Hexad are built in.
-fn default_paths() -> ProjectPaths {
+pub(crate) fn default_paths() -> ProjectPaths {
     let separator = if cfg!(windows) { ';' } else { ':' };
     let user_libraries = std::env::var("HEXICON_LIB")
         .map(|value| {

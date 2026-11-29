@@ -389,3 +389,22 @@ Open after milestone 1:
   - The reference crashes on one of the generated programs, at a string with embedded expressions in an object's template; Hexicon reports the program's errors.
 - The preprocessor's own comparison is with the reference's test program. The predefined macros and the default character set are now covered by the comparison of compiled programs instead.
 - Speed has not been looked at. An argument is copied each time it is expanded.
+
+## The reference, `hexicon doc` (2026-11-29)
+
+A game's reference documentation, generated from its sources and its libraries' as TADS 3's DocGen generated the Library Reference Manual: what each class and object is built on and what is built on it, its properties and methods with those it inherits, and the comments above each. The user has the right to DocGen's source, a C# program of about 3,000 lines, to use as they like; Hexicon keeps its design and none of its code. Its parser read the sources by their layout, and needed TADS 3's preprocessor and a tool of its own to see through macros; Hexicon reads them with its own compiler, whose forms (`dobj Take { ... }`, `action LogIn(dobj): TAction`) are declarations, not macros.
+
+Decided (the user, 2026-11-29): the reference is generated, not committed; its pages are static, modern HTML (no frames), for a browser, offline; and it takes Hexad's comments as they are written.
+
+**First installment (2026-11-29).**
+- **`hexicon_compiler::document()`** reads a program's sources as a build does, twice, and generates nothing. It gives each named class and object: whether it is a class, its superclasses, where it is defined and where `modify` adds to it (the members a `modify` adds go to what it modifies), its comment, whether it is the game's or a library's, and its members. Each member has its name, the line that declares it (from where its name starts it to where its value ends, joined, and on while a parenthesis or a string is still open, without a method's body), its comment, and whether it is a method. The stages of a handler, which the compiler makes properties (`verifyDobjTake`), are one member, `dobj Take`, with its stages, declared and commented where the handler is written. A class's dictionary properties (its words) are left out.
+- **Comments** are read back from the source text, since the lexer leaves them out: the block comment ending just above a definition, or the `//` lines there, with at most one blank line between; without their marks, and without rule lines.
+- **`hexicon doc [-f <manifest>] [--library-path <dir>] [-o <folder>]`** writes, in `reference` unless told otherwise, `index.html` (the classes and the objects, each with its comment's first sentence), a page for each in `objects/`, and `reference.css`, light and dark. A page has its declaration, where it is defined and modified, its comment, what it is built on, as a tree, what is built on it (classes and objects apart), its properties, methods, and handlers, and what it inherits from each class it is built on, properties and handlers apart, each linked to where it is defined. File names are as a library names them (`hexad/thing.hxn`).
+- **Tried:** chapter 14 of the tutorial, *Calder Ridge*, and its libraries: 1,666 classes and objects, in three and a half seconds.
+- **Tests:** two of the compiler's, for a class's comment, a property's, a declaration over two lines, a method's, and a `modify`.
+
+**Next installments, recommended:**
+- indexes of the files, functions, macros, templates, actions and their grammar, and messages (the `msgText` ids a game can replace), with a page for each source file, its lines numbered, for the pages to link to;
+- a search box, from an index the pages carry;
+- a check, as doc-check does for the guide, that the reference is written without a problem, and that a page says what its source does;
+- the functions, enums, templates, and grammar rules on their own pages.

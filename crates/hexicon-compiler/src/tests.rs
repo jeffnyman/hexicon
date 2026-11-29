@@ -4940,3 +4940,90 @@ mod shared_names {
         );
     }
 }
+
+mod documented {
+    use super::{CompileOptions, Files};
+    use crate::document;
+
+    const LIBRARY: &str = "/*\n\
+                           \x20*   A thing: anything the player can see.\n\
+                           \x20*\n\
+                           \x20*   It has a weight.\n\
+                           \x20*/\n\
+                           class Thing: object\n\
+                           \x20   // How heavy it is.\n\
+                           \x20   weight = 1\n\
+                           \n\
+                           \x20   /* What it says when it is looked at. */\n\
+                           \x20   lookMsg = 'It looks\n\
+                           \x20       like a thing. '\n\
+                           \n\
+                           \x20   describe(how) { return lookMsg; }\n\
+                           ;\n\
+                           _main(args) { return rock.describe(nil); }\n";
+
+    const GAME: &str = "property verifyDobjTake, actionDobjTake;\n\
+                        // A rock, the game's own.\n\
+                        rock: Thing\n\
+                        \x20   weight = 9\n\
+                        ;\n\
+                        modify Thing\n\
+                        \x20   // Hot to the touch.\n\
+                        \x20   isHot = nil\n\
+                        ;\n";
+
+    fn documented() -> crate::Documented {
+        let mut files = Files::default()
+            .with("lib.hxn", LIBRARY)
+            .with("game.hxn", GAME);
+        let options = CompileOptions {
+            from_library: vec![true, false],
+            ..CompileOptions::default()
+        };
+        document(&mut files, &["lib.hxn", "game.hxn"], &options)
+    }
+
+    #[test]
+    fn a_class_and_its_members_are_documented_from_their_comments() {
+        let found = documented();
+        assert!(found.diagnostics.is_empty(), "{:?}", found.diagnostics);
+        let thing = found.objects.iter().find(|o| o.name == "Thing").unwrap();
+        assert!(thing.is_class && thing.from_library);
+        assert_eq!(thing.superclasses, Vec::<String>::new());
+        assert_eq!(thing.place.line, 6);
+        assert_eq!(
+            thing.comment,
+            "A thing: anything the player can see.\n\nIt has a weight."
+        );
+        let member = |name: &str| thing.members.iter().find(|m| m.name == name).unwrap();
+        assert_eq!(member("weight").comment, "How heavy it is.");
+        assert_eq!(member("weight").declaration, "weight = 1");
+        // A value over two lines is one declaration, from the line its
+        // name starts.
+        assert_eq!(
+            member("lookMsg").declaration,
+            "lookMsg = 'It looks like a thing. '"
+        );
+        assert_eq!(member("lookMsg").place.line, 11);
+        assert_eq!(
+            member("lookMsg").comment,
+            "What it says when it is looked at."
+        );
+        assert!(member("describe").is_method);
+        assert_eq!(member("describe").declaration, "describe(how)");
+    }
+
+    #[test]
+    fn a_modify_adds_to_what_it_modifies() {
+        let found = documented();
+        let thing = found.objects.iter().find(|o| o.name == "Thing").unwrap();
+        assert_eq!(thing.modified_in.len(), 1);
+        assert_eq!(thing.modified_in[0].file, "game.hxn");
+        let hot = thing.members.iter().find(|m| m.name == "isHot").unwrap();
+        assert_eq!(hot.comment, "Hot to the touch.");
+        let rock = found.objects.iter().find(|o| o.name == "rock").unwrap();
+        assert!(!rock.is_class && !rock.from_library);
+        assert_eq!(rock.superclasses, ["Thing"]);
+        assert_eq!(rock.comment, "A rock, the game's own.");
+    }
+}

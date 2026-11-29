@@ -1,6 +1,7 @@
 //! The `hexicon` command-line tool.
 
 mod build;
+mod doc;
 mod new;
 mod preprocess;
 mod resources;
@@ -127,6 +128,13 @@ commands:
                                output. --for-players writes it in the
                                words the game gives players, each part
                                closed until it is opened
+  doc [-f <manifest>] [--library-path <dir>] [-o <folder>]
+                               write the game's reference, as pages of
+                               HTML: every class and object its sources
+                               and libraries define, with what each is
+                               built on, its properties and methods, and
+                               the comments above them; in the folder
+                               reference, unless -o names another
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
@@ -237,6 +245,9 @@ fn main() -> ExitCode {
     }
     if let ["test", rest @ ..] = args.as_slice() {
         return test::run(rest, USAGE);
+    }
+    if let ["doc", rest @ ..] = args.as_slice() {
+        return doc::run(rest, USAGE);
     }
     if let ["preprocess", rest @ ..] = args.as_slice() {
         return preprocess::run(rest, USAGE, preprocess::Output::Text);

@@ -1,0 +1,555 @@
+//! What a program's sources say of themselves, for its reference
+//! documentation: each named class and object, where it is defined and
+//! modified, what it is built on, its properties and methods, and the
+//! comments written above each. `hexicon doc` makes pages of it.
+//!
+//! The sources are read as a build reads them, twice, and nothing is
+//! generated. The lexer leaves comments out, so they are read again
+//! from the source text, above the line each definition starts on.
+
+use std::collections::HashMap;
+
+use crate::compile::{CompileOptions, start};
+use crate::parse::{Exports, Parser, Program, PropValue, merge_exports};
+use crate::pp::{Diagnostic, Severity, SourceFiles};
+
+/// A place in a source file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DocPlace {
+    /// The file, as the build names it.
+    pub file: String,
+    /// Its line, counting from 1.
+    pub line: u32,
+}
+
+/// A property or method of a class or object.
+#[derive(Debug, Clone)]
+pub struct DocMember {
+    /// The property's name.
+    pub name: String,
+    /// The line that defines it, as the source has it, without its
+    /// leading space: `isLit = nil`, `makeOn(stat)`.
+    pub declaration: String,
+    /// The comment above it, without its comment marks.
+    pub comment: String,
+    /// Where it is defined.
+    pub place: DocPlace,
+    /// Its value is code.
+    pub is_method: bool,
+    /// It is a handler, `dobj Take { ... }`: these are the stages it
+    /// gives (`verify`, `action`), and its name is the handler's
+    /// (`dobj Take`). Empty for any other member.
+    pub stages: Vec<String>,
+}
+
+/// A class or a named object.
+#[derive(Debug, Clone)]
+pub struct DocObject {
+    /// Its name in the source.
+    pub name: String,
+    /// It is a class, not an object.
+    pub is_class: bool,
+    /// What it is built on, first first.
+    pub superclasses: Vec<String>,
+    /// Where it is defined.
+    pub place: DocPlace,
+    /// The comment above its definition, without its comment marks.
+    pub comment: String,
+    /// Where `modify` adds to it.
+    pub modified_in: Vec<DocPlace>,
+    /// Its own properties and methods, those `modify` adds among them,
+    /// in the order they are first defined.
+    pub members: Vec<DocMember>,
+    /// It is defined in a library's source, not the game's.
+    pub from_library: bool,
+}
+
+/// What [`document`] found.
+#[derive(Debug, Default)]
+pub struct Documented {
+    /// The classes and named objects, in the order they are defined.
+    pub objects: Vec<DocObject>,
+    /// What stopped the reading, if anything did.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Read a program's sources, as a build would, and say what they define.
+pub fn document(
+    files: &mut dyn SourceFiles,
+    sources: &[&str],
+    options: &CompileOptions,
+) -> Documented {
+    let mut files = crate::builtin::WithBuiltIns::new(files);
+    let files: &mut dyn SourceFiles = &mut files;
+    let mut documented = Documented::default();
+
+    // The first reading: what each source makes known.
+    let mut exports = Vec::new();
+    for source in sources {
+        let mut pp = match start(files, source, options) {
+            Ok(pp) => pp,
+            Err(diagnostic) => {
+                documented.diagnostics.push(diagnostic);
+                return documented;
+            }
+        };
+        let prog = Parser::new(&mut pp, true, Exports::default()).parse_top();
+        let errors: Vec<Diagnostic> = pp
+            .take_diagnostics()
+            .into_iter()
+            .filter(|d| d.severity != Severity::Warning)
+            .collect();
+        if !errors.is_empty() {
+            documented.diagnostics.extend(errors);
+            return documented;
+        }
+        exports.push(prog.exports());
+    }
+    let known = merge_exports(exports);
+
+    // The second reading, knowing what all of them define.
+    let mut texts: HashMap<String, Vec<String>> = HashMap::new();
+    let mut by_name: HashMap<String, usize> = HashMap::new();
+    for (index, source) in sources.iter().enumerate() {
+        let from_library = options.from_library.get(index) == Some(&true);
+        let mut pp = match start(files, source, options) {
+            Ok(pp) => pp,
+            Err(diagnostic) => {
+                documented.diagnostics.push(diagnostic);
+                return documented;
+            }
+        };
+        let prog = Parser::new(&mut pp, false, known.clone()).parse_top();
+        let errors: Vec<Diagnostic> = pp
+            .take_diagnostics()
+            .into_iter()
+            .filter(|d| d.severity != Severity::Warning)
+            .collect();
+        if !errors.is_empty() {
+            documented.diagnostics.extend(errors);
+            return documented;
+        }
+        let names: Vec<String> = pp.file_names();
+        collect(
+            &prog,
+            &names,
+            from_library,
+            files,
+            &mut texts,
+            &mut by_name,
+            &mut documented.objects,
+        );
+    }
+    documented
+}
+
+/// Add what one source defines to `objects`.
+fn collect(
+    prog: &Program,
+    file_names: &[String],
+    from_library: bool,
+    files: &mut dyn SourceFiles,
+    texts: &mut HashMap<String, Vec<String>>,
+    by_name: &mut HashMap<String, usize>,
+    objects: &mut Vec<DocObject>,
+) {
+    let mut lines_of = |file: usize, files: &mut dyn SourceFiles| -> (String, Vec<String>) {
+        let name = file_names.get(file).cloned().unwrap_or_default();
+        let lines = texts
+            .entry(name.clone())
+            .or_insert_with(|| {
+                files
+                    .read(&name)
+                    .map(|bytes| {
+                        String::from_utf8_lossy(&bytes)
+                            .replace("\r\n", "\n")
+                            .split('\n')
+                            .map(str::to_owned)
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            })
+            .clone();
+        (name, lines)
+    };
+
+    for def in &prog.objdefs {
+        let Some(sym) = def.sym else {
+            continue;
+        };
+        let name = String::from_utf8_lossy(&prog.objs[sym].name).into_owned();
+        // Objects with no name of their own: anonymous ones, and those
+        // the compiler made.
+        if name.is_empty() || name.starts_with('.') || name.starts_with(' ') {
+            continue;
+        }
+        let (file, lines) = lines_of(def.file, files);
+        let place = DocPlace {
+            file: file.clone(),
+            line: def.line,
+        };
+        let members: Vec<DocMember> = def
+            .props
+            .iter()
+            .filter(|prop| !prop.overwritable && !matches!(prop.value, PropValue::VocabList))
+            .filter_map(|prop| {
+                let prop_name =
+                    String::from_utf8_lossy(&prog.props.get(prop.prop)?.name).into_owned();
+                let (prop_file, prop_lines) = if prop.file == def.file {
+                    (file.clone(), lines.clone())
+                } else {
+                    lines_of(prop.file, files)
+                };
+                // The line the compiler notes is where the value ends; the
+                // property is defined where its name starts it.
+                let start = start_of(&prop_lines, prop.line, &prop_name);
+                Some(DocMember {
+                    declaration: declaration(&prop_lines, start, prop.line),
+                    comment: comment_above(&prop_lines, start),
+                    place: DocPlace {
+                        file: prop_file,
+                        line: start,
+                    },
+                    is_method: matches!(prop.value, PropValue::Method(_)),
+                    name: prop_name,
+                    stages: Vec::new(),
+                })
+            })
+            .collect();
+        let members = handlers(members, files);
+
+        match by_name.get(&name).copied() {
+            // A modify, of what is defined before it: its members go to
+            // the object it modifies.
+            Some(at) if def.is_modify => {
+                let object = &mut objects[at];
+                object.modified_in.push(place);
+                for member in members {
+                    match object.members.iter().position(|m| m.name == member.name) {
+                        Some(i) => object.members[i] = member,
+                        None => object.members.push(member),
+                    }
+                }
+            }
+            // A modify of what this program has no definition of (a
+            // built-in class's): nothing to say yet.
+            None if def.is_modify => {}
+            // A definition, or a replace of one: this one is the object.
+            _ => {
+                let object = DocObject {
+                    name: name.clone(),
+                    is_class: def.is_class,
+                    superclasses: def
+                        .superclasses
+                        .iter()
+                        .map(|s| String::from_utf8_lossy(s).into_owned())
+                        .collect(),
+                    comment: comment_above(&lines, def.line),
+                    place,
+                    modified_in: Vec::new(),
+                    members,
+                    from_library,
+                };
+                match by_name.get(&name) {
+                    Some(&at) => objects[at] = object,
+                    None => {
+                        by_name.insert(name, objects.len());
+                        objects.push(object);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The stages of a handler, which the compiler makes properties of
+/// their own: `verifyDobjTake` is `dobj Take`'s `verify()`.
+const STAGES: [&str; 6] = ["verify", "check", "action", "report", "preCond", "remap"];
+
+/// A property that is a stage of a handler: the stage, the role
+/// (`dobj`), and the action.
+fn handler_stage(name: &str) -> Option<(&'static str, &'static str, &str)> {
+    for stage in STAGES {
+        let Some(rest) = name.strip_prefix(stage) else {
+            continue;
+        };
+        for (role, mark) in [("dobj", "Dobj"), ("iobj", "Iobj"), ("aobj", "Aobj")] {
+            if let Some(action) = rest.strip_prefix(mark) {
+                if action.starts_with(|c: char| c.is_ascii_uppercase()) {
+                    return Some((stage, role, action));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// The members, with the stages of each handler gathered into one,
+/// named for the handler (`dobj Take`), declared and commented where
+/// the handler is written.
+fn handlers(members: Vec<DocMember>, files: &mut dyn SourceFiles) -> Vec<DocMember> {
+    let mut out: Vec<DocMember> = Vec::new();
+    let mut texts: HashMap<String, Vec<String>> = HashMap::new();
+    for member in members {
+        let Some((stage, role, action)) = handler_stage(&member.name) else {
+            out.push(member);
+            continue;
+        };
+        let name = format!("{role} {action}");
+        if let Some(handler) = out.iter_mut().find(|m| m.name == name) {
+            handler.stages.push(stage.to_owned());
+            if member.place.line < handler.place.line && member.place.file == handler.place.file {
+                handler.place.line = member.place.line;
+            }
+            continue;
+        }
+        texts.entry(member.place.file.clone()).or_insert_with(|| {
+            files
+                .read(&member.place.file)
+                .map(|bytes| {
+                    String::from_utf8_lossy(&bytes)
+                        .replace("\r\n", "\n")
+                        .split('\n')
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default()
+        });
+        out.push(DocMember {
+            name,
+            declaration: String::new(),
+            comment: String::new(),
+            place: member.place,
+            is_method: true,
+            stages: vec![stage.to_owned()],
+        });
+    }
+    // Each handler is declared where its first line is: the line, at or
+    // above its first stage, that names it.
+    for member in out.iter_mut().filter(|m| !m.stages.is_empty()) {
+        let Some(lines) = texts.get(&member.place.file) else {
+            continue;
+        };
+        let (role, action) = member.name.split_once(' ').unwrap_or_default();
+        let mut at = member.place.line as usize;
+        while at > 0 {
+            let line = lines.get(at - 1).map(String::as_str).unwrap_or_default();
+            let words: Vec<&str> = line.split_whitespace().collect();
+            if words.len() >= 2 && words[0] == role && words[1] == action {
+                member.place.line = at as u32;
+                member.declaration = line.trim().to_owned();
+                member.comment = comment_above(lines, at as u32);
+                break;
+            }
+            at -= 1;
+        }
+        if member.declaration.is_empty() {
+            member.declaration = member.name.clone();
+        }
+    }
+    out
+}
+
+/// The line a property's definition starts on: the line at or above
+/// `end` that starts with its name, followed by what can follow a
+/// property's name (`=`, `(`, `:`, or nothing). `end` itself if none is
+/// found within a long property's length.
+fn start_of(lines: &[String], end: u32, name: &str) -> u32 {
+    let mut at = end as usize;
+    let mut looked = 0;
+    while at > 0 && looked < 200 {
+        let line = lines
+            .get(at - 1)
+            .map(|l| l.trim_start())
+            .unwrap_or_default();
+        if let Some(rest) = line.strip_prefix(name) {
+            let rest = rest.trim_start();
+            if rest.is_empty() || rest.starts_with(['=', '(', ':', '{']) {
+                return at as u32;
+            }
+        }
+        at -= 1;
+        looked += 1;
+    }
+    end
+}
+
+/// Where a method's body starts: the first brace outside a string.
+fn body_brace(text: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for (at, c) in text.char_indices() {
+        if let Some(q) = quote {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == q {
+                quote = None;
+            }
+            continue;
+        }
+        match c {
+            '\'' | '"' => quote = Some(c),
+            '{' => return Some(at),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Whether a piece of code stops short: a parenthesis or a string it
+/// opens is still open.
+fn unfinished(text: &str) -> bool {
+    let mut depth = 0;
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for c in text.chars() {
+        if let Some(q) = quote {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == q {
+                quote = None;
+            }
+            continue;
+        }
+        match c {
+            '\'' | '"' => quote = Some(c),
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            _ => {}
+        }
+    }
+    depth > 0 || quote.is_some()
+}
+
+/// What defines a property, as a line: from where it starts to where its
+/// value ends, its lines joined, without a method's body, and cut short
+/// if it is long.
+fn declaration(lines: &[String], start: u32, end: u32) -> String {
+    let mut text = String::new();
+    let mut line = start;
+    // To where the value ends, and on while a parenthesis or a string it
+    // opens is still open: a message's text runs on after the line the
+    // compiler notes.
+    while line <= end.max(start) || (unfinished(&text) && line < start + 40) {
+        let Some(part) = lines.get((line as usize).wrapping_sub(1)) else {
+            break;
+        };
+        if !text.is_empty() {
+            text.push(' ');
+        }
+        text.push_str(part.trim());
+        if body_brace(&text).is_some() {
+            break;
+        }
+        line += 1;
+    }
+    let text = match body_brace(&text) {
+        Some(at) if at > 0 => text[..at].trim_end().to_owned(),
+        _ => text,
+    };
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let text = text.trim_end_matches(';').trim_end().to_owned();
+    if text.chars().count() > 120 {
+        text.chars().take(117).collect::<String>() + "..."
+    } else {
+        text
+    }
+}
+
+/// The comment written just above a line, if there is one: a block
+/// comment ending there, or `//` lines, with at most one blank line
+/// between it and the line. Its comment marks are taken off, and so are
+/// lines that are only rules (`----`, `****`).
+pub fn comment_above(lines: &[String], line: u32) -> String {
+    let mut at = line as usize;
+    // `at` counts from 1, so the line above is `at - 1`, at index
+    // `at - 2`.
+    let mut blank = 0;
+    let mut above = || -> Option<&str> {
+        at = at.checked_sub(1)?;
+        lines.get(at.checked_sub(1)?).map(String::as_str)
+    };
+    let mut text = loop {
+        let Some(line) = above() else {
+            return String::new();
+        };
+        if line.trim().is_empty() {
+            blank += 1;
+            if blank > 1 {
+                return String::new();
+            }
+            continue;
+        }
+        break line.trim().to_owned();
+    };
+    let mut taken: Vec<String> = Vec::new();
+    if text.ends_with("*/") {
+        // A block comment: up to the line that opens it.
+        loop {
+            let opens = text.contains("/*");
+            taken.push(text.clone());
+            if opens {
+                break;
+            }
+            match above() {
+                Some(line) => text = line.trim().to_owned(),
+                None => break,
+            }
+        }
+    } else if text.starts_with("//") {
+        loop {
+            taken.push(text.clone());
+            match above() {
+                Some(line) if line.trim().starts_with("//") => text = line.trim().to_owned(),
+                _ => break,
+            }
+        }
+    } else {
+        return String::new();
+    }
+    taken.reverse();
+    clean(&taken)
+}
+
+/// A comment's lines without their marks: paragraphs kept apart by a
+/// blank line.
+fn clean(lines: &[String]) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for line in lines {
+        let mut text = line.as_str();
+        text = text.trim_start_matches("/*").trim_start_matches("//");
+        text = text.trim_end_matches("*/");
+        let text = text.trim().trim_start_matches('*').trim();
+        let is_rule = !text.is_empty()
+            && text
+                .chars()
+                .all(|c| matches!(c, '-' | '=' | '*' | '/' | '~' | '_' | ' '));
+        if is_rule {
+            continue;
+        }
+        out.push(text.to_owned());
+    }
+    // Lines into paragraphs.
+    let mut paragraphs: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for line in out {
+        if line.is_empty() {
+            if !current.is_empty() {
+                paragraphs.push(std::mem::take(&mut current));
+            }
+        } else {
+            if !current.is_empty() {
+                current.push(' ');
+            }
+            current.push_str(&line);
+        }
+    }
+    if !current.is_empty() {
+        paragraphs.push(current);
+    }
+    paragraphs.join("\n\n")
+}

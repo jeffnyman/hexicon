@@ -5,3 +5,5 @@
 /docs/guide/examples/*/GameInfo.txt
 /docs/tutorial/steps/*/*.hxg
 /docs/tutorial/steps/*/GameInfo.txt
+# What hexicon doc writes, in a game's folder.
+reference/

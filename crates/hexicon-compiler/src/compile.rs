@@ -285,7 +285,7 @@ fn has_errors(diagnostics: &[Diagnostic]) -> bool {
     })
 }
 
-fn start<'a>(
+pub(crate) fn start<'a>(
     files: &'a mut dyn SourceFiles,
     source: &str,
     options: &CompileOptions,

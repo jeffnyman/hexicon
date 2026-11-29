@@ -417,3 +417,4 @@ Runtime error: stack overflow
 - Read about [the language](language.md) itself.
 - Read more about Hexad: [Things and Rooms](things-and-rooms.md), [Containers, Surfaces, Doors, and Keys](containers-and-doors.md), [Characters and Conversation](characters.md), and [Actions and Their Handlers](actions.md).
 - Hexad's classes are in its sources, which are part of Hexicon (`lib/hexad` in its source folder): `thing.hxn` for things, `travel.hxn` for rooms, exits, and doors, `actor.hxn` for characters and conversation.
+- `hexicon doc`, in a game's folder, writes the game's reference as pages of HTML, in a folder called `reference`: every class and object, the game's and Hexad's, with what each is built on and what is built on it, its properties, methods, and handlers, those it inherits and from where, and the comments written above each in the sources. Open `reference/index.html` in a browser.

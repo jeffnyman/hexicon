@@ -14,6 +14,7 @@ mod ast;
 pub mod builtin;
 mod codegen;
 mod compile;
+mod docs;
 pub mod dynamic;
 mod emit;
 mod flow;
@@ -32,6 +33,7 @@ mod wording;
 pub use compile::{
     CompileOptions, Compiled, RuntimeSymbol, RuntimeValue, compile, compile_program,
 };
+pub use docs::{DocMember, DocObject, DocPlace, Documented, document};
 pub use lex::Tok;
 pub use manifest::MANIFEST;
 pub use project::{
