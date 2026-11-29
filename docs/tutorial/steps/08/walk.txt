@@ -1,0 +1,60 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>read rota
+<line>x phone
+<line>hide
+<line>look
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>x phone
+<line>wait
+<line>wait
+<line>wait
+<line>wait
+<line>get out
+<line>undo
+<line>wait
+<line>wait
+<line>get out

@@ -1,0 +1,604 @@
+// Calder Ridge: the tutorial's game.
+
+import hexad;
+
+// The story: what it is called, who wrote it, and how it begins.
+story: Story
+    IFID = 'E73FB2D6-AAE3-422C-82DE-8DB11DA6FEEE'
+    name = 'Calder Ridge'
+    byline = 'by the Hexicon tutorial'
+    version = '1'
+
+    protagonist = me
+
+    showIntro()
+    {
+        "Your phone buzzes at ten past one. It’s Sam.<.p>
+        <q>Are you there? Are you actually there?</q> He sounds as if he
+        hasn’t slept since the lights. <q>Okay. Somewhere past the trees
+        there’s a fence, and past the fence is the Calder Ridge Annex, and
+        in the annex is whatever came down a week ago. I just need you to
+        look.</q><.p>
+        You tell him you’re looking. Then you put the phone in your pocket,
+        still on the call, and get out of the car.\b";
+    }
+;
+
+// Outside the fence.
+
+serviceRoad: Room 'Service Road'
+    "A dirt road ends here, at a turning place in the pines. Your car is
+    pulled off under the trees, its lights off. To the north a chain-link
+    fence crosses the road, with a gate in it, and beyond it the annex is a
+    few low roofs against the ridge. A track follows the fence east. "
+
+    north = "The gate is chained, and the fence is three meters high, with
+        razor wire along the top. "
+    east = fenceLine
+;
+
++ me: Player 'you'
+;
+
+// The phone in the player's pocket, still on the call to Sam. For now it is
+// only a light: chapter 9 gives it its calls.
+++ phone: Thing 'phone; smart your; cellphone mobile'
+    "Your phone, the call to Sam still on its screen, and the time:
+    <<clock.shown()>>. It has a flashlight on the back. "
+    // Its screen is lit, so it can be seen in the dark.
+    visibleInDark = true
+;
+
+// The phone's flashlight, a part of it that switches on and off and is a
+// light while it is on.
++++ phoneLight: Flashlight, Component 'flashlight; phone phone’s phone\'s;
+    light torch'
+    "The little flashlight on the back of your phone, <<if isOn>>on<<else
+        >>off<<end>>. "
+;
+
++ car: Fixture 'car; your; hatchback'
+    "Your hatchback, nosed in under the pines where it can’t be seen from the
+    road. "
+    cannotTakeMsg = 'It’s a car. '
+;
+
++ scenery
+    'pines; pine; trees woods; them': "Dark pines, close on either side. "
+    'road; dirt; turning place': "Dirt, rutted by heavier things than your
+        car. "
+    'gate; chained': "A chain-link gate, chained and padlocked, with a sign
+        on it. " read "U.S. GOVERNMENT PROPERTY. BUREAU OF ATMOSPHERIC SURVEY.
+        NO ADMITTANCE. "
+;
+
+fenceLine: Room 'Fence Line'
+    "A strip of trodden grass runs east along the fence, between the chain
+    link and the trees. Here a ditch passes under the fence through a
+    concrete culvert, wide enough to crawl through. The road is back to the
+    west. "
+
+    west = serviceRoad
+    north = culvert
+;
+
++ culvert: Passage 'culvert; concrete drainage; pipe ditch'
+    "A concrete pipe, a little more than half a meter across, under the
+    fence. A trickle of water runs through it. "
+    destination = motorPool
+    travelDesc = "You get down into the ditch and crawl through the culvert,
+        on your elbows in the cold water, and come up inside the fence. "
+;
+
+// The fence, seen from both sides of it.
+fence: MultiLoc, Decoration 'fence; chain-link chain link; wire'
+    "Chain link, three meters high, with razor wire along the top. "
+    locationList = [serviceRoad, fenceLine, motorPool]
+;
+
+// The ridge, too far away to reach, and seen from everywhere outside.
+ridge: MultiLoc, Distant 'ridge; calder'
+    "Calder Ridge, a black line against the stars. "
+    locationList = [serviceRoad, fenceLine, motorPool]
+;
+
+// The yard.
+
+motorPool: Room 'Motor Pool'
+    "A gravel yard inside the fence, under floodlights that are off. The
+    annex keeps its vehicles here, though only one is left: a flatbed truck,
+    backed up to the hangar to the north. The guard post is to the east, and
+    the culvert comes out in a ditch to the south. "
+
+    north = hangarDoor
+    east = guardPost
+    south = yardCulvert
+;
+
++ yardCulvert: Passage 'culvert; concrete drainage; pipe ditch'
+    "The culvert, under the fence. "
+    destination = fenceLine
+    travelDesc = "You crawl back out through the culvert. "
+;
+
++ flatbed: Heavy 'flatbed truck; flatbed; lorry bed tires tyres'
+    "An old flatbed, with B.A.S. stenciled on its doors. Its bed is bare but
+    for the chains that held something down, and its tires are caked with
+    red mud. "
+;
+
++ tarp: Thing 'tarp; folded canvas; tarpaulin'
+    "A heavy canvas tarp, big enough to cover the bed of the flatbed. "
+    initSpecialDesc = "A tarp lies folded on the gravel by the flatbed. "
+    smellDesc = "Diesel, and something burned. "
+;
+
++ scenery
+    'chains; tie-down; chain; them': "Heavy chains, slack now, hooked to the
+        bed of the flatbed. "
+    'mud; red': "The red mud of the ridge road. "
+    'floodlights; flood; lights lamps; them': "Floodlights on poles, all
+        off. "
+    'hangar; corrugated steel': "A hangar of corrugated steel, bigger than
+        the rest of the annex together. "
+    'control box; motor; padlock label': "A gray box for the door’s motor,
+        padlocked shut, with a label on it." read "MOTOR LOCKED OUT 2200 TO
+        0600. "
+;
+
+// The hangar’s great door, which only a crank opens at night. It goes up a
+// little with each turn: its height is a property of its own, and the door
+// is open, for going through, from the second turn on.
++ hangarDoor: Door 'great door; hangar roller steel'
+    "The hangar’s great door, a wall of steel slats. <<if height == 0>>It is
+        shut, all the way down.<<else if height == 1>>It is a foot off the
+        ground.<<else>>It is waist high, enough to duck under.<<end>> A crank
+        socket is set in the frame at its foot. "
+    otherSide = hangarDoorInside
+    isOpenable = nil
+    cannotOpenMsg = 'It’s far too heavy to lift by hand. The motor is switched
+        off at night, but there’s a socket in the frame for a crank. '
+
+    // How far up it is: 0, shut; 1, a foot; 2, waist high.
+    height = 0
+
+    // One turn of the crank.
+    crank()
+    {
+        if (height == 0)
+            "The crank turns stiffly, and the door rises with a shriek of steel,
+            a foot off the ground. ";
+        else if (height == 1)
+        {
+            "Another long turn, and the door is waist high: enough to duck
+            under. ";
+            makeOpen(true);
+        }
+        else
+            "The crank won’t turn any further. That is as high as the door goes
+            by hand. ";
+        if (height < 2)
+            height++;
+    }
+;
+
+// A socket the crank handle goes in, and nothing else does.
++ crankSocket: Container, Fixture 'socket; crank square'
+    "A square socket, in the frame at the foot of the great door. "
+
+    iobj PutIn
+    {
+        check()
+        {
+            if (now.dobj != crankHandle)
+                "Only a crank would fit the socket. ";
+        }
+    }
+;
+
+guardPost: Room 'Guard Post'
+    "A hut of painted block by the gate, with a window onto the yard and a
+    desk under it. A rota is pinned to the wall beside a tall steel locker.
+    The chair is pushed back<<if !guard.isIn(guardPost)>>, and the coat
+    hook by the door is empty: the guard is out on his rounds<<end>>. The
+    hut is built against the admin building,
+    and a glass door in its north wall leads in. The yard is back to the
+    west. "
+
+    west = motorPool
+    north = adminDoor
+;
+
+// The way into the admin building: a door that a card reader keeps locked
+// to anyone without the card. Its lock is a rule, worked out each time.
++ adminDoor: Door 'glass door; admin building front'
+    "A glass door, wired with an alarm strip, with a card reader beside it. "
+    otherSide = lobbyDoor
+    lockability = indirectLockable
+    isLocked = (!keycard.isIn(me))
+;
+
++ cardReader: Decoration 'card reader; gray grey; reader light'
+    "A gray box beside the door, with a light that is <<if keycard.isIn(me)
+        >>green<<else>>red<<end>>. "
+    notImportantMsg = 'The reader needs only to see the card. It reads the
+        one in your pocket as you come to the door. '
+;
+
+// One desk, with a top and a drawer: things go on it and in it. The
+// player may call it the drawer, so that is one of its nouns. And
+// something is taped under it.
++ desk: Fixture 'desk; gray grey metal; drawer'
+    "A gray metal desk, with a drawer. "
+
+    remapOn: SubComponent { }
+    remapIn: SubComponent { isOpenable = true }
+    hiddenUnder = [keycard]
+;
+
+++ thermos: Thing 'thermos; steel; flask'
+    "A steel thermos, still warm. "
+    smellDesc = "Coffee, and not good coffee. "
+    subLocation = &remapOn
+;
+
+++ logbook: Thing 'logbook; log; book'
+    "The night shift’s logbook, its spine cracked. "
+    readDesc = "The last page, in block capitals: <q>2300 YARD CLEAR. 0000 YARD
+        CLEAR. HANGAR LOCKED AS ORDERED. 0100 YARD CLEAR.</q> Below it, in
+        another hand: <q>Spare card is under the desk, same as always. Don’t
+        lose this one.</q> "
+    subLocation = &remapIn
+;
+
+// The guard’s locker, which opens and closes, and holds his spare jacket.
+// There is room in it for the player too: it is a place to hide.
++ locker: Booth, Fixture 'locker; tall steel'
+    "A tall steel locker, with slots in its door. "
+    isOpenable = true
+    isOpen = nil
+    isHidingPlace = true
+    // Through the slots in its door, the hut can be seen from inside.
+    isTransparent = true
+
+    // Getting in pulls the door to.
+    dobj Enter
+    {
+        action()
+        {
+            inherited();
+            makeOpen(nil);
+        }
+        report()
+        {
+            "You squeeze in beside the jacket and pull the door to. Through
+            the slots you can see a little of the hut. ";
+        }
+    }
+;
+
+++ jacket: Wearable 'jacket; navy security uniform'
+    "A navy jacket with SECURITY across the back. "
+;
+
++ rota: Fixture 'rota; duty; schedule sheet'
+    "A sheet of paper, pinned to the wall, with something typed on it. "
+    readDesc = "NIGHT SHIFT. Rounds on the hour: the yard, the admin
+        building, the hangar, below. The day shift relieves at 0600. "
+;
+
+// COAT HOOK is the hook, and COAT on its own is no coat at all.
++ coatHook: Fixture 'coat hook; (coat); peg'
+    "An empty hook. Wherever the guard is, he has his coat. "
+;
+
++ scenery
+    'window': "Through the window, the dark yard and the flatbed. "
+    'chair': "A desk chair, pushed back. "
+;
+
+// The admin building.
+
+lobby: Room 'Lobby'
+    "A low lobby, carpeted in brown, lit only by the exit sign over the
+    glass door to the south. A board on the wall lists the offices. The
+    records office is to the west, and the staff locker room to the east. A
+    door to the north has the director’s name on it, and a steel door in
+    the corner leads down. "
+
+    south = lobbyDoor
+    west = recordsOffice
+    east = lockerRoom
+    north = directorsDoor
+    down = stairDoor
+;
+
+// From inside, the glass door opens with a push bar: no card is needed,
+// so this side's lock is a rule of its own, that it never is.
++ lobbyDoor: Door 'glass door; front'
+    "The glass door out, with a push bar across it. "
+    otherSide = adminDoor
+    isLocked() { return nil; }
+;
+
++ directorsDoor: Door 'director’s door; director\'s office wooden; name'
+    "A wooden door, with a name plate: DR. H. CALLOWAY, DIRECTOR. "
+    otherSide = officeDoor
+    keyList = [officeKey]
+;
+
+// The way down, which takes the engineer's badge, LEVEL B: the guard's card
+// is not enough.
++ stairDoor: Door 'steel door; stair level b; reader'
+    "A steel door with a card reader of its own, whose light is <<if
+        badge.isIn(me)>>green<<else>>red<<end>>. Stairs go down behind it. "
+    otherSide = stairDoorBelow
+    lockability = indirectLockable
+    isLocked = (!badge.isIn(me))
+;
+
++ board: Fixture 'board; office; directory list'
+    "A directory board, white letters on black felt. "
+    readDesc = "RECORDS — WEST. STAFF — EAST. DIRECTOR — NORTH. LEVEL B —
+        AUTHORIZED PERSONNEL ONLY. "
+;
+
+recordsOffice: Room 'Records Office'
+    "A narrow room of filing cabinets, with a photocopier at the end. The
+    lobby is back to the east. "
+
+    east = lobby
+;
+
++ cabinets: OpenableContainer, Fixture 'filing cabinets; gray grey metal;
+    cabinet drawer drawers; them'
+    "Gray filing cabinets, a whole wall of them. "
+;
+
+++ folders: Thing 'folders; manila; folder files reports; them'
+    "Manila folders of weather reports: balloon launches, wind speeds,
+    rainfall at the ridge. Years of them, and every one dull. "
+;
+
++ scenery
+    'photocopier; copier; copy machine': "A photocopier, switched off for
+        the night. "
+;
+
+lockerRoom: Room 'Locker Room'
+    "Staff lockers line both walls, with a bench between them. A cleaner’s
+    cart is parked by the door. The lobby is back to the west. "
+
+    west = lobby
+;
+
+// Lockers, of which none will open: LOCKER means the guard post's, where
+// that is here too.
++ staffLockers: Fixture 'lockers; staff; locker; them'
+    "Gray lockers, each with a padlock. "
+    cannotOpenMsg = 'They’re padlocked, every one. '
+;
+
++ scenery
+    'bench': "A wooden bench, worn smooth. "
+;
+
+// The cleaner’s cart, and on it the keys to every office.
++ cart: Surface, Heavy 'cart; cleaner’s cleaner\'s; trolley'
+    "A cleaner’s cart, with a mop and a bucket. "
+;
+
+++ keyring: Keyring 'keyring; cleaner’s cleaner\'s; ring keys'
+    "The cleaner’s keyring, heavy with keys. Only one has a label. "
+;
+
++++ officeKey: Key 'brass key; labeled; label'
+    "A brass key on a paper label: DIR. "
+;
+
+directorsOffice: Room 'Director’s Office'
+    "A corner office, carpeted and quiet, with a broad desk and a window over
+    the yard. The door to the lobby is south. "
+
+    south = officeDoor
+;
+
++ officeDoor: Door 'door; wooden'
+    "The wooden door back to the lobby. "
+    otherSide = directorsDoor
+;
+
++ scenery
+    'desk; broad director’s director\'s': "A broad desk, bare and tidy. "
+    'window': "Below, the yard and the flatbed, and the hangar beyond. "
+;
+
+// The hangar door’s crank, kept where only the director can get it.
++ crankHandle: Thing 'crank handle; long yellow steel; crank tag'
+    "A long steel crank handle, painted yellow, with a square end. "
+    initSpecialDesc = "A long yellow crank handle leans in the corner, with a
+        tag tied to it. "
+    readDesc = "The tag says: HANGAR DOOR. MANUAL. DIRECTOR’S AUTHORITY ONLY. "
+
+    // Turned, in the socket, it raises the door.
+    dobj Turn
+    {
+        verify()
+        {
+            if (!isIn(crankSocket))
+                illogicalNow('It needs something to turn in. ');
+        }
+        action() { hangarDoor.crank(); }
+        report() { }
+    }
+;
+
+// The hangar.
+
+hangar: Room 'Hangar'
+    "A hangar of corrugated steel, cold and echoing, lit by work lamps on
+    stands. <<if craft.isHidden>>Something the size of a small truck stands
+    in the middle of it<<else>>The craft stands in the middle of it<<end>>,
+    and a workbench runs along one wall. The great door is to the south. "
+
+    south = hangarDoorInside
+;
+
++ hangarDoorInside: Door 'great door; hangar roller steel'
+    "The great door, raised waist high. "
+    otherSide = hangarDoor
+    isOpenable = nil
+;
+
++ scenery
+    'lamps; work; lamp stands; them': "Work lamps on stands, all pointed at
+        the middle of the floor. "
+;
+
+// A cover over what came down: pulled off, it shows the craft.
++ cover: Heavy 'cover; plastic dust; sheet'
+    "A sheet of heavy plastic, over something with curved sides. "
+    specialDesc = "<<if craft.isHidden>>A plastic cover is draped over it.<<else
+        >>A plastic cover lies heaped on the floor.<<end>> "
+
+    pulled = nil
+    dobj Pull
+    {
+        verify()
+        {
+            if (pulled)
+                illogicalAlready('It’s off already. ');
+        }
+        action()
+        {
+            pulled = true;
+            craft.discover();
+            "You take hold of the plastic and drag. It slides off with a hiss
+            and heaps on the floor, and the thing beneath is uncovered. ";
+        }
+        report() { }
+    }
+    dobj Take as Pull
+    dobj LookUnder as Pull
+    dobj Doff as Pull
+;
+
+// The craft: a thing with parts, and one the player can get into.
++ craft: Booth, Heavy 'craft; small gray grey; ship capsule vehicle aircraft
+    hatch window'
+    "Smaller than you thought it would be: a capsule of dull gray panels,
+    three meters long, with a hatch in one side and a curved window over two
+    seats. There are rivets. There are fasteners. To all appearances,
+    someone built it. "
+    isHidden = true
+    isOpenable = true
+    isOpen = nil
+    // Its window: what is inside can be seen with the hatch shut.
+    isTransparent = true
+;
+
+++ seats: Component 'seats; two; seat; them'
+    "Two seats, side by side, molded for people of about your size. "
+;
+
+++ panel: Component 'control panel; controls; switches dials'
+    "A panel of controls, dark. Some of the markings could be numbers. "
+;
+
+// The workbench, and what the engineers left on it.
++ workbench: Surface, Fixture 'workbench; work; bench'
+    "A long workbench, covered in tools. "
+;
+
+++ badge: Thing 'badge; engineer’s engineer\'s id; lanyard'
+    "An engineer’s badge on a lanyard, with a photograph worn too faint to
+    make out, and a stripe of red: LEVEL B. "
+;
+
+// Level B, below the lobby, where there are no lights.
+
+corridor: Room 'Corridor'
+    "A concrete corridor at the foot of the stairs, with pipes along the
+    ceiling. A door to the west is marked LAB, and one to the east COLD
+    ROOM. At the north end, light leaks from under a door marked COMMS. The
+    stairs go back up. "
+
+    up = stairDoorBelow
+    west = lab
+    east = coldRoom
+    north = commsRoom
+    isLit = nil
+    darkDesc = "It is pitch black. Above you, a thin line of light shows
+        under the door at the top of the stairs, and far off to the north
+        another. "
+;
+
+// The steel door, from below: it opens without a badge, so this side's lock
+// is a rule of its own, as the glass door's inside is.
++ stairDoorBelow: Door 'steel door; stair'
+    "The steel door back up to the lobby. "
+    otherSide = stairDoor
+    isLocked() { return nil; }
+    // The light from the lobby shows under it, so the way back up can be
+    // found in the dark.
+    visibleInDark = true
+;
+
++ scenery
+    'pipes; ceiling; pipe; them': "Pipes, lagged in silver, along the
+        ceiling. "
+;
+
+lab: Room 'Lab'
+    "A laboratory, long and windowless, with benches down the middle and a
+    terminal at the far end. The corridor is east. "
+
+    east = corridor
+    isLit = nil
+;
+
++ scenery
+    'benches; lab; bench; them': "Lab benches, cleared of everything but
+        their sinks. "
+    'terminal; computer; screen': "A computer terminal, its screen dark. "
+;
+
+coldRoom: Room 'Cold Room'
+    "A cold white room, with a refrigeration unit humming in one wall and
+    two steel tables in the middle. The corridor is west. "
+
+    west = corridor
+    isLit = nil
+;
+
++ scenery
+    'tables; steel; table; them': "Two steel tables, empty, with drains in
+        them. "
+;
+
+// A sound in the dark: LISTEN hears it, with a light or without one.
++ fridgeUnit: Decoration 'refrigeration unit; fridge; hum'
+    "A refrigeration unit, set into the wall. "
+    listenDesc = "A low hum, and now and then a click. "
+;
+
+// The comms room, lit by its own screens.
+commsRoom: Room 'Comms Room'
+    "A small room of radio sets and screens, lit green by a radar display
+    that sweeps and sweeps. The corridor is south. "
+
+    south = corridor
+;
+
++ scenery
+    'radio sets; radios; radio set sets; them': "Racks of radio sets, their
+        lights blinking. "
+    'radar display; green; screen screens radar': "A radar display. Its line
+        sweeps round, and finds nothing. "
+;
+
+// The spare keycard is taped under the desk. It has no location until it
+// is found, so it is defined here, after the objects with a +.
+keycard: Thing 'keycard; spare plastic security key; card'
+    "A white plastic keycard, with the Bureau’s seal on it and nothing else. "
+;

@@ -9,6 +9,7 @@ One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a
 5. [Getting In](05-getting-in.md): a door's two sides, a lock that is a rule, keys and a keyring, several doors in one room, things that won't open, and a scenario that starts where it is put.
 6. [Machinery](06-machinery.md): a thing's own handler for an action, a door that won't open, a state of the game's own, a socket that takes one thing, a cover over something hidden, and a thing with parts that the player can get into.
 7. [Lights Out](07-lights-out.md): a stand-in replaced by the real thing, dark rooms and what can be done in them, ways that can be found without a light, and a flashlight the player carries.
+8. [The Guard](08-the-guard.md): a second source file, the time of night, a character who walks a round on a daemon, an ending of the game's own, a place to hide, and scenarios that wait for what happens.
 
 More chapters are to come; [the plan](../tutorial-plan.md#the-chapters) lists them.
 

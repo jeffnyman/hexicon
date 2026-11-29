@@ -212,6 +212,11 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The phone comes into the game here, as a light.** The plan had it in chapter 9, "a thing with states". Its flashlight is the light the dark needs, and chapter 9 gives it the call, the signal, and the battery.
 - **The lab and the cold room have only their furniture.** Their evidence is chapter 10's and the terminal chapter 11's. The cold room's two steel tables are empty for now.
 
+8. **The Guard**: `guard.hxn`, the game's second source; the clock (a turn is a minute, from 1:10, and the phone shows the time); the guard, an `Actor` with no location until his round; the round, a list of rooms and minutes walked by `tick()` on a `Daemon` an `InitObject` starts, with a door that bangs as a warning, and the hangar only when its door is up; being caught, and the day shift at six, a `StoryEnding` of the game's own with UNDO offered; the guard's locker made a `Booth` and a hiding place, whose `dobj Enter` pulls the door to after `inherited()`; and four scenarios, with `Await`, `Check`, `storyEvent()`, and `happened()`: *getting past the guard* (in the lab, off his round), *hiding from the guard*, *caught by the guard*, and *caught by the day shift*.
+
+- **The guard's round, recommended:** on the hour from two, through the guard post, the yard, the hangar if its door is up, the lobby, the corridor, and the comms room, and out to the gate. The lab and the cold room are off it. The earlier scenarios take about half an hour of the night, so they are done before his first round.
+- **A gap the writing found, not mended:** every ending shows two blank lines after its banner (`'\b*** {1} ***\b\b'` in Hexad's `endStory()`), against the convention that `\b` is a blank line meant as one. Mending it changes the end of every game's transcript, so it is for the user.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.
