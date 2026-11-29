@@ -1,0 +1,160 @@
+Your phone buzzes at ten past one. It’s Sam.
+
+“Are you there? Are you actually there?” He sounds as if he hasn’t slept since
+the lights. “Okay. Somewhere past the trees there’s a fence, and past the fence
+is the Calder Ridge Annex, and in the annex is whatever came down a week ago. I
+just need you to look.”
+
+You tell him you’re looking. Then you put the phone in your pocket, still on
+the call, and get out of the car.
+
+Service Road
+A dirt road ends here, at a turning place in the pines. Your car is pulled off
+under the trees, its lights off. To the north a chain-link fence crosses the
+road, with a gate in it, and beyond it the annex is a few low roofs against the
+ridge. A track follows the fence east.
+
+>east
+Fence Line
+A strip of trodden grass runs east along the fence, between the chain link and
+the trees. Here a ditch passes under the fence through a concrete culvert, wide
+enough to crawl through. The road is back to the west.
+
+>enter culvert
+You get down into the ditch and crawl through the culvert, on your elbows in
+the cold water, and come up inside the fence.
+
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>x reader
+A gray box beside the door, with a light that is red.
+
+>north
+(first trying to open the glass door)
+The glass door is locked.
+
+>look under desk
+Under the desk you find a keycard, which you take.
+
+>x reader
+A gray box beside the door, with a light that is green.
+
+>touch reader
+The reader needs only to see the card. It reads the one in your pocket as you
+come to the door.
+
+>north
+(first opening the glass door)
+
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>read board
+RECORDS — WEST. STAFF — EAST. DIRECTOR — NORTH. LEVEL B — AUTHORIZED PERSONNEL
+ONLY.
+
+>north
+(first trying to open the director’s door)
+The director’s door is locked.
+
+>down
+The steel door is locked, and its reader stays red for the guard’s card.
+
+>open steel door
+It’s locked, and the reader is red. The guard’s card isn’t enough for this one.
+
+>x door
+Which do you mean, (1) the glass door, (2) the director’s door, or (3) the
+steel door?
+
+>2
+A wooden door, with a name plate: DR. H. CALLOWAY, DIRECTOR. It’s closed.
+
+>west
+Records Office
+A narrow room of filing cabinets, with a photocopier at the end. The lobby is
+back to the east.
+
+>open cabinets
+Opening the filing cabinets reveals some folders.
+
+>x folders
+Manila folders of weather reports: balloon launches, wind speeds, rainfall at
+the ridge. Years of them, and every one dull.
+
+>east
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>east
+Locker Room
+Staff lockers line both walls, with a bench between them. A cleaner’s cart is
+parked by the door. The lobby is back to the west.
+
+On the cart you see a keyring.
+
+On the keyring you see a brass key.
+
+>open locker
+They’re padlocked, every one.
+
+>take keyring
+Taken.
+
+>i
+You are carrying a keyring (on which is a brass key) and a keycard.
+
+>west
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>unlock director's door
+(with the brass key)
+Unlocked.
+
+>open it
+Opened.
+
+>north
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk and a window over the
+yard. The door to the lobby is south.
+
+>look
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk and a window over the
+yard. The door to the lobby is south.
+
+>south
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>

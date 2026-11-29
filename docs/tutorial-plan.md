@@ -196,6 +196,12 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The filing cabinets and lockers moved to chapter 5.** The plan had them in chapter 4, but they are in the admin building, which the keycard opens in chapter 5. Chapter 4 searches the guard post instead.
 - **The guard's locker is recommended as chapter 7's hiding place.** Chapter 4 says so.
 
+5. **Getting In**: the glass door as two objects; its lock a rule (`isLocked = (!keycard.isIn(me))`, `indirectLockable`) with the inside's own rule, a push bar; the card reader, a decoration with `<<if>>` in its text and a `notImportantMsg`; the lobby's three doors and Hexad's question between them; the director's door, its key on the cleaner's keyring on a `Surface, Heavy` cart; the padlocked lockers and the steel door as fixtures with a `cannotOpenMsg`; the records office's dull folders; and two scenarios, *into the director's office*, and *the glass door without the card*, which uses `startAt`.
+
+- **The director is Dr. H. Calloway**, on his door's name plate: a fictional name, for the user to change.
+- **The glass door stays open once opened.** So a player who drops the card inside can still walk back in. That is harmless, since the card opened it first. A door that closes behind the player is possible later.
+- **The chapters' order and the locks' order disagree.** Chapter 6 (Lights out) takes the player below, but the stair door opens with the engineer's badge, which is in the hangar, and the hangar comes in chapter 11 (Machinery). Recommended: move Machinery to chapter 6, opening the hangar with the crank handle from the director's office, so that each chapter's game can be played through in order; Lights out, the guard, and the phone follow one place later. For the user.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.

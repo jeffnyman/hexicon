@@ -1,0 +1,30 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>x reader
+<line>north
+<line>look under desk
+<line>x reader
+<line>touch reader
+<line>north
+<line>read board
+<line>north
+<line>down
+<line>open steel door
+<line>x door
+<line>2
+<line>west
+<line>open cabinets
+<line>x folders
+<line>east
+<line>east
+<line>open locker
+<line>take keyring
+<line>i
+<line>west
+<line>unlock director's door
+<line>open it
+<line>north
+<line>look
+<line>south

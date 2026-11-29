@@ -1,0 +1,61 @@
+// Calder Ridge's scenarios: the tests its manifest names, which
+// hexicon test plays.
+
+import hexad;
+
+// Into the yard: the fence is in the way, and the culvert goes under it.
+reachYard: Scenario 'reaching the yard'
+    'The gate is chained, and the culvert runs under the fence.'
+;
++ Step 'north' 'The gate is in the way.'
+    expect = (me.isIn(serviceRoad))
+;
++ Step 'east' 'The culvert is along the fence.'
+    expect = (me.isIn(fenceLine))
+;
++ Step 'enter culvert' 'It comes out inside the fence.'
+    expect = (me.isIn(motorPool))
+;
+
+// The spare keycard: the logbook says where it is.
+findCard: Scenario 'finding the keycard'
+    'The guard keeps a spare card under his desk, as his logbook says.'
+    after = reachYard
+;
++ Step 'east' 'The guard post is east of the yard.'
+    expect = (me.isIn(guardPost))
+;
++ Step 'open drawer. read logbook' 'The logbook says where the spare card is.'
+    mentions = 'under the desk'
+;
++ Step 'look under desk' 'It is taped there.'
+    expect = (keycard.isIn(me))
+;
+
+// Into the admin building with the card, and the director’s office with the
+// cleaner’s key.
+getIn: Scenario 'into the director’s office'
+    'The card opens the glass door, and the cleaner’s key the director’s.'
+    after = findCard
+;
++ Step 'north' 'The card is in hand, so the reader lets the player in.'
+    expect = (me.isIn(lobby))
+;
++ Step 'north' 'The director’s door is locked.'
+    expect = (me.isIn(lobby) && directorsDoor.isLocked)
+;
++ Step 'east. take keyring' 'The cleaner’s keys are in the locker room.'
+    expect = (officeKey.isIn(me))
+;
++ Step 'west. unlock director’s door. north' 'The labeled key is the director’s.'
+    expect = (me.isIn(directorsOffice))
+;
+
+// Without the card, the glass door stays shut.
+noCard: Scenario 'the glass door without the card'
+    'The reader keeps the admin building locked to anyone without the card.'
+    startAt = guardPost
+;
++ Step 'north' 'There is no card in hand.'
+    expect = (me.isIn(guardPost) && adminDoor.isLocked)
+;

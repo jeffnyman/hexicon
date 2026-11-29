@@ -129,9 +129,8 @@ motorPool: Room 'Motor Pool'
 guardPost: Room 'Guard Post'
     "A hut of painted block by the gate, with a window onto the yard and a
     desk under it. A rota is pinned to the wall beside a tall steel locker.
-    The chair is pushed back,
-    and the coat hook by the door is empty: the guard is out on his rounds.
-    The yard is back to the west. "
+    The chair is pushed back, and the coat hook by the door is empty: the
+    guard is out on his rounds. The yard is back to the west. "
 
     west = motorPool
 ;
