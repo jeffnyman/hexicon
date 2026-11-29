@@ -2,9 +2,13 @@ import hexad;
 
 /*--------------------------------------------------------*/
 /*
- *   SIGNALS EXTENSION Still at an experimental stage
+ *   SIGNALS EXTENSION
  *
- *   To use this extension, include the relations extensions before it.
+ *   Signals: an object signals what happens to it (being moved, opened,
+ *   discovered) to the objects related to it by a Signal, a kind of
+ *   relation. The extension is still experimental.
+ *
+ *   To use this extension, include the relations extension before it.
  */
 
 /* 

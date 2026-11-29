@@ -3,8 +3,7 @@ import hexad;
 /* 
  *   roomparts.hxn
  *
- *   The ROOMPARTS extension is intended for use with Hexad. It
- *   adds walls and a ceiling to every Room. It also adds an OutdoorRoom class
+ *   The ROOMPARTS extension adds walls and a ceiling to every Room. It also adds an OutdoorRoom class
  *   that has only ground and sky. It also allows Things to be associated with
  *   particular room parts, such as a picture hanging on a wall.
  *

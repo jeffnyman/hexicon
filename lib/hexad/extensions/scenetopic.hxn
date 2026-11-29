@@ -1,6 +1,11 @@
 import hexad;
 
-/* SceneTopic Extension */
+/*
+ *   SCENETOPIC EXTENSION
+ *
+ *   Scene topics: what characters say when a scene starts or ends, as
+ *   topic entries of theirs (SceneStartTopic, SceneEndTopic).
+ */
 
 /* Modifications to Scene for the SCENETOPIC EXTENSION */
 modify Scene

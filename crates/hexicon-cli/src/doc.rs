@@ -3,11 +3,13 @@
 //! it is built on, what is built on it, where it is defined and
 //! modified, its properties and methods, those it inherits, and the
 //! comments written above each, as [`hexicon_compiler::document`] reads
-//! them.
+//! them. With `--library`, a library's reference instead: the library,
+//! all its extensions, and the libraries it is built on, with no game.
 //!
 //! The pages go in a folder of their own: `index.html`, the classes and
-//! objects; `files.html`, `functions.html`, `actions.html`, and
-//! `messages.html`; a page for each class and object in `objects/`, and
+//! objects; `files.html`, `extensions.html`, `functions.html`,
+//! `actions.html`, `messages.html`, and `macros.html`; `search.html`; a
+//! page for each class and object in `objects/`, and
 //! for each source file, its lines numbered, in `files/`; and the style
 //! sheet. They are static, and need nothing but a browser.
 
@@ -16,7 +18,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use hexicon_compiler::{DocObject, DocPlace, Documented, ProjectError, document, read_project};
+use hexicon_compiler::pp::SourceFiles;
+use hexicon_compiler::{
+    DocObject, DocPlace, Documented, Project, ProjectError, document, read_project,
+};
 
 use crate::preprocess::DiskFiles;
 
@@ -30,10 +35,14 @@ const SEARCH: &str = include_str!("doc-search.js");
 pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
     let mut project_args: Vec<String> = Vec::new();
     let mut out: Option<&str> = None;
+    let mut library: Option<&str> = None;
+    let mut defines: Vec<(String, String)> = Vec::new();
+    let mut manifest_named = false;
     let mut rest = args;
     while let Some((first, tail)) = rest.split_first() {
         match (*first, tail) {
             ("-f" | "--library-path", [value, tail @ ..]) => {
+                manifest_named |= *first == "-f";
                 project_args.push((*first).to_owned());
                 project_args.push((*value).to_owned());
                 rest = tail;
@@ -42,34 +51,50 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
                 out = Some(dir);
                 rest = tail;
             }
+            ("--library", [name, tail @ ..]) => {
+                library = Some(name);
+                rest = tail;
+            }
+            ("-D", [define, tail @ ..]) => {
+                let (name, value) = define.split_once('=').unwrap_or((define, "1"));
+                defines.push((name.to_owned(), value.to_owned()));
+                rest = tail;
+            }
             _ => {
                 eprint!("{usage}");
                 return ExitCode::from(2);
             }
         }
     }
-    let project = match read_project(
-        &mut DiskFiles,
-        &project_args,
-        &crate::build::default_paths(),
-    ) {
-        Ok(project) => project,
-        Err(ProjectError::Usage(problem)) => {
-            if !problem.is_empty() {
-                eprintln!("hexicon: {problem}");
+    // A library's reference is of the library alone; a game's, of the
+    // game its manifest names.
+    if library.is_some() && manifest_named {
+        eprintln!(
+            "hexicon doc: a reference is of a game (-f) or of a library (--library), not both"
+        );
+        eprint!("{usage}");
+        return ExitCode::from(2);
+    }
+    let out = PathBuf::from(out.unwrap_or("reference"));
+    let (title, documented, game) = match library {
+        Some(name) => match library_reference(name, &project_args, &defines, usage) {
+            Ok((title, documented)) => (title, documented, false),
+            Err(code) => return code,
+        },
+        None => {
+            for (name, value) in &defines {
+                project_args.push("-D".to_owned());
+                project_args.push(format!("{name}={value}"));
             }
-            eprint!("{usage}");
-            return ExitCode::from(2);
-        }
-        Err(ProjectError::Failed(lines)) => {
-            for line in lines {
-                eprintln!("{line}");
-            }
-            return ExitCode::FAILURE;
+            let project = match read(&mut DiskFiles, &project_args, usage) {
+                Ok(project) => project,
+                Err(code) => return code,
+            };
+            let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+            let documented = document(&mut DiskFiles, &sources, &project.options);
+            (project_title(&project_args), documented, true)
         }
     };
-    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
-    let documented = document(&mut DiskFiles, &sources, &project.options);
     if !documented.diagnostics.is_empty() {
         for d in &documented.diagnostics {
             eprintln!("{}({}): {}", d.file, d.line, d.message);
@@ -77,9 +102,7 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
         eprintln!("hexicon doc: the sources could not be read");
         return ExitCode::from(2);
     }
-    let title = project_title(&project_args);
-    let out = PathBuf::from(out.unwrap_or("reference"));
-    match write_pages(&out, &title, &documented) {
+    match write_pages(&out, &title, &documented, game) {
         Ok(count) => {
             println!("Wrote the reference, {count} pages, in {}.", out.display());
             ExitCode::SUCCESS
@@ -91,6 +114,203 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
     }
 }
 
+/// A project read, or what was wrong, said.
+fn read(
+    files: &mut dyn SourceFiles,
+    project_args: &[String],
+    usage: &str,
+) -> Result<Project, ExitCode> {
+    read_project(files, project_args, &crate::build::default_paths()).map_err(|e| said(e, usage))
+}
+
+/// What was wrong with a project, said, and the exit it comes to.
+fn said(error: ProjectError, usage: &str) -> ExitCode {
+    match error {
+        ProjectError::Usage(problem) => {
+            if !problem.is_empty() {
+                eprintln!("hexicon: {problem}");
+            }
+            eprint!("{usage}");
+            ExitCode::from(2)
+        }
+        ProjectError::Failed(lines) => {
+            for line in lines {
+                eprintln!("{line}");
+            }
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Where the manifest of a library's reference is said to be: a folder
+/// that no file system has, so the library is found as a game's would be,
+/// along the library paths and then among the built-in ones.
+const LIBRARY_DOC: &str = "<hexicon doc>";
+
+/// The source the manifest names, since a game must have one; it is left
+/// out of what is documented.
+const LIBRARY_DOC_SOURCE: &str = "<hexicon doc>/library.hxn";
+
+/// A library's reference: the library, with every one of its extensions,
+/// and the libraries it is built on, read as a game with no sources of
+/// its own would have them. `LANGUAGE` is `english` unless `-D` says.
+fn library_reference(
+    name: &str,
+    project_args: &[String],
+    defines: &[(String, String)],
+    usage: &str,
+) -> Result<(String, Documented), ExitCode> {
+    let mut defines = defines.to_vec();
+    if !defines.iter().any(|(n, _)| n == "LANGUAGE") {
+        defines.push(("LANGUAGE".to_owned(), "english".to_owned()));
+    }
+    // Read once to find the library, and then again with its extensions.
+    let project = read_library(name, &[], project_args, &defines, usage)?;
+    let Some(manifest) = project.libraries.first() else {
+        eprintln!("hexicon doc: no library \"{name}\" was found");
+        return Err(ExitCode::FAILURE);
+    };
+    let folder = manifest
+        .rfind(['/', '\\'])
+        .map_or(String::new(), |at| manifest[..at].to_owned());
+    let extensions = extensions_of(&folder);
+    let mut project = read_library(name, &extensions, project_args, &defines, usage)?;
+    // The stand-in source is the last, as a game's sources come after
+    // its libraries'.
+    if project
+        .sources
+        .last()
+        .map(|s| s.replace('\\', "/"))
+        .as_deref()
+        == Some(LIBRARY_DOC_SOURCE)
+    {
+        project.sources.pop();
+        project.options.module_names.pop();
+        project.options.from_library.pop();
+    }
+    let title = read_file(manifest)
+        .and_then(|text| manifest_name(&text))
+        .unwrap_or_else(|| name.to_owned());
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let documented = document(&mut DiskFiles, &sources, &project.options);
+    Ok((title, documented))
+}
+
+/// The project of a library's reference, its manifest made here.
+fn read_library(
+    name: &str,
+    extensions: &[String],
+    project_args: &[String],
+    defines: &[(String, String)],
+    usage: &str,
+) -> Result<Project, ExitCode> {
+    let toml = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
+    let include: Vec<String> = extensions.iter().map(|e| toml(e)).collect();
+    let mut manifest = format!(
+        "[game]\nsources = [\"library\"]\nlibraries = [{{ name = {}, include = [{}] }}]\n\n[defines]\n",
+        toml(name),
+        include.join(", ")
+    );
+    for (name, value) in defines {
+        let _ = writeln!(manifest, "{name} = {}", toml(value));
+    }
+    let mut files = WithManifest {
+        manifest: manifest.into_bytes(),
+    };
+    let mut args = project_args.to_vec();
+    args.push("-f".to_owned());
+    args.push(format!("{LIBRARY_DOC}/hexicon.toml"));
+    // A library not found is said so, not by the made manifest's path.
+    match read_project(&mut files, &args, &crate::build::default_paths()) {
+        Ok(project) => Ok(project),
+        Err(ProjectError::Failed(lines)) if lines.iter().any(|l| l.contains(LIBRARY_DOC)) => {
+            eprintln!(
+                "hexicon doc: there is no library \"{name}\": a library is looked for along \
+                 --library-path and HEXICON_LIB, and then among those built in"
+            );
+            Err(ExitCode::FAILURE)
+        }
+        Err(error) => Err(said(error, usage)),
+    }
+}
+
+/// The files on disk, and the manifest and empty source of a library's
+/// reference.
+struct WithManifest {
+    manifest: Vec<u8>,
+}
+
+impl SourceFiles for WithManifest {
+    fn read(&mut self, name: &str) -> Option<Vec<u8>> {
+        match name.replace('\\', "/").as_str() {
+            n if n == format!("{LIBRARY_DOC}/hexicon.toml") => Some(self.manifest.clone()),
+            n if n == LIBRARY_DOC_SOURCE => Some(Vec::new()),
+            _ => DiskFiles.read(name),
+        }
+    }
+
+    fn exists(&mut self, name: &str) -> bool {
+        let n = name.replace('\\', "/");
+        n == format!("{LIBRARY_DOC}/hexicon.toml")
+            || n == LIBRARY_DOC_SOURCE
+            || DiskFiles.exists(name)
+    }
+
+    fn decode(&mut self, charset: &str, bytes: &[u8]) -> Option<Vec<u8>> {
+        DiskFiles.decode(charset, bytes)
+    }
+}
+
+/// A library's extensions, as a manifest includes them
+/// (`extensions/rules`): the sources in its folder `extensions`.
+fn extensions_of(folder: &str) -> Vec<String> {
+    let dir = format!("{folder}/extensions");
+    let paths: Vec<String> = if folder.starts_with(hexicon_compiler::builtin::ROOT) {
+        hexicon_compiler::builtin::files_in(&dir)
+    } else {
+        std::fs::read_dir(&dir)
+            .map(|entries| {
+                entries
+                    .filter_map(Result::ok)
+                    .map(|e| e.path().to_string_lossy().into_owned())
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let mut names: Vec<String> = paths
+        .iter()
+        .filter_map(|path| {
+            let file = path.rsplit(['/', '\\']).next()?;
+            // A Hexicon source is named with no extension; a TADS 3 one
+            // keeps its ".t".
+            if let Some(stem) = file.strip_suffix(".hxn") {
+                Some(format!("extensions/{stem}"))
+            } else {
+                file.ends_with(".t").then(|| format!("extensions/{file}"))
+            }
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+/// A file, built in or on disk.
+fn read_file(path: &str) -> Option<String> {
+    let bytes = match hexicon_compiler::builtin::file(path) {
+        Some(bytes) => bytes.to_vec(),
+        None => std::fs::read(path).ok()?,
+    };
+    String::from_utf8(bytes).ok()
+}
+
+/// The name a manifest gives, a game's or a library's.
+fn manifest_name(text: &str) -> Option<String> {
+    text.lines()
+        .find_map(|line| line.trim().strip_prefix("name").map(str::trim))
+        .and_then(|rest| rest.strip_prefix('='))
+        .map(|value| value.trim().trim_matches('"').to_owned())
+}
+
 /// The game's name, from its manifest, for the pages' titles.
 fn project_title(project_args: &[String]) -> String {
     let manifest = project_args
@@ -98,32 +318,40 @@ fn project_title(project_args: &[String]) -> String {
         .position(|a| a == "-f")
         .and_then(|at| project_args.get(at + 1))
         .map_or_else(|| PathBuf::from("hexicon.toml"), PathBuf::from);
+    // A folder stands for the manifest in it.
+    let manifest = if manifest.is_dir() {
+        manifest.join("hexicon.toml")
+    } else {
+        manifest
+    };
     std::fs::read_to_string(manifest)
         .ok()
-        .and_then(|text| {
-            text.lines()
-                .find_map(|line| line.trim().strip_prefix("name").map(str::trim))
-                .and_then(|rest| rest.strip_prefix('='))
-                .map(|value| value.trim().trim_matches('"').to_owned())
-        })
+        .and_then(|text| manifest_name(&text))
         .unwrap_or_else(|| "A game".to_owned())
 }
 
 /// The pages: what was written, counted.
-fn write_pages(out: &Path, title: &str, documented: &Documented) -> std::io::Result<usize> {
+/// `game` says the reference is a game's, not a library's alone.
+fn write_pages(
+    out: &Path,
+    title: &str,
+    documented: &Documented,
+    game: bool,
+) -> std::io::Result<usize> {
     std::fs::create_dir_all(out.join("objects"))?;
     std::fs::create_dir_all(out.join("files"))?;
     std::fs::write(out.join("reference.css"), STYLE)?;
     std::fs::write(out.join("search.js"), SEARCH)?;
     std::fs::write(
         out.join("search-index.js"),
-        Site::new(documented).search_index(),
+        Site::new(documented, game).search_index(),
     )?;
-    let site = Site::new(documented);
+    let site = Site::new(documented, game);
     let mut count = 0;
     for (name, page) in [
         ("index.html", site.index(title)),
         ("files.html", site.files_index(title)),
+        ("extensions.html", site.extensions_index(title)),
         ("functions.html", site.functions_index(title)),
         ("actions.html", site.actions_index(title)),
         ("messages.html", site.messages_index(title)),
@@ -158,10 +386,12 @@ struct Site<'a> {
     pages: HashMap<String, String>,
     /// What is built on each class, directly.
     children: HashMap<&'a str, Vec<&'a str>>,
+    /// The reference is a game's, not a library's alone.
+    game: bool,
 }
 
 impl<'a> Site<'a> {
-    fn new(documented: &'a Documented) -> Self {
+    fn new(documented: &'a Documented, game: bool) -> Self {
         let objects = &documented.objects;
         let mut by_name = HashMap::new();
         let mut pages = HashMap::new();
@@ -215,6 +445,7 @@ impl<'a> Site<'a> {
             file_pages,
             pages,
             children,
+            game,
         }
     }
 
@@ -262,10 +493,12 @@ impl<'a> Site<'a> {
     /// The files, the game's first, each with what it defines.
     fn files_index(&self, title: &str) -> String {
         let mut body = String::new();
-        let _ = write!(
-            body,
-            "<h1>Files</h1>\n<p class=\"lede\">The source files the game is built from, its own and its libraries', and what each defines.</p>\n"
-        );
+        let lede = if self.game {
+            "The source files the game is built from, its own and its libraries', and what each defines."
+        } else {
+            "The source files of the library, its extensions among them, and of the libraries it is built on, and what each defines."
+        };
+        let _ = write!(body, "<h1>Files</h1>\n<p class=\"lede\">{lede}</p>\n");
         for (heading, library) in [("The game's", false), ("The libraries'", true)] {
             let files: Vec<_> = self
                 .documented
@@ -397,10 +630,16 @@ impl<'a> Site<'a> {
 
     fn messages_index(&self, title: &str) -> String {
         let messages = self.sorted_messages();
-        let mut body = String::from(
-            "<h1>Messages</h1>\n<p class=\"lede\">The messages Hexad and the game show by an \
-             id, which a game can give text of its own for, with the text they have.</p>\n\
+        let mut body = format!(
+            "<h1>Messages</h1>\n<p class=\"lede\">{}</p>\n\
              <table class=\"messages\">\n<tr><th>Id</th><th>Text</th><th>Where</th></tr>\n",
+            if self.game {
+                "The messages Hexad and the game show by an id, which a game can give text of \
+                 its own for, with the text they have."
+            } else {
+                "The messages the library shows by an id, which a game can give text of its \
+                 own for, with the text they have."
+            }
         );
         for (n, message) in messages.iter().enumerate() {
             let _ = writeln!(
@@ -420,6 +659,60 @@ impl<'a> Site<'a> {
     }
 
     /// The macros, and the enumerations.
+    /// The extensions: the sources in a library's folder `extensions`,
+    /// each with what its first comment says and what it defines.
+    fn extensions_index(&self, title: &str) -> String {
+        let mut body = String::from("<h1>Extensions</h1>\n");
+        let extensions: Vec<_> = self
+            .documented
+            .files
+            .iter()
+            .filter(|f| f.from_library && extension_name(&f.name).is_some())
+            .collect();
+        let lede = if self.game {
+            "The extensions of its libraries the game is built with: sources a game adds by \
+             naming them in its manifest, after its library's name."
+        } else {
+            "The library's extensions: sources a game adds by naming them in its manifest, \
+             as <code>libraries = [{ name = \"hexad\", include = [\"extensions/rules\"] }]</code> \
+             adds the rules extension."
+        };
+        let _ = writeln!(body, "<p class=\"lede\">{lede}</p>");
+        if extensions.is_empty() {
+            body.push_str("<p>The game is built with none.</p>\n");
+            return page(&format!("Extensions: {title}"), "", &body);
+        }
+        body.push_str("<dl class=\"index\">\n");
+        for file in extensions {
+            let name = extension_name(&file.name).unwrap_or_default();
+            let mut defined: Vec<&str> = self
+                .documented
+                .objects
+                .iter()
+                .filter(|o| o.place.file == file.name)
+                .map(|o| o.name.as_str())
+                .collect();
+            defined.sort_by_key(|n| n.to_lowercase());
+            let links: Vec<String> = defined.iter().map(|n| self.link(n, true)).collect();
+            let about = summary(&file_comment(&file.lines));
+            let mut what = html(&about);
+            if !links.is_empty() {
+                if !what.is_empty() {
+                    what.push(' ');
+                }
+                let _ = write!(what, "Defines {}.", links.join(", "));
+            }
+            let _ = writeln!(
+                body,
+                "<dt><a href=\"files/{}\"><code>{}</code></a></dt><dd>{what}</dd>",
+                attr(&self.file_pages[&file.name]),
+                html(&name)
+            );
+        }
+        body.push_str("</dl>\n");
+        page(&format!("Extensions: {title}"), "", &body)
+    }
+
     fn macros_index(&self, title: &str) -> String {
         let mut macros: Vec<_> = self.documented.macros.iter().collect();
         macros.sort_by_key(|m| (m.name.to_lowercase(), m.name.clone()));
@@ -603,10 +896,16 @@ impl<'a> Site<'a> {
         let mut objects: Vec<&&DocObject> = self.by_name.values().collect();
         objects.sort_by_key(|o| (o.name.to_lowercase(), o.name.clone()));
         let mut body = String::new();
+        let lede = if self.game {
+            "The reference: every class and object the game's sources define, its libraries' \
+             among them."
+        } else {
+            "The reference: every class and object the library defines, its extensions' and \
+             the libraries' it is built on among them."
+        };
         let _ = write!(
             body,
-            "<h1>{}</h1>\n<p class=\"lede\">The reference: every class and object the game's \
-             sources define, its libraries' among them.</p>\n",
+            "<h1>{}</h1>\n<p class=\"lede\">{lede}</p>\n",
             html(title)
         );
         for (heading, classes) in [("Classes", true), ("Objects", false)] {
@@ -888,6 +1187,79 @@ fn shown_file(file: &str) -> String {
     }
 }
 
+/// An extension's name as a manifest includes it (`extensions/rules`),
+/// for a source in a library's folder `extensions`.
+fn extension_name(file: &str) -> Option<String> {
+    let shown = shown_file(file);
+    let at = shown.find("extensions/")?;
+    if at > 0 && !shown[..at].ends_with('/') {
+        return None;
+    }
+    let name = &shown[at..];
+    Some(name.strip_suffix(".hxn").unwrap_or(name).to_owned())
+}
+
+/// What a source's first comment of more than one line says, its title
+/// and version lines left out (`RULES EXTENSION`, `Version 1.0`).
+fn file_comment(lines: &[String]) -> String {
+    let mut text: Vec<String> = Vec::new();
+    let mut inside = false;
+    let mut title = String::new();
+    for line in lines.iter().take(60) {
+        let trimmed = line.trim();
+        if !inside {
+            // A comment of one line (`/* include the library header */`)
+            // is not what the file is about.
+            if trimmed.starts_with("/*") && !trimmed.contains("*/") {
+                inside = true;
+            }
+            continue;
+        }
+        if trimmed.starts_with("*/") || trimmed.ends_with("*/") && !trimmed.starts_with('*') {
+            break;
+        }
+        // The line's words, after the comment's margin of stars, and any
+        // row of stars or dashes before them.
+        let words = trimmed
+            .trim_start_matches(['*', '.', '-', ' ', '\t'])
+            .trim();
+        let lower = words.to_lowercase();
+        let count = words.split_whitespace().count();
+        let sentence = words.ends_with('.');
+        let is_title = (lower.contains("extension") && count <= 6 && !sentence)
+            || (lower.contains("version") && count <= 6 && !sentence)
+            || (lower.ends_with("module") && count <= 4)
+            || lower.starts_with("revised:")
+            || lower.starts_with("hexad - ")
+            // A file's own name (`thoughtsuggs.hxn`).
+            || (count == 1 && (lower.ends_with(".hxn") || lower.ends_with(".t")));
+        // A line of nothing but stars is a margin, not a paragraph's end.
+        if words.is_empty()
+            && trimmed.trim_matches(['*', '-', '.', ' ']).is_empty()
+            && trimmed.len() > 2
+        {
+            continue;
+        }
+        if is_title {
+            if title.is_empty() && lower.contains("extension") {
+                title = words.to_owned();
+            }
+            continue;
+        }
+        text.push(words.to_owned());
+    }
+    let joined: Vec<String> = text
+        .split(String::is_empty)
+        .filter(|p| !p.is_empty())
+        .map(|p| p.join(" "))
+        .collect();
+    if joined.is_empty() {
+        title
+    } else {
+        joined.join("\n\n")
+    }
+}
+
 /// A comment's paragraphs, as HTML.
 fn paragraphs(comment: &str) -> String {
     comment
@@ -919,7 +1291,8 @@ fn page(title: &str, root: &str, body: &str) -> String {
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
          <title>{}</title>\n<link rel=\"stylesheet\" href=\"{root}reference.css\">\n\
          </head>\n<body>\n<nav class=\"bar\"><a href=\"{root}index.html\">Classes and \
-         objects</a> <a href=\"{root}files.html\">Files</a> <a href=\"{root}functions.html\">\
+         objects</a> <a href=\"{root}files.html\">Files</a> <a href=\"{root}extensions.html\">\
+         Extensions</a> <a href=\"{root}functions.html\">\
          Functions</a> <a href=\"{root}actions.html\">Actions</a> <a \
          href=\"{root}messages.html\">Messages</a> <a href=\"{root}macros.html\">Macros</a> \
          <form class=\"search\" action=\"{root}search.html\"><input name=\"q\" \
@@ -967,4 +1340,88 @@ fn html(text: &str) -> String {
 /// Text made safe for an attribute, or a link's address.
 fn attr(text: &str) -> String {
     html(text).replace(' ', "%20")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Site, extension_name, file_comment, library_reference};
+
+    #[test]
+    fn a_library_is_documented_with_its_extensions_and_no_game() {
+        let (title, documented) =
+            library_reference("hexad", &[], &[], "").unwrap_or_else(|_| panic!("no reference"));
+        assert_eq!(title, "Hexad");
+        assert!(
+            documented.diagnostics.is_empty(),
+            "{:?}",
+            documented.diagnostics
+        );
+        let names: Vec<&str> = documented.objects.iter().map(|o| o.name.as_str()).collect();
+        // Hexad's, an extension's, and the system library's.
+        for name in ["Thing", "RuleBook", "Exception"] {
+            assert!(names.contains(&name), "{name}");
+        }
+        // Everything is a library's: the source a game must have is left out.
+        assert!(documented.files.iter().all(|f| f.from_library));
+        assert!(
+            !documented
+                .files
+                .iter()
+                .any(|f| f.name.contains("<hexicon doc>"))
+        );
+        let site = Site::new(&documented, false);
+        let extensions = site.extensions_index(&title);
+        assert!(extensions.contains("<code>extensions/rules</code>"));
+        assert!(
+            site.index(&title)
+                .contains("every class and object the library defines")
+        );
+    }
+
+    #[test]
+    fn an_unknown_library_is_said_to_be_unknown() {
+        assert!(library_reference("no-such-library", &[], &[], "").is_err());
+    }
+
+    #[test]
+    fn an_extension_is_named_as_a_manifest_includes_it() {
+        assert_eq!(
+            extension_name("<hexicon>/hexad/extensions/rules.hxn").as_deref(),
+            Some("extensions/rules")
+        );
+        assert_eq!(extension_name("<hexicon>/hexad/thing.hxn"), None);
+        assert_eq!(extension_name("<hexicon>/hexad/myextensions/x.hxn"), None);
+    }
+
+    #[test]
+    fn a_files_first_comment_is_what_it_is_about() {
+        let lines: Vec<String> = [
+            "import hexad;",
+            "/* include the library header */",
+            "/*",
+            " *   ************************ rules.hxn",
+            " *   RULES EXTENSION",
+            " *.  Version 1.0 23-Apr-24",
+            " *",
+            " *   Rules and rulebooks, as a",
+            " *   game defines them.",
+            " *",
+            " *   A second paragraph.",
+            " */",
+            "class RuleBook: object;",
+        ]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+        assert_eq!(
+            file_comment(&lines),
+            "Rules and rulebooks, as a game defines them.\n\nA second paragraph."
+        );
+        // A comment that is only a title is its title.
+        let lines: Vec<String> = ["/*", " *   COLLECTIVE EXTENSION", " */"]
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect();
+        assert_eq!(file_comment(&lines), "COLLECTIVE EXTENSION");
+    }
 }

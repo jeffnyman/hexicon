@@ -55,6 +55,10 @@ pub struct Project {
     /// It was read from a manifest (`hexicon.toml`), and not from the
     /// command line alone.
     pub manifest: bool,
+    /// The manifests of the libraries it is built with, in the order they
+    /// were read: those the project names first, each before the libraries
+    /// it is built on, and the system library last.
+    pub libraries: Vec<String>,
 }
 
 /// A file or a folder to bundle as resources.
@@ -326,6 +330,8 @@ struct Reader<'f, 'a> {
     /// What is being read is a manifest's: a source named with no
     /// extension is a Hexicon source.
     manifest: bool,
+    /// The libraries' manifests, as they are read.
+    libraries: Vec<String>,
 }
 
 /// Read what to build from the command line of `hexicon build`, and
@@ -365,6 +371,7 @@ pub fn read_project(
         opt_file: None,
         opt_file_path: None,
         manifest: false,
+        libraries: Vec::new(),
     };
     reader.parse(args)?;
     // With nothing on the command line, the manifest in the folder.
@@ -816,6 +823,7 @@ impl Reader<'_, '_> {
             self.lib_err = true;
             return;
         };
+        self.libraries.push(full_name.to_owned());
         let lib = match manifest::library(&text) {
             Ok(lib) => lib,
             Err(problem) => {
@@ -985,6 +993,7 @@ impl Reader<'_, '_> {
             resources: self.resources,
             messages: self.messages,
             manifest: self.manifest,
+            libraries: self.libraries,
         })
     }
 }

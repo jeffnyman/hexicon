@@ -219,12 +219,36 @@ def check_reference(hexicon, problems, log):
     ) if os.path.isdir(STEPS) else []
     if not chapters:
         return
-    source = os.path.join(STEPS, chapters[-1])
-    out = os.path.join(OUT, "reference")
+    write_reference(
+        hexicon,
+        [],
+        os.path.join(STEPS, chapters[-1]),
+        os.path.join(OUT, "reference"),
+        f"reference of tutorial/{chapters[-1]}",
+        problems,
+        log,
+    )
+
+
+def check_library_reference(hexicon, problems, log):
+    """Write Hexad's own reference, with no game, and check that every
+    link in it leads somewhere, and that it has its extensions."""
+    out = os.path.join(OUT, "reference-hexad")
+    if write_reference(
+        hexicon, ["--library", "hexad"], ROOT, out, "reference of Hexad", problems, log
+    ):
+        extensions = text(os.path.join(out, "extensions.html"))
+        if "<code>extensions/rules</code>" not in extensions:
+            problems.append("the reference of Hexad: its extensions' page lists no rules extension")
+
+
+def write_reference(hexicon, args, cwd, out, label, problems, log):
+    """Write a reference with hexicon doc, and check its links; whether
+    it was written."""
     shutil.rmtree(out, ignore_errors=True)
     done = subprocess.run(
-        [hexicon, "doc", "--library-path", os.path.join(ROOT, "lib"), "-o", out],
-        cwd=source,
+        [hexicon, "doc", *args, "--library-path", os.path.join(ROOT, "lib"), "-o", out],
+        cwd=cwd,
         capture_output=True,
         text=True,
         stdin=subprocess.DEVNULL,
@@ -232,8 +256,8 @@ def check_reference(hexicon, problems, log):
     )
     said = (done.stdout + done.stderr).replace("\r\n", "\n").strip()
     if done.returncode != 0 or not said.startswith("Wrote the reference"):
-        problems.append(f"the reference: hexicon doc said:\n{said}")
-        return
+        problems.append(f"the {label}: hexicon doc said:\n{said}")
+        return False
     # Every page's anchors, and then every link.
     anchors = {}
     pages = []
@@ -263,10 +287,11 @@ def check_reference(hexicon, problems, log):
     if broken:
         shown = "\n".join(broken[:10])
         problems.append(
-            f"the reference: {len(broken)} of its {links} links lead nowhere:\n{shown}"
+            f"the {label}: {len(broken)} of its {links} links lead nowhere:\n{shown}"
         )
-        return
-    log.append(f"SAME reference of tutorial/{chapters[-1]} ({len(pages)} pages, {links} links)")
+        return False
+    log.append(f"SAME {label} ({len(pages)} pages, {links} links)")
+    return True
 
 
 KINDS = {
@@ -368,22 +393,26 @@ def main():
         check_example(name, source, args.hexicon, args.accept, found, log)
         return found, log
 
-    def reference():
+    def reference(check):
         found, log = [], []
-        check_reference(args.hexicon, found, log)
+        check(args.hexicon, found, log)
         return found, log
 
     problems = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
-        written = pool.submit(reference)
+        written = [
+            pool.submit(reference, check_reference),
+            pool.submit(reference, check_library_reference),
+        ]
         for found, log in pool.map(check, examples):
             for line in log:
                 print(line)
             problems.extend(found)
-        found, log = written.result()
-        for line in log:
-            print(line)
-        problems.extend(found)
+        for future in written:
+            found, log = future.result()
+            for line in log:
+                print(line)
+            problems.extend(found)
     check_pages(guide, steps, problems)
     for problem in problems:
         print("DIFF " + problem)

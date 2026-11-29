@@ -3,11 +3,9 @@ import hexad;
 /*
  *   *********************************************************************************
  *
- *   This module provides the LookDir extension.
- *
  *   Version 2.1  24-Jan-25
  *
- *   The LookDir extension provides better handling the LookDir action, which handles commands of
+ *   The LookDir extension provides better handling of the LookDir action, which handles commands of
  *   the form LOOK <DIR>, e.g., LOOK NORTH.
  *
  *   To use it, define xxxLook properties on each room where you want to provide a view in the xxx

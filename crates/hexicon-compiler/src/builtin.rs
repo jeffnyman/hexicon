@@ -49,6 +49,25 @@ pub(crate) fn system_header(name: &str) -> Option<&'static [u8]> {
     file(&format!("{SYSTEM}/{name}"))
 }
 
+/// The built-in files directly in a built-in folder
+/// (`<hexicon>/hexad/extensions`), by their full paths, in order.
+pub fn files_in(folder: &str) -> Vec<String> {
+    let Some(name) = in_root(folder) else {
+        return Vec::new();
+    };
+    let name = name.trim_end_matches('/');
+    let mut found: Vec<String> = FILES
+        .iter()
+        .filter_map(|(have, _)| {
+            let rest = have.get(name.len()..)?.strip_prefix('/')?;
+            (have.get(..name.len())?.eq_ignore_ascii_case(name) && !rest.contains('/'))
+                .then(|| format!("{ROOT}/{have}"))
+        })
+        .collect();
+    found.sort();
+    found
+}
+
 /// Whether a path is in [`ROOT`].
 pub(crate) fn is_built_in(path: &str) -> bool {
     path.replace('\\', "/").starts_with(ROOT)

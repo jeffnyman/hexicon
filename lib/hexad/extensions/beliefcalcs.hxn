@@ -5,7 +5,7 @@ import hexad;
  *
  *   Version 1.0 23rd April 2024
  *
- *   The (curernlty experimental) beliefcalcs.hxn extension implements various calculations involving
+ *   The (currently experimental) beliefcalcs.hxn extension implements various calculations involving
  *   the degree of belief enums likely, dubious, unlikely and untrue, together with true.
  *
  *   To do this it defines a set of corresponding wrapper objects bTrue, bLikely, bDubious,

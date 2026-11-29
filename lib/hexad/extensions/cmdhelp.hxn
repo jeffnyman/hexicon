@@ -6,7 +6,7 @@ import hexad;
 /*
  *   cmdHelp Extension
  *
- *   Experimental extension to give help to players who enter a empty command.
+ *   Experimental extension to give help to players who enter an empty command.
  */
 
 

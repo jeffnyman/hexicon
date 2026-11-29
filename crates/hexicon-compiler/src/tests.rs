@@ -3832,7 +3832,7 @@ fn a_built_in_header_comes_after_the_include_path() {
 }
 
 mod system_library {
-    use super::Files;
+    use super::{Files, read, sys_path};
 
     #[test]
     fn a_program_on_the_system_library_needs_a_main() {
@@ -3942,6 +3942,35 @@ mod system_library {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn a_built_in_folder_lists_its_own_files() {
+        let extensions = crate::builtin::files_in("<hexicon>/hexad/extensions");
+        assert!(extensions.contains(&"<hexicon>/hexad/extensions/rules.hxn".to_owned()));
+        // Only the folder's own files, not those of a folder in it.
+        let hexad = crate::builtin::files_in("<hexicon>/hexad");
+        assert!(hexad.contains(&"<hexicon>/hexad/thing.hxn".to_owned()));
+        assert!(!hexad.iter().any(|f| f.contains("/extensions/")));
+        assert!(crate::builtin::files_in("<hexicon>/nowhere").is_empty());
+        assert!(crate::builtin::files_in("elsewhere/hexad").is_empty());
+    }
+
+    #[test]
+    fn a_project_says_which_libraries_it_read() {
+        let mut files = Files::default()
+            .with(
+                "game/hexicon.toml",
+                "[game]\nsources = [\"start\"]\nlibraries = [\"mylib\"]\n\n[build]\nsystem = false\n",
+            )
+            .with("game/mylib/hexicon.toml", "[library]\nsources = [\"one\"]\n")
+            .with("game/mylib/one.hxn", "")
+            .with("game/start.hxn", "");
+        let project = read(&mut files, &["-f", "game"]).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(
+            project.libraries,
+            [sys_path(&["game", "mylib", "hexicon.toml"])]
+        );
     }
 
     #[test]

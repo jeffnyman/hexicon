@@ -535,8 +535,8 @@ replace mainCommandLoop()
             
         
         /* 
-         *   From here on use code from the original version of mainCommandLoop,
-         *   since it's awkward to continue to follows rules inside the try...
+         *   From here on the code is mainCommandLoop's own,
+         *   since it's awkward to continue to follow rules inside the try...
          *   catch block, and in any case it would be inadvisable to tamper with
          *   what this section of code does.
          */

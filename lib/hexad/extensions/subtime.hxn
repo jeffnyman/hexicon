@@ -2,14 +2,11 @@ import hexad;
 /*
  *   SUBTIME EXTENSION
  *
- *   The changes from the original include using the
- *   Date class rather than the custom format for storing dates and times used
- *   in MJR's original version.
- *
- *   "Subjective Time" module.  This implements a form of in-game time-keeping
- *   that attempts to mimic the player's subjective experience of time passing
- *   in the scenario while still allowing for occasional, reasonably precise
- *   time readings, such as from a wristwatch in the game world.
+ *   Subjective time: in-game time-keeping that attempts to mimic the
+ *   player's subjective experience of time passing in the scenario, while
+ *   still allowing for occasional, reasonably precise time readings, such as
+ *   from a wristwatch in the game world. Dates and times are kept as Date
+ *   objects.
  */
 
 property gameStartTime;
@@ -74,12 +71,11 @@ clockManager: PreinitObject
         if (nextTime != nil)
         {
             /*   
-             *   In the original version of subtime, the clock is slowed down
-             *   if the base scaled time would take us within two hours of the
-             *   next event time, but this may be inappropriate if the game is
-             *   working to a much shorter or longer timescale. So we instead
-             *   compute the time at which slowing down should occur in a
-             *   separate method to make it easy for game code to override it.
+             *   A fixed rule, such as slowing the clock whenever the base
+             *   scaled time would take us within two hours of the next event
+             *   time, suits only some timescales. So we compute the time at
+             *   which slowing down should occur in a separate method, to make
+             *   it easy for game code to override it.
              *   By default, the slow-down time will be half-way between the
              *   previous event and the next one.
              */

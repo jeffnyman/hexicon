@@ -2,8 +2,10 @@ import hexad;
 
 
 /* 
- * OBJTIME EXTENSION
- * Objective Time module 
+ *   OBJTIME EXTENSION
+ *
+ *   Objective time: a game clock that each turn advances by the time its
+ *   action takes, and fuses that go off at a time on that clock.
  */
 
 

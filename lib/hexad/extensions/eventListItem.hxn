@@ -3,6 +3,10 @@ import hexad;
 /*
  *   EventListItem Extension
  *.  Version 1.1 17-Dec-2022
+ *
+ *   Items in an event list that are used only when they are ready: when
+ *   their conditions are met, the time for them has come, and they have
+ *   not been used as often as they may be.
  */
 
 

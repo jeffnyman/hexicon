@@ -1,9 +1,12 @@
 import hexad;
 
 
-/* 
- * COLLECTIVE EXTENSION
- * 
+/*
+ *   COLLECTIVE EXTENSION
+ *
+ *   Collectives: one object that stands for a group of others, as a bag of
+ *   marbles can for the marbles, and one that gives out individuals when
+ *   taken from, as a bunch of grapes gives grapes.
  */
 
 /* ------------------------------------------------------------------------ */

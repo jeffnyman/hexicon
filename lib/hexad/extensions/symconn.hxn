@@ -3,6 +3,10 @@ import hexad;
 /*---------------------------------------------------------------------------*/
 /*
  *   SYMMETRICAL CONNECTOR (SYMCONN) EXTENSION
+ *
+ *   Symmetrical connectors: a door, passage, or stairway defined once,
+ *   between two rooms, that leads each way, and a room's exit back set up
+ *   from the other room's.
  */
 
 

@@ -4,8 +4,6 @@ import hexad;
 /*
  *   *************************************************************************** thoughtsuggs.hxn
  *
- *   This module provides the Thought Suggestions extension.
- *
  *   Version 1.0  07-Dec-2024
  *
  *   The Thought Suggestions extension changes the function of the THINK command so that it suggests

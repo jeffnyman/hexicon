@@ -3,8 +3,7 @@ import hexad;
 /*
  *   sensory.hxn
  *
- *   The SENSORY EXTENSION is intended for use with Hexad. It
- *   adds slightly more sophisticated handling for smells and sounds, as well as
+ *   The SENSORY EXTENSION adds slightly more sophisticated handling for smells and sounds, as well as
  *   a new SensoryEvent class which can be useful for making actors and other
  *   objects respond to sensory events.
  *

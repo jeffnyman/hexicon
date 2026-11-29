@@ -128,16 +128,22 @@ commands:
                                output. --for-players writes it in the
                                words the game gives players, each part
                                closed until it is opened
-  doc [-f <manifest>] [--library-path <dir>] [-o <folder>]
+  doc [-f <manifest> | --library <name>] [--library-path <dir>]
+      [-D <name>=<value>] [-o <folder>]
                                write the game's reference, as pages of
                                HTML: every class and object its sources
                                and libraries define, with what each is
                                built on, its properties and methods, and
                                the comments above them; its source
-                               files, functions, actions, messages,
-                               macros, and enumerations; and a search;
-                               in the folder reference, unless -o names
-                               another
+                               files, extensions, functions, actions,
+                               messages, macros, and enumerations; and a
+                               search; in the folder reference, unless
+                               -o names another. --library writes a
+                               library's reference instead, with no
+                               game: the library (hexad), every one of
+                               its extensions, and the libraries it is
+                               built on; LANGUAGE is english unless -D
+                               says
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it

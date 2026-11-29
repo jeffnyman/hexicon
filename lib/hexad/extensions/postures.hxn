@@ -4,8 +4,7 @@ import hexad;
 /*
  *   postures.hxn
  *
- *   The POSTURES extension is intended for use with Hexad. It
- *   adds handling to keep track of actor posture (standing, sitting or lying)
+ *   The POSTURES extension adds handling to keep track of actor posture (standing, sitting or lying)
  *   and for the enforcement of postures in relation to various kinds of nested
  *   room.
  *
