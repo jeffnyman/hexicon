@@ -271,7 +271,10 @@ action Instructions: SystemAction
           things that your character might be interested in discussing
           with the other person.  The TOPICS command usually won&rsquo;t list
           everything that you can discuss, so feel free to explore other
-          topics even if they&rsquo;re not listed. ";
+          topics even if they&rsquo;re not listed.  NUMBER TOPICS numbers
+          the suggestions, so that you can choose one by typing its number,
+          and LINK TOPICS turns their links on and off, where the story is
+          shown with links. ";
 
         "\bYou can also interact with other characters using physical
         objects.  For example, you might be able to give something to

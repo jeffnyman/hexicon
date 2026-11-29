@@ -227,9 +227,9 @@ enumTboughtSuggestionsPreparser: StringPreParser
     {
         /* 
          *   We only want to modify str here if this is a new command 
-         *   and the suggestedTopicLister's enumerateSuggestions property is set to true.
+         *   and the suggestedTopicLister's numberSuggestions property is set to true.
          */
-        if(which == rmcCommand && thoughtSuggestionLister.enumerateSuggestions)
+        if(which == rmcCommand && thoughtSuggestionLister.numberSuggestions)
         {
             /* Try converting str to an integer */
             local num = toInteger(str);

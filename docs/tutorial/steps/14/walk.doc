@@ -1140,9 +1140,7 @@ In the socket you see a crank handle.<br>
 <a plain href="look around"><span class="statusroom">Service Road</span></a><tab align="right"><a plain href="full score"><span class="statusscore">15/106</span></a><br>
 <b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <a plain href="east" title="Go east">east</a><br>
 </pane>
-(You could say it’s aliens, say it’s nothing, say it’s a cover-up, or say it’s a time machine.)<br>
-<br>
-<span class="notification">(Enumeration and/or hyperlinking of topic suggestions can be toggled on and off using the commands ENUM SUGGS and/or HYPER SUGGS respectively.)</span><br>
+(You could say <a href="it’s aliens">it’s aliens</a>, say <a href="it’s nothing">it’s nothing</a>, say <a href="it’s a cover-up">it’s a cover-up</a>, or say <a href="it’s a time machine">it’s a time machine</a>.)<br>
 <br>
 <span class="inputline">><span class="inputline"><kbd>say it's a time machine</kbd>
 </span></span>“It’s a time machine,” you say.<br>

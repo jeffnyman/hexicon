@@ -882,9 +882,10 @@ modify Thing
 /* Modify suggestedTopicLister to hyperlink suggestions for the CMDHELP EXTENSION */
 modify suggestedTopicLister
     
-    /* 
+    /*
      *   Turn on the topic suggestion hyperlinking if the Parser autoHelp is
-     *   enabled.
+     *   enabled, as well as on a display that shows links.
      */
-    hyperlinkSuggestions = Parser.autoHelp    
+    linkSuggestions = (Parser.autoHelp
+                            || systemInfo(SysInfoInterpClass) == SysInfoIClassHTML)
 ;

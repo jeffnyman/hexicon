@@ -3343,12 +3343,12 @@ verb Verbose 'verbose' | 'wordy':
 ;
 
     
-verb HyperlinkSuggestions ('hyper' | 'hyperlink') ('topic'|) ('suggestions' | 'suggs'):
-    verbPhrase = 'toggle/toggling hyperlinking of topic suggestions'  
+verb LinkTopics 'link' 'topics':
+    verbPhrase = 'toggle/toggling links in suggested topics'
 ;
-    
-verb EnumerateSuggestions ('enum' | 'enumerate') ('topic'|) ('suggestions' | 'suggs'):
-    verbPhrase = 'toggle/toggling enumeration of topic suggestions'  
+
+verb NumberTopics 'number' 'topics':
+    verbPhrase = 'toggle/toggling numbers for suggested topics'
 ;
 
 verb SpecialAction 'sp#act' singleDobj:

@@ -7906,32 +7906,12 @@ suggestedTopicLister: object
             ".\n";
         else
             ".)\n";
-        
-        /* If we have't explained the enumerating and hyperlinking options yet, explain them now. */
-        if(!optionsExplained)
-        {
-            /* Explain the options */
-            explainOptions();
-            
-            /* Note that we've now explained them so we won't do so again. */
-            optionsExplained = true;
-        }
-    }
-    
-    /* Have the enumeration and hyperlinking options been explained to the player? */
-    optionsExplained = nil
-    
-    explainOptions()
-    {
-        "\n<.p><.notification>";
-        if(systemInfo(SysInfoInterpClass) == SysInfoIClassHTML)
-            showMsg(explain enumerating and hyperlinking,'Enumeration and/or hyperlinking of topic
-                suggestions can be toggled on and off using the commands ENUM SUGGS and/or HYPER
-                SUGGS respectively.'); 
-        else showMsg(explain numbering, 'Enumeration of topic suggestions can be toggled on and off
-            using the command ENUM SUGGS.');
-        
-        "<./notification><.p>";        
+
+        /*
+         *   NUMBER TOPICS and LINK TOPICS are explained by the instructions
+         *   (HELP), not here: a note in the middle of a conversation is out of
+         *   place in the story.
+         */
     }
     
     /* The message to display if there are no topics to suggest. */
@@ -8053,7 +8033,7 @@ suggestedTopicLister: object
          *   own.
          */
         if(yesList.length > 0 && noList.length > 0
-           && !enumerateSuggestions && !hyperlinkSuggestions)
+           && !numberSuggestions && !linkSuggestions)
         {
             yesList = [yesNoSuggestion];
             noList = [];
@@ -8139,11 +8119,11 @@ suggestedTopicLister: object
                 say(sayPrefix);
             
             /* 
-             *   If the enumerateSuggestions option is set, then we need to update the
+             *   If the numberSuggestions option is set, then we need to update the
              *   suggeestionEnumerator with each opttion displayed and add the appropriate number
              *   before each topic suggestion.
              */
-            if(enumerateSuggestions)
+            if(numberSuggestions)
             {
                 /* 
                  *   The full name of this suggestion will be either 'say' or the section prefix
@@ -8166,7 +8146,7 @@ suggestedTopicLister: object
             }
             
             /* Display the name of the current suggestion */
-            if(hyperlinkSuggestions)
+            if(linkSuggestions)
                 "<<aHref(prfx + cur.name, cur.name)>>";
             else
                say(cur.name);
@@ -8188,16 +8168,17 @@ suggestedTopicLister: object
     /* 
      *   Do we want the topic suggestions to be hyperlinked so that the player
      *   can just click on them? By default we don't but game code can override , or the
-     *   player can use the HYPER SUGGS command to toggle this on and off.
+     *   player can use the LINK TOPICS command to toggle this on and off. They are links by
+     *   default on a display that shows links.
      */
-    hyperlinkSuggestions = nil
+    linkSuggestions = (systemInfo(SysInfoInterpClass) == SysInfoIClassHTML)
     
     /* 
      *   Do we want the topic suggestions to be numnered so that the player can just choose one by
      *   entering the approrpriae number. By default we don't but game code can override, or the
-     *   player can use the ENUM SUGGS command to toggle this on and off.
+     *   player can use the NUMBER TOPICS command to toggle this on and off.
      */
-    enumerateSuggestions = nil
+    numberSuggestions = nil
     
     /* 
      *   The typeInfo contains a list of lists that are used by the show method
@@ -8311,10 +8292,10 @@ enumSuggestionsPreparser: StringPreParser
     {
         /* 
          *   We only want to modify str here if this is a new command and a conversation is in
-         *   progress and the suggestedTopicLister's enumerateSuggestions property is set to true.
+         *   progress and the suggestedTopicLister's numberSuggestions property is set to true.
          */
         if(which == rmcCommand && now.player.currentInterlocutor &&
-           suggestedTopicLister.enumerateSuggestions)
+           suggestedTopicLister.numberSuggestions)
         {
             /* Try converting str to an integer */
             local num = toInteger(str);

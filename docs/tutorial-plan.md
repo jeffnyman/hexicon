@@ -262,7 +262,8 @@ The tutorial is written: fourteen chapters, and the game in seven sources, with 
 
 - **The closing beat** stands as drafted in chapter 12, and so do **the names the writing made up** (Dr. H. Calloway and R. Mendel; Greyline Practical Effects, Kestrel Aerospace, Hollis Falls; LANTERN) and the memo's, the log's, and Sam's words (the user, 2026-11-29).
 - **The ending's two blank lines** after its banner were mended in Hexad (the user, 2026-11-29): one now, in every game.
+- **The ENUM SUGGS notice** is gone (the user, 2026-11-29): HELP explains numbering and links, the commands are NUMBER TOPICS and LINK TOPICS, and on a display that shows links, the answers to Sam's question are links.
 
 ## Open, for the user
 
-- **The ENUM SUGGS notice** after the first list of suggestions, which is Hexad's (chapter 12).
+Nothing, for now.

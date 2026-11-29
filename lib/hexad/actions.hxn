@@ -13,8 +13,8 @@ property showExitsCommand;
 property exitsOnOffCommand;
 property isOdor;
 property isNoise;
-property enumerateSuggestions;
-property hyperlinkSuggestions;
+property numberSuggestions;
+property linkSuggestions;
 property thinkDesc;
 property follow;
 property optionsExplained;
@@ -325,37 +325,43 @@ action ToggleDisambigEnumeration: SystemAction
     }
 ;
 
-action EnumerateSuggestions: SystemAction
+/* NUMBER TOPICS: suggested topics numbered, so that one is chosen by its number. */
+action NumberTopics: SystemAction
     execAction(cmd)
     {
         if(defined(suggestedTopicLister))
         {
-            suggestedTopicLister.enumerateSuggestions = !suggestedTopicLister.enumerateSuggestions;
-            
-            showMsg(toggle suggestion enum, 'Enumeration of topic suggestions is now 
-                <b><<suggestedTopicLister.enumerateSuggestions ? 'on' : 'off'>></b>.<.p>');          
+            suggestedTopicLister.numberSuggestions = !suggestedTopicLister.numberSuggestions;
+
+            showMsg(toggle suggestion enum, 'Numbering of suggested topics is now
+                <b><<suggestedTopicLister.numberSuggestions ? 'on' : 'off'>></b>.<.p>');
         }
         if(!defined(suggestedTopicLister))
             showMsg(no suggestions present, 'Topic suggestions are not present in this game');
     }
 ;
 
-action HyperlinkSuggestions: SystemAction
-    execAction(cmd)       
+/*
+ *   LINK TOPICS: suggested topics made links, to be clicked, on a display that
+ *   shows links. They are links there by default.
+ */
+action LinkTopics: SystemAction
+    execAction(cmd)
     {
-        /* First check that the player's interpreter is capable of displaying hyperlinks. */
+        /* Only a rich display shows links. */
         if(systemInfo(SysInfoInterpClass) != SysInfoIClassHTML)
         {
-            showMsg(needs html terp, 'This feature requires an HTML interpreter. ');
+            showMsg(needs html terp, 'Topics can be links only on a display that
+                shows links. ');
             abort;
         }
-        
+
         if(defined(suggestedTopicLister))
         {
-            suggestedTopicLister.hyperlinkSuggestions = !suggestedTopicLister.hyperlinkSuggestions;
-            
-            showMsg(toggle suggestion enum, 'Hyperlinking of topic suggestions is now 
-                <b><<suggestedTopicLister.hyperlinkSuggestions ? 'on' : 'off'>></b>.<.p>');
+            suggestedTopicLister.linkSuggestions = !suggestedTopicLister.linkSuggestions;
+
+            showMsg(toggle suggestion links, 'Links in suggested topics are now
+                <b><<suggestedTopicLister.linkSuggestions ? 'on' : 'off'>></b>.<.p>');
         }
         if(!defined(suggestedTopicLister))
             showMsg(no suggestions present, 'Topic suggestions are not present in this game');
