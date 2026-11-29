@@ -163,12 +163,12 @@ That is one spine of locks, with the rooms off each free to be explored in any o
 | 3 | What you see | the flatbed, the guard post | things, scenery, words, descriptions | **the first**: reaching the yard |
 | 4 | Searching | the guard post's desk and locker, the logbook | containers, a thing with parts, hidden things | finding the keycard |
 | 5 | Getting in | the admin doors, the lobby, the records office's filing cabinets, the locker room, the director's office | doors, locks, keys | into the director's office |
-| 6 | Lights out | the stairwell, the corridor | darkness, light sources | finding the way below |
-| 7 | The guard | his rounds, the rota, hiding | a character who moves; events in time; the caught ending | getting past him |
-| 8 | The phone | Sam's calls, the signal, the battery | talking to someone who isn't there; a thing with states | a call dropped and resumed |
-| 9 | What you learn | the evidence of all three layers | facts: revealed, known, told | the planted pieces seen through |
-| 10 | The terminal | the lab's and the director's computers | a new action (LOG IN), consulting | reading the craft's log |
-| 11 | Machinery | the hangar door, the craft | mechanisms, states, parts of things | into the hangar |
+| 6 | Machinery | the crank handle, the hangar door, the hangar, the craft, the engineer's badge | mechanisms, states, parts of things | into the hangar |
+| 7 | Lights out | the stair door, the corridor below | darkness, light sources | finding the way below |
+| 8 | The guard | his rounds, the rota, hiding | a character who moves; events in time; the caught ending | getting past him |
+| 9 | The phone | Sam's calls, the signal, the battery | talking to someone who isn't there; a thing with states | a call dropped and resumed |
+| 10 | What you learn | the evidence of all three layers | facts: revealed, known, told | the planted pieces seen through |
+| 11 | The terminal | the lab's and the director's computers | a new action (LOG IN), consulting | reading the craft's log |
 | 12 | Connecting the dots | Sam's question, the endings | a conversation node, SAY, endings by what is known | each conclusion's ending |
 | 13 | Points and help | the score, hints | achievements, the hint system | the score of a full play |
 | 14 | Finishing | its look, its walkthrough | styling, `hexicon test`, a walkthrough for players | the whole game |
@@ -194,13 +194,18 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 4. **Searching**: the guard's desk as one thing with a top and a drawer (`remapOn`, `remapIn`, `subLocation`), the logbook that says where to look, the keycard in `hiddenUnder` and why it is defined last, the locker (`OpenableContainer`) and a `Wearable` jacket, and the second scenario, *finding the keycard*, which starts `after` the first and checks with `mentions`.
 
 - **The filing cabinets and lockers moved to chapter 5.** The plan had them in chapter 4, but they are in the admin building, which the keycard opens in chapter 5. Chapter 4 searches the guard post instead.
-- **The guard's locker is recommended as chapter 7's hiding place.** Chapter 4 says so.
+- **The guard's locker is chapter 8's hiding place** (chapter 7's when this was written; the user agreed, 2026-11-29). Chapter 4 says so.
 
 5. **Getting In**: the glass door as two objects; its lock a rule (`isLocked = (!keycard.isIn(me))`, `indirectLockable`) with the inside's own rule, a push bar; the card reader, a decoration with `<<if>>` in its text and a `notImportantMsg`; the lobby's three doors and Hexad's question between them; the director's door, its key on the cleaner's keyring on a `Surface, Heavy` cart; the padlocked lockers and the steel door as fixtures with a `cannotOpenMsg`; the records office's dull folders; and two scenarios, *into the director's office*, and *the glass door without the card*, which uses `startAt`.
 
 - **The director is Dr. H. Calloway**, on his door's name plate: a fictional name, for the user to change.
 - **The glass door stays open once opened.** So a player who drops the card inside can still walk back in. That is harmless, since the card opened it first. A door that closes behind the player is possible later.
-- **The chapters' order and the locks' order disagree.** Chapter 6 (Lights out) takes the player below, but the stair door opens with the engineer's badge, which is in the hangar, and the hangar comes in chapter 11 (Machinery). Recommended: move Machinery to chapter 6, opening the hangar with the crank handle from the director's office, so that each chapter's game can be played through in order; Lights out, the guard, and the phone follow one place later. For the user.
+- **The chapters' order and the locks' order disagree.** Chapter 6 (Lights out) takes the player below, but the stair door opens with the engineer's badge, which is in the hangar, and the hangar comes in chapter 11 (Machinery). Recommended: move Machinery to chapter 6, opening the hangar with the crank handle from the director's office, so that each chapter's game can be played through in order; Lights out, the guard, the phone, the evidence, and the terminal follow one place later. The user agreed (2026-11-29), and the table above is in the new order. The director's name stands, and so does the glass door that stays open.
+
+6. **Machinery**: the crank handle in the director's office, with a `dobj Turn` handler (`verify()` with `illogicalNow`, `action()`, an empty `report()`); the great door, `isOpenable = nil` with a `cannotOpenMsg`, and its `height`, raised by its own `crank()` method and opened with `makeOpen(true)` at the second turn; the crank socket, whose `iobj PutIn` `check()` takes only the handle; the hangar, whose description changes when the cover comes off; the cover, a `dobj Pull` handler with TAKE, LOOK UNDER, and TAKE OFF as Pull, and `discover()`; the craft, a `Booth` that opens, with a window (`isTransparent`) and two `Component`s; and the engineer's badge, LEVEL B, on the workbench, for chapter 7's steel door. Its scenario is *into the hangar*.
+
+- **The craft's evidence waits for chapter 10.** The hull plate and the engineers' notes are not in the hangar yet. The craft's description says only that it looks built by people.
+- **A gap the writing found, and mended in Hexad.** OPEN GREAT DOOR, which can't be opened, said why. After it, going north into the door said "(first trying to open the great door)", and nothing more, every time. An action leaves out a failure message that is the same as the one it showed last, for a command with several objects. An implicit action is a new instance of the action, and it inherited the message the last explicit command showed. So once the player had tried OPEN, the implied OPEN never said why. A locked door was not affected, since its failure is a `check()`, not a `verify()`. `tryImplicitAction()` and `nestedActorAction()` now start the new instance with no message shown (see [the Hexad plan](hexad-plan.md)).
 
 ## Open, for the user
 

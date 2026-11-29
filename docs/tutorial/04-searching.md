@@ -72,7 +72,7 @@ LOCKED AS ORDERED. 0100 YARD CLEAR.” Below it, in another hand: “Spare card 
 under the desk, same as always. Don’t lose this one.”
 ```
 
-The logbook does two things for the game. It tells the player where to look next, which is how a game hints without a hint. And it says the guard makes his round of the yard on the hour, which chapter 7 makes true.
+The logbook does two things for the game. It tells the player where to look next, which is how a game hints without a hint. And it says the guard makes his round of the yard on the hour, which chapter 8 makes true.
 
 ## Hidden under
 
@@ -120,7 +120,7 @@ A tall steel locker, with slots in its door. It’s closed.
 Opening the locker reveals a jacket.
 ```
 
-A `Wearable` can be worn, though the jacket does nothing else. The other ways for one thing to hold another are in [Containers, Surfaces, Doors, and Keys](../guide/containers-and-doors.md): a `Container` always open, a `Surface` to put things on, one that locks, and one the player can get into. Chapter 7 makes the locker one of those, a place to hide.
+A `Wearable` can be worn, though the jacket does nothing else. The other ways for one thing to hold another are in [Containers, Surfaces, Doors, and Keys](../guide/containers-and-doors.md): a `Container` always open, a `Surface` to put things on, one that locks, and one the player can get into. Chapter 8 makes the locker one of those, a place to hide.
 
 ## The second scenario
 

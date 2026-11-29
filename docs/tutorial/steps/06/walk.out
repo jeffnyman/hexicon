@@ -1,0 +1,248 @@
+Your phone buzzes at ten past one. It’s Sam.
+
+“Are you there? Are you actually there?” He sounds as if he hasn’t slept since
+the lights. “Okay. Somewhere past the trees there’s a fence, and past the fence
+is the Calder Ridge Annex, and in the annex is whatever came down a week ago. I
+just need you to look.”
+
+You tell him you’re looking. Then you put the phone in your pocket, still on
+the call, and get out of the car.
+
+Service Road
+A dirt road ends here, at a turning place in the pines. Your car is pulled off
+under the trees, its lights off. To the north a chain-link fence crosses the
+road, with a gate in it, and beyond it the annex is a few low roofs against the
+ridge. A track follows the fence east.
+
+>east
+Fence Line
+A strip of trodden grass runs east along the fence, between the chain link and
+the trees. Here a ditch passes under the fence through a concrete culvert, wide
+enough to crawl through. The road is back to the west.
+
+>enter culvert
+You get down into the ditch and crawl through the culvert, on your elbows in
+the cold water, and come up inside the fence.
+
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>east
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>look under desk
+Under the desk you find a keycard, which you take.
+
+>north
+(first opening the glass door)
+
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>east
+Locker Room
+Staff lockers line both walls, with a bench between them. A cleaner’s cart is
+parked by the door. The lobby is back to the west.
+
+On the cart you see a keyring.
+
+On the keyring you see a brass key.
+
+>take keyring
+Taken.
+
+>west
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>unlock director's door
+(with the brass key)
+Unlocked.
+
+>north
+(first opening the director’s door)
+
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk and a window over the
+yard. The door to the lobby is south.
+
+A long yellow crank handle leans in the corner, with a tag tied to it.
+
+>look
+Director’s Office
+A corner office, carpeted and quiet, with a broad desk and a window over the
+yard. The door to the lobby is south.
+
+A long yellow crank handle leans in the corner, with a tag tied to it.
+
+>x handle
+A long steel crank handle, painted yellow, with a square end.
+
+>read tag
+The tag says: HANGAR DOOR. MANUAL. DIRECTOR’S AUTHORITY ONLY.
+
+>turn handle
+It needs something to turn in.
+
+>take handle
+Taken.
+
+>south
+Lobby
+A low lobby, carpeted in brown, lit only by the exit sign over the glass door
+to the south. A board on the wall lists the offices. The records office is to
+the west, and the staff locker room to the east. A door to the north has the
+director’s name on it, and a steel door in the corner leads down.
+
+>south
+Guard Post
+A hut of painted block by the gate, with a window onto the yard and a desk
+under it. A rota is pinned to the wall beside a tall steel locker. The chair is
+pushed back, and the coat hook by the door is empty: the guard is out on his
+rounds. The hut is built against the admin building, and a glass door in its
+north wall leads in. The yard is back to the west.
+
+On the desk you see a thermos.
+
+>west
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+>x great door
+The hangar’s great door, a wall of steel slats. It is shut, all the way down. A
+crank socket is set in the frame at its foot.
+
+>north
+(first trying to open the great door)
+It’s far too heavy to lift by hand. The motor is switched off at night, but
+there’s a socket in the frame for a crank.
+
+>open great door
+It’s far too heavy to lift by hand. The motor is switched off at night, but
+there’s a socket in the frame for a crank.
+
+>north
+(first trying to open the great door)
+It’s far too heavy to lift by hand. The motor is switched off at night, but
+there’s a socket in the frame for a crank.
+
+>put keycard in socket
+Only a crank would fit the socket.
+
+>put handle in socket
+You put the crank handle in the socket.
+
+>turn handle
+The crank turns stiffly, and the door rises with a shriek of steel, a foot off
+the ground.
+
+>x great door
+The hangar’s great door, a wall of steel slats. It is a foot off the ground. A
+crank socket is set in the frame at its foot.
+
+>turn handle
+Another long turn, and the door is waist high: enough to duck under.
+
+>turn handle
+The crank won’t turn any further. That is as high as the door goes by hand.
+
+>north
+Hangar
+A hangar of corrugated steel, cold and echoing, lit by work lamps on stands.
+Something the size of a small truck stands in the middle of it, and a workbench
+runs along one wall. The great door is to the south.
+
+A plastic cover is draped over it.
+
+On the workbench you see a badge.
+
+>x cover
+A sheet of heavy plastic, over something with curved sides.
+
+>pull cover
+You take hold of the plastic and drag. It slides off with a hiss and heaps on
+the floor, and the thing beneath is uncovered.
+
+>look
+Hangar
+A hangar of corrugated steel, cold and echoing, lit by work lamps on stands.
+The craft stands in the middle of it, and a workbench runs along one wall. The
+great door is to the south.
+
+A plastic cover lies heaped on the floor.
+
+On the workbench you see a badge.
+
+>x craft
+Smaller than you thought it would be: a capsule of dull gray panels, three
+meters long, with a hatch in one side and a curved window over two seats. There
+are rivets. There are fasteners. To all appearances, someone built it. It’s
+closed.
+
+>x seats
+Two seats, side by side, molded for people of about your size.
+
+>take panel
+You can’t have that, it’s part of the craft.
+
+>get in craft
+(first opening the craft)
+You get in the craft.
+
+>look
+Hangar (in the craft)
+A hangar of corrugated steel, cold and echoing, lit by work lamps on stands.
+The craft stands in the middle of it, and a workbench runs along one wall. The
+great door is to the south.
+
+You are in the craft.
+
+The craft is open. A plastic cover lies heaped on the floor.
+
+On the workbench you see a badge.
+
+>get out
+Okay, you get out of the craft.
+
+>take badge
+Taken.
+
+>x it
+An engineer’s badge on a lanyard, with a photograph worn too faint to make out,
+and a stripe of red: LEVEL B.
+
+>south
+Motor Pool
+A gravel yard inside the fence, under floodlights that are off. The annex keeps
+its vehicles here, though only one is left: a flatbed truck, backed up to the
+hangar to the north. The guard post is to the east, and the culvert comes out
+in a ditch to the south.
+
+A tarp lies folded on the gravel by the flatbed.
+
+In the socket you see a crank handle.
+
+>

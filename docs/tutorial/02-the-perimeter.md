@@ -137,7 +137,7 @@ Most of what a game shows the player is its own text, and these first rooms are 
 
 **Type the real characters.** `’` for an apostrophe, `—` for a dash: a source is UTF-8, and whatever is typed is shown. Hexad also makes them from what a keyboard has: a plain `'` in the text is shown as `’`, `--` as an en dash (–), and `---` as an em dash. This tutorial types them, so that the source reads as the game does.
 
-**Exits that only say something stay true.** The motor pool's `north` says the hangar's door is shut, and as the game grows, that will need to change when the door is open. [Chapter 11](../tutorial-plan.md#the-chapters) replaces it with the door itself.
+**Exits that only say something stay true.** The motor pool's `north` says the hangar's door is shut, and as the game grows, that will need to change when the door is open. [Chapter 6](06-machinery.md) replaces it with the door itself.
 
 ## Playing it
 

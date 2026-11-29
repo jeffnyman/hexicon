@@ -291,4 +291,4 @@ A corner office, carpeted and quiet, with a broad desk and a window over the
 yard. The door to the lobby is south.
 ```
 
-The director's office is bare for now: what it holds comes with the evidence, in chapter 9. Before that, there is the steel door, and what is down there in the dark.
+The director's office is bare for now: what it holds comes with the evidence, in chapter 10. Before that, there is the steel door, and what is down there in the dark.

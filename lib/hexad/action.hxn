@@ -2884,7 +2884,14 @@ tryImplicitAction(action, [objs])
      *   elsewhere in the call chain.
      */ 
     action = action.createInstance();
-    
+
+    /*
+     *   It starts with no failure message shown: one the action showed for an
+     *   earlier command, which a new instance would otherwise inherit, is not
+     *   this one's to leave out.
+     */
+    action.lastVerifyMsg = nil;
+
     /* Our new action will be an implicit action. */
     action.isImplicit = true;
     
@@ -3051,7 +3058,10 @@ execNestedAction(isReplacement, actor, action, [objs])
      *   current state of any similar action higher up the calling chain.
      */
     action = action.createInstance();
-    
+
+    /* It starts with no failure message shown, as an implicit action does. */
+    action.lastVerifyMsg = nil;
+
     /* Make the new action make a note of its parent action */
     action.parentAction = now.action;
     

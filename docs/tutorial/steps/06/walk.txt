@@ -1,0 +1,42 @@
+<eventscript>
+<line>east
+<line>enter culvert
+<line>east
+<line>look under desk
+<line>north
+<line>east
+<line>take keyring
+<line>west
+<line>unlock director's door
+<line>north
+<line>look
+<line>x handle
+<line>read tag
+<line>turn handle
+<line>take handle
+<line>south
+<line>south
+<line>west
+<line>x great door
+<line>north
+<line>open great door
+<line>north
+<line>put keycard in socket
+<line>put handle in socket
+<line>turn handle
+<line>x great door
+<line>turn handle
+<line>turn handle
+<line>north
+<line>x cover
+<line>pull cover
+<line>look
+<line>x craft
+<line>x seats
+<line>take panel
+<line>get in craft
+<line>look
+<line>get out
+<line>take badge
+<line>x it
+<line>south
