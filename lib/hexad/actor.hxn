@@ -912,13 +912,15 @@ modify Actor
         }
         
         
-        /* 
+        /*
          *   If the player char is talking to this actor and this actor is not
-         *   following the player character, end the conversation.
+         *   following the player character, end the conversation: unless the
+         *   player character carries this actor, which goes along, as a
+         *   voice on a phone in the player's pocket does.
          */
-        
+
         if(now.player.currentInterlocutor == self && traveler == now.player
-           && fDaemon == nil)
+           && fDaemon == nil && !isIn(traveler))
             endConversation(endConvLeave);
         
         /*  

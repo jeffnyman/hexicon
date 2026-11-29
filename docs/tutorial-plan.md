@@ -217,6 +217,13 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **The guard's round, recommended:** on the hour from two, through the guard post, the yard, the hangar if its door is up, the lobby, the corridor, and the comms room, and out to the gate. The lab and the cold room are off it. The earlier scenarios take about half an hour of the night, so they are done before his first round.
 - **A gap the writing found, not mended:** every ending shows two blank lines after its banner (`'\b*** {1} ***\b\b'` in Hexad's `endStory()`), against the convention that `\b` is a blank line meant as one. Mending it changes the end of every game's transcript, so it is for the user.
 
+9. **The Phone**: `phone.hxn`, the third source; the phone moved there with `location = me`, its states (`onCall` and `battery` kept, the signal worked out by `hasSignal()`), brought up to date by its own `tick()` on a daemon: the battery a percent every four minutes and every minute the flashlight is on, the call dropping below ground and Sam calling back where there is a signal; the flashlight's `check()` for a dead battery; Sam, an `Actor` in the phone, with `canTalkTo()` on his end and, by `modify me`, the player's; his topic entries (`HelloTopic`, `AskTopic` on things and `Topic`s, `DefaultAnyTopic`), the guard made `familiar`; and his remarks on first reaching five places, kept in a table. Three scenarios: *a call dropped and resumed*, *talking on the move*, and *the battery dying*, which uses `given()`.
+
+- **Sam is in the phone.** A character the player talks to has to be in scope, so his voice is put where the phone is, and `canTalkTo()` says whether the call is up.
+- **Sam calls back,** rather than the player calling him: a dropped call is remade with no new command. CALL could come with chapter 11's new action, if wanted.
+- **The battery, recommended:** 80 percent at 1:10, a percent every four minutes and every minute of flashlight. Kept dark, it lasts the night; the flashlight left on, about an hour.
+- **A gap the writing found, mended in Hexad.** Walking on from a room ended the conversation with Sam, so the next question was met with his greeting. Hexad ends a conversation when the player travels away from a character who is not following. Sam was in the phone, in the player's pocket, and went along. A character the player carries now keeps the conversation. *Talking on the move* checks it.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.

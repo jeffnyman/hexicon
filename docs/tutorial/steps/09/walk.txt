@@ -1,0 +1,40 @@
+<eventscript>
+<line>x phone
+<line>talk to sam
+<line>ask sam about lights
+<line>ask him about guard
+<line>ask sam about bureau
+<line>ask sam about the weather
+<line>x sam
+<line>east
+<line>enter culvert
+<line>ask sam about flatbed
+<line>east
+<line>look under desk
+<line>north
+<line>east
+<line>take keyring
+<line>west
+<line>unlock director's door
+<line>north
+<line>take handle
+<line>south
+<line>south
+<line>west
+<line>put handle in socket
+<line>turn handle
+<line>turn handle
+<line>north
+<line>take badge
+<line>south
+<line>east
+<line>north
+<line>down
+<line>x phone
+<line>ask sam about lights
+<line>turn on flashlight
+<line>north
+<line>x phone
+<line>south
+<line>turn off flashlight
+<line>up

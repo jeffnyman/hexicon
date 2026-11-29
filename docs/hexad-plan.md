@@ -754,6 +754,7 @@ The first port from adv3: the sample game of the Inform Designer's Manual, from 
 What writing the long-form tutorial's game finds in Hexad (see [the tutorial's plan](tutorial-plan.md)).
 
 - **An implied action's failure went unsaid.** A door that can't be opened (`isOpenable = nil`, with a `cannotOpenMsg`) said why when the player typed OPEN. After that, going through it said "(first trying to open the great door)", and nothing more, every time. An action leaves out a failure message from `verify()` that is the same as the last one it showed, which is meant for a command with several objects (TAKE ALL). An implicit action is a new instance of the action, made by `createInstance()`, and it inherited `lastVerifyMsg` from the action as the last explicit command had left it. That command's `reset()` had cleared it at its start, not at its end. `tryImplicitAction()` and `nestedActorAction()` now clear it on the new instance. A locked door was not affected, since its failure comes from `check()`.
+- **A conversation ended with a character the player carries.** Sam, a voice on the phone in the player's pocket, was talked to in one room, and asked something in the next: the question was met with his greeting, as if the player had only then picked up. An actor's `beforeTravel()` ends the player's conversation with it when the player travels and the actor is not following. It now leaves it be when the actor is in the traveler, and so goes along. All the games play as they did.
 
 ## Open questions
 
