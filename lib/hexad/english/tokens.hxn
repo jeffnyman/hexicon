@@ -64,6 +64,19 @@ concatTokens(a, b)
  */
 cmdTokenizer: Tokenizer
     /*
+     *   Curly quotes the player types are read as straight ones: a phone's
+     *   keyboard, or a computer's with smart quotes on, types a curly
+     *   apostrophe for "it's" and "director's", which the dictionary has with
+     *   a straight one.
+     */
+    tokenize(str)
+    {
+        str = str.findReplace(['‘', '’', '“', '”'],
+                              ['\'', '\'', '"', '"']);
+        return inherited(str);
+    }
+
+    /*
      *   The list of tokenizing rules.  This isn't actually required to be
      *   defined by the language module, since you *could* just use the
      *   default rules inherited from the base Tokenizer class, but it's

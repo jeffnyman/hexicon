@@ -13,6 +13,7 @@ One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a
 9. [The Phone](09-the-phone.md): a thing with states, worked out each minute; a character in the phone, who can be talked to only while the call is up; topic entries and topics; remarks kept in a table; and scenarios that set up what they need.
 10. [What You Learn](10-what-you-learn.md): evidence laid out so that the story turns, facts and revealing them, things placed from another file, a hidden surprise, a weak word, telling a character what was found, and a scenario for each layer.
 11. [The Terminal](11-the-terminal.md): a new command and its grammar, a class of the game's own, a password that is a fact, consulting, a lock opened by what the player knows, and the deepest layer.
+12. [Connecting the Dots](12-connecting-the-dots.md): an agenda item that starts a conversation, conversation nodes, YES and NO, SAY, endings of the game's own, and an answer graded, and told, by the facts the player found.
 
 More chapters are to come; [the plan](../tutorial-plan.md#the-chapters) lists them.
 

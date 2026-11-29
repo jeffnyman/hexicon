@@ -238,6 +238,15 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 - **Names, for the user to change:** R. Mendel, of Engineering, who writes the email; Harold, the director's first name (Dr. H. Calloway); LANTERN, his password.
 - **No typing:** the password is known, as a fact, and LOG IN uses it. A game that wanted the player to type it would take the player's words, as a `LiteralAction` does (TYPE).
 
+12. **Connecting the Dots**: `ending.hxn`, the sixth source; `theCase`, an object of the game's own, with the facts that point to time and `learned()`, by `subset()`; Sam's question as a `ConvAgendaItem` (`isReady()` a method that re-arms when the player leaves the road, `initiateConversation()`); two `ConvNode`s, the first with `YesTopic`, `NoTopic`, and a `DefaultAnyTopic` that keeps the node with `<.convstay>`, the second with `<.topics>` and four `SayTopic`s; five `StoryEnding`s of the game's own, each with UNDO; and the time machine graded by how many of the four time facts are known (two or more), the player's case told from their descriptions with `mapAll()` and `andList()`, and Roswell a paragraph more. Seven scenarios: *the truth*, at the end of the way through, and *not done yet*, *fooled*, *missed it*, *half of it*, and *a lucky guess*, each from the road with what it needs given.
+
+- **The closing beat is drafted, and is the user's to settle:** Sam silent; the craft in the hangar waiting for a morning when someone will know how to fly it; on its drive, after ARRIVED, nothing at all; and Sam: <q>Come home. We have a lot to write.</q> It says nothing of why the travelers came.
+- **The grade, recommended:** two of the four time facts (the plate, the coin, the log, the email) make the time machine the truth; one or none, a lucky guess. The other answers are graded by the answer alone.
+- **Sam asks each time the player comes out with something found,** and NO sends them back; every ending offers UNDO.
+- **Gaps the writing found:**
+  - **Typed curly quotes weren't understood**, and are now (mended in Hexad): SAY IT’S A COVER-UP, as a phone or a smart-quotes keyboard types it, got the node's default answer. See [the Hexad plan](hexad-plan.md).
+  - **A notice after the first list of suggestions,** "(Enumeration of topic suggestions can be toggled on and off using the command ENUM SUGGS.)", is Hexad's, shown once. Not mended: for the user, whether a game should show it.
+
 ## Open, for the user
 
 - **The closing beat** of the full ending.
