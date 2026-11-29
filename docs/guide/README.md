@@ -16,7 +16,7 @@ Hexad, the library games are built on:
 
 The language:
 
-- [The Language](language.md): programs and files, values and operators, strings and what can go in them, lists, tables, statements, functions, objects and classes, templates, exceptions, and the preprocessor.
+- [The Language](language.md): programs and files, values and operators, strings and what can go in them, lists, tables, statements, functions, objects and classes, templates, the two ways to write an object, where an object is (`+` and `location`), objects as properties' values, exceptions, and the preprocessor.
 
 ## For the guide's writers
 

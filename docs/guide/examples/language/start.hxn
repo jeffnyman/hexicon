@@ -204,6 +204,54 @@ modify Dog
     legs = 4
 ;
 
+// The same, in braces: an object, or a class, can be written either way.
+class Cat: Animal { sound = 'miaow' }
+
+felix: Cat { name = 'Felix' }
+
+// Values without names come before the braces.
+polly: Bird 'Polly' 'squawk' { legs = 2 }
+
+// ---------------------------------------------------------------------
+// Where an object is
+
+// + before an object puts it in the object defined before it with one
+// fewer +. The property it sets is declared once, for the whole program;
+// Hexad's header declares it for every game.
++ property location;
+
+class Place: object
+    name = 'somewhere'
+    location = nil
+;
+Place template 'name';
+
+house: Place 'the house';
++ kitchen: Place 'the kitchen';
+++ larder: Place 'the larder';
+
+// The same, with the location written out.
+shed: Place 'the shed';
+spade: Place 'the spade'
+    location = shed
+;
+
+// A single + goes in the last object written without one, whatever that
+// object says of its own location: the rake is in the spade.
++ rake: Place 'the rake';
+
+// An object as a property's value, written in braces, in the object it
+// belongs to.
+garden: Place 'the garden'
+    gate: Place { name = 'the gate' }
+;
+
+// Where a place is, in words.
+where(place)
+{
+    return place.name + ' is in ' + (place.location ? place.location.name : 'nothing');
+}
+
 objects()
 {
     "\bObjects:\n";
@@ -211,6 +259,12 @@ objects()
     "<<fido.speak()>>\n";
     "<<tweety.speak()>>\n";
     "<<toString(rex.ofKind(Animal))>> <<rex.legs>> <<toString(rex.hasProp(&sound))>>\n";
+    "<<felix.speak()>> <<polly.speak()>> <<polly.legs>>\n";
+
+    // Where each place is.
+    "<<where(kitchen)>>; <<where(larder)>>\n";
+    "<<where(spade)>>; <<where(rake)>>\n";
+    "<<garden.gate.name>>, written in <<garden.gate.lexicalParent.name>>; <<where(garden.gate)>>\n";
 
     // An object made while the program runs.
     local cat = new Animal();

@@ -347,6 +347,103 @@ modify Dog
 ;
 ```
 
+### Two ways to write an object
+
+An object, or a class, can be written in either of two ways. The one this guide uses ends it with a semicolon:
+
+```hexicon
+// An object of a class, with its own value for a property.
+rex: Dog
+    name = 'Rex'
+;
+```
+
+The other puts its properties in braces, and needs no semicolon:
+
+```hexicon
+// The same, in braces: an object, or a class, can be written either way.
+class Cat: Animal { sound = 'miaow' }
+
+felix: Cat { name = 'Felix' }
+
+// Values without names come before the braces.
+polly: Bird 'Polly' 'squawk' { legs = 2 }
+```
+
+They mean the same: `felix` is a `Cat` as `rex` is a `Dog`. Values a template gives meaning to (`'Polly' 'squawk'`) come after the class, before the braces, as they come before the properties without them. Either way suits any object. A file reads more easily with one way throughout, and the guide and the tutorial use the semicolon. The braces come into their own for an object inside another, below.
+
+```transcript
+Felix says miaow. Polly says squawk. 2
+```
+
+### Where an object is
+
+Most objects in a game are somewhere: a room in a house, a thing in a room, a key in a box. Where an object starts is its `location`, which can be written out:
+
+```hexicon
+// The same, with the location written out.
+shed: Place 'the shed';
+spade: Place 'the spade'
+    location = shed
+;
+```
+
+Or a `+` before the object's name puts it in the object defined before it, `++` in the one before that with a single `+`, and so on:
+
+```hexicon
+house: Place 'the house';
++ kitchen: Place 'the kitchen';
+++ larder: Place 'the larder';
+```
+
+The kitchen is in the house, and the larder in the kitchen. The `+`s show the shape of a place as it is read: a room, then what is in it, then what is in that. `location` written out suits an object that is far in the source from where it is, or that is defined in another file, as most of the tutorial's evidence is.
+
+Each `+` refers to the last object written with one fewer. So a single `+` goes in the last object written with none, whatever that object says of its own location:
+
+```hexicon
+// A single + goes in the last object written without one, whatever that
+// object says of its own location: the rake is in the spade.
++ rake: Place 'the rake';
+```
+
+```transcript
+the kitchen is in the house; the larder is in the kitchen
+the spade is in the shed; the rake is in the spade
+```
+
+The rake was meant for the shed, and is in the spade, the last object without a `+`. Among a room's things, an object written without a `+` takes the room's place for every `+` after it. That is why the tutorial defines a hidden thing, which has no location, at the end of its file, after the objects with a `+`.
+
+`+` is the language's, not Hexad's. What it sets is declared once, for the whole program:
+
+```hexicon
+// + before an object puts it in the object defined before it with one
+// fewer +. The property it sets is declared once, for the whole program;
+// Hexad's header declares it for every game.
++ property location;
+```
+
+A game on Hexad has it already. A program without Hexad, like this page's, declares it before its first `+`, or the build says "too many '+' signs in object definition - location not defined".
+
+### An object as a property's value
+
+An object can be written as the value of a property of another, in braces:
+
+```hexicon
+// An object as a property's value, written in braces, in the object it
+// belongs to.
+garden: Place 'the garden'
+    gate: Place { name = 'the gate' }
+;
+```
+
+`garden.gate` is an object of its own, with no name in the program but that property, and its `lexicalParent` is the object it is written in:
+
+```transcript
+the gate, written in the garden; the gate is in nothing
+```
+
+Written so, it is in no location of its own unless its class says it is. Hexad's `Passage` does, with `location = lexicalParent`, and so does a desk's `remapOn: SubComponent { }`. That is the way to write a part that belongs to one object only, such as a desk's drawer or a room's exit.
+
 ### Objects made while the program runs
 
 `new` makes an object of a class while the program runs. The class's `construct()` method, if it has one, is given what `new` is given:
