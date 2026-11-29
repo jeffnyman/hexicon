@@ -195,7 +195,6 @@ arm before you can move, and his radio is already crackling.
 
 *** YOU HAVE BEEN CAUGHT ***
 
-
 Would you like to RESTART the story, UNDO the last move, RESTORE a saved
 position, or QUIT?
 

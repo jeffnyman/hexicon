@@ -31,10 +31,14 @@ one marked `walkthrough` part of a walkthrough it prints (--print, and
 So the guide and the tutorial show only code that builds and output that
 a game gives.
 
+The examples are built and played side by side, each in a folder of its
+own, and what each says is printed in their order, as if one at a time.
+
 Exit status: 0 if all is as it should be, 1 otherwise.
 """
 
 import argparse
+import concurrent.futures
 import os
 import re
 import shutil
@@ -88,7 +92,7 @@ def has_scenarios(folder):
     )
 
 
-def check_scenarios(name, work, hexicon, problems):
+def check_scenarios(name, work, hexicon, problems, log):
     """Play an example's scenarios and walkthroughs, which have to pass,
     and print its walkthroughs."""
     lib = os.path.join(ROOT, "lib")
@@ -121,10 +125,12 @@ def check_scenarios(name, work, hexicon, problems):
                 problems.append(f"{name}: {walkthrough} did not print:\n{err}")
                 return
             material(name)["printed"].append(printed)
-    print(f"SAME {name}/scenarios ({report.count('passed   ')} passed)")
+    log.append(f"SAME {name}/scenarios ({report.count('passed   ')} passed)")
 
 
-def check_example(name, source, hexicon, accept, problems):
+def check_example(name, source, hexicon, accept, problems, log):
+    """Check one example; what it has to say goes in `log`, to be printed
+    in the examples' order."""
     work = os.path.join(OUT, name)
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(source, work)
@@ -168,10 +174,10 @@ def check_example(name, source, hexicon, accept, problems):
         problems.append(f"{name}: the transcript is not walk.out; see {work}")
         return
     found["transcripts"].append(transcript)
-    print(f"SAME {name} ({transcript.count(chr(10))} lines)")
+    log.append(f"SAME {name} ({transcript.count(chr(10))} lines)")
 
     if has_scenarios(work):
-        check_scenarios(name, work, hexicon, problems)
+        check_scenarios(name, work, hexicon, problems, log)
 
     # On a rich display, where the example has a document recorded.
     recorded = os.path.join(source, "walk.doc")
@@ -196,7 +202,7 @@ def check_example(name, source, hexicon, accept, problems):
         problems.append(f"{name}: the document is not walk.doc; see {work}")
         return
     found["documents"].append(document)
-    print(f"SAME {name} (rich) ({document.count(chr(10))} lines)")
+    log.append(f"SAME {name} (rich) ({document.count(chr(10))} lines)")
 
 
 KINDS = {
@@ -278,19 +284,32 @@ def main():
         ),
     )
     args = parser.parse_args()
-    problems = []
-    guide, steps = [], []
+    guide, steps, examples = [], [], []
     for name in sorted(os.listdir(EXAMPLES)):
         source = os.path.join(EXAMPLES, name)
         if os.path.isdir(source):
             guide.append(name)
-            check_example(name, source, args.hexicon, args.accept, problems)
+            examples.append((name, source))
     if os.path.isdir(STEPS):
         for name in sorted(os.listdir(STEPS)):
             source = os.path.join(STEPS, name)
             if os.path.isdir(source):
                 steps.append("tutorial/" + name)
-                check_example("tutorial/" + name, source, args.hexicon, args.accept, problems)
+                examples.append(("tutorial/" + name, source))
+    # Each example on a thread of its own: the work is the hexicon
+    # processes it runs, which go on side by side.
+    def check(example):
+        name, source = example
+        found, log = [], []
+        check_example(name, source, args.hexicon, args.accept, found, log)
+        return found, log
+
+    problems = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+        for found, log in pool.map(check, examples):
+            for line in log:
+                print(line)
+            problems.extend(found)
     check_pages(guide, steps, problems)
     for problem in problems:
         print("DIFF " + problem)

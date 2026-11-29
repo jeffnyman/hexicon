@@ -1235,7 +1235,7 @@ endStory(ending, options)
 
     /* if we have a message, display it */
     if (ending != nil)
-        showMsg(show finish msg,'\b*** {1} ***\b\b', ending);
+        showMsg(show finish msg,'\b*** {1} ***\b', ending);
         
 
     /* if the options include a scoring option, show the score */

@@ -3789,8 +3789,9 @@ fn a_manifest_does_not_ignore_what_it_does_not_know() {
 /// test sees only what `hexicon.h` itself declares.
 fn stub_system_headers() -> Files {
     Files::default()
-        .with("inc/tadsgen.h", "")
-        .with("inc/tadsio.h", "")
+        .with("inc/vm.h", "")
+        .with("inc/general.h", "")
+        .with("inc/io.h", "")
         .with("inc/systype.h", "")
 }
 

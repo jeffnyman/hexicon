@@ -256,11 +256,13 @@ The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutori
 
 The tutorial is written: fourteen chapters, and the game in seven sources, with its tests and its look.
 
-- **doc-check takes longer:** about two and a half minutes now, most of it the day shift's scenario, which plays the night to six, in each of chapters 8 to 14.
+- **doc-check takes longer:** about two and a half minutes now, most of it the day shift's scenario, which plays the night to six, in each of chapters 8 to 14. Since the same day, doc-check builds and plays its examples side by side, and takes between ten and twenty seconds.
+
+## Settled since (2026-11-29)
+
+- **The closing beat** stands as drafted in chapter 12, and so do **the names the writing made up** (Dr. H. Calloway and R. Mendel; Greyline Practical Effects, Kestrel Aerospace, Hollis Falls; LANTERN) and the memo's, the log's, and Sam's words (the user, 2026-11-29).
+- **The ending's two blank lines** after its banner were mended in Hexad (the user, 2026-11-29): one now, in every game.
 
 ## Open, for the user
 
-- **The closing beat** of the full ending, drafted in chapter 12.
-- **The names the writing made up:** Dr. H. Calloway (Harold) and R. Mendel; Greyline Practical Effects, Kestrel Aerospace, Hollis Falls; LANTERN; the memo's, the log's, and Sam's words.
-- **The ending's two blank lines** after its banner, which are Hexad's (chapter 8).
 - **The ENUM SUGGS notice** after the first list of suggestions, which is Hexad's (chapter 12).
