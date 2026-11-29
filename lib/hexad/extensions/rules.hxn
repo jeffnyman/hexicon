@@ -212,7 +212,7 @@ class Rule: object
             rulebooks += location;
         }
         
-        specificity = calcSpecficity();
+        specificity = calcSpecificity();
     }
     
     /* 
@@ -293,7 +293,7 @@ class Rule: object
      *   specific that those relating to classes and (c) Rooms are more specific
      *   than Regions in a where condition. [RULES EXTENSION]
      */
-    calcSpecficity()
+    calcSpecificity()
     {       
         local p = 0;
        

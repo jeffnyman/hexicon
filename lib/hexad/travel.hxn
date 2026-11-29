@@ -1590,7 +1590,7 @@ class TravelConnector: object
     }
     
     /* 
-     *   Our apparent destination is used by the exit lister to decide whether to colour travel in
+     *   Our apparent destination is used by the exit lister to decide whether to color travel in
      *   our direction as an unvisited exit. By default we just use our real destination, but game
      *   code may occasionally wish to override this to make it appear than a visited destination
      *   hasn't been visited yet, for example by returning nil.

@@ -242,7 +242,7 @@ class NumberedDial: Dial
     
     /* 
      *   If the spelledToInt() function is defined then allow the dial to be
-     *   turned to a spelt-out number as well as a number given in digits, e.g.
+     *   turned to a spelled-out number as well as a number given in digits, e.g.
      *   TURN DIAL TO FORTY-THREE as well as TURN DIAL TO 43.
      */
     canonicalizeSetting(val)

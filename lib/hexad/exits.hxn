@@ -156,10 +156,10 @@ exitLister: PreinitObject
         descriptions.\n
         EXITS STATUS -- show exits in the status line only.\n
         EXITS LOOK -- show exits in room descriptions only.\n
-        EXITS COLOR ON -- show unvisited exits in a different colour.\n
-        EXITS COLOR OFF -- don\'t show unvisited exits in a different colour.\n
-        EXITS COLOR RED / BLUE / GREEN / YELLOW -- show unvisted exits in the
-        specified colour. 
+        EXITS COLOR ON -- show unvisited exits in a different color.\n
+        EXITS COLOR OFF -- don\'t show unvisited exits in a different color.\n
+        EXITS COLOR RED / BLUE / GREEN / YELLOW -- show unvisited exits in the
+        specified color. 
         <.p>');           
 
             exitsOnOffExplained = true;

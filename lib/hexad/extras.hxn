@@ -1031,7 +1031,7 @@ class DSStairway: DSCon, StairwayUp
         }
     }
     
-    cannotClimbDownMsg = msgText(cant climb doen from here, 
+    cannotClimbDownMsg = msgText(cant climb down from here, 
                               '{I} {can\'t} climb down {the dobj} from {here}. ')
     
     iobj PushTravelClimbUp

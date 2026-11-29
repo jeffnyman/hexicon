@@ -340,7 +340,7 @@ class AskConnector: TravelConnector
      *   finder is trying to find a route for us, our destination needs to be whichever of our
      *   options leads to the player's desired destinations. Note that the value returned by this
      *   method is relevant only to the pcRouteFinder when it's trying to find a path or to the exit
-     *   lister when deciding how to colour exits.
+     *   lister when deciding how to color exits.
      */     
     getDestination(origin)       
     {
