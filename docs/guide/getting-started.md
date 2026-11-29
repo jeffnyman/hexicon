@@ -269,7 +269,7 @@ TopHintMenu 'Hints';
 ;
 ```
 
-A goal can open when a thing is seen (`openWhenSeen`), examined (`openWhenExamined`), or moved (`openWhenMoved`), when an achievement is scored (`openWhenAchieved`), when a key is revealed (`openWhenRevealed = 'island'`), or when anything at all holds (`openWhenTrue = (...)`); each has a `closeWhen...` too. A game without a `TopHintMenu` has no hints, and HELP does not offer them.
+A goal can open when a thing is seen (`openWhenSeen`), examined (`openWhenExamined`), or moved (`openWhenMoved`), when an achievement is scored (`openWhenAchieved`), when a fact is revealed (`openWhenRevealed = island`), or when anything at all holds (`openWhenTrue = (...)`); each has a `closeWhen...` too. A game without a `TopHintMenu` has no hints, and HELP does not offer them.
 
 ### Playing it
 

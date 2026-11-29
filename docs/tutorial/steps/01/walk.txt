@@ -1,0 +1,3 @@
+<eventscript>
+<line>north
+<line>x car

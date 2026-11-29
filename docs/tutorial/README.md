@@ -1,0 +1,13 @@
+# The Hexicon Tutorial
+
+One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a finished game. Your friend Sam is sure that something came down over the Calder Ridge Annex a week ago, and tonight, with Sam on the phone, you are going in to find out what. The [guide](../guide/README.md) is where to look things up. This tutorial is where to see them used together, in a game that grows from one chapter to the next.
+
+1. [The Call](01-the-call.md): starting a game, the story, the first room, and building and playing it.
+2. [The Perimeter](02-the-perimeter.md): rooms and exits, a passage, the map, and writing the game's text.
+3. [What You See](03-what-you-see.md): things, their words, what can be taken, scenery, one thing in several rooms, and the first test.
+
+More chapters are to come; [the plan](../tutorial-plan.md#the-chapters) lists them.
+
+## For the tutorial's writers
+
+The game as it stands at the end of each chapter is in [steps](steps), one folder for each, named by the chapter's number. `python tools/doc-check.py` builds and plays each one, as it does the guide's examples, from its `walk.txt`, against the transcript in its `walk.out`, and plays its scenarios. A chapter's code blocks and transcripts have to be part of its own chapter's game, word for word: those in `03-what-you-see.md`, of `steps/03`.

@@ -1,0 +1,18 @@
+// Calder Ridge's scenarios: the tests its manifest names, which
+// hexicon test plays.
+
+import hexad;
+
+// Into the yard: the fence is in the way, and the culvert goes under it.
+reachYard: Scenario 'reaching the yard'
+    'The gate is chained, and the culvert runs under the fence.'
+;
++ Step 'north' 'The gate is in the way.'
+    expect = (me.isIn(serviceRoad))
+;
++ Step 'east' 'The culvert is along the fence.'
+    expect = (me.isIn(fenceLine))
+;
++ Step 'enter culvert' 'It comes out inside the fence.'
+    expect = (me.isIn(motorPool))
+;

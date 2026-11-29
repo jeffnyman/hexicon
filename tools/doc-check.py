@@ -1,17 +1,23 @@
-"""Check the guide (docs/guide) against what Hexicon does.
+"""Check the guide (docs/guide) and the tutorial (docs/tutorial) against
+what Hexicon does.
 
 usage: python tools/doc-check.py [--accept] [--hexicon PATH]
 
-Each folder in docs/guide/examples is a game. It is built with Hexad as
-it is in lib/hexad, and has to build without a warning. It is then
-played from its command script, walk.txt, and what it prints has to be
-walk.out, the transcript recorded for it. --accept records the
-transcripts as they now are, for a change meant to change them.
+Each folder in docs/guide/examples is a game, and so is each folder in
+docs/tutorial/steps: the tutorial's game as it stands at the end of each
+chapter. It is built with Hexad as it is in lib/hexad, and has to build
+without a warning. It is then played from its command script, walk.txt,
+and what it prints has to be walk.out, the transcript recorded for it.
+--accept records the transcripts as they now are, for a change meant to
+change them.
 
 Each Markdown file in docs/guide is checked too: a code block marked
 `hexicon` or `toml` has to be, word for word, part of an example's source
 or manifest, one marked `css` part of an example's style sheet, and one
-marked `transcript` part of an example's transcript.
+marked `transcript` part of an example's transcript. A chapter of the
+tutorial, a page whose name starts with its number (03-what-you-see.md),
+is checked the same way against its own chapter's game alone (steps/03);
+the tutorial's other pages, against any chapter's.
 
 An example with a walk.doc is played a second time with --rich, as on a
 rich display, and the document its markup makes, checked, has to be
@@ -22,7 +28,8 @@ has them and its walkthroughs played by `hexicon test`, and they have to
 pass; a block marked `report` has to be part of what that reports, and
 one marked `walkthrough` part of a walkthrough it prints (--print, and
 --print --for-players).
-So the guide shows only code that builds and output that a game gives.
+So the guide and the tutorial show only code that builds and output that
+a game gives.
 
 Exit status: 0 if all is as it should be, 1 otherwise.
 """
@@ -37,8 +44,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUIDE = os.path.join(ROOT, "docs", "guide")
 EXAMPLES = os.path.join(GUIDE, "examples")
+TUTORIAL = os.path.join(ROOT, "docs", "tutorial")
+STEPS = os.path.join(TUTORIAL, "steps")
 OUT = os.path.join(ROOT, "build", "doc-check")
 EXE = ".exe" if os.name == "nt" else ""
+
+# What each example is: its sources, transcripts and documents, what its
+# scenarios reported, and the walkthroughs it printed. Keyed by its name.
+MATERIAL = {}
 
 
 def text(path):
@@ -52,8 +65,17 @@ def image_of(folder):
     return found.group(1) if found else None
 
 
-# What the examples' scenarios reported, and their walkthroughs, printed.
-REPORTS, PRINTED = [], []
+def material(name):
+    return MATERIAL.setdefault(
+        name,
+        {
+            "sources": [],
+            "transcripts": [],
+            "documents": [],
+            "reports": [],
+            "printed": [],
+        },
+    )
 
 
 def has_scenarios(folder):
@@ -87,7 +109,7 @@ def check_scenarios(name, work, hexicon, problems):
     if status != 0:
         problems.append(f"{name}: its scenarios did not all pass:\n{report}{err}")
         return
-    REPORTS.append(report)
+    material(name)["reports"].append(report)
     walkthroughs = re.findall(
         r"^passed   walkthrough: (.+) \(\d+ steps?\)$", report, re.MULTILINE
     )
@@ -98,15 +120,18 @@ def check_scenarios(name, work, hexicon, problems):
             if status != 0:
                 problems.append(f"{name}: {walkthrough} did not print:\n{err}")
                 return
-            PRINTED.append(printed)
+            material(name)["printed"].append(printed)
     print(f"SAME {name}/scenarios ({report.count('passed   ')} passed)")
 
 
-def check_example(name, hexicon, accept, problems):
-    source = os.path.join(EXAMPLES, name)
+def check_example(name, source, hexicon, accept, problems):
     work = os.path.join(OUT, name)
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(source, work)
+    found = material(name)
+    for file in sorted(os.listdir(source)):
+        if file.endswith((".hxn", ".toml", ".h", ".css")):
+            found["sources"].append(text(os.path.join(source, file)))
     image = image_of(work)
     if image is None:
         problems.append(f"{name}: its manifest names no image")
@@ -142,6 +167,7 @@ def check_example(name, hexicon, accept, problems):
             f.write(transcript)
         problems.append(f"{name}: the transcript is not walk.out; see {work}")
         return
+    found["transcripts"].append(transcript)
     print(f"SAME {name} ({transcript.count(chr(10))} lines)")
 
     if has_scenarios(work):
@@ -169,54 +195,73 @@ def check_example(name, hexicon, accept, problems):
             f.write(document)
         problems.append(f"{name}: the document is not walk.doc; see {work}")
         return
+    found["documents"].append(document)
     print(f"SAME {name} (rich) ({document.count(chr(10))} lines)")
 
 
-def check_pages(problems):
-    # Everything a block can be part of.
-    sources, transcripts, documents = [], [], []
-    for name in sorted(os.listdir(EXAMPLES)):
-        folder = os.path.join(EXAMPLES, name)
-        for file in sorted(os.listdir(folder)):
-            path = os.path.join(folder, file)
-            if file.endswith((".hxn", ".toml", ".h", ".css")):
-                sources.append(text(path))
-            elif file == "walk.out":
-                transcripts.append(text(path))
-            elif file == "walk.doc":
-                documents.append(text(path))
+KINDS = {
+    "hexicon": "sources",
+    "toml": "sources",
+    "css": "sources",
+    "transcript": "transcripts",
+    "document": "documents",
+    "report": "reports",
+    "walkthrough": "printed",
+}
+
+
+def check_page(folder, page, names, problems):
+    """Check a page's blocks against what the named examples are; return
+    how many there were."""
+    shown = os.path.relpath(os.path.join(folder, page), os.path.join(ROOT, "docs"))
+    shown = shown.replace(os.sep, "/")
+    lines = text(os.path.join(folder, page)).split("\n")
+    blocks = 0
+    i = 0
+    while i < len(lines):
+        fence = re.match(r"^```(\w*)\s*$", lines[i])
+        if not fence:
+            i += 1
+            continue
+        kind, start = fence.group(1), i + 1
+        j = start
+        while j < len(lines) and lines[j] != "```":
+            j += 1
+        block = "\n".join(lines[start:j]) + "\n"
+        where = KINDS.get(kind)
+        if where is not None:
+            blocks += 1
+            if not any(
+                block in whole
+                for name in names
+                for whole in MATERIAL.get(name, {}).get(where, [])
+            ):
+                problems.append(
+                    f"{shown}:{start}: this {kind} block is in no example"
+                    f" it is checked against:\n{block}"
+                )
+        i = j + 1
+    return blocks
+
+
+def check_pages(guide, steps, problems):
     blocks = 0
     for page in sorted(os.listdir(GUIDE)):
-        if not page.endswith(".md"):
-            continue
-        lines = text(os.path.join(GUIDE, page)).split("\n")
-        i = 0
-        while i < len(lines):
-            fence = re.match(r"^```(\w*)\s*$", lines[i])
-            if not fence:
-                i += 1
+        if page.endswith(".md"):
+            blocks += check_page(GUIDE, page, guide, problems)
+    if os.path.isdir(TUTORIAL):
+        for page in sorted(os.listdir(TUTORIAL)):
+            if not page.endswith(".md"):
                 continue
-            kind, start = fence.group(1), i + 1
-            j = start
-            while j < len(lines) and lines[j] != "```":
-                j += 1
-            block = "\n".join(lines[start:j]) + "\n"
-            where = {
-                "hexicon": sources,
-                "toml": sources,
-                "css": sources,
-                "transcript": transcripts,
-                "document": documents,
-                "report": REPORTS,
-                "walkthrough": PRINTED,
-            }.get(kind)
-            if where is not None:
-                blocks += 1
-                if not any(block in whole for whole in where):
-                    problems.append(
-                        f"{page}:{start}: this {kind} block is in no example:\n{block}"
-                    )
-            i = j + 1
+            chapter = re.match(r"^(\d+)-", page)
+            if chapter:
+                name = "tutorial/" + chapter.group(1)
+                if name not in steps:
+                    problems.append(f"tutorial/{page}: there is no steps/{chapter.group(1)}")
+                    continue
+                blocks += check_page(TUTORIAL, page, [name], problems)
+            else:
+                blocks += check_page(TUTORIAL, page, steps, problems)
     print(f"{blocks} blocks checked")
 
 
@@ -234,10 +279,19 @@ def main():
     )
     args = parser.parse_args()
     problems = []
+    guide, steps = [], []
     for name in sorted(os.listdir(EXAMPLES)):
-        if os.path.isdir(os.path.join(EXAMPLES, name)):
-            check_example(name, args.hexicon, args.accept, problems)
-    check_pages(problems)
+        source = os.path.join(EXAMPLES, name)
+        if os.path.isdir(source):
+            guide.append(name)
+            check_example(name, source, args.hexicon, args.accept, problems)
+    if os.path.isdir(STEPS):
+        for name in sorted(os.listdir(STEPS)):
+            source = os.path.join(STEPS, name)
+            if os.path.isdir(source):
+                steps.append("tutorial/" + name)
+                check_example("tutorial/" + name, source, args.hexicon, args.accept, problems)
+    check_pages(guide, steps, problems)
     for problem in problems:
         print("DIFF " + problem)
     sys.exit(1 if problems else 0)

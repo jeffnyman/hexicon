@@ -1,0 +1,9 @@
+<eventscript>
+<line>north
+<line>west
+<line>east
+<line>north
+<line>x flatbed
+<line>north
+<line>south
+<line>west

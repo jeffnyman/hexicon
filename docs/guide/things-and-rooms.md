@@ -158,7 +158,7 @@ A round hatbox.
 Taken.
 ```
 
-A word can also be **weak**: written in parentheses, it is one of the thing's words, but does not name the thing on its own. WINDOW SEAT is the seat; WINDOW is still the window:
+A word can also be **weak**: written in parentheses, it is one of the thing's words, but on its own it gives way to anything else it fits, and names the thing only when nothing else is there to name. WINDOW SEAT is the seat; WINDOW is still the window:
 
 ```hexicon
 // WINDOW SEAT is the seat, but WINDOW is still the window: a word in

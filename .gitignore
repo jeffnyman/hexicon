@@ -3,3 +3,5 @@
 /web/pkg
 /docs/guide/examples/*/*.hxg
 /docs/guide/examples/*/GameInfo.txt
+/docs/tutorial/steps/*/*.hxg
+/docs/tutorial/steps/*/GameInfo.txt

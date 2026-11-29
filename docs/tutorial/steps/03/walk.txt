@@ -1,0 +1,22 @@
+<eventscript>
+<line>read gate
+<line>take car
+<line>north
+<line>east
+<line>x fence
+<line>enter culvert
+<line>x flatbed
+<line>take flatbed
+<line>x chains
+<line>take chains
+<line>smell tarp
+<line>take tarp
+<line>x ridge
+<line>take ridge
+<line>east
+<line>x rota
+<line>read rota
+<line>x coat
+<line>take thermos
+<line>smell it
+<line>inventory

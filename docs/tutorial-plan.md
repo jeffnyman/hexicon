@@ -22,7 +22,7 @@ A long-form tutorial: one original game, built up chapter by chapter, with a run
 
 ## How it is built
 
-- **Each chapter is a page, with a folder** holding the whole game as it stands at the end of that chapter: `docs/tutorial/03-what-you-see.md` and `docs/tutorial/steps/03/`. doc-check verifies every code block and transcript against that chapter's game, and plays its scenarios, so a library change that breaks a chapter fails the check that day. doc-check will need to look in `docs/tutorial/`.
+- **Each chapter is a page, with a folder** holding the whole game as it stands at the end of that chapter: `docs/tutorial/03-what-you-see.md` and `docs/tutorial/steps/03/`. doc-check verifies every code block and transcript against that chapter's game, and plays its scenarios, so a library change that breaks a chapter fails the check that day. It does, since 2026-11-29: a chapter's page (a name that starts with its number) is checked against its own folder alone, and the tutorial's index against any chapter's.
 - **Written in installments**: this plan, then chapters 1 to 3, to judge the format, then the rest a few at a time.
 - **The tutorial finds gaps.** Where writing a chapter needs something Hexad does awkwardly or not at all, that is noted in the Hexad plan, as Tidemill's gaps were.
 
@@ -102,18 +102,49 @@ Open: a closing beat for the full ending. It must not suggest the travelers came
 
 ## The map
 
-About 13 rooms. Recommended, to be settled in the next installment:
+Thirteen rooms. Recommended (2026-11-29), for the user to settle; the first four are written.
 
-- **Outside:** the service road (the start, where Sam calls), and the fence line with a drainage culvert under it.
-- **The yard:** the motor pool (the flatbed, to search), and the guard post (the guard's rota on the wall, a keycard).
-- **Admin:**
-  - the lobby;
-  - the records office (filing cabinets, the effects invoice);
-  - the director's office (locked; the evidence case, the memo, a computer, a safe);
-  - the staff locker room.
-- **Below:** a stairwell and corridor, dark, where the phone has no signal; the lab (its terminal, the glyph sheet); and the cold room (the travelers, and their effects).
-- **The hangar:** the craft under its tarp, a hangar door with a motor and a manual crank.
-- **The comms room:** the radar log, and the one place below ground with a signal.
+| Room | Its ways out |
+|---|---|
+| **Service Road**, the start | east to the Fence Line; north, the chained gate, which goes nowhere |
+| **Fence Line** | west to the road; north through the culvert, to the Motor Pool |
+| **Motor Pool**, the yard (the flatbed) | south through the culvert; east to the Guard Post; north through the hangar door, to the Hangar |
+| **Guard Post** (the rota, the desk) | west to the yard; north through the admin doors, to the Lobby |
+| **Lobby** | south to the Guard Post; west to the Records Office; east to the Locker Room; north through the director's door, to the Director's Office; down through the stair door, to the Corridor |
+| **Records Office** (filing cabinets, the effects invoice) | east to the Lobby |
+| **Locker Room** | west to the Lobby |
+| **Director's Office** (the evidence case, the memo, a computer, a safe) | south to the Lobby |
+| **Hangar** (the craft under its tarp, the engineers' notes; the door's motor and crank) | south to the yard |
+| **Corridor**, below, dark, no signal | up to the Lobby; west to the Lab; east to the Cold Room; north to the Comms Room |
+| **Lab** (its terminal, the glyph sheet) | east to the Corridor |
+| **Cold Room** (the travelers, and their effects) | west to the Corridor |
+| **Comms Room** (the radar log; the one place below with a signal) | south to the Corridor |
+
+```
+                Director's Office
+                        |
+ Hangar     Records -- Lobby -- Locker Room
+   |                    |
+ Motor Pool ------- Guard Post
+   |
+ (culvert)
+   |
+Service Road -- Fence Line
+
+Below, down from the Lobby:
+
+        Comms Room
+            |
+ Lab -- Corridor -- Cold Room
+```
+
+The stairwell of the first draft is folded into the corridor. **What opens what**, recommended, so the layers come in their order:
+- the guard's keycard, in the guard post's desk (chapter 4), opens the admin doors;
+- the director's key, in the locker room, opens the director's door (chapter 5);
+- the hangar door's crank handle is in the director's office, so the hangar comes after the admin building's hoax;
+- an engineer's badge, in the hangar, opens the stair door, so what is below comes last.
+
+That is one spine of locks, with the rooms off each free to be explored in any order. A looser order (two ways below, or the hangar open from the start) would make the turns less certain. That is the trade, and it is for the user.
 
 ## Characters
 
@@ -140,8 +171,25 @@ About 13 rooms. Recommended, to be settled in the next installment:
 | 13 | Points and help | the score, hints | achievements, the hint system | the score of a full play |
 | 14 | Finishing | its look, its walkthrough | styling, `hexicon test`, a walkthrough for players | the whole game |
 
+## Written (2026-11-29)
+
+The first installment: chapters 1 to 3, with their games, [docs/tutorial](tutorial/README.md).
+
+1. **The Call**: `hexicon new`, the manifest, the story, `showIntro()` and the text in it, the first room, the player, building and playing. The room's description mentions a car that isn't in the game. X CAR is taken for X EAR, a misspelling of the one word Hexad knows that is like it: the player's ear. The chapter ends on why a description is not enough.
+2. **The Perimeter**: exits as rooms and as strings, one-way exits, the culvert as a `Passage` (a thing and an exit, with a `travelDesc`), the map, and the habits of writing the text.
+3. **What You See**: a `Thing` and its senses, vocabulary in its four parts, weak words, what can't be taken (`Fixture`, `Heavy`, `Decoration`, `Distant`), `scenery` and what a line reads, a `MultiLoc`, the guard post, and the first scenario, *reaching the yard*.
+
+- **The working title is *Calder Ridge*.** It is in the manifests and the story, and changes in four places a chapter if the user names the game otherwise.
+- **The scenarios extension is the one extension.** "Hexad's core only" stands for the game. Its tests need `extensions/scenarios`, from chapter 3, since that is where scenarios are; the chapter says so.
+- **Gaps the writing found:**
+  - **`car` can't name an object.** It is a method of lists, `car()`, and a game's object can't share a name with a property. The tutorial's car is `hatchback`, and chapter 3 explains it. A game will meet this with other everyday words that are also properties. Possible: let an object's name shadow a property that no class of the game's defines.
+  - **The build reported that error twice**, the same message and line.
+  - **A weak word names the thing on its own when nothing else fits.** X COAT, with no coat in the room, is the coat hook. That is right for the tutorial, but [the guide](guide/things-and-rooms.md) said a weak word "does not name the thing on its own". The guide now says it gives way.
+  - **The guide's Getting Started still named a key as a string**, `openWhenRevealed = 'island'`, from before keys were objects; it is `island` now.
+
 ## Open, for the user
 
-- **The game's title.**
+- **The game's title**: *Calder Ridge* until then.
 - **The closing beat** of the full ending.
-- **The map**, once drafted in the next installment.
+- **The map**, above, and what opens what.
+- **The format of a chapter**, judged from the first three, before the rest are written.
