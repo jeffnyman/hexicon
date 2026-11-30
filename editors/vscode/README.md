@@ -1,6 +1,6 @@
 # Hexicon for VS Code
 
-_Support for writing [Hexicon](https://github.com/jeffnyman/hexicon) games in Visual Studio Code._
+_Write, build, and play [Hexicon](https://github.com/jeffnyman/hexicon) games in Visual Studio Code._
 
 ![Hexicon](icons/hexicon.png)
 
@@ -18,9 +18,31 @@ The manifest is checked through the schema this extension gives to TOML extensio
 
 Type a prefix and accept the suggestion. In a Hexicon source: `story`, `room`, `thing`, `door`, `actor`, `topic`, `dobj`, `action`, `verb`, `moment`, `choice`, `achievement`, `goal`, `scenario`, `step`, `walkthrough`, `modify`, `import`, and `foreach`, `for`, and `if`. In an English source: `story`, `room`, `thing`, `door`, `character`, `rule`, `score`, `hint`, `moment`, `test`, `walkthrough`, and `hexicon`, for a block of Hexicon.
 
+## Building and playing
+
+With a Hexicon source or a game's `hexicon.toml` open, the buttons in the editor's title bar build the game and play it. The commands are also in the palette, under "Hexicon:", and in the Explorer's menu of a `hexicon.toml`, a `.hxe`, or a game file (`.hxg`).
+
+| Command | What it does |
+|---|---|
+| Hexicon: New Game... | Asks for a folder, a name, and whether the game is played by typing commands or by choosing, starts it with `hexicon new`, and opens its first source |
+| Hexicon: Build | Saves what is unsaved and builds the game with `hexicon build`; its problems go to the Problems panel, each on its lines, and everything the build said to the "Hexicon" output |
+| Hexicon: Build for Debugging | The same, with `-d` |
+| Hexicon: Play | Builds the game, and plays it in a terminal with `hexicon run`; given a game file, plays that |
+| Hexicon: Add Source to Game... | Makes a source beside the manifest, and adds it to the manifest's sources: a `.hxn`, unless its name ends `.hxe` |
+| Hexicon: Show the Hexicon This English Becomes | Shows what `hexicon english` makes of an English source, read with the game's other English sources as a build reads them; it is made again each time a source is saved |
+| Hexicon: Describe Game File | What is in a game file, as `hexicon dump` says |
+| Hexicon: Disassemble Game File | The byte code of a game's functions, as `hexicon disasm` lists it |
+| Hexicon: Show Program Location | Which `hexicon` is used, and everywhere it was looked for |
+
+The build gives each problem its lines but not its column, so a problem marks its lines from their first character that is not a space. A problem in a library built into `hexicon`, such as Hexad, is shown on the game's manifest, saying where it is.
+
+### Where the program comes from
+
+The extension does not bring the `hexicon` program with it; it finds it. It looks, in order, at the `hexicon.path` setting; at the build of a Hexicon repository the workspace is in (`target/release`), for those working on Hexicon itself; at the PATH, where the installers put it; and where the installers put it, if the PATH does not have it yet, and where `cargo install` puts it.
+
 ## What is coming
 
-Building and playing from the editor, the compiler's messages in the Problems panel, a game played in a tab beside its source, its scenarios in the Testing view, and a language server in the `hexicon` program itself, for the outline, going to a definition, and hovering. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
+A game played in a tab beside its source, its scenarios in the Testing view, and a language server in the `hexicon` program itself, for problems as you type, the outline, going to a definition, and hovering. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
 
 ## Working on the extension
 
@@ -34,4 +56,4 @@ npm run package   # makes hexicon-<version>.vsix
 
 `F5` in VS Code, with this folder open, starts a window with the extension, opened on the guide's examples.
 
-The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; and that VS Code gives each kind of source its language.
+The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games.

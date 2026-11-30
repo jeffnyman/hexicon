@@ -4,7 +4,7 @@
   "publisher": "jeffnyman",
   "icon": "./icons/hexicon.png",
   "version": "0.1.0",
-  "description": "Write Hexicon games in VS Code: its language and its English, with Hexad's snippets and the manifest checked as you type.",
+  "description": "Write, build, and play Hexicon games in VS Code: its language and its English, Hexad's snippets, the compiler's problems, and the manifest checked as you type.",
   "license": "GPL-3.0-or-later",
   "author": {
     "name": "Jeff Nyman"
@@ -39,6 +39,126 @@
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
+    "commands": [
+      {
+        "command": "hexicon.newGame",
+        "title": "New Game...",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.build",
+        "title": "Build",
+        "category": "Hexicon",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "hexicon.buildDebug",
+        "title": "Build for Debugging",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.play",
+        "title": "Play",
+        "category": "Hexicon",
+        "icon": "$(play)"
+      },
+      {
+        "command": "hexicon.addSource",
+        "title": "Add Source to Game...",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.showEnglish",
+        "title": "Show the Hexicon This English Becomes",
+        "category": "Hexicon",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "hexicon.describeGame",
+        "title": "Describe Game File",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.disassembleGame",
+        "title": "Disassemble Game File",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.showProgram",
+        "title": "Show Program Location",
+        "category": "Hexicon"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "hexicon.build",
+          "when": "resourceLangId == hexicon || resourceLangId == hexicon-english || resourceFilename == hexicon.toml",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hexicon.play",
+          "when": "resourceLangId == hexicon || resourceLangId == hexicon-english || resourceFilename == hexicon.toml",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "hexicon.showEnglish",
+          "when": "resourceLangId == hexicon-english",
+          "group": "navigation@90"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "hexicon.build",
+          "when": "resourceFilename == hexicon.toml",
+          "group": "1_hexicon@1"
+        },
+        {
+          "command": "hexicon.play",
+          "when": "resourceFilename == hexicon.toml || resourceExtname == .hxg",
+          "group": "1_hexicon@2"
+        },
+        {
+          "command": "hexicon.addSource",
+          "when": "resourceFilename == hexicon.toml",
+          "group": "1_hexicon@3"
+        },
+        {
+          "command": "hexicon.showEnglish",
+          "when": "resourceExtname == .hxe",
+          "group": "1_hexicon@4"
+        },
+        {
+          "command": "hexicon.describeGame",
+          "when": "resourceExtname == .hxg",
+          "group": "1_hexicon@5"
+        },
+        {
+          "command": "hexicon.disassembleGame",
+          "when": "resourceExtname == .hxg",
+          "group": "1_hexicon@6"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hexicon.showEnglish",
+          "when": "editorLangId == hexicon-english"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hexicon",
+      "properties": {
+        "hexicon.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The `hexicon` program. Leave empty to use the build of a Hexicon repository the workspace is in, then the one on the PATH, then the one the installers put in place. **Hexicon: Show Program Location** says which is used."
+        }
+      }
+    },
     "languages": [
       {
         "id": "hexicon",

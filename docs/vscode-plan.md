@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stage 1 done, 2026-11-30
+Status: draft for discussion, 2026-11-30; stages 1 and 2 done, 2026-11-30
 
 ## Goal
 
@@ -88,22 +88,22 @@ Each stage is usable on its own, and is released before the next is begun.
 - **File icons** for `.hxn` and `.hxh`, and `.hxe`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has: Hexicon's three hexagons, with an amber middle for Hexicon and a green one for English. VS Code gives an icon to a language's files alone, and a `.hxg` is not a language's, so it has none until stage 3's player.
 - **As built:** the grammars are checked over every source in the repository (Hexad, the system library, the guide's examples, the tutorial's steps, and the compiler's test programs: 782 sources), and each ends with nothing left open but four test programs written to have a string with no end; the snippets were each filled in and built into a game, in Hexicon and in English, whose tests `hexicon test` passed.
 
-### Stage 2: building and running
+### Stage 2: building and running (done, 2026-11-30)
 
-- **Finding the program:** the `hexicon.path` setting; then the PATH, where the installers put it; then where the installers put it if the PATH does not have it. **Hexicon: Show Program Location** says which was found and its version.
-- **Finding the project:** the nearest `hexicon.toml` above the open file. With several in a workspace (the guide's examples, the tutorial's steps), the one above the file is used, so there is nothing to choose.
+- **Finding the program:** the `hexicon.path` setting; then the build of a Hexicon repository the workspace is in (`target/release`), for those working on Hexicon itself; then the PATH, where the installers put it; then where the installers put it if the PATH does not have it (on Windows, `Programs\Hexicon\bin` in the local application data, as the installer installs for the user alone), and where `cargo install` puts it. **Hexicon: Show Program Location** says which was found, and lists every place it looked in the output. It does not say the program's version: `hexicon` has no `--version` yet (below).
+- **Finding the project:** the nearest `hexicon.toml` above the open file, or the one the Explorer's menu was opened on. With no file open, the workspace's game, asking which if it has several.
 - **Commands,** in the editor's title bar for a Hexicon file, in the palette, and on a manifest in the Explorer:
-  - **Hexicon: New Game...** runs `hexicon new`, asking for a folder and whether it is played by choosing (`--choices`), and opens `start.hxn`.
-  - **Hexicon: Build** runs `hexicon build` in the project's folder. Its messages go to the Problems panel and its output to a "Hexicon" output channel.
+  - **Hexicon: New Game...** runs `hexicon new`, asking for the folder to put it in, its name, and whether it is played by choosing (`--choices`), and opens `start.hxn`, offering to open its folder if it is outside the workspace.
+  - **Hexicon: Build** saves what is unsaved and runs `hexicon build` in the project's folder. Its messages go to the Problems panel and its output to a "Hexicon" output channel. What it came to is said without waiting for an answer, so that Play does not wait on it.
   - **Hexicon: Build for Debugging** adds `-d`.
-  - **Hexicon: Play** builds if anything has changed, and opens the game in the player (stage 3) or, until then, in a terminal with `hexicon run`.
-  - **Hexicon: Play in Terminal** runs it in VS Code's terminal, as the TADS extension does.
+  - **Hexicon: Play** builds the game, and plays it in a terminal, with `hexicon run` as the terminal's own program, so nothing is quoted by a shell; a game's terminal is ended when it is played again. On a `.hxg` in the Explorer, it plays that. With stage 3, Play opens the player, and **Hexicon: Play in Terminal** keeps this.
   - **Hexicon: Add Source to Game...** makes a source and adds it to the manifest's `sources`, as the TADS extension adds one to a makefile.
-- **Messages:** read from what `hexicon build` writes, both its forms: `file(line): error: ...`, and the form that shows the source (`error: ...`, `--> file:line`, the lines, and `= note`). The note goes into the message. The reading is a pure function, tested with captured output. The lines a message shows become its range. Stage 5 replaces this with the language server's messages as you type; the build still uses it.
+- **Messages:** read from what `hexicon build` writes, in each of its forms: `file(line): error: ...`; the form that shows the source (`error: ...`, `--> file:line`, the lines, and `= note`); a manifest's (`error: hexicon.toml: ...`, and `<hexicon>/hexad/hexicon.toml: ...`); and one in no file. The note goes into the message. The reading is a pure function, tested with captured output. The lines a message shows become its range, from the first character that is not a space, as there is no column. A message in a library built into `hexicon` (`<hexicon>/...`), in no file, or in a file that is not there, is shown on the game's manifest, saying where it is. A source the compiler cannot read to its end gives no warnings of names, since they are found after it is read; they come with the next build that reads it. Stage 5 replaces this with the language server's messages as you type; the build still uses it.
 - **Views,** each a read-only document beside the source, refreshed when the source is saved:
   - **Hexicon: Show the Hexicon This English Becomes** shows `hexicon english` of the current `.hxe` file, or of all the game's English read together. This is to English sources what the TADS extension's preprocessed view was to macros, and more useful.
-  - **Hexicon: Show Preprocessed Source** shows `hexicon preprocess`.
-  - **Hexicon: Describe Game File** and **Hexicon: Disassemble Game File** show `hexicon dump` and `hexicon disasm`, also from the Explorer on a `.hxg`.
+  - **Hexicon: Show Preprocessed Source** is left for later: `hexicon preprocess` reads no manifest, so in every game on Hexad it stops at `import hexad;` (`no library "hexad" in this build`), and the view would show that and little else. It needs `preprocess -f <manifest>` (below).
+  - **Hexicon: Describe Game File** and **Hexicon: Disassemble Game File** show `hexicon dump` and `hexicon disasm`, also from the Explorer on a `.hxg`, and are made again when the game is written. A new game's disassembly is 2.8 MB, which VS Code shows without trouble.
+- **As built:** the commands take what they would ask for as arguments, so the tests run each on copies of the guide's games with the `hexicon` the repository builds: a build with no problems; a warning on its line and column; an error; both cleared when mended; a manifest's problem and Hexad's on the manifest; playing in a terminal; a new game, parser and choice, that builds; a source added that builds; the English of *The Harbor*, both sources read together, and English that cannot be read; and a game described and disassembled. On GitHub, the extension's job builds `hexicon` first, and these must run there.
 
 ### Stage 3: the player
 
@@ -161,6 +161,8 @@ TADS 2; makefiles, and choosing among them; the IF Archive downloader (Hexad's e
 
 In the order the stages need them:
 
+- **Stage 2, small: `hexicon --version`,** so Show Program Location can say which version it found.
+- **Stage 2, small: `hexicon preprocess -f <manifest>`,** reading a game's manifest as `build` does, so its imports and macros are those of the build, for the preprocessed view.
 - **Stage 4: `hexicon test --report <file>`:** a report for programs, in JSON: each scenario and walkthrough, its outcome, its steps, and for a failure the step, what was expected, and what the game said; and the choices left unplayed. The text report is unchanged.
 - **Stage 5: the crate `hexicon-lsp`,** and `hexicon lsp` in the command line.
 - **Stage 5: columns.** A `Diagnostic` has a line and no column, and so does a `DocPlace`. Line-only works to begin with: a message marks its whole line (or the lines it shows), and a definition is found by looking for the name on its line. A column in each, from the token the compiler was at, makes both exact. That is real work: the parser's tokens know their file and line but not their column, and the lexer's offsets are into the preprocessed line, where a macro's expansion has moved things. Carrying the column through the preprocessor, as the line is carried, is the way.
