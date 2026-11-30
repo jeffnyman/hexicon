@@ -230,26 +230,8 @@ pub(crate) fn build_project(
 
     let compiled = compile_program(&mut DiskFiles, &sources, &options);
     let mut warned = false;
-    // In a Hexicon source, a message is shown once, and what follows a
-    // string with no end in the same file is only counted: it follows
-    // from that.
-    let mut shown: Vec<(String, u32, String)> = Vec::new();
-    let mut swallowed: Vec<(String, usize)> = Vec::new();
-    for problem in &compiled.diagnostics {
-        if problem.hexicon {
-            if let Some((_, count)) = swallowed.iter_mut().find(|(file, _)| *file == problem.file) {
-                *count += 1;
-                continue;
-            }
-            let key = (problem.file.clone(), problem.line, problem.message.clone());
-            if shown.contains(&key) {
-                continue;
-            }
-            shown.push(key);
-            if problem.message.starts_with("this string has no end") {
-                swallowed.push((problem.file.clone(), 0));
-            }
-        }
+    let shown = hexicon_compiler::shown(&compiled.diagnostics);
+    for problem in shown.problems {
         let kind = match problem.severity {
             Severity::Error => "error",
             Severity::Fatal => "fatal error",
@@ -277,7 +259,7 @@ pub(crate) fn build_project(
             );
         }
     }
-    for (file, count) in swallowed {
+    for (file, count) in shown.unshown {
         if count > 0 {
             eprintln!(
                 "({count} more problems in {file} follow from the string with no end, \

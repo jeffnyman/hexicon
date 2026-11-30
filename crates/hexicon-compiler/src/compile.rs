@@ -276,6 +276,52 @@ fn link_macro_table(options: &CompileOptions, modules: Vec<Vec<LinkMacro>>) -> M
 /// Four bytes in the image's header that are the compiler's to use.
 const TOOL_DATA: [u8; 4] = *b"hxcn";
 
+/// The problems of a build that are shown, as `hexicon build` and the
+/// language server show them, and those that are only counted.
+#[derive(Debug, Default)]
+pub struct Shown<'a> {
+    /// The problems to show, in order.
+    pub problems: Vec<&'a Diagnostic>,
+    /// For each file with a string with no end, how many problems after
+    /// it were not shown, as following from it.
+    pub unshown: Vec<(String, usize)>,
+}
+
+/// Which of a build's problems are shown. In a Hexicon source, a message
+/// is shown once, and what follows a string with no end in the same file
+/// is only counted: it follows from that. Whether warnings are shown is
+/// the caller's to decide.
+pub fn shown(diagnostics: &[Diagnostic]) -> Shown<'_> {
+    let mut shown = Shown::default();
+    let mut seen: Vec<(&str, u32, &str)> = Vec::new();
+    for problem in diagnostics {
+        if problem.hexicon {
+            if let Some((_, count)) = shown
+                .unshown
+                .iter_mut()
+                .find(|(file, _)| *file == problem.file)
+            {
+                *count += 1;
+                continue;
+            }
+            let key = (
+                problem.file.as_str(),
+                problem.line,
+                problem.message.as_str(),
+            );
+            if seen.contains(&key) {
+                continue;
+            }
+            seen.push(key);
+            if problem.message.starts_with("this string has no end") {
+                shown.unshown.push((problem.file.clone(), 0));
+            }
+        }
+        shown.problems.push(problem);
+    }
+    shown
+}
+
 fn has_errors(diagnostics: &[Diagnostic]) -> bool {
     diagnostics.iter().any(|diagnostic| {
         matches!(
