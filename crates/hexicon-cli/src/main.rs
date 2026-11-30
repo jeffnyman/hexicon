@@ -153,7 +153,7 @@ commands:
                                (.hxe files) become, read together as a
                                build reads them, or what in them could
                                not be read
-  lsp                          be a language server for an editor, over
+  lsp [--stdio]                be a language server for an editor, over
                                standard input and output: the problems
                                of a game's sources as they are opened
                                and saved, and their outlines
@@ -271,7 +271,8 @@ fn main() -> ExitCode {
     if let ["doc", rest @ ..] = args.as_slice() {
         return doc::run(rest, USAGE);
     }
-    if let ["lsp"] = args.as_slice() {
+    // `--stdio` names what it speaks over anyway, as clients often say.
+    if let ["lsp"] | ["lsp", "--stdio"] = args.as_slice() {
         return match hexicon_lsp::run(build::default_paths()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(problem) => {

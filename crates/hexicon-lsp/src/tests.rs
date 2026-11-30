@@ -353,6 +353,113 @@ fn the_outline_stays_while_a_syntax_error_stops_the_reading() {
     assert_eq!(outline_names(&editor.outline(&start)), whole);
 }
 
+#[test]
+fn a_problem_in_a_file_not_open_is_shown_in_it() {
+    let editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let tests = repo("docs/guide/examples/wellhouse/tests.hxn");
+    // The lamp the scenarios use is gone from the game.
+    let saved = std::fs::read_to_string(&start).unwrap();
+    let unsaved = saved.replacen("+ lamp: Thing", "+ lantern: Thing", 1);
+    assert_ne!(unsaved, saved);
+    editor.open(&start, &unsaved);
+    let problems = editor.problems_of(&tests);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p["message"].as_str().unwrap().contains("lamp")),
+        "{problems:#?}"
+    );
+}
+
+/// A copy of one of the guide's games, in a folder of its own that is
+/// removed when it is done with.
+struct Copy(PathBuf);
+
+impl Copy {
+    fn of(example: &str) -> Copy {
+        let from = PathBuf::from(repo(&format!("docs/guide/examples/{example}")));
+        let to = std::env::temp_dir().join(format!(
+            "hexicon-lsp-{example}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&to);
+        std::fs::create_dir_all(&to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap().filter_map(Result::ok) {
+            if entry.path().is_file() {
+                std::fs::copy(entry.path(), to.join(entry.file_name())).unwrap();
+            }
+        }
+        Copy(to)
+    }
+
+    fn file(&self, name: &str) -> String {
+        self.0.join(name).to_string_lossy().into_owned()
+    }
+}
+
+impl Drop for Copy {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn a_manifest_changed_on_disk_is_read_again() {
+    let game = Copy::of("wellhouse");
+    let editor = Editor::start();
+    let manifest = game.file("hexicon.toml");
+    let start = game.file("start.hxn");
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+
+    let saved = std::fs::read_to_string(&manifest).unwrap();
+    let changed_on_disk = |text: &str| {
+        std::fs::write(&manifest, text).unwrap();
+        editor.tell(
+            "workspace/didChangeWatchedFiles",
+            json!({ "changes": [{ "uri": uri_of(&manifest), "type": 2 }] }),
+        );
+    };
+    changed_on_disk(&saved.replace("LANGUAGE = \"english\"\n", ""));
+    let problems = editor.problems_of(&manifest);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p["message"].as_str().unwrap().contains("LANGUAGE")),
+        "{problems:#?}"
+    );
+    // Put back, its problems are gone.
+    changed_on_disk(&saved);
+    assert_eq!(editor.problems_of(&manifest), Vec::<Value>::new());
+}
+
+#[test]
+fn a_manifest_made_above_a_source_on_its_own_takes_it_in() {
+    let game = Copy::of("wellhouse");
+    let manifest = game.file("hexicon.toml");
+    let saved = std::fs::read_to_string(&manifest).unwrap();
+    std::fs::remove_file(&manifest).unwrap();
+    let editor = Editor::start();
+    let start = game.file("start.hxn");
+    // On its own, without Hexad, the source cannot be built.
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    assert!(!editor.problems_of(&start).is_empty());
+    std::fs::write(&manifest, saved).unwrap();
+    editor.tell(
+        "workspace/didChangeWatchedFiles",
+        json!({ "changes": [{ "uri": uri_of(&manifest), "type": 1 }] }),
+    );
+    // Cleared as the source on its own is forgotten, and then none in
+    // the game.
+    loop {
+        if editor.problems_of(&start).is_empty() {
+            break;
+        }
+    }
+}
+
 /// How long compiling takes, for problems and for symbols, of the
 /// guide's games and the tutorial's last chapter (as
 /// `tools/doc-check.py` builds it): `cargo test --release -p hexicon-lsp

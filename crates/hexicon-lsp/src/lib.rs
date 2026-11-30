@@ -7,7 +7,8 @@
 //!
 //! A source is in the game of the nearest manifest (`hexicon.toml`) above
 //! it, as `hexicon build` finds one; a library's manifest is not a game.
-//! A game is compiled when one of its sources is opened or saved, with
+//! A game is compiled when one of its sources is opened or saved, or
+//! its manifest is changed (`workspace/didChangeWatchedFiles`), with
 //! the editor's text of the files it has open in place of the disk's,
 //! and nothing is written. Compiling is done on a thread of its own, one
 //! game at a time, so the editor's questions are answered meanwhile.
@@ -40,8 +41,8 @@ use crossbeam_channel::{Receiver, Sender, select};
 use hexicon_compiler::{Documented, ProjectPaths};
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, RequestId, Response};
 use lsp_types::notification::{
-    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, DidSaveTextDocument,
-    Notification as _, PublishDiagnostics,
+    DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
+    DidSaveTextDocument, Notification as _, PublishDiagnostics,
 };
 use lsp_types::request::{DocumentSymbolRequest, Request as _};
 use lsp_types::{
@@ -311,6 +312,23 @@ impl Server {
                     }
                 }
             }
+            DidChangeWatchedFiles::METHOD => {
+                let Ok(params) =
+                    serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(params)
+                else {
+                    return;
+                };
+                let manifests: HashSet<String> = params
+                    .changes
+                    .iter()
+                    .filter_map(|change| path_of(change.uri.as_str()))
+                    .filter(|path| key(path).ends_with(&format!("/{}", hexicon_compiler::MANIFEST)))
+                    .map(|path| key(&path))
+                    .collect();
+                if !manifests.is_empty() {
+                    self.manifests_changed(&manifests);
+                }
+            }
             "$/cancelRequest" => {
                 let Some(id) = params.get("id").cloned() else {
                     return;
@@ -329,6 +347,49 @@ impl Server {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Some manifests were made, changed, or deleted, by their keys: the
+    /// games they are compiled again, and the open sources' games found
+    /// again, since a source may be in a game it was not in before. A
+    /// game no open source is in now, whose manifest it was, or that was
+    /// a source on its own, is forgotten, and its problems cleared.
+    fn manifests_changed(&mut self, manifests: &HashSet<String>) {
+        let mut now: Vec<Game> = Vec::new();
+        for doc in self.docs.values() {
+            if let Some(game) = self.game_of(&doc.path)
+                && !now.contains(&game)
+            {
+                now.push(game);
+            }
+        }
+        let now_ids: HashSet<String> = now.iter().map(Game::id).collect();
+        let gone: Vec<String> = self
+            .games
+            .iter()
+            .filter(|(id, (game, _))| {
+                !now_ids.contains(*id)
+                    && (manifests.contains(*id) || matches!(game, Game::Alone(_)))
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in gone {
+            if let Some((_, state)) = self.games.remove(&id) {
+                for uri in state.published {
+                    if let Ok(uri) = uri.parse::<Uri>() {
+                        self.send_diagnostics(uri, Vec::new());
+                    }
+                }
+                for (waiting, _) in state.waiting {
+                    self.reply(waiting, json!([]));
+                }
+            }
+        }
+        for game in now {
+            if manifests.contains(&game.id()) || !self.games.contains_key(&game.id()) {
+                self.compile(&game);
+            }
         }
     }
 
