@@ -12,7 +12,7 @@
     <key>CFBundleDisplayName</key>
     <string>Hexicon</string>
     <key>CFBundleIdentifier</key>
-    <string>org.hexicon.player</string>
+    <string>io.github.jeffnyman.hexicon</string>
     <key>CFBundleExecutable</key>
     <string>hexicon-player</string>
     <key>CFBundleIconFile</key>
@@ -37,7 +37,7 @@
     <array>
         <dict>
             <key>UTTypeIdentifier</key>
-            <string>org.hexicon.game</string>
+            <string>io.github.jeffnyman.hexicon.game</string>
             <key>UTTypeDescription</key>
             <string>Hexicon game</string>
             <key>UTTypeConformsTo</key>
@@ -70,7 +70,7 @@
             <string>hexicon.icns</string>
             <key>LSItemContentTypes</key>
             <array>
-                <string>org.hexicon.game</string>
+                <string>io.github.jeffnyman.hexicon.game</string>
             </array>
         </dict>
     </array>
