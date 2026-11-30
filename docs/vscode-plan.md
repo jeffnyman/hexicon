@@ -54,7 +54,7 @@ editors/vscode/
   .vscodeignore
   README.md               what it does, for the Marketplace
   CHANGELOG.md
-  icons/                  file icons for .hxn, .hxe, .hxg; the extension's icon
+  icons/                  file icons for .hxn, .hxh, .hxe, .hxg; the extension's icon
   configs/                language configurations, one for each language
   syntaxes/               hexicon.tmLanguage.json, hexicon-english.tmLanguage.json,
                           and the injection for blocks of Hexicon in English
@@ -87,7 +87,7 @@ Each stage is usable on its own, and is released before the next is begun.
 - **Language configurations:** comments (`//` and `/* */` for Hexicon, `[ ]` for English), brackets, the pairs that close themselves (`<<` and `>>`, `<q>` and `</q>`, both kinds of quote), and indentation after `{`.
 - **Snippets, written for Hexad:** a room, a thing, a door, a container, an actor and its topics, a handler (`dobj Take { verify() ... }`), an action and its verb, a `ChoiceMoment` and its `Choice`s, a `Scenario` with `Step`s, a `Walkthrough`; and for English, the same in sentences. A short set, written new. The TADS ones are adv3's and adv3Lite's, with the macros Hexicon has replaced.
 - **`hexicon.toml`:** a JSON schema of the manifest (`[game]`, `[library]`, `[defines]`, `[build]`), contributed through `tomlValidation`, which the common TOML extension (Even Better TOML) reads, so a misspelled key is marked as the build would mark it.
-- **File icons** for `.hxn`, `.hxe`, and `.hxg`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has.
+- **File icons** for `.hxn`, `.hxh`, `.hxe`, and `.hxg`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has.
 
 ### Stage 2: building and running
 
