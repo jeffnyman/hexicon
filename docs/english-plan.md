@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: stages 1, 2, 3a, 3b, and 3c-1 done, 2026-11-30: the world, its rules, its characters' talk, its hints, its tests, and its moments of choosing in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse and The Gorge, written in English alone, play as the guide's do. Stage 3c-2 (the rest of the choices extension) is not begun.
+Status: all its stages done, 2026-11-30: the world, its rules, its characters' talk, its hints, its tests, its moments of choosing, and stories told in choices, in sentences; blocks of Hexicon, `hexicon english`, and its errors. The Lighthouse, The Gorge, and The Locked House (by choices, and by choices alone), written in English alone, play as the guide's do.
 
 ## Goal
 
@@ -307,3 +307,15 @@ Decided by the user, 2026-11-30, as recommended: two parts, 3c-1 moments and the
 - **Tests:** the reader's own; and The Gorge in English (`docs/guide/examples/gorge-english`), with its test in English, which plays as the guide's Gorge does, word for word (doc-check checks it), and whose test passes, with the same report of what the scenarios did not choose.
 
 What stage 3c-1 showed: a choice game's moments read in English as the sketch did, and the language's 92 lines are 47. What is left is 3c-2: things' choices as actions, choices in a conversation, a room's moment, and games told in choices.
+
+## Stage 3c-2, as built
+
+Decided by the user, 2026-11-30: go ahead.
+
+- **A story told in choices:** "The story is told in choices." (`choiceGame`) and "… in choices alone." (`choicesOnly`), as details of the story, which another source can say: the English Locked House by choices alone is the English Locked House's source and one more, of that one sentence, read together from two folders.
+- **A room's moment:** "The choice "Listen at the stairs" is in the Hall: "…"." makes the room's `RoomMoment` (named for the room: `hallMoment`) the first time one is said, and a choice in it that stays, written and added to as a moment's are.
+- **Commands offered as choices:** "Taking the lamp is a choice in the Hall: "Take the lamp"." is an `ActionChoice` in the room's moment, its action and its objects; and without a room ("Lighting the lamp is a choice: "Light the lamp".") it is the thing's own, in the thing, offered wherever it can be acted on. The actions are those of rules, and for two things unlocking and locking with, putting in and on, and giving and showing to.
+- **From the stages before:** "Said goodbye to, the keeper says: "…"" (a `ByeTopic`), and a thing can be `lightable`.
+- **Tests:** the reader's own; and The Locked House in English (`docs/guide/examples/house-english`), with its test in English, which plays as the guide's does, word for word, with the same report of what its test did not choose; and The Locked House by choices alone (`house-only-english`), as the guide's, in plain text and in the document a rich display makes.
+
+What stage 3c-2 showed: a game told in choices, with a world under it, reads in English, and the parts of the choices extension that Hexad does for itself (a room's ways out, a conversation's topics) need no sentences at all. What is not in English: a choice's `autoName` (whether a topic is suggested) and a moment's choices made while the game is played; both need the language (a topic entry written in Hexicon, with its `autoName`).

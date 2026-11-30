@@ -197,7 +197,7 @@ pub(super) struct Achievement {
 }
 
 /// The longest run of words at the start that names an action.
-fn action_of(words: &[String]) -> Option<(usize, &'static [&'static str])> {
+pub(super) fn action_of(words: &[String]) -> Option<(usize, &'static [&'static str])> {
     let mut best: Option<(usize, &'static [&'static str])> = None;
     for (gerund, actions) in ACTIONS {
         let parts: Vec<&str> = gerund.split(' ').collect();

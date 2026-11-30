@@ -1,0 +1,149 @@
+Hall
+A cold hall. A staircase goes up, and the front door is north.
+
+You can see a brass lamp here.
+
+The keeper is here.
+
+1. Take the lamp
+2. Listen at the stairs
+3. Talk to the keeper
+4. Light the lamp
+5. Go north, through the front door
+6. Go up
+
+>2
+Listen at the stairs
+Something creaks above.
+
+1. Take the lamp
+2. Talk to the keeper
+3. Light the lamp
+4. Go north, through the front door
+5. Go up
+
+>look
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Take the lamp
+2. Talk to the keeper
+3. Light the lamp
+4. Go north, through the front door
+5. Go up
+
+>take the lamp
+You take the brass lamp.
+
+1. Light the lamp
+2. Talk to the keeper
+3. Go north, through the front door
+4. Go up
+
+>light the lamp
+You light the brass lamp.
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up
+
+>talk to the keeper
+“Evening,” says the keeper.
+
+1. Ask him about the brass lamp
+2. Ask him about the house
+3. Say goodbye
+
+>go up
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Ask him about the brass lamp
+2. Ask him about the house
+3. Say goodbye
+
+>2
+Ask him about the house
+“Old, and cold. The key’s upstairs,” he says.
+
+1. Ask him about the brass lamp
+2. Say goodbye
+
+>say goodbye
+“Mind the stairs,” says the keeper.
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up
+
+>listen
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up
+
+>go north
+(first trying to open the front door)
+The front door is locked.
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up
+
+>go up
+Landing
+A dusty landing. The stairs go down.
+
+You can see a brass key here.
+
+1. Take the key
+2. Go down, to the hall
+
+>1
+Take the key
+You take the brass key.
+
+1. Go down, to the hall
+
+>1
+Go down, to the hall
+Hall
+A cold hall. A staircase goes up, and the front door is north.
+
+The keeper is here.
+
+1. Unlock the front door with the key
+2. Talk to the keeper
+3. Go north, through the front door
+4. Go up, to the landing
+
+>unlock
+You unlock the front door with the brass key.
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up, to the landing
+
+>go north
+(first opening the front door)
+
+Outside
+The night air, at last. The house is south.
+
+1. Go south, through the front door
+
+>undo
+One turn undone: go north, through the front door
+
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up, to the landing
+
+>go north
+(first opening the front door)
+
+Outside
+The night air, at last. The house is south.
+
+1. Go south, through the front door
+
+>

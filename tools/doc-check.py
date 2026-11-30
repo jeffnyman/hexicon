@@ -20,8 +20,9 @@ tutorial, a page whose name starts with its number (03-what-you-see.md),
 is checked the same way against its own chapter's game alone (steps/03);
 the tutorial's other pages, against any chapter's.
 
-An example that is another written again (PLAYS_AS: the Lighthouse and
-the Gorge in English) has to print what that one does, word for word.
+An example that is another written again (PLAYS_AS: the Lighthouse, the
+Gorge, and the Locked House in English) has to print what that one does,
+word for word.
 
 An example with a walk.doc is played a second time with --rich, as on a
 rich display, and the document its markup makes, checked, has to be
@@ -64,9 +65,14 @@ OUT = os.path.join(ROOT, "build", "doc-check")
 EXE = ".exe" if os.name == "nt" else ""
 
 # Examples that are others written again, and have to play as they do,
-# word for word: The Lighthouse and The Gorge in English sentences are the
-# guide's.
-PLAYS_AS = {"lighthouse-english": "lighthouse", "gorge-english": "gorge"}
+# word for word: The Lighthouse, The Gorge, and The Locked House (by
+# choices, and by choices alone) in English sentences are the guide's.
+PLAYS_AS = {
+    "lighthouse-english": "lighthouse",
+    "gorge-english": "gorge",
+    "house-english": "house",
+    "house-only-english": "house-only",
+}
 
 # What each example is: its sources, transcripts and documents, what its
 # scenarios reported, and the walkthroughs it printed. Keyed by its name.

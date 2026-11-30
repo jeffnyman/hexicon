@@ -4,7 +4,7 @@ A game, or any part of one, can be written in sentences of English instead of in
 
 The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, its hints, its moments of choosing, and its tests. Anything more is written in the language, in a block of it in the same file.
 
-This page has three examples. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Gorge*, in [examples/gorge-english](examples/gorge-english), is the example of [Choices](choices.md), and plays as that one does too. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has tests, and blocks of Hexicon. Each piece of code here is part of one of them.
+This page has these examples. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Gorge* and *The Locked House*, in [examples/gorge-english](examples/gorge-english) and [examples/house-english](examples/house-english), are the examples of [Choices](choices.md), and play as those do too; and so does *The Locked House* played by choices alone, in [examples/house-only-english](examples/house-only-english). *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has tests, and blocks of Hexicon. Each piece of code here is part of one of them.
 
 ## An English source
 
@@ -89,7 +89,7 @@ The tin box is an openable container on the Rocky Shore. "A battered tin
 box, wedged between two rocks." It is also called the battered tin box.
 ```
 
-A thing can be `openable`, `open`, `closed`, `locked`, `unlocked`, `lit`, `unlit`, `switchable`, `wearable`, `edible`, `fixed`, `portable`, `transparent`, `enterable`, `climbable`, or `familiar` (known before it is seen: "Everyone knows of it." says the same). Several are said together: "The chest is closed and locked."
+A thing can be `openable`, `open`, `closed`, `locked`, `unlocked`, `lit`, `unlit`, `switchable`, `lightable`, `wearable`, `edible`, `fixed`, `portable`, `transparent`, `enterable`, `climbable`, or `familiar` (known before it is seen: "Everyone knows of it." says the same). Several are said together: "The chest is closed and locked."
 
 ## Names
 
@@ -213,7 +213,7 @@ Asked about the storm, the keeper says: "'Worst I've seen,' he says.
 Otherwise, the keeper says: "The keeper only shakes his head."
 ```
 
-"Greeted" is what it says when the player greets it or talks to it. "Asked about", "told about", "asked or told about", "shown", "given", and "shown or given" name a thing or a topic, or several ("Asked about the storm and the sea, ..."). Each of them can be about "anything else", for what it says to what it has no answer for, and "Otherwise" is what it says to anything at all it has no answer for. Each becomes one of Hexad's topic entries in the character, which [Characters and Conversation](characters.md) is about.
+"Greeted" is what it says when the player greets it or talks to it, and "Said goodbye to" what it says as the conversation ends. "Asked about", "told about", "asked or told about", "shown", "given", and "shown or given" name a thing or a topic, or several ("Asked about the storm and the sea, ..."). Each of them can be about "anything else", for what it says to what it has no answer for, and "Otherwise" is what it says to anything at all it has no answer for. Each becomes one of Hexad's topic entries in the character, which [Characters and Conversation](characters.md) is about.
 
 Something to talk about that is not a thing in the world is a topic:
 
@@ -273,6 +273,37 @@ away."
 ```
 
 A test can ask which moment is current: "the moment "swaying" is current", or "no moment is current".
+
+### A story told in choices
+
+A story can be told wholly in choices, with the world under it, as [A game told in choices](choices.md#a-game-told-in-choices) describes; it needs Hexad's hypothetical extension too (`extensions/hypothetical`), which offers a command only while it would be allowed:
+
+```english
+The story is told in choices.
+```
+
+A room has a moment of its own, what can be done there, which is current whenever the player is there and no other moment is. It lists its choices, then its things' choices, then its ways out, each a choice to go that way. A command offered as a choice names its action and what it is done to, and its words:
+
+```english
+Taking the lamp is a choice in the Hall: "Take the lamp".
+Unlocking the front door with the brass key is a choice in the Hall:
+"Unlock the front door with the key".
+The choice "Listen at the stairs" is in the Hall: "Something creaks above."
+```
+
+The actions are those of rules, and, for two things, unlocking and locking with, putting in and on, and giving and showing to. Such a choice is offered only while the command would be allowed, and choosing it carries the command out; a choice that is not a command ("Listen at the stairs") is written as a moment's are, and stays in the room's moment.
+
+A command offered as a choice without a room is the thing's own choice, offered wherever the thing can be acted on:
+
+```english
+Lighting the lamp is a choice: "Light the lamp".
+```
+
+A conversation is a moment of its own while it lasts, of the topics the character would be asked about, and saying goodbye. "The story is told in choices alone." makes it a game played by choosing alone, with nothing typed:
+
+```english
+The story is told in choices alone.
+```
 
 ## Tests
 

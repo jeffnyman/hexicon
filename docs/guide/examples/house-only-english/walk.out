@@ -1,0 +1,44 @@
+Hall
+A cold hall. A staircase goes up, and the front door is north.
+
+You can see a brass lamp here.
+
+The keeper is here.
+
+1. Take the lamp
+2. Listen at the stairs
+3. Talk to the keeper
+4. Light the lamp
+5. Go north, through the front door
+6. Go up
+
+>take the lamp
+You take the brass lamp.
+
+1. Listen at the stairs
+2. Light the lamp
+3. Talk to the keeper
+4. Go north, through the front door
+5. Go up
+
+>undo
+One turn undone: take the lamp
+
+1. Take the lamp
+2. Listen at the stairs
+3. Talk to the keeper
+4. Light the lamp
+5. Go north, through the front door
+6. Go up
+
+>2
+Listen at the stairs
+Something creaks above.
+
+1. Take the lamp
+2. Talk to the keeper
+3. Light the lamp
+4. Go north, through the front door
+5. Go up
+
+>

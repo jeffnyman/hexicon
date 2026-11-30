@@ -1,0 +1,15 @@
+[The Locked House's tests, which hexicon test plays.]
+
+The test "getting out" is "The front door is locked, and its key is
+upstairs."
+Type "go north" to find, as GO NORTH would, that the door is locked: it
+says "locked".
+Type "go up" to the landing, where the key is: the player is in the
+Landing.
+Type "take the key", a choice that is a command: the player has the brass
+key.
+Type "1" to go down again, the landing's one way left: the player is in
+the Hall.
+Type "unlock", offered now that the key is held: the front door is
+unlocked.
+Type "go north" to get out at last: the player is in Outside.

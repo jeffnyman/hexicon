@@ -59,7 +59,7 @@ pub(super) struct WrittenHint {
 }
 
 const TALK_FORM: &str = "What a character says is said as \"Greeted, the keeper says: \
-\"...\"\", \"Asked about the lamp, the keeper says: \"...\"\", or \"Otherwise, the keeper \
+\"...\"\", \"Said goodbye to, the keeper says: \"...\"\", \"Asked about the lamp, the keeper says: \"...\"\", or \"Otherwise, the keeper \
 says: \"...\"\"; asked, told, asked or told, shown, given, or shown or given about anything \
 else, as well.";
 
@@ -89,7 +89,7 @@ impl Reader {
         let first = t.first().and_then(word_of).unwrap_or_default();
         if !matches!(
             first.as_str(),
-            "greeted" | "asked" | "told" | "shown" | "given" | "otherwise"
+            "greeted" | "said" | "asked" | "told" | "shown" | "given" | "otherwise"
         ) || !t.iter().any(|token| is_word(Some(token), &["says"]))
         {
             return false;
@@ -136,6 +136,8 @@ impl Reader {
         let words: Vec<String> = trigger.iter().filter_map(word_of).collect();
         let (class, about) = if words == ["greeted"] {
             ("HelloTopic", Vec::new())
+        } else if words == ["said", "goodbye", "to"] {
+            ("ByeTopic", Vec::new())
         } else if words == ["otherwise"] {
             ("DefaultAnyTopic", Vec::new())
         } else {

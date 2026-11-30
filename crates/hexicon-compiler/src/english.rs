@@ -627,6 +627,7 @@ const ADJECTIVES: &[(&str, &[(&str, &str)])] = &[
     ("unlit", &[("isLit", "nil")]),
     ("dark", &[("isLit", "nil")]),
     ("switchable", &[("isSwitchable", "true")]),
+    ("lightable", &[("isLightable", "true")]),
     ("wearable", &[("isWearable", "true")]),
     ("edible", &[("isEdible", "true")]),
     ("fixed", &[("isFixed", "true")]),
@@ -711,6 +712,8 @@ enum Statement {
     StoryProp { key: &'static str, value: String },
     /// It begins: "...".
     Begins(String),
+    /// The story is told in choices (alone).
+    StoryFlag(&'static str),
     /// The player is in the Hall.
     PlayerIn(Phrase),
     /// "A description." of the thing last named.
@@ -852,6 +855,8 @@ struct Reader {
     open_moment: Option<usize>,
     open_choice: Option<usize>,
     written_moments: Vec<(usize, Vec<(u32, String)>)>,
+    /// Things' own choices, as commands done to them, and where each goes.
+    thing_choices: Vec<(usize, choices::ChoiceRead)>,
 }
 
 fn word_of(token: &Token) -> Option<String> {
@@ -1266,6 +1271,31 @@ impl Reader {
         };
         let bare = subject.bare();
         self.last_subject = Some(subject.clone());
+
+        // The story is told in choices (alone).
+        if bare == ["story"] {
+            let words: Vec<String> = right.iter().map_while(word_of).collect();
+            let flag = match (words.as_slice(), right.len() == words.len()) {
+                ([told, in_, choices], true)
+                    if told == "told" && in_ == "in" && choices == "choices" =>
+                {
+                    Some("choiceGame")
+                }
+                ([told, in_, choices, alone], true)
+                    if told == "told"
+                        && in_ == "in"
+                        && choices == "choices"
+                        && alone == "alone" =>
+                {
+                    Some("choicesOnly")
+                }
+                _ => None,
+            };
+            if let Some(flag) = flag {
+                self.add(line, Statement::StoryFlag(flag));
+                return;
+            }
+        }
 
         // The story is "The Lighthouse", by the Hexicon guide.
         if bare == ["story"] {
@@ -2006,6 +2036,12 @@ impl Reader {
                         .props
                         .push((line, key, value));
                 }
+                Statement::StoryFlag(flag) => {
+                    story
+                        .get_or_insert_with(StoryInfo::default)
+                        .flags
+                        .push((line, flag));
+                }
                 Statement::Begins(text) => {
                     let story = story.get_or_insert_with(StoryInfo::default);
                     if story.intro.is_some() {
@@ -2491,6 +2527,9 @@ impl Reader {
         if has_player {
             out.push((line, "    protagonist = me".to_owned()));
         }
+        for (l, flag) in &story.flags {
+            out.push((*l, format!("    {flag} = true")));
+        }
         if let Some((l, text)) = &story.intro {
             out.push((*l, "    showIntro()".to_owned()));
             out.push((*l, "    {".to_owned()));
@@ -2637,6 +2676,8 @@ struct StoryInfo {
     byline: Option<String>,
     props: Vec<(u32, &'static str, String)>,
     intro: Option<(u32, String)>,
+    /// Told in choices, or in choices alone.
+    flags: Vec<(u32, &'static str)>,
     members: Vec<(u32, String)>,
     after: Vec<(u32, String)>,
 }

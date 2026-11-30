@@ -611,6 +611,18 @@ impl Reader {
 /// Why a step is there, from its words: "to find the key", "To find the
 /// key."
 fn reason(tokens: &[Token]) -> Option<String> {
+    // "Type "take key", to have it": the comma after the command is not
+    // the reason's.
+    let tokens = match tokens {
+        [
+            Token {
+                tok: Tok::Punct(','),
+                ..
+            },
+            rest @ ..,
+        ] => rest,
+        tokens => tokens,
+    };
     let mut out = String::new();
     for token in tokens {
         match &token.tok {

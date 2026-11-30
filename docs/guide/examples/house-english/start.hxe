@@ -1,0 +1,46 @@
+[The Locked House, written in English: a game played by choosing, with a
+world under it, for the guide's page Choices.]
+
+The story is "The Locked House".
+The story's byline is "An example for the Hexicon guide".
+The story's IFID is "8E4C1D2B-6A7F-4B39-9D05-C2E8F1A3B647".
+The story's version is "1".
+The story is told in choices.
+
+The Hall is a room. "A cold hall. A staircase goes up, and the front door
+is north."
+The player is in the Hall.
+
+The brass lamp is a lightable thing in the Hall. "A brass lamp."
+Lighting the lamp is a choice: "Light the lamp".
+
+The keeper is a man in the Hall. "An old keeper in a grey coat." He is
+also called the old keeper.
+Talking to the keeper is a choice: "Talk to the keeper".
+Greeted, the keeper says: "'Evening,' says the keeper."
+Said goodbye to, the keeper says: "'Mind the stairs,' says the keeper."
+Asked about the lamp, the keeper says: "'Light it, if you're going up,' he
+says."
+Asked about the house, the keeper says: "'Old, and cold. The key's
+upstairs,' he says."
+The house is a topic.
+
+The front door is a door, north of the Hall and south of Outside. "A heavy
+front door."
+The brass key unlocks it.
+
+[What can be done in the hall, besides going its ways.]
+
+Taking the lamp is a choice in the Hall: "Take the lamp".
+Unlocking the front door with the brass key is a choice in the Hall:
+"Unlock the front door with the key".
+The choice "Listen at the stairs" is in the Hall: "Something creaks above."
+
+The Landing is a room up from the Hall. "A dusty landing. The stairs go
+down."
+The brass key is a key on the Landing. "A small brass key."
+Taking the key is a choice in the Landing: "Take the key".
+
+[Outside has no choices of its own: its ways are its choices.]
+
+Outside is a room. "The night air, at last. The house is south."
