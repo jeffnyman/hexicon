@@ -224,10 +224,14 @@ A cold hall. A staircase goes up, and the front door is north.
 
 You can see a brass lamp here.
 
+The keeper is here.
+
 1. Take the lamp
 2. Listen at the stairs
-3. Go north, through the front door
-4. Go up
+3. Talk to the keeper
+4. Light the lamp
+5. Go north, through the front door
+6. Go up
 ```
 
 The world decides what is offered and what happens. An action choice is in the list only while its objects are at hand and Hexad would allow the command, so unlocking the door is not offered until the key is held, and taking the lamp is not offered once it is taken. Choosing one carries out the command, and an exit's choice is travel, through a door that may be locked:
@@ -237,16 +241,18 @@ The world decides what is offered and what happens. An action choice is in the l
 (first trying to open the front door)
 The front door is locked.
 
-1. Go north, through the front door
-2. Go up
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up
 ```
 
 ```transcript
 >unlock
 You unlock the front door with the brass key.
 
-1. Go north, through the front door
-2. Go up, to the landing
+1. Talk to the keeper
+2. Go north, through the front door
+3. Go up, to the landing
 ```
 
 A room with no moment of its own has one made in a choice game, of its exits, so the game never stands at a bare prompt:
@@ -259,6 +265,43 @@ The night air, at last. The house is south.
 ```
 
 In a parser game, a room's moment is a hub: its choices are listed when the player arrives, and commands are taken too.
+
+## Things' choices, and conversations
+
+A thing can have choices of its own, written in it, which a room's moment lists, after its own, wherever the thing can be acted on: a lamp carried offers to be lit in every room. An action choice in a thing is done to that thing, unless it says otherwise:
+
+```hexicon
+// A thing's own choice, offered wherever the lamp can be acted on.
+++ ActionChoice 'Light the lamp' action = Light;
+```
+
+A character is a thing, so talking to one is a choice in it:
+
+```hexicon
+++ ActionChoice 'Talk to the keeper' action = TalkTo;
+```
+
+In a choice game, a conversation is a moment of its own while it lasts: the topics Hexad would suggest, each a choice, and saying goodbye. A topic is suggested, in a choice game, by what it matches, since choosing is the only way to raise it; one that should not be suggested says so (`autoName = nil`). Choosing a topic raises it, as if it were typed, so everything a conversation does is done, and a topic raised drops out of the list as Hexad stops suggesting it:
+
+```transcript
+>talk to the keeper
+“Evening,” says the keeper.
+
+1. Ask him about the brass lamp
+2. Ask him about the house
+3. Say goodbye
+```
+
+```transcript
+>2
+Ask him about the house
+“Old, and cold. The key’s upstairs,” he says.
+
+1. Ask him about the brass lamp
+2. Say goodbye
+```
+
+Until it ends, the room's choices wait: a choice game's conversation is the moment.
 
 ## What may come
 

@@ -24,6 +24,34 @@ hall: Room 'Hall'
 
 + lamp: Thing 'brass lamp'
     "A brass lamp. "
+    isLightable = true
+;
+
+// A thing's own choice, offered wherever the lamp can be acted on.
+++ ActionChoice 'Light the lamp' action = Light;
+
++ keeper: Actor 'keeper; old; man; him'
+    "An old keeper in a grey coat. "
+;
+
+++ ActionChoice 'Talk to the keeper' action = TalkTo;
+
+++ HelloTopic
+    "<q>Evening,</q> says the keeper. "
+;
+
+++ ByeTopic
+    "<q>Mind the stairs,</q> says the keeper. "
+;
+
+// In a choice game, each topic is suggested by what it matches, and so
+// is a choice while the conversation lasts.
+++ AskTopic @lamp
+    "<q>Light it, if you're going up,</q> he says. "
+;
+
+++ AskTopic @tHouse
+    "<q>Old, and cold. The key's upstairs,</q> he says. "
 ;
 
 + frontDoor: Door 'front door'
@@ -67,3 +95,5 @@ outside: Room 'Outside'
 + outsideDoor: Door 'front door'
     otherSide = frontDoor
 ;
+
+tHouse: Topic 'house';

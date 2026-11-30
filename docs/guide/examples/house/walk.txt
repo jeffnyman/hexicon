@@ -2,6 +2,11 @@
 <line>2
 <line>look
 <line>take the lamp
+<line>light the lamp
+<line>talk to the keeper
+<line>go up
+<line>2
+<line>say goodbye
 <line>listen
 <line>go north
 <line>go up

@@ -48,7 +48,7 @@ import hexad;
  *   docs/choices-plan.md says what this is for and what may come of it.
  */
 
-property leadsTo, roomMoment, choiceGame;
+property leadsTo, roomMoment, choiceGame, thingChoices;
 
 /*
  *   A moment of choosing: its text, and the choices in it. [CHOICES
@@ -196,6 +196,8 @@ choiceManager: PreinitObject
         {
             if (c.location != nil && c.location.ofKind(ChoiceMoment))
                 c.location.choices += c;
+            else if (c.location != nil && c.location.ofKind(Thing))
+                c.location.thingChoices += c;
         }
         forEachInstance(RoomMoment, function(m)
         {
@@ -247,6 +249,18 @@ choiceManager: PreinitObject
         lastRoom = room;
         if (current != nil && current.ofKind(RoomMoment) && current != here)
             current = nil;
+        /*
+         *   In a choice game, a conversation is a moment of its own, the
+         *   topics that can be raised, while it lasts.
+         */
+        if (story.choiceGame)
+        {
+            local talking = now.player.currentInterlocutor != nil;
+            if (talking && (current == nil || current.ofKind(RoomMoment)))
+                current = conversationMoment;
+            else if (!talking && current == conversationMoment)
+                current = nil;
+        }
         if (current == nil && here != nil
             && ((story.choiceGame && here.availableChoices().length() > 0) || arrived))
         {
@@ -308,8 +322,16 @@ choiceManager: PreinitObject
      *   current moment does not allow commands. When it does, the command
      *   ends the moment instead.
      */
+    /* What was typed is a choice's command (a topic to raise). */
+    typedCommand = nil
+
     refuses(action)
     {
+        if (typedCommand)
+        {
+            typedCommand = nil;
+            return nil;
+        }
         if (current == nil || choosing || action.ofKind(SystemAction) || action.ofKind(Choose))
             return nil;
         if (current.allowCommands)
@@ -326,7 +348,7 @@ choiceManager: PreinitObject
      */
     refusesAll()
     {
-        return current != nil && !current.allowCommands && !choosing;
+        return current != nil && !current.allowCommands && !choosing && !typedCommand;
     }
 
     /* Refuse a command, and list the choices again. */
@@ -411,6 +433,17 @@ choicePreparser: StringPreParser
         }
         if (regexMatch(R'<space>*<digit>+<space>*$', str) != nil)
             "<.inputline>\^<<c.label>><./inputline>\n";
+        /*
+         *   A choice that is a command as the player would type it (a topic
+         *   to raise) is that command, done as if typed.
+         */
+        if (c.ofKind(TopicChoice))
+        {
+            c.timesChosen++;
+            choiceCoverage.note(&chosen, c);
+            choiceManager.typedCommand = true;
+            return c.command;
+        }
         choiceManager.pending = c;
         return 'choose';
     }
@@ -528,9 +561,27 @@ class RoomMoment: ChoiceMoment
     availableChoices()
     {
         local lst = inherited();
+        if (location != nil)
+            lst += thingChoicesHere();
         if (listsExits && location != nil)
             lst += exitChoices();
         return lst;
+    }
+
+    /*
+     *   The choices of the things the player can act on here, wherever
+     *   they are (in the room, or carried), as each thing's are available.
+     */
+    thingChoicesHere()
+    {
+        local out = [];
+        foreach (local obj in Q.scopeList(now.player).toList())
+        {
+            if (obj.hasProp(&thingChoices) && obj.thingChoices != [])
+                out += obj.thingChoices.subset({c: c.isAvailable
+                    && !(c.isOnce && c.timesChosen > 0)});
+        }
+        return out;
     }
 
     /* The exits the exit lister would list, each as a choice. */
@@ -567,6 +618,20 @@ modify Room
     roomMoment = nil
 ;
 
+modify Thing
+    /* The choices in it, which a room's moment lists where it can be acted on. */
+    thingChoices = []
+;
+
+/*
+ *   In a choice game, a topic is raised only by choosing it from the
+ *   suggestions, so a topic with something to match is suggested, by that
+ *   thing's name, unless it says not to (autoName = nil).
+ */
+modify ActorTopicEntry
+    autoName = (story.choiceGame)
+;
+
 modify Story
     /*
      *   The game is played by choosing: every prompt is a moment's, and
@@ -595,7 +660,8 @@ class CommandChoice: Choice
  */
 class ActionChoice: CommandChoice
     action = nil
-    dobj = nil
+    /* What it is done to: the thing it is in, unless it says. */
+    dobj = (location != nil && location.ofKind(Thing) ? location : nil)
     iobj = nil
 
     /* Its objects, as many as it has. */
@@ -652,6 +718,84 @@ class ExitChoice: CommandChoice
     effect() { nestedAction(Go, dir); }
 ;
 
+/*
+ *   A topic to raise, as a choice: the command that raises it, as the
+ *   player would type it (ask him about the lighthouse), done as if
+ *   typed, so that everything a conversation does is done. [CHOICES
+ *   EXTENSION]
+ */
+class TopicChoice: CommandChoice
+    construct(text)
+    {
+        command = text;
+        label = text.substr(1, 1).toUpper() + text.substr(2);
+        location = conversationMoment;
+    }
+
+    /* The command it is. */
+    command = nil
+;
+
+/*
+ *   In a choice game, the moment of a conversation, while it lasts: the
+ *   topics Hexad would suggest (as TOPICS lists them), each a choice, and
+ *   saying goodbye. [CHOICES EXTENSION]
+ */
+conversationMoment: ChoiceMoment
+    momentName = 'the conversation'
+
+    availableChoices()
+    {
+        local who = now.player.currentInterlocutor;
+        if (who == nil)
+            return [];
+        /* The suggestions, numbered, unseen: each number's command. */
+        local wasNumbered = suggestedTopicLister.numberSuggestions;
+        suggestedTopicLister.numberSuggestions = true;
+        gathering = true;
+        try
+            now.outputStream.captureOutput({: who.showSuggestions(true) });
+        finally
+        {
+            suggestedTopicLister.numberSuggestions = wasNumbered;
+            gathering = nil;
+        }
+        local out = [];
+        for (local i = 1; i <= suggestionEnumerator.suggestionCount; i++)
+            out += topicChoice(suggestionEnumerator.suggestionList[i]);
+        return out + topicChoice(goodbyeCommand);
+    }
+
+    /* The topics are being gathered, unseen, from Hexad's suggestions. */
+    gathering = nil
+
+    /* What ends a conversation, as a choice. */
+    goodbyeCommand = 'say goodbye'
+
+    /* Each command's choice, made once. */
+    topicTab = nil
+    topicChoice(text)
+    {
+        if (topicTab == nil)
+            topicTab = new Map();
+        return topicTab[text] ?? (topicTab[text] = new TopicChoice(text));
+    }
+;
+
+/*
+ *   In a choice game, the topics are the conversation's choices, so Hexad's
+ *   own list of them (after a greeting, or for TOPICS) is not shown as
+ *   well.
+ */
+modify suggestedTopicLister
+    show(lst, explicit = true)
+    {
+        if (story.choiceGame && !conversationMoment.gathering)
+            return;
+        inherited(lst, explicit);
+    }
+;
+
 /* What runs before each prompt. [CHOICES EXTENSION] */
 choicePromptInit: InitObject
     execute() { new PromptDaemon(choiceManager, &beforePrompt); }
@@ -687,7 +831,8 @@ transient choiceCoverage: object
     {
         local out = [];
         local moments = [];
-        forEachInstance(ChoiceMoment, {m: moments += (m.ofKind(RoomMoment) && m.isMade ? [] : [m])});
+        forEachInstance(ChoiceMoment, {m: moments
+            += ((m.ofKind(RoomMoment) && m.isMade) || m == conversationMoment ? [] : [m])});
         moments = moments.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
         foreach (local m in moments)
         {
@@ -695,6 +840,17 @@ transient choiceCoverage: object
                      begun.indexOf(m) != nil ? 'begun' : 'never begun']];
             foreach (local c in m.choices)
                 out += [['choice', m.momentName, c.label,
+                         chosen.indexOf(c) != nil ? 'chosen'
+                         : listed.indexOf(c) != nil ? 'listed' : 'never listed']];
+        }
+        /* And each thing's choices, by the thing's name. */
+        local things = [];
+        forEachInstance(Thing, {x: things += (x.thingChoices != [] ? [x] : [])});
+        things = things.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
+        foreach (local x in things)
+        {
+            foreach (local c in x.thingChoices)
+                out += [['choice', x.theName, c.label,
                          chosen.indexOf(c) != nil ? 'chosen'
                          : listed.indexOf(c) != nil ? 'listed' : 'never listed']];
         }

@@ -205,7 +205,14 @@ Once the lamp is taken, it is not offered again: TAKE LAMP is no longer allowed.
 - **Coverage:** a choice counts as listed when it could be chosen as what was typed was read, so that a scenario, which sees no lists, counts it.
 - **Found on the way:** `DestInfo`'s constructor compared its name (`destName_ == ...`) where it meant to give it one (now given, and nil for an exit with no destination it can name, as Exercise 23 has); and the hypothetical extension named the reversion extension's `visit()` without it, a warning for any game with the one and not the other.
 - **The guide:** *The Locked House*, in the Choices page's section "A game told in choices".
-- **Not yet:** a thing's choices and a character's (conversation as choices), which are the next installment.
+
+### Made: the second installment (2026-11-30)
+
+- **A thing's choices:** a choice written in a thing (`++ ActionChoice 'Light the lamp' action = Light;`, in the lamp) is the thing's (`thingChoices`, set at preinit). A room's moment lists them after its own, for each thing in scope (in the room, or carried), as each is available; an action choice in a thing is done to it unless it says otherwise (its `dobj` is its thing by default). Talking to a character is one: `ActionChoice 'Talk to the keeper' action = TalkTo`, in the keeper.
+- **A conversation's moment:** in a choice game, while the player is talking to someone, the current moment is `conversationMoment` (after any moment the game began, before the room's): the topics Hexad would suggest, as TOPICS lists them, gathered unseen with the suggestions numbered (each number's command, in `suggestionEnumerator`), each a `TopicChoice`, and "Say goodbye". A topic choice is the command that raises it ("ask him about the house"), which the preparser gives the parser as if typed, so everything a conversation does is done, and UNDO says it so. When the conversation ends, the room's moment is current again.
+- **Topics suggested in a choice game:** a topic entry is suggested by what it matches (`autoName`, true by default in a choice game), since choosing is the only way to raise it; and Hexad's own list of suggestions (after a greeting, or for TOPICS) is not shown as well as the choices.
+- **The map, and coverage:** `choices.html` has a section of the things' choices, each with its thing and its command; `hexicon test` says which of them the scenarios did not play, by the thing's name. The conversation's moment is the library's, not the game's, and in neither.
+- **The guide:** *The Locked House* has the keeper, his topics, and the lamp's choice, and the Choices page a section, "Things' choices, and conversations".
 
 ### Still later
 

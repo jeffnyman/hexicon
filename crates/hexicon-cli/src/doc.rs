@@ -401,6 +401,10 @@ struct Site<'a> {
     /// choices, in theirs (the choices extension's `ChoiceMoment` and
     /// `Choice`).
     moments: Vec<(&'a DocObject, Vec<&'a DocObject>)>,
+    /// The things with choices of their own (a choice in a thing, which a
+    /// room's moment lists where the thing can be acted on), each with its
+    /// choices, in the order they are defined.
+    thing_choices: Vec<(&'a DocObject, Vec<&'a DocObject>)>,
 }
 
 impl<'a> Site<'a> {
@@ -484,10 +488,27 @@ impl<'a> Site<'a> {
             .chain(&documented.anonymous)
             .filter(|o| !o.is_class && is_kind(o, "Choice"))
             .collect();
+        let mut thing_choices: Vec<(&DocObject, Vec<&DocObject>)> = Vec::new();
+        for choice in &choices {
+            let Some(owner) = choice
+                .value("location")
+                .and_then(|l| by_name.get(l).copied())
+            else {
+                continue;
+            };
+            if is_kind(owner, "ChoiceMoment") {
+                continue;
+            }
+            match thing_choices.iter_mut().find(|(t, _)| t.name == owner.name) {
+                Some((_, list)) => list.push(choice),
+                None => thing_choices.push((owner, vec![choice])),
+            }
+        }
         let moments = documented
             .objects
             .iter()
-            .filter(|o| !o.is_class && is_kind(o, "ChoiceMoment"))
+            // A library's own (the conversation's) are not the game's.
+            .filter(|o| !o.is_class && !o.from_library && is_kind(o, "ChoiceMoment"))
             .map(|moment| {
                 let mut own: Vec<&DocObject> = choices
                     .iter()
@@ -508,6 +529,7 @@ impl<'a> Site<'a> {
             owners,
             messages_of,
             moments,
+            thing_choices,
         }
     }
 
@@ -967,6 +989,41 @@ impl<'a> Site<'a> {
                 );
             }
             body.push_str("</table>\n</div>\n");
+        }
+        if !self.thing_choices.is_empty() {
+            body.push_str(
+                "<h2>Things' choices</h2>
+<p>Listed by a room's moment, after its own,                  where the thing can be acted on.</p>
+<table class=\"messages\">
+                 <tr><th>Thing</th><th>Choice</th><th>Does</th><th>Where</th></tr>
+",
+            );
+            for (thing, choices) in &self.thing_choices {
+                for choice in choices {
+                    let does = if self.is_a(choice, "ActionChoice") {
+                        let mut words: Vec<&str> = choice.value("action").into_iter().collect();
+                        words.push(choice.value("dobj").unwrap_or(thing.name.as_str()));
+                        words.extend(choice.value("iobj"));
+                        format!(
+                            "<span class=\"from\">the command</span> <code>{}</code>",
+                            html(&words.join(" "))
+                        )
+                    } else {
+                        String::new()
+                    };
+                    let _ = writeln!(
+                        body,
+                        "<tr><td>{}</td><td>{}</td><td>{does}</td><td>{}</td></tr>",
+                        self.link(&thing.name, true),
+                        html(&label_of(choice)),
+                        self.place(&choice.place, "")
+                    );
+                }
+            }
+            body.push_str(
+                "</table>
+",
+            );
         }
         self.page(&format!("Choices: {title}"), "", &body)
     }
@@ -2172,8 +2229,22 @@ mod tests {
                     20,
                     &[("allowCommands", "true")],
                 ),
+                object("ActionChoice", true, &["Choice"], 3, &[]),
+                object("lamp", false, &["Thing"], 30, &[]),
             ],
             anonymous: vec![
+                // A thing's own choice, done to it.
+                object(
+                    "",
+                    false,
+                    &["ActionChoice"],
+                    31,
+                    &[
+                        ("label", "'Light it'"),
+                        ("action", "Light"),
+                        ("location", "lamp"),
+                    ],
+                ),
                 object(
                     "",
                     false,
@@ -2223,6 +2294,11 @@ mod tests {
         assert!(map.contains("Led to from: <a href=\"#snap\">snap</a>: Grab it."));
         assert!(map.contains("nothing here; the game's code begins it."));
         assert!(map.contains("a command ends it"));
+        // A thing's choices are apart from the moments', with the command.
+        assert!(map.contains("<h2>Things' choices</h2>"));
+        assert!(map.contains(
+            "<td>Light it</td><td><span class=\"from\">the command</span> <code>Light lamp</code>"
+        ));
         // Every page's bar has the map, when there is one; not otherwise.
         assert!(site.index("A game").contains("choices.html"));
         let none = hexicon_compiler::Documented::default();
