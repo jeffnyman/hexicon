@@ -15,6 +15,10 @@
 # This needs what tools/build-app.sh needs, on Linux, and dpkg-deb and
 # dpkg-shlibdeps (dpkg-dev), and Python 3, which draws the icon.
 #
+# The .deb names who maintains it, as Debian's tools do: DEBFULLNAME and
+# DEBEMAIL, which the release workflow sets from the repository's
+# variables. Without them, it names a placeholder.
+#
 # usage: build-linux-package.sh
 
 set -e
@@ -77,7 +81,7 @@ cat > "$deb/DEBIAN/control" <<EOF
 Package: hexicon
 Version: $version
 Architecture: $arch
-Maintainer: Hexicon <maintainer@example.invalid>
+Maintainer: ${DEBFULLNAME:-Hexicon} <${DEBEMAIL:-maintainer@example.invalid}>
 Installed-Size: $(du -sk "$deb/usr" | cut -f1)
 Depends: $shlibs, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav
 Recommends: gstreamer1.0-pulseaudio

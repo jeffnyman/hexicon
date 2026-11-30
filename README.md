@@ -40,6 +40,8 @@ On a Mac, `tools/build-mac-app.sh` builds the player as an app, `build/mac/Hexic
 
 On Linux, `tools/build-linux-package.sh` builds the player and the compiler as packages to hand to others, in `build/linux`: a `.deb` for Debian, Ubuntu, and the distributions made from them, which `sudo apt install ./hexicon_<version>_<arch>.deb` installs with what the player needs (WebKitGTK, and GStreamer's plugins for the games' sounds); and a `.tar.gz` of the same files for any other, with a README of what to install. Either puts the player in the desktop's menus, opening `.hxg` files from a file manager, and the compiler on your PATH. Building them needs `dpkg-dev` as well as what `tools/build-app.sh` needs.
 
+On GitHub, every push to `main` and every pull request is checked (`.github/workflows/checks.yml`), with the newest Rust and with the oldest Hexicon builds with; and pushing a tag that starts with `v` builds all three, Windows's installer, the Mac app, and Linux's packages, and makes a release with them (`.github/workflows/release.yml`). The `.deb` names its maintainer from the repository's Actions variables `DEBFULLNAME` and `DEBEMAIL`.
+
 `tools/build-web.sh` builds the browser's page alone, into `web/`; `node tools/web-serve.js` serves it at `http://127.0.0.1:8765/web/index.html`.
 
 ## Documentation

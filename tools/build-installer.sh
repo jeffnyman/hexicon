@@ -31,7 +31,8 @@ fi
 tools/build-app.sh
 cargo build --release -p hexicon-cli
 
-version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+# (A Windows checkout's Cargo.toml has a carriage return at each line's end.)
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1 | tr -d '\r')
 bin=$(cygpath -w "$(cd "${CARGO_TARGET_DIR:-target}/release" && pwd)")
 # Git Bash would take ISCC's /D switches for paths and change them.
 MSYS2_ARG_CONV_EXCL="*" "$iscc" -Q "/DAppVersion=$version" "/DBinDir=$bin" \
