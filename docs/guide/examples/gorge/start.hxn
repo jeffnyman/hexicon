@@ -1,0 +1,90 @@
+// The Gorge: an example of choice moments, for the guide's page Choices.
+
+import hexad;
+
+story: Story
+    IFID = '5B0E7C2A-91D4-4F38-A6E2-7D3C9B1F0A64'
+    name = 'The Gorge'
+    byline = 'An example for the Hexicon guide'
+    version = '1'
+    protagonist = me
+;
+
+me: Player 'you'
+    location = gorgeTop
+;
+
++ satchel: Thing 'leather satchel; old; satchel bag'
+    "An old leather satchel, with everything you own in it. "
+;
+
+gorgeTop: Room 'Top of the Gorge'
+    "A rope bridge crosses the gorge to the north, over the river far below. "
+    north = ropeBridge
+;
+
+ropeBridge: Room 'Rope Bridge'
+    "Planks and old rope, swaying over the river. The far side is north, and
+    the top of the gorge south. "
+    north = farSide
+    south = gorgeTop
+
+    afterTravel(traveler, connector)
+    {
+        if (traveler == me && plankSnaps.timesBegun == 0)
+            plankSnaps.begin();
+    }
+;
+
+plankSnaps: ChoiceMoment
+    "A plank snaps under your foot. You drop to your knees, clinging to the
+    ropes, and your satchel slides toward the gap. "
+;
+
++ Choice 'Grab the satchel' ->swaying
+    "You lunge, and catch the satchel by its strap. "
+;
+
++ Choice 'Hold on to the ropes' ->nil
+    "You hold on, and the satchel tumbles into the river far below. The bridge
+    stops swaying. "
+    effect() { satchel.moveInto(nil); }
+;
+
++ Choice 'Shout for help'
+    "Your voice is lost in the roar of the river. "
+;
+
+swaying: ChoiceMoment
+    "The satchel is safe, but the bridge sways harder. "
+;
+
++ Choice 'Crawl on' ->nil
+    "You crawl on, plank by plank, until the bridge holds steady again. "
+;
+
++ Choice 'Crawl back' ->nil
+    "You crawl back until the bridge holds steady again. "
+;
+
+farSide: Room 'Far Side'
+    "The path climbs on into the hills. The bridge is south. "
+    south = ropeBridge
+
+    afterTravel(traveler, connector)
+    {
+        if (traveler == me && cheese.timesBegun == 0)
+            cheese.begin();
+    }
+;
+
+// An offer, not a demand: any command ends it.
+cheese: ChoiceMoment
+    "A boy with a goat is sitting by the path. <q>Cheese?</q> he asks. "
+    allowCommands = true
+    onEnd() { "<.p>The boy shrugs, and leads the goat away.<.p>"; }
+;
+
++ Choice 'Buy some cheese' ->nil
+    "You buy a lump of cheese, and the boy grins. "
+;

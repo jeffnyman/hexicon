@@ -1,0 +1,368 @@
+import hexad;
+
+/*
+ *   CHOICES EXTENSION
+ *
+ *   Choice moments: a few choices a parser game offers at a moment of its
+ *   choosing, as Twine and ChoiceScript games do, chosen by number, by a
+ *   click, or by the words of one. What is chosen happens, and the moment
+ *   goes on to more choices or ends, and the prompt is as it was.
+ *
+ *   A moment is a ChoiceMoment; its choices are Choices in it:
+ *
+ *.  ledge: ChoiceMoment
+ *.      "The ledge crumbles under your left foot. "
+ *.  ;
+ *.
+ *.  + Choice 'Grab the root' ->ledgeHanging
+ *.      "You catch the root, and hang there. "
+ *.  ;
+ *.
+ *.  + Choice 'Jump for the far side' ->nil
+ *.      "You land hard on the far side, and roll. "
+ *.      effect() { me.moveInto(farSide); }
+ *.  ;
+ *
+ *   and game code begins it where the story wants it: ledge.begin(). A
+ *   choice leads to another moment (->ledgeHanging), or ends this one
+ *   (->nil), or, with no ->, back to this one, its choices shown again.
+ *
+ *   While a moment is current, what is outside the story (UNDO, SAVE,
+ *   HELP, and the rest) is done as always, and any other command is
+ *   refused, with the choices shown again, unless the moment allows
+ *   commands (allowCommands = true); then a command ends the moment.
+ *
+ *   Choosing is a command of its own, CHOOSE, made from what the player
+ *   typed or clicked, so that undo, the transcript, scenarios, and the
+ *   turn count treat it as any other. A scenario chooses by number or by
+ *   the words of a choice, as a player does.
+ *
+ *   The templates are in hexad.h:
+ *
+ *.  ChoiceMoment template "desc"?;
+ *.  Choice template 'label' ->leadsTo? "response"?;
+ *
+ *   docs/choices-plan.md says what this is for and what may come of it.
+ */
+
+property leadsTo;
+
+/*
+ *   A moment of choosing: its text, and the choices in it. [CHOICES
+ *   EXTENSION]
+ */
+class ChoiceMoment: object
+    /*
+     *   What the moment says when it begins, and again when a choice
+     *   leads back to it.
+     */
+    desc = nil
+
+    /*
+     *   Commands are refused while the moment is current, unless this is
+     *   true; then a command ends the moment, and is done.
+     */
+    allowCommands = nil
+
+    /*
+     *   Choosing takes a turn, so that time passes and events and daemons
+     *   go on, unless this is nil.
+     */
+    takesTurn = true
+
+    /* The choices in it, in the order the source has them; set at preinit. */
+    choices = []
+
+    /* The choices the player can choose now, in order. */
+    availableChoices()
+    {
+        return choices.subset({c: c.isAvailable && !(c.isOnce && c.timesChosen > 0)});
+    }
+
+    /* How many times it has begun: a moment only the first time is begun while this is 0. */
+    timesBegun = 0
+
+    /* Make this the current moment: say what it says, and its choices. */
+    begin()
+    {
+        timesBegun++;
+        choiceManager.current = self;
+        show();
+    }
+
+    /*
+     *   Say the moment's text and list its choices; end it, with nothing
+     *   to choose, if none is left.
+     */
+    show()
+    {
+        "<.p>";
+        desc;
+        local lst = availableChoices();
+        if (lst.length() == 0)
+        {
+            end();
+            return;
+        }
+        choiceManager.listChoices(lst);
+    }
+
+    /* End the moment: the prompt is as it was. */
+    end()
+    {
+        if (choiceManager.current == self)
+            choiceManager.current = nil;
+        onEnd();
+    }
+
+    /* What a game wants done when the moment ends. */
+    onEnd() { }
+;
+
+/*
+ *   A choice in a moment: what the list shows (its label), what is shown
+ *   when it is chosen (its response), what else it does (effect()), and
+ *   where it leads (leadsTo: a moment, or nil, which ends this one; with
+ *   none given, back to this moment). [CHOICES EXTENSION]
+ */
+class Choice: object
+    /* What the list shows, and the words that choose it. */
+    label = ''
+
+    /* What is shown when it is chosen. */
+    response = nil
+
+    /* Anything else it does: move things, reveal a fact, begin a scene. */
+    effect() { }
+
+    /* It is in the list only while this is true. */
+    isAvailable = true
+
+    /*
+     *   It can be chosen only once, and is left out of the list after
+     *   that, unless this is nil.
+     */
+    isOnce = true
+
+    /* How many times it has been chosen. */
+    timesChosen = 0
+;
+
+/*
+ *   What keeps the current moment, lists its choices, and does what is
+ *   chosen. [CHOICES EXTENSION]
+ */
+choiceManager: PreinitObject
+    /* The current moment, or nil. */
+    current = nil
+
+    /* The choice the player has just made, for CHOOSE to do. */
+    pending = nil
+
+    /* A choice is being done: its effect may do actions of its own. */
+    choosing = nil
+
+    /* The moment a choice was made in, while it is done. */
+    choseIn = nil
+
+    /*
+     *   Each moment's choices are the Choices in it, in the order the
+     *   source has them.
+     */
+    execute()
+    {
+        local all = [];
+        forEachInstance(Choice, {c: all += c});
+        all = all.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
+        foreach (local c in all)
+        {
+            if (c.location != nil && c.location.ofKind(ChoiceMoment))
+                c.location.choices += c;
+        }
+    }
+
+    /* List the choices, each numbered, and a link where links are shown. */
+    listChoices(lst)
+    {
+        "<.p>";
+        for (local c in lst, local i = 1 ;; ++i)
+        {
+            "<<i>>. ";
+            if (suggestedTopicLister.linkSuggestions)
+                "<<aHref(c.label, c.label)>>";
+            else
+                say(c.label);
+            "\n";
+        }
+    }
+
+    /*
+     *   The choice the player's words name, among those available: the
+     *   one whose number they are, or whose label has every one of the
+     *   words, if only one has. A number out of range is said to be, and
+     *   is no choice (nil); so are words that name none.
+     */
+    choiceFor(str, lst)
+    {
+        if (regexMatch(R'<space>*<digit>+<space>*$', str) != nil)
+        {
+            local num = toInteger(str);
+            return (num >= 1 && num <= lst.length()) ? lst[num] : nil;
+        }
+        local words = str.toLower().findReplace(R'<punct>', ' ', ReplaceAll).split(R'<space>+')
+            .subset({w: w != ''});
+        if (words.length() == 0)
+            return nil;
+        local found = lst.subset({c: words.indexWhich({w: !hasWord(c.label, w)}) == nil});
+        return found.length() == 1 ? found[1] : nil;
+    }
+
+    /* Whether a label has a word, as a whole word. */
+    hasWord(label, word)
+    {
+        return label.toLower().findReplace(R'<punct>', ' ', ReplaceAll).split(R'<space>+')
+            .indexOf(word) != nil;
+    }
+
+    /*
+     *   Whether a command is refused: it is the player's own, not a choice
+     *   being done, not outside the story (a SystemAction), and the
+     *   current moment does not allow commands. When it does, the command
+     *   ends the moment instead.
+     */
+    refuses(action)
+    {
+        if (current == nil || choosing || action.ofKind(SystemAction) || action.ofKind(Choose))
+            return nil;
+        if (current.allowCommands)
+        {
+            current.end();
+            return nil;
+        }
+        return true;
+    }
+
+    /* Refuse a command, and list the choices again. */
+    refuse()
+    {
+        showMsg(choose one, 'This is a moment for choosing. Choose one by its number, or by
+            its words. ');
+        listChoices(current.availableChoices());
+    }
+
+    /*
+     *   Do a choice: say its response, do its effect, and go where it
+     *   leads, unless its effect began another moment.
+     */
+    choose(c)
+    {
+        local from = current;
+        choseIn = from;
+        choosing = true;
+        try
+        {
+            c.timesChosen++;
+            c.response;
+            c.effect();
+        }
+        finally
+        {
+            choosing = nil;
+        }
+        /* Its effect began a moment, or ended this one: that is where it goes. */
+        if (current != from)
+            return;
+        if (c.hasProp(&leadsTo))
+        {
+            if (c.leadsTo == nil)
+                from.end();
+            else
+                c.leadsTo.begin();
+        }
+        else
+            from.show();
+    }
+;
+
+/*
+ *   While a moment is current, a number, a click, or the words of a choice
+ *   become CHOOSE, the choice noted for it; a number is echoed as the
+ *   choice's words, as if typed. [CHOICES EXTENSION]
+ */
+choicePreparser: StringPreParser
+    /* Before the parser's own preparsers, the numbered suggestions' among them. */
+    runOrder = 50
+
+    doParsing(str, which)
+    {
+        local moment = choiceManager.current;
+        if (which != rmcCommand || moment == nil || str == nil)
+            return str;
+        local lst = moment.availableChoices();
+        local c = choiceManager.choiceFor(str, lst);
+        if (c == nil)
+        {
+            /* A number that is no choice is said to be, and done with. */
+            if (regexMatch(R'<space>*<digit>+<space>*$', str) != nil)
+            {
+                showMsg(choice out of range, 'Choose a number between 1 and {1}. ', lst.length());
+                return nil;
+            }
+            return str;
+        }
+        if (regexMatch(R'<space>*<digit>+<space>*$', str) != nil)
+            "<.inputline>\^<<c.label>><./inputline>\n";
+        choiceManager.pending = c;
+        return 'choose';
+    }
+;
+
+/* The command a choice is made by. [CHOICES EXTENSION] */
+action Choose: IAction
+    execAction(cmd)
+    {
+        local c = choiceManager.pending;
+        choiceManager.pending = nil;
+        if (c == nil)
+        {
+            showMsg(nothing to choose, 'There is nothing to choose between just now. ');
+            return;
+        }
+        choiceManager.choose(c);
+    }
+
+    /* Time passes only when the moment chosen in says it does. */
+    turnSequence()
+    {
+        if (choiceManager.choseIn == nil || choiceManager.choseIn.takesTurn)
+            inherited();
+        choiceManager.choseIn = nil;
+    }
+
+    isRepeatable = nil
+;
+
+verb Choose 'choose':
+    verbPhrase = 'choose/choosing'
+;
+
+/* While a moment is current, a command that is not a choice is refused. */
+modify Command
+    exec()
+    {
+        if (choiceManager.refuses(action))
+        {
+            choiceManager.refuse();
+            return;
+        }
+        inherited();
+    }
+
+    /* UNDO and AGAIN say a choice as its words, not as CHOOSE. */
+    buildCommandString()
+    {
+        if (action.ofKind(Choose) && choiceManager.pending != nil)
+            return choiceManager.pending.label.toLower();
+        return inherited();
+    }
+;

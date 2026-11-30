@@ -886,6 +886,10 @@ Await template 'why'?;
 Check template 'checkName';
 Walkthrough template 'walkthroughName' 'purpose'? [scenarios];
 
+/* templates for the choices extension: choice moments in a parser game */
+ChoiceMoment template "desc"?;
+Choice template 'label' ->leadsTo? "response"?;
+
 /* Define some convenient abbreviations for ConvNode related objects */
 #define NEC NodeEndCheck
 #define NCT NodeContinuationTopic

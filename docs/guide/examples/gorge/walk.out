@@ -1,0 +1,84 @@
+Top of the Gorge
+A rope bridge crosses the gorge to the north, over the river far below.
+
+>look
+Top of the Gorge
+A rope bridge crosses the gorge to the north, over the river far below.
+
+>i
+You are carrying a leather satchel.
+
+>n
+Rope Bridge
+Planks and old rope, swaying over the river. The far side is north, and the top
+of the gorge south.
+
+A plank snaps under your foot. You drop to your knees, clinging to the ropes,
+and your satchel slides toward the gap.
+
+1. Grab the satchel
+2. Hold on to the ropes
+3. Shout for help
+
+>look
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Grab the satchel
+2. Hold on to the ropes
+3. Shout for help
+
+>3
+Shout for help
+Your voice is lost in the roar of the river.
+
+A plank snaps under your foot. You drop to your knees, clinging to the ropes,
+and your satchel slides toward the gap.
+
+1. Grab the satchel
+2. Hold on to the ropes
+
+>9
+Choose a number between 1 and 2.
+
+>grab satchel
+You lunge, and catch the satchel by its strap.
+
+The satchel is safe, but the bridge sways harder.
+
+1. Crawl on
+2. Crawl back
+
+>i
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Crawl on
+2. Crawl back
+
+>1
+Crawl on
+You crawl on, plank by plank, until the bridge holds steady again.
+
+>undo
+One turn undone: crawl on
+
+>crawl on
+You crawl on, plank by plank, until the bridge holds steady again.
+
+>n
+Far Side
+The path climbs on into the hills. The bridge is south.
+
+A boy with a goat is sitting by the path. “Cheese?” he asks.
+
+1. Buy some cheese
+
+>i
+The boy shrugs, and leads the goat away.
+
+You are carrying a leather satchel.
+
+>look
+Far Side
+The path climbs on into the hills. The bridge is south.
+
+>

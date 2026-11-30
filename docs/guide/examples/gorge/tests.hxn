@@ -1,0 +1,24 @@
+// The Gorge's scenarios, the tests its manifest names: a build for
+// debugging has them, and hexicon test plays them.
+
+import hexad;
+
+// Choosing by words, and by a number, as a player does.
+keepSatchel: Scenario 'keeping the satchel'
+    'The plank snaps on the bridge, and the satchel is saved.'
+;
++ Step 'n' 'The bridge is where the plank snaps.'
+    expect = (choiceManager.current == plankSnaps)
+;
++ Step 'look' 'Nothing but a choice is taken, then.'
+    mentions = 'moment for choosing'
+;
++ Step 'grab the satchel' 'Saving it leads to the bridge swaying.'
+    expect = (satchel.isIn(me) && choiceManager.current == swaying)
+;
++ Step '1' 'Crawling on ends the moment.'
+    expect = (choiceManager.current == nil && me.isIn(ropeBridge))
+;
++ Step 'n' 'The far side, with the satchel.'
+    expect = (me.isIn(farSide) && satchel.isIn(me))
+;

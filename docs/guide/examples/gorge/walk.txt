@@ -1,0 +1,15 @@
+<eventscript>
+<line>look
+<line>i
+<line>n
+<line>look
+<line>3
+<line>9
+<line>grab satchel
+<line>i
+<line>1
+<line>undo
+<line>crawl on
+<line>n
+<line>i
+<line>look

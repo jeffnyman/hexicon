@@ -1,6 +1,6 @@
 # Choices Plan
 
-Status: draft for discussion, 2026-11-29
+Status: draft for discussion, 2026-11-29; its questions decided, and its first part made, 2026-11-30
 
 ## Goal
 
@@ -63,7 +63,7 @@ and begins it where the story wants it, from any code: a room's `travelerEnterin
 
 - **A choice** has a label (what the list shows), a response (what is shown when it is chosen), an `effect()` (anything else, as a game does in an action: move things, reveal a fact, set a value, start a scene), and where it leads: another moment, or `nil`, which ends this one. With no `->`, it leads back to the same moment, its choices shown again (what was chosen once-only, below, gone).
 - **A template**, `Choice template 'label' ->leadsTo? "response"?;`, as Door's is written with `->otherSide`, so nothing in the language changes.
-- **A condition**, `isAvailable`, leaves a choice out of the list while it is nil; `isOnce` (true by default? see the questions) leaves out one already chosen.
+- **A condition**, `isAvailable`, leaves a choice out of the list while it is nil; `isOnce` (true by default) leaves out one already chosen.
 - **A moment** has its text, shown when it begins and again when a choice leads back to it, and its choices, in the order the source has them.
 
 ### What the player sees
@@ -78,21 +78,21 @@ The ledge crumbles under your left foot.
 ```
 
 - **Each choice is numbered,** and on a display that shows links, each is a link too, as suggestions are.
-- **The prompt is the game's,** so the moment looks like the rest of the game; a game can give a moment a prompt of its own (`choicePrompt`).
-- **The choice is echoed** as if it had been typed, as a numbered suggestion is (`<.inputline>`), so a transcript reads as what was done: `>grab the root`.
+- **The prompt is the game's,** so the moment looks like the rest of the game. (A prompt of a moment's own, `choicePrompt`, is for later.)
+- **A number is echoed** as the choice's words, as a numbered suggestion is (`<.inputline>`), so a transcript reads as what was done; words and a click are the choice's words already.
 
 ### What the prompt takes during a moment
 
 - **A number,** or a click, or the label's words (`grab the root`, or enough of them to tell the choices apart): the choice.
 - **What is outside the story** (UNDO, SAVE, RESTORE, RESTART, QUIT, SCRIPT, the help): taken as always. UNDO takes back the last choice, as it takes back a command.
-- **Anything else:** recommended, by default, a message that this is a moment for choosing, with the list again, as the end of the game says what it can take. A moment can allow commands instead (`allowCommands = true`), for a moment that is an offer, not a demand: a merchant's wares, a stranger's question you can ignore. A command then ends the moment, or leaves it open (see the questions).
+- **Anything else:** by default, a message that this is a moment for choosing, with the list again, as the end of the game says what it can take. A moment can allow commands instead (`allowCommands = true`), for a moment that is an offer, not a demand: a merchant's wares, a stranger's question you can ignore. A command then ends the moment, and is done.
 
 ### How it is made
 
 - **A new extension, `extensions/choices`**, so a game has it only when its manifest includes it (`include = ["extensions/choices"]`), and Hexad stays Hexicon's one library.
-- **`ChoiceMoment`, `Choice`**, and a lister for the list, built on what lists suggestions (`suggestedTopicLister`'s numbering and links), not a second copy of it.
-- **A preparser,** like `enumSuggestionsPreparser`: while a moment is current, a number or a label becomes the choice, and is made a command of its own, `CHOOSE n`, an action like any other, so that undo, the transcript, scenarios, and the turn count treat it as one. Whether choosing takes a turn (time passing, events, daemons) is the moment's to say (`takesTurn`, recommended true, as a conversation's answer does).
-- **One current moment,** held by the player character's actor (as `currentInterlocutor` is), so saving and restoring keep it.
+- **`ChoiceMoment` and `Choice`**, and `choiceManager`, which keeps the current moment (so saving, restoring, and undo keep it, as they keep any object's state), lists the choices (numbered, and links where `suggestedTopicLister` makes suggestions links), and does what is chosen.
+- **A preparser,** like `enumSuggestionsPreparser`: while a moment is current, a number or a choice's words become the choice, noted, and the command `CHOOSE`, an action like any other, so that undo, the transcript, scenarios, and the turn count treat it as one; UNDO and AGAIN say it as the choice's words. Whether choosing takes a turn (time passing, events, daemons) is the moment's to say (`takesTurn`, true by default, as a conversation's answer does).
+- **Commands refused** where Hexad does a command (`Command.exec`), so what a choice's own effect does is not refused; what is outside the story is a `SystemAction`, and is never refused.
 - **An ending:** a choice that leads to `nil`, or the game calling `end()`, ends the moment; a moment can also end itself after its text, with no choices left.
 
 ### Testing
@@ -103,15 +103,21 @@ The ledge crumbles under your left foot.
 
 ### In the reference
 
-`hexicon doc` lists the moments in a page of their own, each with its choices, their conditions, and where each leads, linked, so a game's choices can be read as a map without playing them.
+For later: `hexicon doc` listing the moments in a page of their own, each with its choices, their conditions, and where each leads, linked, so a game's choices can be read as a map without playing them. Today a moment and a choice are objects like any other there.
 
-## Questions for the user
+## Decided (the user, 2026-11-30)
 
-1. **Commands during a moment.** Recommended: refused by default with the list shown again, and allowed by a moment that says so. When a moment allows them, does a command end the moment (recommended), or leave it open to come back to?
-2. **Once-only by default?** Recommended: a choice that leads back to its moment can be chosen once (`isOnce = true`), as a menu of questions usually wants; a game makes one repeatable by saying so.
-3. **Does choosing take a turn?** Recommended: yes by default, as answering in a conversation does, so events and daemons go on; a moment can say no.
-4. **Words or numbers in the transcript?** Recommended: the label, echoed as if typed (`>grab the root`), so a transcript reads as a story.
-5. **A part of the tutorial, or an example in the guide?** Recommended: an example in the guide first (a short scene, with its walkthrough and scenarios checked by doc-check), and a chapter of the tutorial only if Calder Ridge has a moment that wants it.
+1. **Commands during a moment** are refused by default, with the list shown again; a moment that allows them (`allowCommands`) is ended by a command, which is then done.
+2. **Once-only by default:** a choice can be chosen once (`isOnce = true`), and is left out of the list after; a game makes one repeatable by saying so.
+3. **Choosing takes a turn** by default, so events and daemons go on; a moment can say no (`takesTurn = nil`).
+4. **The transcript has the choice's words:** a number is echoed as them.
+5. **An example in the guide first:** the page Choices, and its example, *The Gorge*, checked by doc-check, with a scenario that chooses by words and by number; a chapter of the tutorial only if Calder Ridge has a moment that wants it.
+
+## Made (2026-11-30)
+
+- **`extensions/choices`:** `ChoiceMoment` (its text, `allowCommands`, `takesTurn`, `timesBegun`, `begin()`, `end()`, `onEnd()`), `Choice` (its label, response, `effect()`, `isAvailable`, `isOnce`, `timesChosen`, and `->leadsTo`), `choiceManager` (the current moment, `current`), the preparser, and the action `Choose`; the templates in `hexad.h`.
+- **The guide's page, Choices,** with *The Gorge*: a plank that snaps on a rope bridge, a choice that leads back and is gone from the list after, one that leads on to another moment, one that ends the moment and loses the satchel, a refused command, UNDO, and an offer that any command ends; and its scenario.
+- **Not yet:** a parser's error (a word it does not know) during a moment is the parser's message, not the moment's; a moment's own prompt (`choicePrompt`); and the moments' page in the reference.
 
 ## Later
 
