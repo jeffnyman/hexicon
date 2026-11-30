@@ -123,6 +123,9 @@ commands:
                                as for build
       --walkthroughs           play every walkthrough as well
       --transcript <file>      keep what the game said
+      --report <file>          write what happened there too, in JSON,
+                               for programs (as VS Code's Testing view
+                               reads it), even if the game is not built
   test [-f <manifest>] --print <walkthrough> [--for-players]
                                play a walkthrough, and if it passes,
                                write it as a commented walkthrough in

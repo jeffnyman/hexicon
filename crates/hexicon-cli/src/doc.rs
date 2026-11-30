@@ -1744,6 +1744,109 @@ pub(crate) fn choice_problems(project_args: &[String]) -> Vec<String> {
     Site::new(&documented, true).choice_problems()
 }
 
+/// Where what `hexicon test --report` reports on is written, as reading
+/// the game's sources finds it.
+#[derive(Default)]
+pub(crate) struct TestPlaces {
+    /// The scenarios and walkthroughs, by their names (`scenarioName`,
+    /// `walkthroughName`), and a scenario's steps, in order.
+    pub(crate) scenarios: Vec<(String, DocPlace, Vec<DocPlace>)>,
+    /// The named objects, by their names in the program.
+    pub(crate) objects: HashMap<String, DocPlace>,
+    /// The choices, by the name of the moment or thing they are in, and
+    /// their labels.
+    pub(crate) choices: Vec<(String, String, DocPlace)>,
+    /// What is wrong with the game's choices, as [`choice_problems`]
+    /// says, each with where the moment or room it is about is written.
+    pub(crate) problems: Vec<(String, Option<DocPlace>)>,
+}
+
+/// Where a game's scenarios, moments, and choices are written, and what
+/// is wrong with its choices; nothing, if its sources could not be read.
+pub(crate) fn test_places(project_args: &[String]) -> TestPlaces {
+    let Ok(project) = read_project(&mut DiskFiles, project_args, &crate::build::default_paths())
+    else {
+        return TestPlaces::default();
+    };
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let documented = document(&mut DiskFiles, &sources, &project.options);
+    if !documented.diagnostics.is_empty() {
+        return TestPlaces::default();
+    }
+    let site = Site::new(&documented, true);
+    let all = || documented.objects.iter().chain(&documented.anonymous);
+    let unquoted = |value: &str| {
+        let value = value.trim();
+        let inner = value
+            .strip_prefix('\'')
+            .and_then(|v| v.strip_suffix('\''))
+            .or_else(|| value.strip_prefix('"').and_then(|v| v.strip_suffix('"')))
+            .unwrap_or(value);
+        inner.replace("\\'", "'").replace("\\\"", "\"")
+    };
+    let mut places = TestPlaces::default();
+    for object in all().filter(|o| !o.is_class) {
+        let name = if site.is_a(object, "Walkthrough") {
+            object.value("walkthroughName")
+        } else if site.is_a(object, "Scenario") {
+            object.value("scenarioName")
+        } else {
+            None
+        };
+        if let Some(name) = name {
+            // Its steps are the objects in it (`+ Step`), as the game
+            // plays them: in the order they are written.
+            let mut steps: Vec<DocPlace> = if object.name.is_empty() {
+                Vec::new()
+            } else {
+                all()
+                    .filter(|o| {
+                        !o.is_class
+                            && site.is_a(o, "ScenarioStep")
+                            && o.value("location") == Some(object.name.as_str())
+                    })
+                    .map(|o| o.place.clone())
+                    .collect()
+            };
+            steps.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
+            places
+                .scenarios
+                .push((unquoted(name), object.place.clone(), steps));
+        }
+    }
+    for object in documented.objects.iter().filter(|o| !o.is_class) {
+        places
+            .objects
+            .entry(object.name.clone())
+            .or_insert_with(|| object.place.clone());
+    }
+    for (owner, choices) in site.moments.iter().chain(&site.thing_choices) {
+        for choice in choices {
+            places
+                .choices
+                .push((owner.name.clone(), label_of(choice), choice.place.clone()));
+        }
+    }
+    let has_choices = project
+        .sources
+        .iter()
+        .any(|s| s.replace('\\', "/").ends_with("/extensions/choices.hxn"));
+    if has_choices {
+        places.problems = site
+            .choice_problems()
+            .into_iter()
+            .map(|problem| {
+                let place = problem
+                    .split_once(':')
+                    .and_then(|(name, _)| places.objects.get(name))
+                    .cloned();
+                (problem, place)
+            })
+            .collect();
+    }
+    places
+}
+
 /// Whether a line has a name as a whole word.
 fn has_name(line: &str, name: &str) -> bool {
     let is_word = |c: char| c.is_alphanumeric() || c == '_';

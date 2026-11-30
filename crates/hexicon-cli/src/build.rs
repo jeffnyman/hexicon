@@ -138,23 +138,53 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
         project_args.push((*first).to_owned());
         rest = tail;
     }
-    build_project(&project_args, usage, unspecified, None)
+    build_project(&project_args, usage, unspecified, None, None)
+}
+
+/// A message of a build, as `hexicon test --report` keeps it: how bad it
+/// is (`error`, `warning`, ... or `message`), and the file and line it is
+/// about, if it is about one.
+pub(crate) struct BuildMessage {
+    pub(crate) severity: &'static str,
+    pub(crate) file: String,
+    pub(crate) line: u32,
+    pub(crate) message: String,
+}
+
+/// Where a build's messages are kept, besides being printed.
+struct Heard<'a>(Option<&'a mut Vec<BuildMessage>>);
+
+impl Heard<'_> {
+    fn add(&mut self, severity: &'static str, file: &str, line: u32, message: &str) {
+        if let Some(kept) = self.0.as_deref_mut() {
+            kept.push(BuildMessage {
+                severity,
+                file: file.to_owned(),
+                line,
+                message: message.to_owned(),
+            });
+        }
+    }
 }
 
 /// Build a game as `project_args` say, as `hexicon build` does; or, with
 /// `image_path`, into that file instead of the one the project names, and
-/// without saying so (as `hexicon test` builds the game it plays).
+/// without saying so (as `hexicon test` builds the game it plays). With
+/// `kept`, its messages are kept there too.
 pub(crate) fn build_project(
     project_args: &[String],
     usage: &str,
     unspecified: Option<&str>,
     image_path: Option<&str>,
+    kept: Option<&mut Vec<BuildMessage>>,
 ) -> ExitCode {
+    let mut heard = Heard(kept);
     let project = match read_project(&mut DiskFiles, project_args, &default_paths()) {
         Ok(project) => project,
         Err(ProjectError::Usage(problem)) => {
             if !problem.is_empty() {
                 eprintln!("hexicon: {problem}");
+                heard.add("error", "", 0, &problem);
             }
             eprint!("{usage}");
             return ExitCode::from(2);
@@ -162,12 +192,19 @@ pub(crate) fn build_project(
         Err(ProjectError::Failed(lines)) => {
             for line in lines {
                 eprintln!("{line}");
+                heard.add(
+                    "error",
+                    "",
+                    0,
+                    line.strip_prefix("error: ").unwrap_or(&line),
+                );
             }
             return ExitCode::FAILURE;
         }
     };
     for line in &project.messages {
         eprintln!("{line}");
+        heard.add("message", "", 0, line);
     }
     let Some(output) = image_path
         .map(str::to_owned)
@@ -224,9 +261,11 @@ pub(crate) fn build_project(
             }
             Severity::Message => {
                 eprintln!("{}", problem.message);
+                heard.add("message", &problem.file, problem.line, &problem.message);
                 continue;
             }
         };
+        heard.add(kind, &problem.file, problem.line, &problem.message);
         if problem.hexicon && !problem.file.is_empty() {
             eprint!("{}", show_hexicon(problem, kind));
         } else if problem.file.is_empty() {
@@ -272,6 +311,12 @@ pub(crate) fn build_project(
             // preinitialization again when the game starts.
             Err(message) => {
                 eprintln!("error: preinitialization failed: {message}");
+                heard.add(
+                    "error",
+                    "",
+                    0,
+                    &format!("preinitialization failed: {message}"),
+                );
                 return ExitCode::FAILURE;
             }
         }
@@ -296,11 +341,13 @@ pub(crate) fn build_project(
             crate::resources::bundle(&mut image, &output, &resources, project.debug, &mut step)
         {
             eprintln!("{message}");
+            heard.add("error", "", 0, &message);
             return ExitCode::FAILURE;
         }
     }
     if let Err(error) = std::fs::write(&output, image) {
         eprintln!("hexicon: {output}: {error}");
+        heard.add("error", &output, 0, &error.to_string());
         return ExitCode::FAILURE;
     }
     // A build from a manifest says what it made.

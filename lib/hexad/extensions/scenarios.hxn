@@ -249,6 +249,12 @@ transient scenarioMemory: OutputFilter
     /* Where the check that failed is written, if it is a method. */
     failedAt = nil
 
+    /*
+     *   What kind of check failed: 'mentions', 'avoids', 'expect',
+     *   'check', or 'until'; or 'ended', for a step after the game ended.
+     */
+    failedKind = nil
+
     /* Is a scenario playing, and how did the game end in it, if it did? */
     playing = nil
     ending = nil
@@ -493,6 +499,7 @@ scenarioRunner: object
             local failure = playSteps(sc, played);
             if (failure != nil)
             {
+                failure += [sc.scenarioName, failure[1] - played];
                 failure[1] = '<<failure[1] - played>> of <q><<sc.scenarioName>></q>';
                 scenarioMemory.outcomes[w] = 'failed';
                 scenarioMemory.failures[w] = failure;
@@ -512,7 +519,8 @@ scenarioRunner: object
     /*
      *   Play a scenario's steps where the game is: nil, or, at the first
      *   to fail, [its number (counted on from `before`), its command, why,
-     *   what failed, where that is written, what the game said].
+     *   what failed, where that is written, what the game said, what kind
+     *   of check failed].
      */
     playSteps(sc, before)
     {
@@ -521,9 +529,13 @@ scenarioRunner: object
         {
             ++n;
             scenarioMemory.failedAt = nil;
+            scenarioMemory.failedKind = nil;
             local failure;
             if (scenarioMemory.ending != nil)
+            {
                 failure = 'the game had ended before it';
+                scenarioMemory.failedKind = 'ended';
+            }
             else if (step.ofKind(Await))
                 failure = await(step);
             else
@@ -543,7 +555,8 @@ scenarioRunner: object
                 if (scenarioMemory.failedAt != nil)
                     "\ \ the check is at <<scenarioMemory.failedAt>>\n";
                 return [n, step.ofKind(Step) ? step.command : '', step.why,
-                    failure, scenarioMemory.failedAt ?? '', said];
+                    failure, scenarioMemory.failedAt ?? '', said,
+                    scenarioMemory.failedKind ?? ''];
             }
         }
         return nil;
@@ -558,17 +571,24 @@ scenarioRunner: object
         foreach (local txt in scenarioMemory.asList(step.mentions))
         {
             if (said.find(scenarioMemory.plain(txt)) == nil)
+            {
+                scenarioMemory.failedKind = 'mentions';
                 return 'it does not mention <q><<txt>></q>';
+            }
         }
         foreach (local txt in scenarioMemory.asList(step.avoids))
         {
             if (said.find(scenarioMemory.plain(txt)) != nil)
+            {
+                scenarioMemory.failedKind = 'avoids';
                 return 'it mentions <q><<txt>></q>';
+            }
         }
         local res = holds({: step.expect });
         if (res != true)
         {
             scenarioMemory.failedAt = definitionPlace(step, &expect);
+            scenarioMemory.failedKind = 'expect';
             return res == nil ? 'expect is not true' : res;
         }
         foreach (local c in step.checks())
@@ -577,6 +597,7 @@ scenarioRunner: object
             if (res != true)
             {
                 scenarioMemory.failedAt = definitionPlace(c, &test);
+                scenarioMemory.failedKind = 'check';
                 return res == nil ? 'check <q><<c.checkName>></q> is not true' : res;
             }
         }
@@ -596,6 +617,7 @@ scenarioRunner: object
                 return nil;
             }
             scenarioMemory.failedAt = definitionPlace(step, &until);
+            scenarioMemory.failedKind = 'until';
             if (res != nil)
                 return res;
             if (turns >= step.within)
@@ -786,14 +808,17 @@ scenarioRunner: object
             local f = scenarioMemory.failures[item];
             if (f != nil)
                 out.writeFile(fields(['failure', name,
-                    toString(f[1]), f[2], f[3], f[4], f[5], f[6]]));
+                    toString(f[1]), f[2], f[3], f[4], f[5], f[6], f[7],
+                    f.length() > 7 ? f[8] : '',
+                    f.length() > 7 ? toString(f[9]) : '']));
         }
         foreach (local n in unknown)
         {
             ++failed;
             out.writeFile(fields(['scenario', n, 'failed', '0', '']));
             out.writeFile(fields(['failure', n, '0', '', '',
-                'there is no scenario or walkthrough of that name', '', '']));
+                'there is no scenario or walkthrough of that name', '', '',
+                'missing', '', '']));
         }
         /* What the scenarios did with a game's choices, if it has them. */
         if (defined(choiceCoverage))

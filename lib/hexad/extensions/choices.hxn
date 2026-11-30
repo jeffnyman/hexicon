@@ -896,14 +896,19 @@ transient choiceCoverage: object
 
     /*
      *   A row of results for each moment and each choice: whether it was
-     *   begun, or listed, or chosen.
+     *   begun, or listed, or chosen; and the name in the program of the
+     *   moment, or of the thing the choice is in, if it has one, by which
+     *   hexicon test finds where it is written.
      *
-     *.  choice-moment <tab> moment <tab> begun|never begun
+     *.  choice-moment <tab> moment <tab> begun|never begun <tab> symbol
      *.  choice <tab> moment <tab> label <tab> chosen|listed|never listed
+     *.      <tab> symbol
      */
     rows()
     {
         local out = [];
+        local names = new Map();
+        globalSymbols().forEachAssoc({name, val: names[val] = name});
         local moments = [];
         forEachInstance(ChoiceMoment, {m: moments
             += ((m.ofKind(RoomMoment) && m.isMade) || m == conversationMoment ? [] : [m])});
@@ -911,11 +916,13 @@ transient choiceCoverage: object
         foreach (local m in moments)
         {
             out += [['choice-moment', m.momentName,
-                     begun.indexOf(m) != nil ? 'begun' : 'never begun']];
+                     begun.indexOf(m) != nil ? 'begun' : 'never begun',
+                     names[m] ?? '']];
             foreach (local c in m.choices)
                 out += [['choice', m.momentName, c.label,
                          chosen.indexOf(c) != nil ? 'chosen'
-                         : listed.indexOf(c) != nil ? 'listed' : 'never listed']];
+                         : listed.indexOf(c) != nil ? 'listed' : 'never listed',
+                         names[m] ?? '']];
         }
         /* And each thing's choices, by the thing's name. */
         local things = [];
@@ -926,7 +933,8 @@ transient choiceCoverage: object
             foreach (local c in x.thingChoices)
                 out += [['choice', x.theName, c.label,
                          chosen.indexOf(c) != nil ? 'chosen'
-                         : listed.indexOf(c) != nil ? 'listed' : 'never listed']];
+                         : listed.indexOf(c) != nil ? 'listed' : 'never listed',
+                         names[x] ?? '']];
         }
         return out;
     }
