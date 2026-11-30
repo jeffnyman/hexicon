@@ -85,8 +85,10 @@ fn load_object(kind: MetaKind, meta_index: u16, data: &[u8]) -> VmResult<Object>
             let items = data
                 .get(2..2 + count * Value::HOLDER_SIZE)
                 .ok_or_else(bad)?
-                .chunks_exact(Value::HOLDER_SIZE)
-                .map(Value::from_holder)
+                .as_chunks::<{ Value::HOLDER_SIZE }>()
+                .0
+                .iter()
+                .map(|holder| Value::from_holder(holder))
                 .collect::<Vec<_>>();
             Object::List(items.into())
         }
@@ -97,9 +99,11 @@ fn load_object(kind: MetaKind, meta_index: u16, data: &[u8]) -> VmResult<Object>
             let mut items: Vec<Value> = data
                 .get(4..)
                 .unwrap_or(&[])
-                .chunks_exact(Value::HOLDER_SIZE)
+                .as_chunks::<{ Value::HOLDER_SIZE }>()
+                .0
+                .iter()
                 .take(count)
-                .map(Value::from_holder)
+                .map(|holder| Value::from_holder(holder))
                 .collect();
             items.resize(count, Value::Nil);
             if kind == MetaKind::Vector {
@@ -328,12 +332,12 @@ impl Vm {
                 }
                 // A vector has the room the image says, or at least
                 // room for its elements.
-                if matches!(kind, MetaKind::Vector | MetaKind::Function) {
-                    if let Some(room) = object.data.get(..2) {
-                        let room = usize::from(u16::from_le_bytes([room[0], room[1]]));
-                        let room = room.max(objects.vector_alloc(id));
-                        objects.set_vector_alloc(id, room);
-                    }
+                if matches!(kind, MetaKind::Vector | MetaKind::Function)
+                    && let Some(room) = object.data.get(..2)
+                {
+                    let room = usize::from(u16::from_le_bytes([room[0], room[1]]));
+                    let room = room.max(objects.vector_alloc(id));
+                    objects.set_vector_alloc(id, room);
                 }
             }
         }

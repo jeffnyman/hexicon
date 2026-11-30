@@ -368,10 +368,10 @@ impl Vm {
         };
         let production = self.gram(id)?;
         let alts = production.alts.clone();
-        if let Some((cached_for, hashes)) = &production.hashes {
-            if *cached_for == comparator {
-                return Ok((alts, hashes.clone()));
-            }
+        if let Some((cached_for, hashes)) = &production.hashes
+            && *cached_for == comparator
+        {
+            return Ok((alts, hashes.clone()));
         }
         let mut hashes = Vec::with_capacity(alts.len());
         for alt in alts.iter() {
@@ -824,15 +824,14 @@ impl Vm {
             let value = if matched.token_pos < token_count {
                 let element = self.list_like_get(token_list, matched.token_pos + 1)?;
                 let value = self.list_like_get(element, 1)?;
-                if !matched.star {
-                    if let Some(Object::List(items)) = self.objects.get_mut(token_matches.obj_id())
-                    {
-                        let mut updated = items.to_vec();
-                        if let Some(slot) = updated.get_mut(matched.token_pos) {
-                            *slot = matched.result;
-                        }
-                        *items = updated.into();
+                if !matched.star
+                    && let Some(Object::List(items)) = self.objects.get_mut(token_matches.obj_id())
+                {
+                    let mut updated = items.to_vec();
+                    if let Some(slot) = updated.get_mut(matched.token_pos) {
+                        *slot = matched.result;
                     }
+                    *items = updated.into();
                 }
                 value
             } else {

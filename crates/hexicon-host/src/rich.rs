@@ -554,13 +554,12 @@ fn check_rules(css: &str, scope: &str, out: &mut String, depth: usize) {
         let brace = rest.find('{');
         // An at-rule that ends with ";" and has no block: @import,
         // @charset, @namespace. All go.
-        if rest.starts_with('@') {
-            if let Some(semi) = rest.find(';') {
-                if brace.is_none_or(|b| semi < b) {
-                    rest = &rest[semi + 1..];
-                    continue;
-                }
-            }
+        if rest.starts_with('@')
+            && let Some(semi) = rest.find(';')
+            && brace.is_none_or(|b| semi < b)
+        {
+            rest = &rest[semi + 1..];
+            continue;
         }
         let Some(open) = brace else {
             return;

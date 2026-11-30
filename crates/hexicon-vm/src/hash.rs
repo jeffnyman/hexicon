@@ -52,9 +52,9 @@ pub(crate) fn sha256(data: &[u8]) -> [u8; 32] {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
         0x5be0cd19,
     ];
-    for block in padded(data, true).chunks_exact(64) {
+    for block in padded(data, true).as_chunks::<64>().0.iter() {
         let mut w = [0u32; 64];
-        for (word, bytes) in w.iter_mut().zip(block.chunks_exact(4)) {
+        for (word, bytes) in w.iter_mut().zip(block.as_chunks::<4>().0.iter()) {
             *word = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
         }
         for i in 16..64 {
@@ -91,7 +91,7 @@ pub(crate) fn sha256(data: &[u8]) -> [u8; 32] {
         }
     }
     let mut out = [0u8; 32];
-    for (bytes, word) in out.chunks_exact_mut(4).zip(state) {
+    for (bytes, word) in out.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         bytes.copy_from_slice(&word.to_be_bytes());
     }
     out
@@ -119,9 +119,9 @@ const MD5_K: [u32; 64] = [
 pub(crate) fn md5(data: &[u8]) -> [u8; 16] {
     let k = &MD5_K;
     let mut state: [u32; 4] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
-    for block in padded(data, false).chunks_exact(64) {
+    for block in padded(data, false).as_chunks::<64>().0.iter() {
         let mut m = [0u32; 16];
-        for (word, bytes) in m.iter_mut().zip(block.chunks_exact(4)) {
+        for (word, bytes) in m.iter_mut().zip(block.as_chunks::<4>().0.iter()) {
             *word = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
         }
         let [mut a, mut b, mut c, mut d] = state;
@@ -146,7 +146,7 @@ pub(crate) fn md5(data: &[u8]) -> [u8; 16] {
         }
     }
     let mut out = [0u8; 16];
-    for (bytes, word) in out.chunks_exact_mut(4).zip(state) {
+    for (bytes, word) in out.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         bytes.copy_from_slice(&word.to_le_bytes());
     }
     out

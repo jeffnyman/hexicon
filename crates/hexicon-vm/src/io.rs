@@ -449,13 +449,11 @@ impl Vm {
             return;
         }
         self.io.in_status = on;
-        if !on {
-            if let Some(status) = &mut self.io.status {
-                status.format_text(b"\n");
-                status.flush(Newline::None);
-                let text = status.take_output();
-                self.host.status_line(text.trim_end());
-            }
+        if !on && let Some(status) = &mut self.io.status {
+            status.format_text(b"\n");
+            status.flush(Newline::None);
+            let text = status.take_output();
+            self.host.status_line(text.trim_end());
         }
     }
 
@@ -521,12 +519,12 @@ impl Vm {
                 out.extend_from_slice(param.unwrap_or_default());
                 out.push(b'\n');
             }
-        } else if name.eq_ignore_ascii_case(b"line") {
-            if let Some(param) = param {
-                out.push(b'>');
-                out.extend_from_slice(param);
-                out.push(b'\n');
-            }
+        } else if name.eq_ignore_ascii_case(b"line")
+            && let Some(param) = param
+        {
+            out.push(b'>');
+            out.extend_from_slice(param);
+            out.push(b'\n');
         }
         if !out.is_empty() {
             let _ = self.host.append_file(&log.name, &out);

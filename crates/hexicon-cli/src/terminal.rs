@@ -121,26 +121,26 @@ impl Terminal {
     /// Display text, pausing whenever a screenful has gone by.
     pub(crate) fn print(&mut self, text: &str) {
         for piece in text.split_inclusive('\n') {
-            if let Some(length) = self.page_length() {
-                if self.lines >= length {
-                    let out = &mut self.device.out;
-                    let _ = out.write_all(MORE_PROMPT.as_bytes());
-                    let _ = out.flush();
-                    let key = read_key(self.region.is_some());
-                    // Rub the prompt out.
-                    let blank = " ".repeat(MORE_PROMPT.len());
-                    let _ = write!(out, "\r{blank}\r");
-                    self.lines = match key {
-                        // Enter shows one more line, and anything else
-                        // the next screenful.
-                        Key::Named(name) if name == "\n" => length - 1,
-                        Key::Named(_) => 0,
-                        Key::End => {
-                            self.paging = false;
-                            0
-                        }
-                    };
-                }
+            if let Some(length) = self.page_length()
+                && self.lines >= length
+            {
+                let out = &mut self.device.out;
+                let _ = out.write_all(MORE_PROMPT.as_bytes());
+                let _ = out.flush();
+                let key = read_key(self.region.is_some());
+                // Rub the prompt out.
+                let blank = " ".repeat(MORE_PROMPT.len());
+                let _ = write!(out, "\r{blank}\r");
+                self.lines = match key {
+                    // Enter shows one more line, and anything else
+                    // the next screenful.
+                    Key::Named(name) if name == "\n" => length - 1,
+                    Key::Named(_) => 0,
+                    Key::End => {
+                        self.paging = false;
+                        0
+                    }
+                };
             }
             let out = &mut self.device.out;
             let _ = out.write_all(piece.as_bytes());

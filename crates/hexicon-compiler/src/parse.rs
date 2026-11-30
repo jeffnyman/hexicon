@@ -2367,11 +2367,9 @@ impl<'p, 'a> Parser<'p, 'a> {
             }
             // Alternatives are optional together or not at all.
             if items.last().is_some_and(|tail| tail.is_alt) {
-                if is_opt {
-                    if let Some(head) = alt_group_head {
-                        for item in &mut items[head..] {
-                            item.is_opt = true;
-                        }
+                if is_opt && let Some(head) = alt_group_head {
+                    for item in &mut items[head..] {
+                        item.is_opt = true;
                     }
                 }
                 if items.last().is_some_and(|tail| tail.is_opt) {
@@ -2966,10 +2964,10 @@ impl<'p, 'a> Parser<'p, 'a> {
             };
             name = version;
         }
-        if let Some(Global::Prop(prop)) = self.prog.globals.get(&name) {
-            if self.prog.props[*prop].weak {
-                self.prog.globals.remove(&name);
-            }
+        if let Some(Global::Prop(prop)) = self.prog.globals.get(&name)
+            && self.prog.props[*prop].weak
+        {
+            self.prog.globals.remove(&name);
         }
         match self.prog.globals.get(&name).copied() {
             Some(Global::Func(id)) => {
@@ -3033,10 +3031,10 @@ impl<'p, 'a> Parser<'p, 'a> {
         sym_file: usize,
         sym_line: u32,
     ) -> Option<Vec<u8>> {
-        if let Some(Global::Prop(prop)) = self.prog.globals.get(name) {
-            if self.prog.props[*prop].weak {
-                self.prog.globals.remove(name);
-            }
+        if let Some(Global::Prop(prop)) = self.prog.globals.get(name)
+            && self.prog.props[*prop].weak
+        {
+            self.prog.globals.remove(name);
         }
         match self.prog.globals.get(name).copied() {
             Some(Global::Func(base)) => {
@@ -3306,10 +3304,10 @@ impl<'p, 'a> Parser<'p, 'a> {
 
         // A name that is a property only because its address was
         // taken is the function's now.
-        if let Some(Global::Prop(prop)) = self.prog.globals.get(&name) {
-            if self.prog.props[*prop].weak {
-                self.prog.globals.remove(&name);
-            }
+        if let Some(Global::Prop(prop)) = self.prog.globals.get(&name)
+            && self.prog.props[*prop].weak
+        {
+            self.prog.globals.remove(&name);
         }
         let existing = self.prog.globals.get(&name).copied();
         let func_id = match existing {
@@ -3954,13 +3952,13 @@ impl Parser<'_, '_> {
                 self.error_curtok("expected a name in local variable declaration, but found \"%\"");
             }
         }
-        if expr.is_none() || self.cur() != Tok::RBrace {
-            if let Some(sub) = self.parse_expr() {
-                expr = Some(match expr {
-                    None => sub,
-                    Some(first) => Expr::Binary(BinOp::Comma, Box::new(first), Box::new(sub)),
-                });
-            }
+        if (expr.is_none() || self.cur() != Tok::RBrace)
+            && let Some(sub) = self.parse_expr()
+        {
+            expr = Some(match expr {
+                None => sub,
+                Some(first) => Expr::Binary(BinOp::Comma, Box::new(first), Box::new(sub)),
+            });
         }
         if self.cur() == Tok::Sem {
             self.error("semicolon is not allowed in a short anonymous function");
@@ -6269,13 +6267,13 @@ impl Parser<'_, '_> {
                 };
                 let vm_name = self.cur_text();
                 let meta = self.prog.find_or_add_meta(&vm_name, Some(index));
-                if let Some(other) = self.prog.meta_table[meta].sym {
-                    if other != index {
-                        let other = Self::name(&self.prog.metas[other].name);
-                        self.error(format!(
-                            "built-in class has been previously defined as \"{other}\""
-                        ));
-                    }
+                if let Some(other) = self.prog.meta_table[meta].sym
+                    && other != index
+                {
+                    let other = Self::name(&self.prog.metas[other].name);
+                    self.error(format!(
+                        "built-in class has been previously defined as \"{other}\""
+                    ));
                 }
                 self.prog.metas[index].meta = meta;
                 sym = Some(index);
@@ -7621,10 +7619,8 @@ impl Parser<'_, '_> {
                     let prop = self.prog.prop_or_new(&name);
                     match prop {
                         Some(prop) => {
-                            if tok {
-                                if let Some(last_tok) = alts[last].toks.last_mut() {
-                                    last_tok.prop = Some(prop);
-                                }
+                            if tok && let Some(last_tok) = alts[last].toks.last_mut() {
+                                last_tok.prop = Some(prop);
                             }
                             if !arrows.contains(&prop) && arrows.len() < 100 {
                                 arrows.push(prop);
@@ -7846,11 +7842,11 @@ impl Parser<'_, '_> {
         loop {
             if self.cur() == Tok::Sym {
                 let name = self.cur_text();
-                if let Some(prop) = self.look_up_prop(&name) {
-                    if !self.prog.props[prop].vocab {
-                        self.prog.props[prop].vocab = true;
-                        self.prog.dict_props.insert(0, prop);
-                    }
+                if let Some(prop) = self.look_up_prop(&name)
+                    && !self.prog.props[prop].vocab
+                {
+                    self.prog.props[prop].vocab = true;
+                    self.prog.dict_props.insert(0, prop);
                 }
                 match self.next() {
                     Tok::Comma => {
@@ -9615,10 +9611,10 @@ impl Parser<'_, '_> {
                 }
             }
         }
-        if let Some(prop) = defined_prop {
-            if self.prog.props[prop].vocab {
-                self.dict_defined.insert(prop);
-            }
+        if let Some(prop) = defined_prop
+            && self.prog.props[prop].vocab
+        {
+            self.dict_defined.insert(prop);
         }
         Ok(())
     }

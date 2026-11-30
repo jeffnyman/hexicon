@@ -258,10 +258,10 @@ pub fn disassemble(
         (0, debug) => Some(debug),
         (exceptions, _) => Some(exceptions),
     };
-    if let Some(offset) = table_offset {
-        if (offset as usize) < header_size || offset as usize > page.len() {
-            return Err(DisassembleError::BadTableOffset);
-        }
+    if let Some(offset) = table_offset
+        && ((offset as usize) < header_size || offset as usize > page.len())
+    {
+        return Err(DisassembleError::BadTableOffset);
     }
 
     let handlers = exception_table(image, page, &header)?;

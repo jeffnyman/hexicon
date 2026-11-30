@@ -817,10 +817,10 @@ fn global_symbols_block(
     // name.)
     let mut last_mod: std::collections::HashMap<usize, u32> = std::collections::HashMap::new();
     for def in &prog.objdefs {
-        if let (Some(meta), Some(id), Some(_)) = (def.meta, def.mod_id, def.mod_base) {
-            if let Some(prev) = last_mod.insert(meta, id) {
-                modifying.insert(prev, id);
-            }
+        if let (Some(meta), Some(id), Some(_)) = (def.meta, def.mod_id, def.mod_base)
+            && let Some(prev) = last_mod.insert(meta, id)
+        {
+            modifying.insert(prev, id);
         }
     }
     let mut count = 0u32;

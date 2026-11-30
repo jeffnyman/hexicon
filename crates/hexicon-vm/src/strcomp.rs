@@ -227,13 +227,11 @@ impl StrComp {
                 ri += 1;
                 continue;
             }
-            if fold_case {
-                if let Some((a, b)) = fold_min(&value[vi..], &reference[ri..]) {
-                    vi += a;
-                    ri += b;
-                    result |= CASE_FOLD;
-                    continue;
-                }
+            if fold_case && let Some((a, b)) = fold_min(&value[vi..], &reference[ri..]) {
+                vi += a;
+                ri += b;
+                result |= CASE_FOLD;
+                continue;
             }
             // The dictionary word's character might stand for several in
             // the input.
@@ -259,13 +257,11 @@ impl StrComp {
                     ei += 1;
                     continue;
                 }
-                if fold_case {
-                    if let Some((a, b)) = fold_min(&value[vi..], &chars[ei..]) {
-                        vi += a;
-                        ei += b;
-                        result |= CASE_FOLD;
-                        continue;
-                    }
+                if fold_case && let Some((a, b)) = fold_min(&value[vi..], &chars[ei..]) {
+                    vi += a;
+                    ei += b;
+                    result |= CASE_FOLD;
+                    continue;
                 }
                 return 0;
             }
@@ -296,10 +292,8 @@ impl StrComp {
             return 1;
         }
         let fold_case = !self.case_sensitive;
-        if fold_case {
-            if let Some((a, _)) = fold_min(value, &[reference]) {
-                return a;
-            }
+        if fold_case && let Some((a, _)) = fold_min(value, &[reference]) {
+            return a;
         }
         let Some(equivalent) = self.equivalents.get(&reference) else {
             return 0;
@@ -312,12 +306,10 @@ impl StrComp {
                 ei += 1;
                 continue;
             }
-            if fold_case {
-                if let Some((a, b)) = fold_min(&value[vi..], &chars[ei..]) {
-                    vi += a;
-                    ei += b;
-                    continue;
-                }
+            if fold_case && let Some((a, b)) = fold_min(&value[vi..], &chars[ei..]) {
+                vi += a;
+                ei += b;
+                continue;
             }
             return 0;
         }

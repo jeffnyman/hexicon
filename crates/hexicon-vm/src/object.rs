@@ -385,10 +385,10 @@ impl ObjectTable {
     /// a change to the object.
     pub fn replace(&mut self, id: ObjId, object: Object) {
         self.changed(id.0);
-        if let Some(slot) = self.slots.get_mut(id.0 as usize) {
-            if slot.object.is_some() {
-                slot.object = Some(object);
-            }
+        if let Some(slot) = self.slots.get_mut(id.0 as usize)
+            && slot.object.is_some()
+        {
+            slot.object = Some(object);
         }
     }
 
@@ -557,18 +557,22 @@ impl ObjectTable {
     /// The object with an ID, for modification, its state kept for undo.
     fn get_mut_tracked(&mut self, id: ObjId) -> Option<&mut Object> {
         let slot = self.slots.get_mut(id.0 as usize)?;
-        if slot.in_root_set && !slot.pristine && self.track_image_state {
-            if let Some(object) = &slot.object {
-                self.image_state.insert(id.0, object.clone());
-                slot.pristine = true;
-            }
+        if slot.in_root_set
+            && !slot.pristine
+            && self.track_image_state
+            && let Some(object) = &slot.object
+        {
+            self.image_state.insert(id.0, object.clone());
+            slot.pristine = true;
         }
-        if slot.in_undo && !slot.saved && !slot.transient {
-            if let (Some(changes), Some(object)) = (self.savepoints.back_mut(), &slot.object) {
-                count_refs(&mut self.saved_refs, object, true);
-                changes.push((id.0, object.clone()));
-                slot.saved = true;
-            }
+        if slot.in_undo
+            && !slot.saved
+            && !slot.transient
+            && let (Some(changes), Some(object)) = (self.savepoints.back_mut(), &slot.object)
+        {
+            count_refs(&mut self.saved_refs, object, true);
+            changes.push((id.0, object.clone()));
+            slot.saved = true;
         }
         self.slots[id.0 as usize].object.as_mut()
     }
@@ -1123,11 +1127,12 @@ impl ObjectTable {
             let (Value::Obj(id) | Value::ObjX(id)) = value else {
                 return;
             };
-            if let Some(slot) = slots.get_mut(id.0 as usize) {
-                if slot.object.is_some() && slot.mark == Mark::Unreachable {
-                    slot.mark = mark;
-                    work.push(id.0);
-                }
+            if let Some(slot) = slots.get_mut(id.0 as usize)
+                && slot.object.is_some()
+                && slot.mark == Mark::Unreachable
+            {
+                slot.mark = mark;
+                work.push(id.0);
             }
         };
         for &root in roots {
@@ -1244,10 +1249,10 @@ impl ObjectTable {
         // only refer to each other can be told from the rest.
         let mut from_pending = Vec::new();
         for value in &pending {
-            if let Value::Obj(id) = value {
-                if let Some(object) = &self.slots[id.0 as usize].object {
-                    references(object, &mut from_pending);
-                }
+            if let Value::Obj(id) = value
+                && let Some(object) = &self.slots[id.0 as usize].object
+            {
+                references(object, &mut from_pending);
             }
         }
         self.mark_from(&from_pending, Mark::FromFinalizable);
@@ -1295,19 +1300,19 @@ impl ObjectTable {
         };
         let mut stale: Vec<(usize, Vec<usize>, bool)> = Vec::new();
         for (id, slot) in self.slots.iter().enumerate() {
-            if let Some(Object::Map(table)) = &slot.object {
-                if table.weak {
-                    let entries: Vec<usize> = (0..table.slot_count())
-                        .filter(|&index| {
-                            table
-                                .slot(index)
-                                .is_some_and(|(_, value)| !live(&self.slots, value))
-                        })
-                        .collect();
-                    let default_gone = !live(&self.slots, table.default_value);
-                    if !entries.is_empty() || default_gone {
-                        stale.push((id, entries, default_gone));
-                    }
+            if let Some(Object::Map(table)) = &slot.object
+                && table.weak
+            {
+                let entries: Vec<usize> = (0..table.slot_count())
+                    .filter(|&index| {
+                        table
+                            .slot(index)
+                            .is_some_and(|(_, value)| !live(&self.slots, value))
+                    })
+                    .collect();
+                let default_gone = !live(&self.slots, table.default_value);
+                if !entries.is_empty() || default_gone {
+                    stale.push((id, entries, default_gone));
                 }
             }
         }
@@ -1348,20 +1353,20 @@ impl ObjectTable {
                 keep
             });
             for (_, object) in changes.iter_mut() {
-                if let Object::Map(table) = object {
-                    if table.weak {
-                        // The keys of the entries dropped no longer count.
-                        for index in 0..table.slot_count() {
-                            if let Some((key, value)) = table.slot(index)
-                                && !live(slots, value)
-                            {
-                                uncount(saved_refs, key);
-                                table.remove_slot(index);
-                            }
+                if let Object::Map(table) = object
+                    && table.weak
+                {
+                    // The keys of the entries dropped no longer count.
+                    for index in 0..table.slot_count() {
+                        if let Some((key, value)) = table.slot(index)
+                            && !live(slots, value)
+                        {
+                            uncount(saved_refs, key);
+                            table.remove_slot(index);
                         }
-                        if !live(slots, table.default_value) {
-                            table.default_value = Value::Nil;
-                        }
+                    }
+                    if !live(slots, table.default_value) {
+                        table.default_value = Value::Nil;
                     }
                 }
             }

@@ -111,10 +111,10 @@ impl Vm {
             20 => {
                 Self::check_argc(argc, 1)?;
                 let handle = self.int_arg(self.arg(0))?;
-                if let Some(slot) = self.pane_slot(handle) {
-                    if let Some(pane) = self.io.panes[slot].take() {
-                        self.host.pane_delete(pane.host);
-                    }
+                if let Some(slot) = self.pane_slot(handle)
+                    && let Some(pane) = self.io.panes[slot].take()
+                {
+                    self.host.pane_delete(pane.host);
                 }
             }
             // paneClear(handle)

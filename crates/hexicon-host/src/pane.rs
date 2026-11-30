@@ -416,11 +416,11 @@ impl Screen {
     /// Move where the next character goes in a grid, counting from zero.
     /// Text panes have no positions, and ignore this.
     pub fn go_to(&mut self, id: u32, row: usize, column: usize) {
-        if let Some(window) = self.windows.get_mut(&id) {
-            if window.kind == kind::GRID {
-                window.y = row;
-                window.x = column;
-            }
+        if let Some(window) = self.windows.get_mut(&id)
+            && window.kind == kind::GRID
+        {
+            window.y = row;
+            window.x = column;
         }
     }
 
@@ -501,11 +501,11 @@ impl Screen {
 
     /// Give a pane a background color.
     pub fn set_screen_color(&mut self, id: u32, color: u32) {
-        if let Some(window) = self.windows.get_mut(&id) {
-            if window.screen_color != Some(color) {
-                window.screen_color = Some(color);
-                self.changed.insert(id);
-            }
+        if let Some(window) = self.windows.get_mut(&id)
+            && window.screen_color != Some(color)
+        {
+            window.screen_color = Some(color);
+            self.changed.insert(id);
         }
     }
 

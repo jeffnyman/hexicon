@@ -577,14 +577,13 @@ fn match_lit(text: &[u8], pos: usize, literal: &[u8]) -> Option<usize> {
         return None;
     };
     let end = pos + matched;
-    if end < text.len() && !literal.is_empty() {
-        if let (Some(last), Some(next)) = chars_around(text, end) {
-            if (last.is_ascii_alphabetic() && next.is_ascii_alphabetic())
-                || (last.is_ascii_digit() && next.is_ascii_digit())
-            {
-                return None;
-            }
-        }
+    if end < text.len()
+        && !literal.is_empty()
+        && let (Some(last), Some(next)) = chars_around(text, end)
+        && ((last.is_ascii_alphabetic() && next.is_ascii_alphabetic())
+            || (last.is_ascii_digit() && next.is_ascii_digit()))
+    {
+        return None;
     }
     Some(end)
 }
@@ -632,12 +631,11 @@ fn match_list(text: &[u8], pos: usize, list: &[u8]) -> Option<(i32, usize)> {
             .iter()
             .position(|&b| matches!(b, b'=' | b',' | b';'))
             .unwrap_or(rest.len());
-        if end != 0 {
-            if let Some(after) = match_lit(text, pos, &rest[..end]) {
-                if after - pos > best.map_or(0, |(_, best_end)| best_end - pos) {
-                    best = Some((index, after));
-                }
-            }
+        if end != 0
+            && let Some(after) = match_lit(text, pos, &rest[..end])
+            && after - pos > best.map_or(0, |(_, best_end)| best_end - pos)
+        {
+            best = Some((index, after));
         }
         match rest.get(end) {
             None | Some(b';') => break,
@@ -747,10 +745,10 @@ impl Vm {
         if index as u32 >= argc || self.arg(index) == Value::Nil {
             return Ok(self.local_zone());
         }
-        if let Value::Obj(id) = self.arg(index) {
-            if let Some(Object::TimeZone(zone)) = self.objects.get(id) {
-                return Ok(zone.clone());
-            }
+        if let Value::Obj(id) = self.arg(index)
+            && let Some(Object::TimeZone(zone)) = self.objects.get(id)
+        {
+            return Ok(zone.clone());
         }
         self.zone_from_args(index, argc as usize - index)
     }
@@ -1052,10 +1050,10 @@ impl Vm {
         if !(0..LOCALE_DEFAULTS.len() as i32).contains(&index) {
             return Err(VmError::new(code::INDEX_OUT_OF_RANGE));
         }
-        if let Some(Object::Vector(items)) = self.objects.get_mut(vector) {
-            if let Some(slot) = items.get_mut(index as usize) {
-                *slot = value;
-            }
+        if let Some(Object::Vector(items)) = self.objects.get_mut(vector)
+            && let Some(slot) = items.get_mut(index as usize)
+        {
+            *slot = value;
         }
         Ok(())
     }
@@ -1127,12 +1125,12 @@ impl Vm {
             start: Some(pos),
             len: end - pos,
         };
-        if name.contains('/') {
-            if let Some(zone) = self.io.zones.database_zone(&name) {
-                parsed.zone = Some(zone);
-                parsed.captures[CAP_TZ] = capture;
-                return Some(end);
-            }
+        if name.contains('/')
+            && let Some(zone) = self.io.zones.database_zone(&name)
+        {
+            parsed.zone = Some(zone);
+            parsed.captures[CAP_TZ] = capture;
+            return Some(end);
         }
         let now = self.now();
         let (zone, offset) =
@@ -1587,21 +1585,22 @@ impl Vm {
             for format in &formats {
                 // A format for another locale is passed over.
                 let mut body = format.as_slice();
-                if body.len() >= 3 && body[0] == b'[' {
-                    if let Some(close) = body.iter().position(|&b| b == b']') {
-                        if !body[1..close].eq_ignore_ascii_case(&filter) {
-                            continue;
-                        }
-                        body = &body[close + 1..];
+                if body.len() >= 3
+                    && body[0] == b'['
+                    && let Some(close) = body.iter().position(|&b| b == b']')
+                {
+                    if !body[1..close].eq_ignore_ascii_case(&filter) {
+                        continue;
                     }
+                    body = &body[close + 1..];
                 }
                 let mut attempt = result.clone();
                 let matched =
                     self.parse_with_format(&mut attempt, &mut calendar, text, pos, body, &locale)?;
-                if let Some(end) = matched {
-                    if end - pos > best.as_ref().map_or(0, |(best_end, _, _)| best_end - pos) {
-                        best = Some((end, attempt, format));
-                    }
+                if let Some(end) = matched
+                    && end - pos > best.as_ref().map_or(0, |(best_end, _, _)| best_end - pos)
+                {
+                    best = Some((end, attempt, format));
                 }
             }
             let Some((end, parsed, format)) = best else {
@@ -1839,16 +1838,16 @@ impl Vm {
         if index == 13 {
             // setLocaleInfo: a list of every setting, or pairs of a
             // setting's number and its value.
-            if argc == 1 {
-                if let Some(len) = self.list_like_len(self.arg(0))? {
-                    for item in 0..len {
-                        let value = self.list_like_get(self.arg(0), item + 1)?;
-                        self.set_locale(item as i32, value)?;
-                    }
-                    return Ok(Value::Nil);
+            if argc == 1
+                && let Some(len) = self.list_like_len(self.arg(0))?
+            {
+                for item in 0..len {
+                    let value = self.list_like_get(self.arg(0), item + 1)?;
+                    self.set_locale(item as i32, value)?;
                 }
+                return Ok(Value::Nil);
             }
-            if argc % 2 != 0 {
+            if !argc.is_multiple_of(2) {
                 return Err(VmError::new(code::WRONG_NUM_OF_ARGS));
             }
             for pair in (0..argc as usize).step_by(2) {

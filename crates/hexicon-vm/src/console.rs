@@ -360,7 +360,7 @@ impl Formatter {
                 self.line.push(' ');
                 self.flags.push(self.cur_flags);
                 self.column += 1;
-                if (self.column + 1) % multiple == 0 {
+                if (self.column + 1).is_multiple_of(multiple) {
                     break;
                 }
             }

@@ -1538,7 +1538,9 @@ impl Packer<'_> {
             Conv::Ucs2 { big_endian } => {
                 let bytes = self.ds.read(count * 2)?;
                 let text: String = bytes
-                    .chunks_exact(2)
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
                     .map(|pair| {
                         let unit = if big_endian {
                             u16::from_be_bytes([pair[0], pair[1]])
@@ -1573,11 +1575,11 @@ impl Packer<'_> {
         if t.null_term {
             // Skip the terminator, and end the text at an earlier one.
             self.read_char(conv)?;
-            if let Some(text) = self.vm.as_str(value) {
-                if let Some(nul) = text.iter().position(|&b| b == 0) {
-                    let cut = text[..nul].to_vec();
-                    return self.vm.try_new_string(cut);
-                }
+            if let Some(text) = self.vm.as_str(value)
+                && let Some(nul) = text.iter().position(|&b| b == 0)
+            {
+                let cut = text[..nul].to_vec();
+                return self.vm.try_new_string(cut);
             }
         }
         Ok(value)

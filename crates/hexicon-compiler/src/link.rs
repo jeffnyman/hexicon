@@ -595,10 +595,10 @@ impl Linker {
             }
             defs
         };
-        if let Some(dict) = defs.first().and_then(|def| m.objdefs[*def].dict) {
-            if maps.objs[dict].is_none() {
-                self.load_obj(m, dict, maps, object_file);
-            }
+        if let Some(dict) = defs.first().and_then(|def| m.objdefs[*def].dict)
+            && maps.objs[dict].is_none()
+        {
+            self.load_obj(m, dict, maps, object_file);
         }
         let defined = !sym.is_extern;
         let own = || {
@@ -1242,10 +1242,10 @@ impl Linker {
             merged.sc_names.clone_from(&sym.sc_names);
         }
         for dict in &m.dicts {
-            if let Some(dict) = obj_index(*dict) {
-                if !self.prog.dicts.contains(&dict) {
-                    self.prog.dicts.push(dict);
-                }
+            if let Some(dict) = obj_index(*dict)
+                && !self.prog.dicts.contains(&dict)
+            {
+                self.prog.dicts.push(dict);
             }
         }
         for prop in &m.dict_props {
@@ -1274,13 +1274,11 @@ impl Linker {
             if let (Some(old_top), Some(first)) = (
                 self.prog.metas[to].mod_obj,
                 chain.get(1).map(|local| obj_id(*local)),
-            ) {
-                if let Some(obj) = self.out.objs[objs_base..]
-                    .iter_mut()
-                    .find(|obj| obj.id == first)
-                {
-                    obj.superclasses = vec![old_top];
-                }
+            ) && let Some(obj) = self.out.objs[objs_base..]
+                .iter_mut()
+                .find(|obj| obj.id == first)
+            {
+                obj.superclasses = vec![old_top];
             }
             self.prog.metas[to].mod_obj = Some(top);
         }

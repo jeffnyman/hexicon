@@ -268,9 +268,11 @@ impl Finder<'_> {
             return;
         };
         let values: Vec<Value> = data[2..]
-            .chunks_exact(Value::ENCODED_SIZE)
+            .as_chunks::<{ Value::ENCODED_SIZE }>()
+            .0
+            .iter()
             .take(count as usize)
-            .map(holder)
+            .map(|chunk| holder(chunk))
             .collect();
         for value in values {
             self.value(value);
@@ -286,14 +288,25 @@ impl Finder<'_> {
                 let superclasses = u16_at(0)? as usize;
                 let properties = u16_at(2)? as usize;
                 let table = data.get(6 + superclasses * 4..)?;
-                for entry in table.chunks_exact(2 + Value::ENCODED_SIZE).take(properties) {
+                for entry in table
+                    .as_chunks::<{ 2 + Value::ENCODED_SIZE }>()
+                    .0
+                    .iter()
+                    .take(properties)
+                {
                     self.value(holder(&entry[2..]));
                 }
             }
             ObjectLayout::Vector => {
                 // Allocated count, used count, then the used elements.
                 let used = u16_at(2)? as usize;
-                for element in data.get(4..)?.chunks_exact(Value::ENCODED_SIZE).take(used) {
+                for element in data
+                    .get(4..)?
+                    .as_chunks::<{ Value::ENCODED_SIZE }>()
+                    .0
+                    .iter()
+                    .take(used)
+                {
                     self.value(holder(element));
                 }
             }
@@ -304,7 +317,9 @@ impl Finder<'_> {
                 let entries = u16_at(2)? as usize;
                 let table = data.get(6 + buckets * 2..)?;
                 for entry in table
-                    .chunks_exact(Value::ENCODED_SIZE * 2 + 2)
+                    .as_chunks::<{ Value::ENCODED_SIZE * 2 + 2 }>()
+                    .0
+                    .iter()
                     .take(entries)
                 {
                     self.value(holder(&entry[..Value::ENCODED_SIZE]));

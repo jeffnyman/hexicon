@@ -111,17 +111,19 @@ impl Flow<'_> {
                 init, cond, body, ..
             } => {
                 let cond_const = cond.as_ref().and_then(|cond| cond.as_const());
-                if let (Some(value), Some(body)) = (cond_const, body) {
-                    if !value.is_true() && !body.has_code_label() && !self.syntax_only {
-                        if self.warn && !value.ctc {
-                            self.warnings.push((
+                if let (Some(value), Some(body)) = (cond_const, body)
+                    && !value.is_true()
+                    && !body.has_code_label()
+                    && !self.syntax_only
+                {
+                    if self.warn && !value.ctc {
+                        self.warnings.push((
                                 stmt.file,
                                 stmt.line,
                                 "\"for\" condition is always false - body and reinitializer are unreachable",
                             ));
-                        }
-                        return flow::NEXT;
                     }
+                    return flow::NEXT;
                 }
                 let mut flags = match body {
                     Some(body) => self.control_flow(body),

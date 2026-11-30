@@ -391,10 +391,10 @@ impl Vm {
         let mut state = State::default();
         if let Some(id) = state_obj {
             let object = Value::Obj(id);
-            if flags_prop != INVALID_PROP {
-                if let Value::Int(flags) = self.call_prop(object, flags_prop, 0, None)? {
-                    state = State::from_flags(flags);
-                }
+            if flags_prop != INVALID_PROP
+                && let Value::Int(flags) = self.call_prop(object, flags_prop, 0, None)?
+            {
+                state = State::from_flags(flags);
             }
             if tag_prop != INVALID_PROP {
                 let saved = self.call_prop(object, tag_prop, 0, None)?;

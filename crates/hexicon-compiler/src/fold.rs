@@ -173,13 +173,13 @@ pub(crate) fn binary(op: BinOp, left: Expr, right: Expr, errors: &mut Vec<String
             // Two addresses of names are the same if the names are. The
             // reference tells by the names alone, before it knows what
             // they are names of.
-            if let (Expr::Addr(left_sub), Expr::Addr(right_sub)) = (&left, &right) {
-                if let (Expr::Sym(left_name), Expr::Sym(right_name)) = (&**left_sub, &**right_sub) {
-                    let equal = left_name == right_name;
-                    let mut result = ConstVal::new(Value::Nil);
-                    result.set_bool(equal == (op == BinOp::Eq));
-                    return Folded::Yes(Expr::Const(result));
-                }
+            if let (Expr::Addr(left_sub), Expr::Addr(right_sub)) = (&left, &right)
+                && let (Expr::Sym(left_name), Expr::Sym(right_name)) = (&**left_sub, &**right_sub)
+            {
+                let equal = left_name == right_name;
+                let mut result = ConstVal::new(Value::Nil);
+                result.set_bool(equal == (op == BinOp::Eq));
+                return Folded::Yes(Expr::Const(result));
             }
             if !both_const(&left, &right) {
                 return Folded::No(left, right);

@@ -1176,11 +1176,12 @@ impl Gen<'_> {
                 // never finds one. So the test is left for when the
                 // program runs, unless the list is empty, when a
                 // constant is in it for certain not.
-                if args.is_empty() && !self.resolve_only {
-                    if let Expr::Const(mut value) = left {
-                        value.set_bool(not);
-                        return Expr::Const(value);
-                    }
+                if args.is_empty()
+                    && !self.resolve_only
+                    && let Expr::Const(mut value) = left
+                {
+                    value.set_bool(not);
+                    return Expr::Const(value);
                 }
                 Expr::IsIn {
                     left: Box::new(left),
@@ -4054,11 +4055,11 @@ impl Gen<'_> {
                         self.gen_expr(to, false, false);
                         self.gen_setlcl_stk(self.prog.locals[*local].var_num, false);
                     }
-                    if let (Some(step), Some(local)) = (step, step_local) {
-                        if !step.is_const() {
-                            self.gen_expr(step, false, false);
-                            self.gen_setlcl_stk(self.prog.locals[*local].var_num, false);
-                        }
+                    if let (Some(step), Some(local)) = (step, step_local)
+                        && !step.is_const()
+                    {
+                        self.gen_expr(step, false, false);
+                        self.gen_setlcl_stk(self.prog.locals[*local].var_num, false);
                     }
                 }
             },
@@ -4998,11 +4999,11 @@ impl Gen<'_> {
         // In a version of a multi-method, `inherited` is the next
         // version, which the library finds, or with a list of types
         // the version for those.
-        if let Expr::Inh | Expr::InhTypes(..) = obj {
-            if let Some(func) = self.enclosing_mm() {
-                self.gen_mm_inherited(func, obj, argc, varargs, named, discard);
-                return;
-            }
+        if let Expr::Inh | Expr::InhTypes(..) = obj
+            && let Some(func) = self.enclosing_mm()
+        {
+            self.gen_mm_inherited(func, obj, argc, varargs, named, discard);
+            return;
         }
         match obj {
             Expr::InhTypes(..) => {

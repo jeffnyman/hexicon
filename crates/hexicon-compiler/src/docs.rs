@@ -451,11 +451,11 @@ pub(crate) fn scan_macros(file: &str, lines: &[String], macros: &mut Vec<DocMacr
         // Parameters touch the name: `TWICE(x)`.
         let mut after = &rest[end..];
         let mut params = String::new();
-        if after.starts_with('(') {
-            if let Some(close) = after.find(')') {
-                params = after[..=close].to_owned();
-                after = &after[close + 1..];
-            }
+        if after.starts_with('(')
+            && let Some(close) = after.find(')')
+        {
+            params = after[..=close].to_owned();
+            after = &after[close + 1..];
         }
         let mut expansion = after.trim().to_owned();
         let mut next = index + 1;
@@ -858,10 +858,10 @@ fn handler_stage(name: &str) -> Option<(&'static str, &'static str, &str)> {
             continue;
         };
         for (role, mark) in [("dobj", "Dobj"), ("iobj", "Iobj"), ("aobj", "Aobj")] {
-            if let Some(action) = rest.strip_prefix(mark) {
-                if action.starts_with(|c: char| c.is_ascii_uppercase()) {
-                    return Some((stage, role, action));
-                }
+            if let Some(action) = rest.strip_prefix(mark)
+                && action.starts_with(|c: char| c.is_ascii_uppercase())
+            {
+                return Some((stage, role, action));
             }
         }
     }

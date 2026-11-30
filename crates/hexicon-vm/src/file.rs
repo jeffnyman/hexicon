@@ -383,10 +383,10 @@ impl Vm {
 
     /// The name a value gives: a FileName's, or the text of a string.
     pub(crate) fn path_of(&self, value: Value) -> Option<String> {
-        if let Value::Obj(id) = value {
-            if let Some(name) = self.file_name(id) {
-                return Some(name.path.clone());
-            }
+        if let Value::Obj(id) = value
+            && let Some(name) = self.file_name(id)
+        {
+            return Some(name.path.clone());
         }
         self.as_str(value)
             .map(|text| String::from_utf8_lossy(&text).into_owned())
@@ -579,12 +579,11 @@ impl Vm {
                 continue;
             };
             still_open.push(id);
-            if open.dirty {
-                if let Some(name) = &open.name {
-                    if self.host.write_file(name, &open.data).is_ok() {
-                        open.dirty = false;
-                    }
-                }
+            if open.dirty
+                && let Some(name) = &open.name
+                && self.host.write_file(name, &open.data).is_ok()
+            {
+                open.dirty = false;
             }
         }
         self.io.open_files = still_open;
@@ -832,10 +831,10 @@ impl Vm {
                     0x0d => Some(0x0a),
                     _ => None,
                 };
-                if let (Some(partner), Some((following, following_len))) = (partner, unit(next)) {
-                    if following == partner {
-                        next += following_len;
-                    }
+                if let (Some(partner), Some((following, following_len))) = (partner, unit(next))
+                    && following == partner
+                {
+                    next += following_len;
                 }
                 end = Some((at, next));
                 break;
@@ -1064,10 +1063,9 @@ impl Vm {
                     dirty: true,
                     ..
                 }) = open
+                    && self.host.write_file(&name, &data).is_err()
                 {
-                    if self.host.write_file(&name, &data).is_err() {
-                        return Err(self.file_exc(FileExc::Io));
-                    }
+                    return Err(self.file_exc(FileExc::Io));
                 }
                 // An object of the program's that stood for the file gets
                 // to know that the file is finished with.
@@ -1597,12 +1595,11 @@ impl Vm {
             return;
         };
         for id in self.io.open_files.clone() {
-            if let Some(Object::File(file)) = self.objects.get_mut(id) {
-                if let Some(open) = &mut file.open {
-                    if open.name.as_deref() == Some(from) {
-                        open.name = Some(to.to_owned());
-                    }
-                }
+            if let Some(Object::File(file)) = self.objects.get_mut(id)
+                && let Some(open) = &mut file.open
+                && open.name.as_deref() == Some(from)
+            {
+                open.name = Some(to.to_owned());
             }
         }
     }

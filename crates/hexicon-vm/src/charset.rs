@@ -160,10 +160,10 @@ fn find_table(name: &str) -> Option<&'static [u8]> {
         "l",
     ];
     const CODE_PAGE: [&str; 7] = ["", "win", "win-", "windows", "windows-", "dos", "dos-"];
-    if ISO.contains(&prefix) {
-        if let Some(table) = embedded(&format!("iso{number}")) {
-            return Some(table);
-        }
+    if ISO.contains(&prefix)
+        && let Some(table) = embedded(&format!("iso{number}"))
+    {
+        return Some(table);
     }
     if CODE_PAGE.contains(&prefix) {
         return embedded(&format!("cp{number}"));
@@ -306,7 +306,9 @@ impl CharMap {
                 String::from_utf8_lossy(&bytes[..end]).replace('\u{fffd}', "?")
             }
             Self::Utf16 { big_endian } => bytes
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|pair| {
                     from_unit(if *big_endian {
                         u16::from_be_bytes([pair[0], pair[1]])
@@ -343,10 +345,10 @@ impl CharMap {
         if !self.is_mappable(c) {
             return false;
         }
-        if let Self::Table(table) = self {
-            if u16::try_from(u32::from(c)).is_ok_and(|code| table.expanded.contains(&code)) {
-                return false;
-            }
+        if let Self::Table(table) = self
+            && u16::try_from(u32::from(c)).is_ok_and(|code| table.expanded.contains(&code))
+        {
+            return false;
         }
         let mut text = [0; 4];
         let text = c.encode_utf8(&mut text);

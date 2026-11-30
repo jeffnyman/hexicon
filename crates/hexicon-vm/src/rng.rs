@@ -161,7 +161,9 @@ impl Isaac {
 
     fn set_state(&mut self, state: &[u8]) {
         let mut words = state
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
         let mut next = || words.next().unwrap_or(0);
         self.count = next();
@@ -230,7 +232,9 @@ impl Mt {
         // The reference reads those through a signed `char`.
         let whole = seed.len() / 4;
         let mut words: Vec<u32> = seed
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
             .collect();
         if seed.len() > whole * 4 {
@@ -309,7 +313,7 @@ impl Mt {
 
     fn set_state(&mut self, state: &[u8]) {
         self.idx = usize::from(u16::from_le_bytes([state[0], state[1]])) % Self::N;
-        for (word, b) in self.mt.iter_mut().zip(state[2..].chunks_exact(4)) {
+        for (word, b) in self.mt.iter_mut().zip(state[2..].as_chunks::<4>().0.iter()) {
             *word = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
         }
     }
@@ -736,7 +740,13 @@ impl Vm {
             MT19937 => {
                 let mut seed = [0u8; Mt::N * 4];
                 self.host.random_bytes(&mut seed);
-                for (word, b) in self.rng.mt.mt.iter_mut().zip(seed.chunks_exact(4)) {
+                for (word, b) in self
+                    .rng
+                    .mt
+                    .mt
+                    .iter_mut()
+                    .zip(seed.as_chunks::<4>().0.iter())
+                {
                     *word = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
                 }
             }

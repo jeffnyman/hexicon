@@ -454,10 +454,10 @@ impl Vm {
         self.objects.mark_persistent(&roots);
         let ids: Vec<ObjId> = self.objects.ids().collect();
         for &id in &ids {
-            if self.objects.is_marked(id) {
-                if let Some(kind) = self.kind_of(id) {
-                    self.meta.add_if_new(kind);
-                }
+            if self.objects.is_marked(id)
+                && let Some(kind) = self.kind_of(id)
+            {
+                self.meta.add_if_new(kind);
             }
         }
 
@@ -1008,11 +1008,11 @@ impl Vm {
                     *slot = object;
                 }
                 // A vector has the room the saved state says.
-                if matches!(kind, MetaKind::Vector | MetaKind::Function) {
-                    if let Some(room) = data_room {
-                        let room = room.max(self.objects.vector_alloc(id));
-                        self.objects.set_vector_alloc(id, room);
-                    }
+                if matches!(kind, MetaKind::Vector | MetaKind::Function)
+                    && let Some(room) = data_room
+                {
+                    let room = room.max(self.objects.vector_alloc(id));
+                    self.objects.set_vector_alloc(id, room);
                 }
             }
         }

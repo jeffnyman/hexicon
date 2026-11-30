@@ -474,10 +474,10 @@ impl<'a> Site<'a> {
                 if name == kind {
                     return true;
                 }
-                if seen.insert(name) {
-                    if let Some(parent) = by_name.get(name) {
-                        todo.extend(parent.superclasses.iter().map(String::as_str));
-                    }
+                if seen.insert(name)
+                    && let Some(parent) = by_name.get(name)
+                {
+                    todo.extend(parent.superclasses.iter().map(String::as_str));
                 }
             }
             false

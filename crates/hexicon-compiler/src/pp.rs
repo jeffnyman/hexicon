@@ -780,12 +780,12 @@ impl<'a> Preprocessor<'a> {
             notes: &mut self.notes,
         };
         let mut tok = lex::next_on_line(src, pos, &mut cx);
-        if let Some(end) = limit.or(Some(src.len())) {
-            if tok.pos >= end {
-                tok = Token::new(Tok::Eof);
-                tok.pos = end;
-                self.macro_ec = old_ec;
-            }
+        if let Some(end) = limit.or(Some(src.len()))
+            && tok.pos >= end
+        {
+            tok = Token::new(Tok::Eof);
+            tok.pos = end;
+            self.macro_ec = old_ec;
         }
         self.flush_notes();
         tok
@@ -1285,11 +1285,11 @@ impl<'a> Preprocessor<'a> {
     }
 
     fn undefine_bytes(&mut self, name: &[u8]) {
-        if let Some(&id) = self.defines.get(name) {
-            if self.macros[id].kind == MacroKind::Define {
-                self.defines.remove(name);
-                self.undefs.insert(name.to_vec());
-            }
+        if let Some(&id) = self.defines.get(name)
+            && self.macros[id].kind == MacroKind::Define
+        {
+            self.defines.remove(name);
+            self.undefs.insert(name.to_vec());
         }
     }
 
@@ -1702,54 +1702,54 @@ impl<'a> Preprocessor<'a> {
         while tok.typ != Tok::Eof {
             // The delimiter that ends the current part of a #foreach or
             // an #ifempty.
-            if let Some(top) = self.expand_stack.last().copied() {
-                if at(&exp, tok.pos) == top.delim {
-                    if tok.pos > start {
-                        subexp.extend_from_slice(&exp[start..tok.pos]);
-                    }
-                    expsrc = tok.pos;
-                    match top.typ {
-                        Tok::MacroForeach => {
-                            let more = argofs[top.arg + 1] != 0;
-                            let mut end_foreach = false;
-                            if top.part == 0 {
-                                if !more {
-                                    // The last time round: leave out the
-                                    // part that goes between items.
-                                    skip_delimited_group(&exp, &mut expsrc, 1);
-                                    end_foreach = true;
-                                } else {
-                                    expsrc += 1;
-                                    if let Some(level) = self.expand_stack.last_mut() {
-                                        level.part += 1;
-                                    }
-                                }
+            if let Some(top) = self.expand_stack.last().copied()
+                && at(&exp, tok.pos) == top.delim
+            {
+                if tok.pos > start {
+                    subexp.extend_from_slice(&exp[start..tok.pos]);
+                }
+                expsrc = tok.pos;
+                match top.typ {
+                    Tok::MacroForeach => {
+                        let more = argofs[top.arg + 1] != 0;
+                        let mut end_foreach = false;
+                        if top.part == 0 {
+                            if !more {
+                                // The last time round: leave out the
+                                // part that goes between items.
+                                skip_delimited_group(&exp, &mut expsrc, 1);
+                                end_foreach = true;
                             } else {
                                 expsrc += 1;
-                                end_foreach = true;
-                            }
-                            if end_foreach {
-                                if !more {
-                                    self.expand_stack.pop();
-                                } else if let Some(level) = self.expand_stack.last_mut() {
-                                    level.arg += 1;
-                                    expsrc = level.start;
-                                    prvtok = eof;
-                                    prvprvtok = eof;
-                                    level.part = 0;
+                                if let Some(level) = self.expand_stack.last_mut() {
+                                    level.part += 1;
                                 }
                             }
-                        }
-                        Tok::MacroIfEmpty | Tok::MacroIfNEmpty => {
+                        } else {
                             expsrc += 1;
-                            self.expand_stack.pop();
+                            end_foreach = true;
                         }
-                        _ => {}
+                        if end_foreach {
+                            if !more {
+                                self.expand_stack.pop();
+                            } else if let Some(level) = self.expand_stack.last_mut() {
+                                level.arg += 1;
+                                expsrc = level.start;
+                                prvtok = eof;
+                                prvprvtok = eof;
+                                level.part = 0;
+                            }
+                        }
                     }
-                    start = expsrc;
-                    tok = self.next_exp_tok(&exp, &mut expsrc);
-                    continue;
+                    Tok::MacroIfEmpty | Tok::MacroIfNEmpty => {
+                        expsrc += 1;
+                        self.expand_stack.pop();
+                    }
+                    _ => {}
                 }
+                start = expsrc;
+                tok = self.next_exp_tok(&exp, &mut expsrc);
+                continue;
             }
 
             if tok.typ == Tok::MacroForeach && has_varargs {
@@ -1831,10 +1831,11 @@ impl<'a> Preprocessor<'a> {
 
                 // In a #foreach, the variable-argument parameter stands
                 // for the one argument this time round is for.
-                if let Some(top) = self.expand_stack.last() {
-                    if argnum == last_arg && top.is_iterator {
-                        argnum = top.arg;
-                    }
+                if let Some(top) = self.expand_stack.last()
+                    && argnum == last_arg
+                    && top.is_iterator
+                {
+                    argnum = top.arg;
                 }
                 // Outside one, it stands for all of them, commas and all.
                 let argnum_len =
@@ -2077,16 +2078,16 @@ impl<'a> Preprocessor<'a> {
             if tok.typ == Tok::Eof {
                 break;
             }
-            if tok.typ == Tok::Sym && !tok.fully_expanded {
-                if let Some(id) = self.find_define(tok.text(srcbuf)) {
-                    if scan_for_prior_expansion(srcbuf, p, end, id) {
-                        if tok.pos > start {
-                            dst.extend_from_slice(&srcbuf[start..tok.pos]);
-                        }
-                        dst.push(FULLY_EXPANDED_FLAG);
-                        start = tok.pos;
-                    }
+            if tok.typ == Tok::Sym
+                && !tok.fully_expanded
+                && let Some(id) = self.find_define(tok.text(srcbuf))
+                && scan_for_prior_expansion(srcbuf, p, end, id)
+            {
+                if tok.pos > start {
+                    dst.extend_from_slice(&srcbuf[start..tok.pos]);
                 }
+                dst.push(FULLY_EXPANDED_FLAG);
+                start = tok.pos;
             }
         }
         self.notes.clear();
@@ -2428,12 +2429,13 @@ impl<'a> Preprocessor<'a> {
         if as_found && self.files.exists(&name) {
             full_name = Some(name.clone());
         }
-        if is_local && full_name.is_none() {
-            if let Some(desc) = self.last_desc {
-                let candidate = join_path(dir_name(&self.descs[desc].name), &name);
-                if self.files.exists(&candidate) {
-                    full_name = Some(candidate);
-                }
+        if is_local
+            && full_name.is_none()
+            && let Some(desc) = self.last_desc
+        {
+            let candidate = join_path(dir_name(&self.descs[desc].name), &name);
+            if self.files.exists(&candidate) {
+                full_name = Some(candidate);
             }
         }
         if full_name.is_none() {
@@ -3202,7 +3204,9 @@ fn decode_source(
             continue;
         };
         let units: Vec<u16> = rest
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| {
                 if big_endian {
                     u16::from_be_bytes([pair[0], pair[1]])

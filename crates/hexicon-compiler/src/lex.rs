@@ -616,10 +616,11 @@ fn tokenize_string(buf: &[u8], pos: &mut usize, cx: &mut LexCtx<'_>) -> Token {
                 Tok::SStrEnd => Tok::SStrMid,
                 other => other,
             };
-            if let Some(ec) = cx.ec.as_deref_mut() {
-                if !ec.start_expr(quote, triple) && !cx.expanding {
-                    cx.notes.push(LexNote::EmbeddingTooDeep);
-                }
+            if let Some(ec) = cx.ec.as_deref_mut()
+                && !ec.start_expr(quote, triple)
+                && !cx.expanding
+            {
+                cx.notes.push(LexNote::EmbeddingTooDeep);
             }
             *pos += 2;
             break;

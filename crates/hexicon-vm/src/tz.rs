@@ -733,10 +733,11 @@ impl ZoneCache {
         if let Some(seconds) = offset(bytes) {
             return Some(self.offset_zone(seconds));
         }
-        if bytes.len() >= 3 && bytes[..3].eq_ignore_ascii_case(b"utc") {
-            if let Some(seconds) = offset(&bytes[3..]) {
-                return Some(self.offset_zone(seconds));
-            }
+        if bytes.len() >= 3
+            && bytes[..3].eq_ignore_ascii_case(b"utc")
+            && let Some(seconds) = offset(&bytes[3..])
+        {
+            return Some(self.offset_zone(seconds));
         }
         if let Some(desc) = parse_posix(bytes) {
             return Some(self.made_zone(name, &desc));
