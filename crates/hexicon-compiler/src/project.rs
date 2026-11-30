@@ -332,6 +332,9 @@ struct Reader<'f, 'a> {
     manifest: bool,
     /// The libraries' manifests, as they are read.
     libraries: Vec<String>,
+    /// The manifests being read, each inside the one before: a library
+    /// among them again would be read without end.
+    reading: Vec<String>,
 }
 
 /// Read what to build from the command line of `hexicon build`, and
@@ -372,6 +375,7 @@ pub fn read_project(
         opt_file_path: None,
         manifest: false,
         libraries: Vec::new(),
+        reading: Vec::new(),
     };
     reader.parse(args)?;
     // With nothing on the command line, the manifest in the folder.
@@ -681,7 +685,7 @@ impl Reader<'_, '_> {
             } else {
                 let found = self.find_library(&path, &name);
                 let first_lib_module = self.modules.len();
-                self.process_lib(&found, "");
+                self.enter_lib(&found, "");
                 // `--exclude name` after a library leaves one of its
                 // modules out, by its name in the library; `--include
                 // name` adds a source from the library's folder after it,
@@ -807,9 +811,29 @@ impl Reader<'_, '_> {
             let shown = &macro_name[..macro_name.len().min(128)];
             self.messages.push(format!(
                 "{place}: library requires the macro \"{shown}\" to be \
-                 defined; use -D {shown}=value to define it ({why})"
+                 defined; use -D {shown}=value to define it, or {shown} = \
+                 \"value\" in the manifest's [defines] ({why})"
             ));
         }
+    }
+
+    /// Read a library's manifest, unless it is being read already: one
+    /// that leads back to itself is an error, not a build without end.
+    fn enter_lib(&mut self, full_name: &str, lib_url: &str) {
+        let same = |have: &String| {
+            have.replace('\\', "/")
+                .eq_ignore_ascii_case(&full_name.replace('\\', "/"))
+        };
+        if self.reading.iter().any(same) {
+            self.messages.push(format!(
+                "error: library \"{full_name}\" leads back to itself"
+            ));
+            self.lib_err = true;
+            return;
+        }
+        self.reading.push(full_name.to_owned());
+        self.process_lib(full_name, lib_url);
+        self.reading.pop();
     }
 
     /// Read a library's manifest, adding its sources to the modules, and
@@ -832,6 +856,11 @@ impl Reader<'_, '_> {
                 return;
             }
         };
+        // What the library needs a game to define, said first: a name
+        // below made of an undefined macro is what it is about.
+        for (name, why) in &lib.needs {
+            self.need_macro(full_name, name, why);
+        }
         // What a name in the manifest comes to, and where it is.
         let place = |reader: &mut Self, value: &str| {
             let (value, problems) = reader.expand_names(value);
@@ -875,10 +904,18 @@ impl Reader<'_, '_> {
                     );
                 }
                 manifest::ModuleRef::Library { name, .. } => {
+                    // A name that could not be made (an undefined macro)
+                    // names no library: what is left of it may be this
+                    // library's own folder.
+                    let before = self.messages.len();
                     let (value, full) = place(self, name);
+                    if self.messages.len() > before || value.trim().is_empty() {
+                        self.lib_err = true;
+                        continue;
+                    }
                     let url = format!("{lib_url}{value}/");
                     let target = self.sub_library(full);
-                    self.process_lib(&target, &url);
+                    self.enter_lib(&target, &url);
                 }
             }
         }
@@ -890,9 +927,6 @@ impl Reader<'_, '_> {
                 recurse: true,
             });
         }
-        for (name, why) in &lib.needs {
-            self.need_macro(full_name, name, why);
-        }
     }
 
     fn finish(mut self) -> Result<Project, ProjectError> {
@@ -903,7 +937,7 @@ impl Reader<'_, '_> {
         if !self.no_system && !self.system_included {
             let found = self.find_library("system", "system");
             let first = self.modules.len();
-            self.process_lib(&found, "");
+            self.enter_lib(&found, "");
             let system: Vec<Module> = self.modules.drain(first..).collect();
             self.modules.splice(0..0, system);
         }

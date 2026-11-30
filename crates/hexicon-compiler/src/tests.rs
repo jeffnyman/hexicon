@@ -3601,6 +3601,55 @@ fn a_warning_is_reported_once() {
     );
 }
 
+/// What a build that fails to read its project says.
+fn project_failure(files: &mut Files, args: &[&str]) -> Vec<String> {
+    match read(files, args) {
+        Err(crate::ProjectError::Failed(messages)) => messages,
+        other => panic!("not a failure: {other:?}"),
+    }
+}
+
+#[test]
+fn a_game_on_hexad_without_its_language_is_told_to_define_it() {
+    // Hexad's libraries are "$(LANGUAGE)": undefined, the name was empty,
+    // which is Hexad's own folder, and the build read Hexad without end.
+    let mut files = Files::default()
+        .with(
+            "game/hexicon.toml",
+            "[game]\nlibraries = [\"system\", \"hexad\"]\nsources = [\"start\"]\n",
+        )
+        .with("game/start.hxn", "");
+    let messages = project_failure(&mut files, &["-f", "game"]);
+    assert!(
+        messages[0].contains("library requires the macro \"LANGUAGE\" to be defined")
+            && messages[0].contains("LANGUAGE = \"value\" in the manifest's [defines]"),
+        "{messages:?}"
+    );
+    assert!(
+        messages
+            .iter()
+            .any(|m| m.contains("undefined name \"LANGUAGE\"")),
+        "{messages:?}"
+    );
+}
+
+#[test]
+fn a_library_that_leads_back_to_itself_is_an_error() {
+    let mut files = Files::default()
+        .with(
+            "game/hexicon.toml",
+            "[game]\nlibraries = [\"a\"]\nsources = [\"start\"]\n\n[build]\nsystem = false\n",
+        )
+        .with("game/a.toml", "[library]\nlibraries = [\"b\"]\n")
+        .with("game/b.toml", "[library]\nlibraries = [\"a\"]\n")
+        .with("game/start.hxn", "");
+    let messages = project_failure(&mut files, &["-f", "game"]);
+    assert!(
+        messages.iter().any(|m| m.contains("leads back to itself")),
+        "{messages:?}"
+    );
+}
+
 #[test]
 fn a_manifest_names_the_sources_and_the_libraries() {
     let mut files = Files::default()
