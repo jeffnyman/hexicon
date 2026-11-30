@@ -252,7 +252,11 @@ fn page_address(game: Option<&Path>) -> String {
             || "game.hxg".to_owned(),
             |name| name.to_string_lossy().into_owned(),
         );
-        address.push_str(&format!("?game=/{GAME_PATH}{}", encode(&name)));
+        // The game's address, escaped, as a value in the query, escaped
+        // again: the page reads the value as an address, as it reads the
+        // one VS Code gives it, and takes the game's name from it.
+        let game = format!("/{GAME_PATH}{}", encode(&name));
+        address.push_str(&format!("?game={}", encode(&game)));
     }
     address
 }
@@ -768,6 +772,15 @@ fn decode(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_page_is_given_the_game_s_address_escaped_as_a_value() {
+        let address = page_address(Some(Path::new("games/The Lighthouse.hxg")));
+        assert!(
+            address.ends_with("index.html?game=%2Fgame%2FThe%2520Lighthouse.hxg"),
+            "{address}"
+        );
+    }
 
     #[test]
     fn a_files_name_is_its_own_where_a_folder_can_have_it() {

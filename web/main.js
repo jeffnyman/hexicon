@@ -1679,6 +1679,21 @@ if (inPlayer) {
 applyStyles();
 await init();
 
+// The name of the game at an address: the last part of its path, with
+// its escapes undone. The player and VS Code both give the address
+// escaped (`The%20Lighthouse.hxg`), so both come to the same name, and
+// the game's saved games to the same folder; an address written by hand
+// with nothing escaped (`games/sample.hxg`) is read as it is.
+function gameNameIn(address) {
+  const last = new URL(address, location.href).pathname.split("/").pop();
+  try {
+    return decodeURIComponent(last);
+  } catch {
+    // A `%` that begins no escape (`100%.hxg`) is the name's own.
+    return last;
+  }
+}
+
 // A page address can name a game to load: index.html?game=games/sample.hxg
 const address = new URLSearchParams(location.search).get("game");
 if (address) {
@@ -1687,7 +1702,7 @@ if (address) {
     if (!response.ok) {
       throw new Error(`${response.status} ${response.statusText}`);
     }
-    await play(new Uint8Array(await response.arrayBuffer()), address.split("/").pop());
+    await play(new Uint8Array(await response.arrayBuffer()), gameNameIn(address));
   } catch (error) {
     say(`The game at "${address}" could not be loaded: ${error.message}`);
   }
