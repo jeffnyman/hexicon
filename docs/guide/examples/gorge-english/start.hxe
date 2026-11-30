@@ -1,0 +1,47 @@
+[The Gorge, written in English: the example of the guide's page Choices,
+as sentences.]
+
+The story is "The Gorge".
+The story's byline is "An example for the Hexicon guide".
+The story's IFID is "5B0E7C2A-91D4-4F38-A6E2-7D3C9B1F0A64".
+The story's version is "1".
+
+The Top of the Gorge is a room. "A rope bridge crosses the gorge to the
+north, over the river far below."
+The player is in the Top of the Gorge.
+The leather satchel is a thing. "An old leather satchel, with everything
+you own in it." It is also called the old satchel and the bag.
+The player carries the leather satchel.
+
+The Rope Bridge is a room north of the Top of the Gorge. "Planks and old
+rope, swaying over the river. The far side is north, and the top of the
+gorge south."
+The Far Side is a room north of the Rope Bridge. "The path climbs on into
+the hills. The bridge is south."
+
+The moment "the plank snaps" is "A plank snaps under your foot. You drop
+to your knees, clinging to the ropes, and your satchel slides toward the
+gap."
+It begins the first time the player comes to the Rope Bridge.
+The choice "Grab the satchel" leads to "swaying": "You lunge, and catch
+the satchel by its strap."
+The choice "Hold on to the ropes" ends the moment: "You hold on, and the
+satchel tumbles into the river far below. The bridge stops swaying." Now
+the satchel is nowhere.
+The choice "Shout for help" stays in the moment: "Your voice is lost in
+the roar of the river."
+
+The moment "swaying" is "The satchel is safe, but the bridge sways harder."
+Its prompt is "Which way? >".
+The choice "Crawl on" ends the moment: "You crawl on, plank by plank,
+until the bridge holds steady again."
+The choice "Crawl back" ends the moment: "You crawl back until the bridge
+holds steady again."
+
+The moment "the cheese" is "A boy with a goat is sitting by the path.
+'Cheese?' he asks."
+It begins the first time the player comes to the Far Side.
+It allows commands, and when it ends: "The boy shrugs, and leads the goat
+away."
+The choice "Buy some cheese" ends the moment: "You buy a lump of cheese,
+and the boy grins."

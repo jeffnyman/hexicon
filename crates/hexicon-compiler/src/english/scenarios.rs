@@ -34,6 +34,8 @@ pub(super) enum Check {
         not: bool,
         ending: Option<&'static str>,
     },
+    /// The moment "the plank snaps" is current; no moment is current.
+    Moment { name: Option<String>, line: u32 },
     /// A condition, as rules have.
     Cond(bool, Cond),
 }
@@ -74,7 +76,8 @@ key\".\", or \"Wait up to 2 turns for the farmer: the story has ended in victory
 
 const CHECK_FORM: &str = "A step checks what is true after it, as a rule's condition is said \
 (\"the player has the key\"), or \"it says \"brass key\"\", \"it does not say \"locked\"\", \
-\"\"unlocking the door\" is scored\", or \"the story has ended in victory\", joined by \"and\".";
+\"\"unlocking the door\" is scored\", \"the story has ended in victory\", or \"the moment \"the \
+plank snaps\" is current\", joined by \"and\".";
 
 impl Reader {
     /// A sentence of a test, or of a walkthrough. Whether it was one.
@@ -367,6 +370,19 @@ impl Reader {
                 _ => bad(self),
             };
         }
+        // The moment "..." is current; no moment is current.
+        if let ["the", "moment", "is", "current"] = w.as_slice()
+            && let Some(name) = text(2)
+            && tokens.len() == 5
+        {
+            return Some(Check::Moment {
+                name: Some(name),
+                line,
+            });
+        }
+        if let ["no", "moment", "is", "current"] = w.as_slice() {
+            return Some(Check::Moment { name: None, line });
+        }
         // The story has ended in victory.
         if let ["the", "story", "has", rest @ ..] = w.as_slice() {
             let (not, rest) = match rest {
@@ -530,6 +546,14 @@ impl Reader {
                     (None, false) => "scenarioMemory.ending != nil".to_owned(),
                     (None, true) => "scenarioMemory.ending == nil".to_owned(),
                 }),
+                Check::Moment { name, line } => match name {
+                    Some(name) => {
+                        if let Some(id) = self.moment_id(*line, name) {
+                            tests.push(format!("choiceManager.current == {id}"));
+                        }
+                    }
+                    None => tests.push("choiceManager.current == nil".to_owned()),
+                },
                 Check::Cond(not, cond) => {
                     if let Some(code) = self.cond_code(*not, cond) {
                         tests.push(code);

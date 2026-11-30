@@ -1,0 +1,14 @@
+[The Gorge's tests, which hexicon test plays.]
+
+The test "keeping the satchel" is "The plank snaps on the bridge, and the
+satchel is saved."
+Type "n" to reach the bridge, where the plank snaps: the moment "the plank
+snaps" is current.
+Type "look" to find nothing but a choice is taken: it says "moment for
+choosing".
+Type "grab the satchel" to save it: the player has the satchel and the
+moment "swaying" is current.
+Type "1" to crawl on, which ends it: no moment is current and the player
+is in the Rope Bridge.
+Type "n" to reach the far side: the player is in the Far Side and the
+player has the satchel.

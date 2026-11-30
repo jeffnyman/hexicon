@@ -1,0 +1,9 @@
+[game]
+name = "The Gorge"
+libraries = ["system", { name = "hexad", include = ["extensions/choices", "extensions/scenarios"] }]
+sources = ["start.hxe"]
+tests = ["tests.hxe"]
+image = "gorge.hxg"
+
+[defines]
+LANGUAGE = "english"

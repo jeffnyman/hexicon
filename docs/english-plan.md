@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: stages 1, 2, 3a, and 3b done, 2026-11-30: the world, its rules, its characters' talk, its hints, and its tests in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stage 3c (choices) is sketched below, for discussion, and not begun.
+Status: stages 1, 2, 3a, 3b, and 3c-1 done, 2026-11-30: the world, its rules, its characters' talk, its hints, its tests, and its moments of choosing in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse and The Gorge, written in English alone, play as the guide's do. Stage 3c-2 (the rest of the choices extension) is not begun.
 
 ## Goal
 
@@ -193,9 +193,9 @@ Decided by the user, 2026-11-30, as recommended: tests next, with the listing se
 
 What stage 3b showed: tests read well in English, and their failures point at their sentences. That sources had to be read together was found by the first test source, which named the game's things and knew none of them.
 
-## Stage 3c, a sketch
+## Stage 3c, as sketched
 
-Choices, the last part, as they might be written: a draft for discussion (2026-11-30), not built. Its measure would be the guide's *The Gorge*, written in English, playing as `examples/gorge` does, word for word, with its tests passing.
+Choices, the last part, as they were sketched for discussion (2026-11-30) before being built; what was built is in [Stage 3c-1, as built](#stage-3c-1-as-built). Its measure would be the guide's *The Gorge*, written in English, playing as `examples/gorge` does, word for word, with its tests passing.
 
 ### The Gorge in English
 
@@ -297,3 +297,13 @@ The rest of the choices extension, a part of its own: a thing's own choices, as 
 1. **Build it in two parts?** Recommended: 3c-1 is moments and their choices, beginning a moment, and testing them, measured on The Gorge; 3c-2 is the rest above, a decision point of its own.
 2. **Where a choice goes:** "leads to "…"", "ends the moment", or "stays in the moment", one of them always said (recommended, so that what a choice does is never a default the author has to know), or staying when neither of the others is said, as the language does.
 3. **How a moment begins:** "It begins the first time the player comes to …", and "the moment "…" begins" as something any rule does (recommended); or rules alone ("After going to the Rope Bridge for the first time: the moment "…" begins."), which would need rules about going first.
+
+## Stage 3c-1, as built
+
+Decided by the user, 2026-11-30, as recommended: two parts, 3c-1 moments and their choices, measured on The Gorge, and 3c-2 the rest; a choice always says where it goes; a moment begins the first time the player comes to a room, or when a rule says so.
+
+- **The reader** is `crates/hexicon-compiler/src/english/choices.rs`, and it is as sketched: moments, their prompt, commands allowed, what is shown when one ends, and where one begins; choices, where each goes, their response, what each does (a rule's effects), when each is offered, choosing again, and other words. A moment's name in Hexicon is made from its name without an article ("the plank snaps" is `plankSnaps`), which is also what `hexicon test` calls it.
+- **From the stages before:** "The player carries the leather satchel.", "The story's byline is "…".", "the moment "…" begins" as what a rule does, and "the moment "…" is current" and "no moment is current" as what a test checks.
+- **Tests:** the reader's own; and The Gorge in English (`docs/guide/examples/gorge-english`), with its test in English, which plays as the guide's Gorge does, word for word (doc-check checks it), and whose test passes, with the same report of what the scenarios did not choose.
+
+What stage 3c-1 showed: a choice game's moments read in English as the sketch did, and the language's 92 lines are 47. What is left is 3c-2: things' choices as actions, choices in a conversation, a room's moment, and games told in choices.

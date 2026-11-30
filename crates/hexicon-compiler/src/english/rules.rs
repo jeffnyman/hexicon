@@ -146,6 +146,8 @@ pub(super) enum Effect {
         subject: Phrase,
         place: Option<Phrase>,
     },
+    /// The moment "the plank snaps" begins.
+    Begin { name: String, line: u32 },
 }
 
 #[derive(Debug, Clone)]
@@ -273,6 +275,11 @@ fn label_of(tokens: &[Token]) -> Option<String> {
     }
 }
 
+/// Tokens split at each "and".
+pub(super) fn split_words_and(tokens: &[Token]) -> Vec<Vec<Token>> {
+    split_words(tokens, &["and"])
+}
+
 /// The words of a phrase, as tokens split where a word is one of `at`.
 fn split_words(tokens: &[Token], at: &[&str]) -> Vec<Vec<Token>> {
     let mut parts = vec![Vec::new()];
@@ -292,7 +299,7 @@ in the Hall: ...\", with a colon before what it does.";
 
 const EFFECT_FORM: &str = "What a rule does is said after it: quoted text to show, \"It scores \
 a point: \"lighting the lamp\".\", \"The story ends in victory.\", \"Now the box is open.\", \
-or \"Now the key is in the box.\"";
+\"Now the key is in the box.\", or \"The moment \"the plank snaps\" begins.\"";
 
 impl Reader {
     /// A sentence that starts a rule: "Instead of", "Before", "After",
@@ -640,7 +647,7 @@ impl Reader {
 
     /// One thing a rule does, if the tokens say one; an error if they
     /// start as one but can't be read.
-    fn effect(&mut self, t: &[Token]) -> Option<Result<Effect, String>> {
+    pub(super) fn effect(&mut self, t: &[Token]) -> Option<Result<Effect, String>> {
         if let [
             Token {
                 tok: Tok::Text(text),
@@ -649,6 +656,25 @@ impl Reader {
         ] = t
         {
             return Some(Ok(Effect::Say(text.clone())));
+        }
+        // The moment "..." begins.
+        if let [
+            the,
+            moment,
+            Token {
+                tok: Tok::Text(name),
+                line,
+            },
+            begins,
+        ] = t
+            && is_word(Some(the), &["the"])
+            && is_word(Some(moment), &["moment"])
+            && is_word(Some(begins), &["begins"])
+        {
+            return Some(Ok(Effect::Begin {
+                name: name.clone(),
+                line: *line,
+            }));
         }
         let words: Vec<String> = t.iter().map_while(word_of).collect();
         let w: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -794,7 +820,7 @@ impl Reader {
         })
     }
 
-    fn effect_code(&mut self, effect: &Effect) -> Option<String> {
+    pub(super) fn effect_code(&mut self, effect: &Effect) -> Option<String> {
         Some(match effect {
             Effect::Say(text) => format!("\"{} \";", double(text)),
             Effect::Score { points, label } => {
@@ -815,6 +841,10 @@ impl Reader {
                             .join(" ")
                     }
                 }
+            }
+            Effect::Begin { name, line } => {
+                let id = self.moment_id(*line, name)?;
+                format!("{id}.begin();")
             }
             Effect::Move { subject, place } => {
                 if matches!(self.resolve(subject), Ok(Target::Player)) {

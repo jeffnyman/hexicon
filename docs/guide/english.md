@@ -2,9 +2,9 @@
 
 A game, or any part of one, can be written in sentences of English instead of in the language: "The Rocky Shore is a room." "The small brass key is a key in the tin box." Hexicon reads them as strictly as it reads the language. Each kind of sentence has one meaning, and one it cannot read is an error that says what it expected. What the sentences say becomes Hexicon source, built on Hexad, as if it had been written by hand.
 
-The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, its hints, and its tests. Anything more is written in the language, in a block of it in the same file.
+The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, its hints, its moments of choosing, and its tests. Anything more is written in the language, in a block of it in the same file.
 
-This page has two examples, each written in English alone. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has tests, and blocks of Hexicon. Each piece of code here is part of one of them.
+This page has three examples. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Gorge*, in [examples/gorge-english](examples/gorge-english), is the example of [Choices](choices.md), and plays as that one does too. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has tests, and blocks of Hexicon. Each piece of code here is part of one of them.
 
 ## An English source
 
@@ -32,12 +32,18 @@ It begins: "The storm has been building all afternoon, and the lighthouse
 has not been lit. Somebody has to do it."
 ```
 
-These name the story and its author and say how it begins. "It begins" can also be "The story begins". The story's details are its IFID, version, headline, genre, description, and author's email, each as quoted text.
+These name the story and its author and say how it begins. "It begins" can also be "The story begins". The story's details are its IFID, byline (for one that is not "by" someone: "The story's byline is "An example for the Hexicon guide"."), version, headline, genre, description, and author's email, each as quoted text.
 
 Where the player starts is said once:
 
 ```english
 The player is on the Rocky Shore.
+```
+
+and what the player starts with, as many times as there are things:
+
+```english
+The player carries the leather satchel.
 ```
 
 ## Rooms, and the ways between them
@@ -233,6 +239,40 @@ there a key nearby?", then "Look in the tin box on the shore."
 ```
 
 It is listed once its "opens when" conditions are true, and no longer once its "closes when" conditions are; with no "opens when", it is listed from the start. Its conditions are those of rules. All of a game's hints are in one menu.
+
+## Moments of choosing
+
+A moment is a time when the player chooses from a list, as [Choices](choices.md) describes; it needs Hexad's choices extension (`include = ["extensions/choices"]`). A moment is named, with its text, and its choices follow it:
+
+```english
+The moment "the plank snaps" is "A plank snaps under your foot. You drop
+to your knees, clinging to the ropes, and your satchel slides toward the
+gap."
+It begins the first time the player comes to the Rope Bridge.
+The choice "Grab the satchel" leads to "swaying": "You lunge, and catch
+the satchel by its strap."
+The choice "Hold on to the ropes" ends the moment: "You hold on, and the
+satchel tumbles into the river far below. The bridge stops swaying." Now
+the satchel is nowhere.
+The choice "Shout for help" stays in the moment: "Your voice is lost in
+the roar of the river."
+```
+
+Each choice says where it goes, always: it "leads to" another moment, "ends the moment", or "stays in the moment", which shows the moment again. After the colon is what it shows when it is chosen, and the sentences after it say what else it does, as a rule's do: "Now ...", a score, an ending. A choice is offered once, unless "It can be chosen again."; "It is offered when ..." offers it only while its conditions, those of rules, are true; and "It is also chosen by "help"." gives it other words.
+
+A moment begins the first time the player comes to a room, or when a rule says so: "After pushing the button: the moment "the alarm" begins." A moment can have a prompt of its own, can let the player type commands while it is current, and can say something when it ends:
+
+```english
+The moment "swaying" is "The satchel is safe, but the bridge sways harder."
+Its prompt is "Which way? >".
+```
+
+```english
+It allows commands, and when it ends: "The boy shrugs, and leads the goat
+away."
+```
+
+A test can ask which moment is current: "the moment "swaying" is current", or "no moment is current".
 
 ## Tests
 

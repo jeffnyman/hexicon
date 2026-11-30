@@ -6,8 +6,8 @@
 //! how rooms connect, what things are like, and their text), and blocks
 //! of Hexicon's language, in the same file, do the rest. Rules, what
 //! happens instead of, before, or after an action, and every turn, are
-//! read by [`rules`]; what characters say, and hints, by [`talk`]; and
-//! tests, by [`scenarios`]:
+//! read by [`rules`]; what characters say, and hints, by [`talk`];
+//! moments of choosing, by [`choices`]; and tests, by [`scenarios`]:
 //!
 //! ```text
 //! The Hall is a room. "A bare hall."
@@ -27,6 +27,7 @@
 
 use std::collections::HashMap;
 
+mod choices;
 mod rules;
 mod scenarios;
 mod talk;
@@ -130,6 +131,8 @@ pub fn translate_all(sources: &[(&str, &str)]) -> Vec<Translation> {
         reader.open_rule = None;
         reader.open_hint = None;
         reader.open_test = None;
+        reader.open_moment = None;
+        reader.open_choice = None;
     }
     let (lines, problems) = reader.finish(sources.len());
     let failed = !problems.is_empty();
@@ -593,6 +596,12 @@ const KINDS: &[(&str, Kind)] = &[
     ("topic", Kind::Topic),
 ];
 
+impl Kind {
+    fn is_person(self) -> bool {
+        matches!(self, Kind::Man | Kind::Woman | Kind::Person)
+    }
+}
+
 fn kind_of(word: &str) -> Option<Kind> {
     KINDS
         .iter()
@@ -783,6 +792,9 @@ struct Obj {
     /// For a character, what it says: the line, the topic entry's class,
     /// what it is about, and the text.
     topics: Vec<(u32, &'static str, Option<String>, String)>,
+    /// For a room, the moments that begin the first time the player comes
+    /// to it.
+    begins: Vec<(u32, String)>,
 }
 
 impl Obj {
@@ -834,6 +846,12 @@ struct Reader {
     walkthroughs: Vec<scenarios::WalkthroughRead>,
     open_test: Option<usize>,
     written_tests: Vec<(usize, Vec<(u32, String)>)>,
+    /// The moments of choosing, the moment and the choice sentences add
+    /// to, and each moment written, with where it goes.
+    moments: Vec<choices::Moment>,
+    open_moment: Option<usize>,
+    open_choice: Option<usize>,
+    written_moments: Vec<(usize, Vec<(u32, String)>)>,
 }
 
 fn word_of(token: &Token) -> Option<String> {
@@ -973,11 +991,47 @@ impl Reader {
         let line = sentence.line;
 
         // What the rule before does, or a rule.
-        if self.rule_continues(line, t)
+        if self.choice_sentence(line, t)
+            || self.rule_continues(line, t)
             || self.rule_sentence(line, t)
             || self.talk_sentence(line, t)
             || self.test_sentence(line, t)
         {
+            return;
+        }
+
+        // The player carries the leather satchel.
+        if is_word(t.first(), &["the"])
+            && is_word(t.get(1), &["player"])
+            && is_word(t.get(2), &["carries"])
+        {
+            match phrase(&t[3..]) {
+                Some(thing) => {
+                    let Some(thing) = self.subject(thing) else {
+                        return;
+                    };
+                    self.last_subject = Some(thing.clone());
+                    let place = Phrase {
+                        words: vec!["player".to_owned()],
+                        line,
+                    };
+                    self.add(
+                        line,
+                        Statement::Place {
+                            subject: thing,
+                            place,
+                        },
+                    );
+                }
+                None => self.problem(
+                    line,
+                    format!(
+                        "I can't read \"{}\". What the player starts with is said as \"The \
+                         player carries the lamp.\"",
+                        shown(t)
+                    ),
+                ),
+            }
             return;
         }
 
@@ -1161,6 +1215,7 @@ impl Reader {
             };
             let known: &[(&str, &'static str)] = &[
                 ("ifid", "IFID"),
+                ("byline", "byline"),
                 ("version", "version"),
                 ("headline", "headline"),
                 ("genre", "genreName"),
@@ -1183,7 +1238,7 @@ impl Reader {
                     line,
                     format!(
                         "I can't read \"{}\". What can be said of the story is its IFID, \
-                         its version, its headline, its genre, its description, and its \
+                         its byline, its version, its headline, its genre, its description, and its \
                          author's email, \
                          each as quoted text: The story's version is \"1\".",
                         shown(t)
@@ -1631,6 +1686,7 @@ impl Reader {
             wanted_id: None,
             side_desc: [None, None],
             topics: Vec::new(),
+            begins: Vec::new(),
         });
         if let Some(place) = place {
             self.add(
@@ -1721,6 +1777,8 @@ impl Reader {
         self.open_rule = None;
         self.open_hint = None;
         self.open_test = None;
+        self.open_moment = None;
+        self.open_choice = None;
         match block.target {
             Some(target) => {
                 let Some(target) = self.subject(target) else {
@@ -1983,6 +2041,26 @@ impl Reader {
                     let Some(i) = self.resolve_obj(&subject) else {
                         continue;
                     };
+                    // The player carries it.
+                    if matches!(self.resolve(&place), Ok(Target::Player)) {
+                        if matches!(self.objs[i].kind, Kind::Room | Kind::Door | Kind::Topic)
+                            || self.objs[i].kind.is_person()
+                        {
+                            let name = self.objs[i].called();
+                            self.problem(line, format!("The player can't carry \"{name}\"."));
+                            continue;
+                        }
+                        if let Some((first, _)) = self.objs[i].location {
+                            let name = self.objs[i].called();
+                            self.problem(
+                                line,
+                                format!("Where \"{name}\" is is already said, on line {first}."),
+                            );
+                            continue;
+                        }
+                        self.objs[i].location = Some((line, Target::Player));
+                        continue;
+                    }
                     let Some(p) = self.resolve_obj(&place) else {
                         continue;
                     };
@@ -2180,8 +2258,23 @@ impl Reader {
             }
         }
 
+        if player_at.is_none()
+            && let Some((line, _)) = self
+                .objs
+                .iter()
+                .find_map(|o| o.location.filter(|(_, at)| *at == Target::Player))
+        {
+            self.problem(
+                line,
+                "Say where the player starts (\"The player is in the Hall.\") for the player \
+                 to carry something.",
+            );
+        }
+
+        self.name_moments();
         self.write_rules();
         self.write_hints();
+        self.write_moments();
         self.write_tests();
 
         if story.is_some() && player_at.is_none() && self.problems.is_empty() {
@@ -2287,6 +2380,9 @@ impl Reader {
         for (i, (order, _)) in self.written_tests.iter().enumerate() {
             parts.push((*order, Part::Test(i)));
         }
+        for (i, (order, _)) in self.written_moments.iter().enumerate() {
+            parts.push((*order, Part::Moment(i)));
+        }
         parts.sort_by_key(|(order, _)| *order);
         let mut every_turn_ids = self.used_ids.clone();
         let mut menu = String::new();
@@ -2331,6 +2427,7 @@ impl Reader {
                     self.write_every_turn(&mut out, &self.written[i], &id);
                 }
                 Part::Test(i) => out.extend(self.written_tests[i].1.iter().cloned()),
+                Part::Moment(i) => out.extend(self.written_moments[i].1.iter().cloned()),
                 Part::Hint(i) => {
                     // The menu the hints are in, before the first.
                     if menu.is_empty() {
@@ -2453,6 +2550,8 @@ impl Reader {
             }
         } else if let Some((l, Target::Obj(p))) = obj.location {
             out.push((l, format!("    location = {}", self.objs[p].id)));
+        } else if let Some((l, Target::Player)) = obj.location {
+            out.push((l, "    location = me".to_owned()));
         }
         let mut props: Vec<&(u32, String, String)> = Vec::new();
         for prop in &obj.props {
@@ -2491,8 +2590,12 @@ impl Reader {
         for (dir, (to, l, _)) in exits {
             out.push((*l, format!("    {} = {to}", DIRECTIONS[*dir].1)));
         }
-        // Its rules, on each side of a door.
+        // Its rules, on each side of a door; and, in a room, the moments
+        // that begin there.
         out.extend(self.rule_members(i));
+        if side == 0 {
+            out.extend(self.begins_members(i));
+        }
         if side == 0 {
             out.extend(obj.members.iter().map(|(l, s)| (*l, format!("    {s}"))));
         }
@@ -2523,6 +2626,7 @@ enum Part {
     EveryTurn(usize),
     Hint(usize),
     Test(usize),
+    Moment(usize),
 }
 
 #[derive(Default)]
