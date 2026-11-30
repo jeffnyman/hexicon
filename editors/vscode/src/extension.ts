@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { registerBuildCommands } from "./build/commands";
 import { registerPlayerCommands } from "./player/commands";
 import { PlayerProvider, playerEvents, sessionOf } from "./player/editor";
+import { registerLanguageServer } from "./server/client";
 import { registerTesting, Testing } from "./testing/controller";
 import { registerViews } from "./views/views";
 
@@ -14,13 +15,16 @@ export interface HexiconApi {
   sessionOf: typeof sessionOf;
   /** The games' tests, in the Testing view. */
   testing: Testing;
+  /** Settled once the language server has started, or not started. */
+  serverReady: Promise<void>;
 }
 
 /**
  * The Hexicon extension. Its languages, grammars, snippets, and the
  * manifest's schema are declared in package.json; here are building,
  * playing in a tab or a terminal, the games' tests in the Testing view,
- * and the views of what the hexicon program says of a game.
+ * the language server, and the views of what the hexicon program says of
+ * a game.
  */
 export function activate(context: vscode.ExtensionContext): HexiconApi {
   registerBuildCommands(context);
@@ -28,7 +32,9 @@ export function activate(context: vscode.ExtensionContext): HexiconApi {
   registerPlayerCommands(context);
   context.subscriptions.push(PlayerProvider.register(context));
   const testing = registerTesting(context);
-  return { playerEvents, sessionOf, testing };
+  // The language server starts beside the rest, which does not wait for it.
+  const serverReady = registerLanguageServer(context);
+  return { playerEvents, sessionOf, testing, serverReady };
 }
 
 export function deactivate(): void {}

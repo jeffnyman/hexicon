@@ -47,6 +47,16 @@ A game file (`.hxg`) opens in a tab that plays it, as **Hexicon: Play** opens it
   - Replay Commands plays the game from its start and enters the commands of a script: an event script, as `hexicon run --script` reads (`walk.txt` in the guide's examples), or a file with a command on each line.
   - Make a Scenario writes the commands played since the game started as a scenario for `hexicon test`, a step for each, in the game's first test source; or in a new one, `tests.hxn`, which it adds to the manifest's `tests`, with Hexad's scenarios extension. Each step can then say what it must show (`mentions = '...'`) or make true (`expect = (...)`).
 
+## The language server
+
+The `hexicon` program is also a language server, `hexicon lsp`, which the extension starts. For the Hexicon and English sources open in the editor, it gives:
+
+- **Problems** as the build gives them, when a source is opened and each time one is saved, with the editor's unsaved text of the game's other open sources. A problem in Hexad, or in the manifest, is shown on the game's manifest.
+- **The outline** (the Outline view, breadcrumbs, and Go to Symbol in Editor): a source's classes, objects (nested as `+` places them), their properties, methods, and handlers, functions, verbs, macros, templates, and enumerations; and of an English source, the objects its sentences make.
+- **Hexad's own files**, which are built into `hexicon`, opened read-only from a problem that is in them (`hexicon:/hexad/thing.hxn`).
+
+While the server runs, a build shows the problems of the files it does not: those not open in the editor. `hexicon.languageServer.enabled` turns it off, when a build shows them all; **Hexicon: Restart Language Server** starts it again, as changing `hexicon.path` does. What it does is in the "Hexicon Language Server" output, and `hexicon.trace.server` shows the messages between it and VS Code.
+
 ## Tests
 
 A game's scenarios and walkthroughs are in VS Code's Testing view, each game with any an item, and each of them in it, at the line that declares it, in Hexicon or in English. Running a game plays all of them, walkthroughs too, with `hexicon test`; running one plays it alone. A failure is shown on the check that failed, or its step, with what the game said; a scenario that starts after one that failed is skipped. A game that does not build shows why in the Problems panel. Running a whole game also marks the choices no scenario played, on their declarations.
@@ -59,7 +69,7 @@ The extension does not bring the `hexicon` program with it; it finds it. It look
 
 ## What is coming
 
-A language server in the `hexicon` program itself, for problems as you type, the outline, going to a definition, and hovering. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
+From the language server: problems as you type, going to a definition, hovering, and completion. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
 
 ## Working on the extension
 
@@ -73,4 +83,4 @@ npm run package   # makes hexicon-<version>.vsix
 
 `F5` in VS Code, with this folder open, starts a window with the extension, opened on the guide's examples.
 
-The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games, the player among them: a game played, saved, and restored, a scenario made from a session and played by `hexicon test`, a walkthrough replayed, and a game of choices alone; and the Testing view, on copies of *The Gorge* and *The Harbor*, with a failure and a game that does not build.
+The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games, the player among them: a game played, saved, and restored, a scenario made from a session and played by `hexicon test`, a walkthrough replayed, and a game of choices alone; the Testing view, on copies of *The Gorge* and *The Harbor*, with a failure and a game that does not build; and the language server, on a copy of *The Lighthouse*: its problems, cleared when mended, its outline, a file of Hexad's opened, and each problem shown once when a build shows it too.

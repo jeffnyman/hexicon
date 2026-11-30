@@ -125,6 +125,11 @@
         "command": "hexicon.showProgram",
         "title": "Show Program Location",
         "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.restartLanguageServer",
+        "title": "Restart Language Server",
+        "category": "Hexicon"
       }
     ],
     "menus": {
@@ -231,6 +236,22 @@
           "type": "boolean",
           "default": true,
           "description": "Play a game again from its start, in its tab, when its file changes, as it does when the game is built again."
+        },
+        "hexicon.languageServer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Run the language server, `hexicon lsp`, for the problems of the sources open in the editor, as they are saved, and their outline. Without it, building shows the problems."
+        },
+        "hexicon.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Show the messages between VS Code and the language server in its output."
         }
       }
     },
@@ -332,5 +353,8 @@
     "typescript": "^5.8.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.2.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
   }
 }

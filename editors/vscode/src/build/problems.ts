@@ -2,7 +2,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
-import { Project } from "../common/project";
+import { findProject, Project } from "../common/project";
+import { serverRunning } from "../server/client";
 import { Problem } from "./messages";
 
 let collection: vscode.DiagnosticCollection | undefined;
@@ -43,11 +44,40 @@ function rangeOf(file: string, first: number, last: number): vscode.Range {
 }
 
 /**
+ * The files whose problems the language server shows, while it runs: the
+ * game's sources the editor has open, and, if it has any open, the
+ * game's manifest. A build shows the rest, so each problem is shown once.
+ */
+function shownByServer(project: Project): (file: string) => boolean {
+  if (!serverRunning()) {
+    return () => false;
+  }
+  const same = (a: string, b: string) =>
+    vscode.Uri.file(a).fsPath === vscode.Uri.file(b).fsPath;
+  const open = vscode.workspace.textDocuments
+    .filter(
+      (doc) =>
+        doc.uri.scheme === "file" &&
+        (doc.languageId === "hexicon" || doc.languageId === "hexicon-english"),
+    )
+    .map((doc) => doc.uri.fsPath)
+    .filter((file) => {
+      const own = findProject(file);
+      return own !== undefined && same(own.manifest, project.manifest);
+    });
+  return (file) =>
+    open.some((o) => same(o, file)) ||
+    (open.length > 0 && same(file, project.manifest));
+}
+
+/**
  * Show a build's problems in the Problems panel, in place of those its
  * last build showed. A problem in a file of a library built into the
  * program, or in no file, is shown on the manifest, saying where it is.
+ * While the language server runs, those it shows are left to it.
  */
 export function showProblems(project: Project, problems: Problem[]): void {
+  const leftToServer = shownByServer(project);
   const byFile = new Map<string, vscode.Diagnostic[]>();
   for (const problem of problems) {
     let file = problem.file
@@ -74,6 +104,9 @@ export function showProblems(project: Project, problems: Problem[]): void {
         : vscode.DiagnosticSeverity.Error,
     );
     diagnostic.source = "hexicon";
+    if (leftToServer(file)) {
+      continue;
+    }
     const list = byFile.get(file) ?? [];
     list.push(diagnostic);
     byFile.set(file, list);
