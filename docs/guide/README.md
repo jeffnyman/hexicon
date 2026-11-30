@@ -21,7 +21,7 @@ The language:
 
 Or in English:
 
-- [Writing in English](english.md): a game written in sentences, in `.hxe` sources: the story and the player, rooms and the ways between them, things, their kinds and what they are like, names, doors and keys, blocks of Hexicon for the rest, what the sentences become, and what is said of a sentence that cannot be read.
+- [Writing in English](english.md): a game written in sentences, in `.hxe` sources: the story and the player, rooms and the ways between them, things, their kinds and what they are like, names, doors and keys, rules (instead, before, after, and every turn, their conditions, scores, and endings), blocks of Hexicon for the rest, what the sentences become, and what is said of a sentence that cannot be read.
 
 ## For the guide's writers
 

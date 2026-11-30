@@ -1,5 +1,6 @@
 [The Lighthouse, written in English: the example game of Getting Started
-with Hexicon, as sentences, with blocks of Hexicon for its rules.]
+with Hexicon, as sentences, with blocks of Hexicon for the keeper's talk
+and the hints.]
 
 The story is "The Lighthouse", by the Hexicon guide.
 The story's IFID is "5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64".
@@ -17,6 +18,8 @@ The door is a door, north of the Rocky Shore and south of the Foot of the
 Lighthouse. "A heavy wooden door, studded with iron."
 It is also called the heavy wooden door.
 The small brass key unlocks it.
+Seen from the Foot of the Lighthouse, the door is "The door you came in by."
+Unlocking the door scores a point: "unlocking the lighthouse".
 
 The tin box is an openable container on the Rocky Shore. "A battered tin
 box, wedged between two rocks." It is also called the battered tin box.
@@ -39,7 +42,7 @@ In Hexicon, for the keeper:
         "<q>Thank goodness,</q> the keeper says. <q>My legs won't take the
         stairs tonight.</q> "
     ;
-    + AskTopic @greatLamp
+    + AskTopic @lamp
         "<q>It's at the top of the stair,</q> he says. <q>Just switch it
         on.</q> "
     ;
@@ -59,37 +62,18 @@ The stair leads back down."
 
 The great lamp is a switchable fixture in the Lamp Room. It is also called
 the great brass lamp. "A great brass lamp, cold and dark."
-Everyone knows of it.
+Everyone knows of it. It is called lamp in Hexicon.
 
-In Hexicon, for the lamp:
-    makeOn(stat)
-    {
-        inherited(stat);
-        if (stat)
-        {
-            "The lamp flares, and its beam swings out over the water. ";
-            litLamp.awardPointsOnce();
-            endStory(storyVictory, [endOptionUndo]);
-        }
-    }
+After switching on the lamp: "The lamp flares, and its beam swings out
+over the water." It scores a point: "lighting the lamp". The story ends
+in victory.
 
-[What can earn points, and the hints.]
-
-In Hexicon, for the door:
-    makeLocked(stat)
-    {
-        inherited(stat);
-        if (!stat)
-            openedDoor.awardPointsOnce();
-    }
+[The hints.]
 
 In Hexicon:
-    openedDoor: Achievement +1 "unlocking the lighthouse";
-    litLamp: Achievement +1 "lighting the lamp";
-
     TopHintMenu 'Hints';
 
-    + Goal ->openedDoor 'How do I get into the lighthouse?'
+    + Goal ->unlockingTheLighthouse 'How do I get into the lighthouse?'
         [
             'The door is locked. Is there a key nearby?',
             'Look in the tin box on the shore.'

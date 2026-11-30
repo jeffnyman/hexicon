@@ -2,7 +2,7 @@
 
 A game, or any part of one, can be written in sentences of English instead of in the language: "The Rocky Shore is a room." "The small brass key is a key in the tin box." Hexicon reads them as strictly as it reads the language. Each kind of sentence has one meaning, and one it cannot read is an error that says what it expected. What the sentences say becomes Hexicon source, built on Hexad, as if it had been written by hand.
 
-The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. Anything more is written in the language, in a block of it in the same file. Rules, conversation, scoring, and hints are written in blocks for now; sentences for them are planned.
+The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules: what happens instead of, before, or after an action, and every turn, what scores, and how the story ends. Anything more is written in the language, in a block of it in the same file. Conversation and hints are written in blocks for now; sentences for them are planned.
 
 This page's example, *The Lighthouse* in English, is in [examples/lighthouse-english](examples/lighthouse-english). It is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word; each piece of code here is part of it.
 
@@ -114,25 +114,59 @@ The small brass key unlocks it.
 
 That is the two sides of Hexad's door, each in its room and each the other's other side, and the ways through it. A door that a key unlocks starts locked. Containers are locked and unlocked the same way.
 
-## Blocks of Hexicon
-
-Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition:
+Both sides have the door's description, unless one is given its own:
 
 ```english
-In Hexicon, for the lamp:
-    makeOn(stat)
-    {
-        inherited(stat);
-        if (stat)
-        {
-            "The lamp flares, and its beam swings out over the water. ";
-            litLamp.awardPointsOnce();
-            endStory(storyVictory, [endOptionUndo]);
-        }
-    }
+Seen from the Foot of the Lighthouse, the door is "The door you came in by."
 ```
 
-Its lines go in the thing's definition, until one that starts with `+`: from there, they are objects in it, such as a character's topic entries:
+## Rules
+
+A rule says what happens when the player does something to a thing. It names the action and the thing, and after a colon says what happens:
+
+```english
+After switching on the lamp: "The lamp flares, and its beam swings out
+over the water." It scores a point: "lighting the lamp". The story ends
+in victory.
+```
+
+There are three kinds:
+
+- **Instead of** an action, the rule happens and the action does not: "Instead of taking the statue: "It is far too heavy."" The action is tried even where Hexad would say it makes no sense, as taking a fixture, so the rule is what the player sees (though the player must still be able to reach the thing, where the action needs that).
+- **After** an action, the action is done, and then the rule happens. Text it shows replaces the action's usual report ("Done.", "Taken."); what an action shows as it acts, as opening a box shows what is in it, is still shown.
+- **Before** an action, the rule happens, and then the action is tried as it would be: "Before dropping the coin: "You hesitate.""
+
+The actions are taking, picking up, dropping, examining, looking at, opening, closing, unlocking, locking, switching on and off, turning on and off, lighting, pushing, pulling, moving, turning, eating, drinking, wearing, taking off, entering, climbing, reading, touching, feeling, smelling, listening to, tasting, attacking, hitting, breaking, burning, throwing, searching, looking in, under, and behind, kissing, and talking to.
+
+A rule can have conditions, after "when", joined by "and":
+
+- what a thing is: "when the lamp is switched on", "when the box is not open". Anything a thing can be (above) can be tested, and "switched on", "switched off", "visited", "seen", and "known" too;
+- what the player has: "when the player has the key", "when the player does not have the key";
+- what is here: "when the keeper is here", where the player is;
+- where something is: "when the player is in the Lamp Room", "when the coin is in the box".
+
+"For the first time", at the end, makes a rule happen only once: "After taking the coin for the first time: "You pocket it, pleased."" Of an action's rules, those with conditions are tried first, in order, and the first that applies is the one that happens; then the one without, if there is one.
+
+What a rule does is said after its colon, and in the sentences after it:
+
+- quoted text, shown;
+- a score: "It scores a point: "lighting the lamp"." or "It scores 2 points: ...", with what it is for, which FULL SCORE lists. It is scored once, however often the rule happens, and the story's total is the sum of its scores;
+- an ending: "The story ends in victory.", "in defeat.", "in death.", or simply "The story ends.";
+- a change: "Now the box is open.", "Now the lamp is switched off.", "Now the key is in the box.", "Now the key is nowhere."
+
+An action that scores and does nothing else can be said in one sentence:
+
+```english
+Unlocking the door scores a point: "unlocking the lighthouse".
+```
+
+A rule can also happen at the end of every turn, as the player waits or acts: "Every turn when the player is in the Lamp Room: "The beam sweeps the sea."" It happens first at the end of the first turn.
+
+A rule becomes the thing's handler for its action, which [Actions and Their Handlers](actions.md) is about: an "instead" its `check()`, an "after" its `action()`, and a "before" its `beforeAction()`. One thing differs in an action with two objects, as UNLOCK DOOR WITH KEY: the door's handler acts before the key's, so an "after" rule on the door happens just before the key unlocks it.
+
+## Blocks of Hexicon
+
+Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition: properties and methods, as `weight = 2` would be. Its lines go in the thing's definition until one that starts with `+`; from there, they are objects in it, such as a character's topic entries:
 
 ```english
 In Hexicon, for the keeper:
@@ -146,11 +180,16 @@ In Hexicon, for the keeper:
 
 ```english
 In Hexicon:
-    openedDoor: Achievement +1 "unlocking the lighthouse";
-    litLamp: Achievement +1 "lighting the lamp";
+    TopHintMenu 'Hints';
 ```
 
-A block names things by their names in the language. Each is made from its name's words: the small brass key is `smallBrassKey`, the Rocky Shore `rockyShore`, the great lamp `greatLamp`. A problem in a block is reported at its own line.
+A block names things by their names in the language. Each is made from its name's words: the small brass key is `smallBrassKey`, the Rocky Shore `rockyShore`. A score's achievement is named from what it is for: "unlocking the lighthouse" is `unlockingTheLighthouse`. A thing can be given a name of the author's choosing:
+
+```english
+Everyone knows of it. It is called lamp in Hexicon.
+```
+
+So the great lamp is `lamp`, as the keeper's `AskTopic @lamp` names it. A problem in a block is reported at its own line.
 
 ## What it becomes
 

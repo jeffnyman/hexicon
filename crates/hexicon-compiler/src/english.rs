@@ -4,15 +4,18 @@
 //! of sentence patterns, each with one meaning, read as strictly as the
 //! language is. It describes the world (what things are, where they are,
 //! how rooms connect, what things are like, and their text), and blocks
-//! of Hexicon's language, in the same file, do the rest:
+//! of Hexicon's language, in the same file, do the rest. Rules, what
+//! happens instead of, before, or after an action, and every turn, are
+//! read by [`rules`]:
 //!
 //! ```text
 //! The Hall is a room. "A bare hall."
 //! North of the Hall is the Kitchen.
 //! The brass lamp is a switchable thing in the Hall.
+//! After switching on the lamp: "Click."
 //!
 //! In Hexicon, for the lamp:
-//!     makeOn(stat) { inherited(stat); "Click. "; }
+//!     weight = 2
 //! ```
 //!
 //! [`translate`] reads one and writes the Hexicon source it means, which
@@ -22,6 +25,8 @@
 //! was expected; nothing is guessed.
 
 use std::collections::HashMap;
+
+mod rules;
 
 /// Whether a file is an English source, by its name.
 pub fn is_english(name: &str) -> bool {
@@ -100,16 +105,21 @@ pub fn translate(text: &str) -> Translation {
 /// `#error` line holds no quotation mark the preprocessor would read.
 fn typeset(message: &str) -> String {
     let mut out = String::new();
-    let mut open = false;
+    let mut before = ' ';
     for c in message.chars() {
         match c {
-            '"' => {
-                out.push(if open { '\u{201d}' } else { '\u{201c}' });
-                open = !open;
-            }
+            // Opening after a space or an opening mark; closing otherwise.
+            '"' => out.push(
+                if before.is_whitespace() || matches!(before, '(' | '\u{201c}') {
+                    '\u{201c}'
+                } else {
+                    '\u{201d}'
+                },
+            ),
             '\'' => out.push('\u{2019}'),
             c => out.push(c),
         }
+        before = c;
     }
     out
 }
@@ -635,6 +645,14 @@ enum Statement {
     Familiar(Phrase),
     /// A block of Hexicon for something.
     BlockFor(Phrase, Vec<(u32, String)>),
+    /// The great lamp is called lamp in Hexicon.
+    HexName { subject: Phrase, name: String },
+    /// Seen from the Foot, the door is "...".
+    SideDesc {
+        room: Phrase,
+        door: Phrase,
+        text: String,
+    },
 }
 
 /// Something the file makes.
@@ -669,6 +687,10 @@ struct Obj {
     sides: Vec<(usize, Phrase)>,
     members: Vec<(u32, String)>,
     after: Vec<(u32, String)>,
+    /// The name the author gave it in Hexicon, and the line.
+    wanted_id: Option<(u32, String)>,
+    /// For a door, each side's own description.
+    side_desc: [Option<(u32, String)>; 2],
 }
 
 impl Obj {
@@ -698,6 +720,17 @@ struct Reader {
     /// that names one is not reported as well.
     failed: Vec<Vec<String>>,
     sentences: usize,
+    /// The rules, as read, and the one a sentence after it may add to.
+    rules: Vec<rules::Rule>,
+    open_rule: Option<usize>,
+    /// The rules, ready to write; and the points they score.
+    written: Vec<rules::Written>,
+    achievements: Vec<rules::Achievement>,
+    /// The names in Hexicon given out.
+    used_ids: Vec<String>,
+    /// Where the score being written is said, for its achievement.
+    scoring_line: u32,
+    scoring_order: usize,
 }
 
 fn word_of(token: &Token) -> Option<String> {
@@ -835,6 +868,17 @@ impl Reader {
         self.sentences += 1;
         let t = &sentence.tokens;
         let line = sentence.line;
+
+        // What the rule before does, or a rule.
+        if self.rule_continues(line, t) || self.rule_sentence(line, t) {
+            return;
+        }
+
+        // Seen from the Foot of the Lighthouse, the door is "...".
+        if is_word(t.first(), &["seen"]) && is_word(t.get(1), &["from"]) {
+            self.seen_from(line, t);
+            return;
+        }
 
         // Quoted text alone: the description of what was last named.
         if let [
@@ -1114,6 +1158,23 @@ impl Reader {
                 }
                 None => self.problem(line, format!("I can't read \"{}\". {PATTERNS}", shown(t))),
             }
+            return;
+        }
+
+        // The great lamp is called lamp in Hexicon.
+        if is_word(right.first(), &["called"])
+            && right.len() == 4
+            && is_word(right.get(2), &["in"])
+            && is_word(right.get(3), &["hexicon"])
+            && let Tok::Word(name) = &right[1].tok
+        {
+            self.add(
+                line,
+                Statement::HexName {
+                    subject,
+                    name: name.clone(),
+                },
+            );
             return;
         }
 
@@ -1438,6 +1499,8 @@ impl Reader {
             sides: door_sides,
             members: Vec::new(),
             after: Vec::new(),
+            wanted_id: None,
+            side_desc: [None, None],
         });
         if let Some(place) = place {
             self.add(
@@ -1484,8 +1547,48 @@ impl Reader {
         known
     }
 
+    /// "Seen from the Foot of the Lighthouse, the door is "..."": a door's
+    /// description from one of its sides.
+    fn seen_from(&mut self, line: u32, t: &[Token]) {
+        let comma = t
+            .iter()
+            .position(|token| matches!(token.tok, Tok::Punct(',')));
+        let is = t.iter().position(|token| is_word(Some(token), &["is"]));
+        let parts = match (comma, is, t.last()) {
+            (
+                Some(c),
+                Some(v),
+                Some(Token {
+                    tok: Tok::Text(text),
+                    ..
+                }),
+            ) if c < v && v + 2 == t.len() => phrase(&t[2..c])
+                .zip(phrase(&t[c + 1..v]))
+                .map(|(room, door)| (room, door, text.clone())),
+            _ => None,
+        };
+        match parts {
+            Some((room, door, text)) => {
+                let Some(door) = self.subject(door) else {
+                    return;
+                };
+                self.last_subject = Some(door.clone());
+                self.add(line, Statement::SideDesc { room, door, text });
+            }
+            None => self.problem(
+                line,
+                format!(
+                    "I can't read \"{}\". A door's description from one side is said as \
+                     Seen from the Kitchen, the oak door is \"...\".",
+                    shown(t)
+                ),
+            ),
+        }
+    }
+
     fn block(&mut self, block: Block) {
         self.sentences += 1;
+        self.open_rule = None;
         match block.target {
             Some(target) => {
                 let Some(target) = self.subject(target) else {
@@ -1619,7 +1722,6 @@ impl Reader {
     }
 
     fn finish(mut self) -> Translation {
-        self.make_ids();
         let statements = std::mem::take(&mut self.statements);
 
         // Other names first, since the other sentences may use them.
@@ -1646,6 +1748,52 @@ impl Reader {
                 }
             }
         }
+
+        // The names the author gave in Hexicon, then everything's.
+        for (line, _, statement) in &statements {
+            if let Statement::HexName { subject, name } = statement {
+                let Some(i) = self.resolve_obj(subject) else {
+                    continue;
+                };
+                let valid = name.starts_with(|c: char| c.is_ascii_alphabetic())
+                    && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+                if !valid || RESERVED.contains(&name.as_str()) {
+                    self.problem(
+                        *line,
+                        format!(
+                            "\"{name}\" can't be a name in Hexicon: one starts with a letter, \
+                             has only letters, digits, and underscores, and is not one of the \
+                             language's words."
+                        ),
+                    );
+                    continue;
+                }
+                if let Some(other) = self
+                    .objs
+                    .iter()
+                    .find(|o| o.wanted_id.as_ref().is_some_and(|(_, w)| w == name))
+                {
+                    let (first, who) =
+                        (other.wanted_id.as_ref().map_or(0, |w| w.0), other.called());
+                    self.problem(
+                        *line,
+                        format!("\"{name}\" is already {who}'s name in Hexicon, on line {first}."),
+                    );
+                    continue;
+                }
+                if let Some((first, _)) = &self.objs[i].wanted_id {
+                    let first = *first;
+                    let who = self.objs[i].called();
+                    self.problem(
+                        *line,
+                        format!("{who}'s name in Hexicon is already said, on line {first}."),
+                    );
+                    continue;
+                }
+                self.objs[i].wanted_id = Some((*line, name.clone()));
+            }
+        }
+        self.make_ids();
 
         let mut story: Option<StoryInfo> = None;
         let mut player_at: Option<(u32, usize)> = None;
@@ -1800,6 +1948,40 @@ impl Reader {
                     ),
                     Err(message) => self.problem(target.line, message),
                 },
+                Statement::HexName { .. } => {}
+                Statement::SideDesc { room, door, text } => {
+                    let Some(d) = self.resolve_obj(&door) else {
+                        continue;
+                    };
+                    let Some(r) = self.resolve_room(&room) else {
+                        continue;
+                    };
+                    if self.objs[d].kind != Kind::Door {
+                        let name = self.objs[d].called();
+                        self.problem(
+                            line,
+                            format!("\"{name}\" is not a door, so it has no sides."),
+                        );
+                        continue;
+                    }
+                    let side = self.objs[d].sides.iter().position(
+                        |(_, side)| matches!(self.resolve(side), Ok(Target::Obj(s)) if s == r),
+                    );
+                    let Some(side) = side else {
+                        let (name, room) = (self.objs[d].called(), self.objs[r].called());
+                        self.problem(line, format!("\"{name}\" has no side in \"{room}\"."));
+                        continue;
+                    };
+                    if let Some((first, _)) = &self.objs[d].side_desc[side] {
+                        let first = *first;
+                        self.problem(
+                            line,
+                            format!("That side's description is already said, on line {first}."),
+                        );
+                        continue;
+                    }
+                    self.objs[d].side_desc[side] = Some((line, text));
+                }
             }
         }
 
@@ -1839,6 +2021,8 @@ impl Reader {
             }
         }
 
+        self.write_rules();
+
         if story.is_some() && player_at.is_none() && self.problems.is_empty() {
             let line = story.as_ref().map_or(1, |s| s.line);
             self.problem(
@@ -1877,7 +2061,16 @@ impl Reader {
 
     fn make_ids(&mut self) {
         let mut used: Vec<String> = vec!["me".to_owned(), "story".to_owned()];
+        used.extend(
+            self.objs
+                .iter()
+                .filter_map(|o| o.wanted_id.as_ref().map(|(_, id)| id.clone())),
+        );
         for obj in &mut self.objs {
+            if let Some((_, id)) = &obj.wanted_id {
+                obj.id = id.clone();
+                continue;
+            }
             let mut id = identifier(&obj.words);
             if RESERVED.contains(&id.as_str()) {
                 id.push_str("Obj");
@@ -1891,6 +2084,7 @@ impl Reader {
             used.push(id.clone());
             obj.id = id;
         }
+        self.used_ids = used;
     }
 
     // ---- writing the Hexicon ----
@@ -1915,7 +2109,16 @@ impl Reader {
         for (i, (order, _)) in self.free_blocks.iter().enumerate() {
             parts.push((*order, Part::Block(i)));
         }
+        for (i, achievement) in self.achievements.iter().enumerate() {
+            parts.push((achievement.order, Part::Achievement(i)));
+        }
+        for (i, rule) in self.written.iter().enumerate() {
+            if rule.when == rules::When::EveryTurn {
+                parts.push((rule.order, Part::EveryTurn(i)));
+            }
+        }
         parts.sort_by_key(|(order, _)| *order);
+        let mut every_turn_ids = self.used_ids.clone();
 
         for (_, part) in parts {
             out.push((0, String::new()));
@@ -1934,6 +2137,28 @@ impl Reader {
                 }
                 Part::Obj(i) => self.write_obj(&mut out, i),
                 Part::Block(i) => out.extend(self.free_blocks[i].1.iter().cloned()),
+                Part::Achievement(i) => {
+                    let a = &self.achievements[i];
+                    out.push((
+                        a.line,
+                        format!(
+                            "{}: Achievement +{} \"{}\";",
+                            a.id,
+                            a.points,
+                            double(&a.label)
+                        ),
+                    ));
+                }
+                Part::EveryTurn(i) => {
+                    let mut id = "everyTurn".to_owned();
+                    let mut n = 2;
+                    while every_turn_ids.contains(&id) {
+                        id = format!("everyTurn{n}");
+                        n += 1;
+                    }
+                    every_turn_ids.push(id.clone());
+                    self.write_every_turn(&mut out, &self.written[i], &id);
+                }
             }
         }
         // A blank line belongs to the line after it.
@@ -1985,11 +2210,11 @@ impl Reader {
         let obj = &self.objs[i];
         if obj.kind == Kind::Door && obj.sides.len() == 2 {
             let other = format!("{}OtherSide", obj.id);
-            self.write_one(out, obj, &obj.id, 0, Some(&other));
+            self.write_one(out, i, &obj.id, 0, Some(&other));
             out.push((obj.line, String::new()));
-            self.write_one(out, obj, &other, 1, Some(&obj.id));
+            self.write_one(out, i, &other, 1, Some(&obj.id));
         } else {
-            self.write_one(out, obj, &obj.id, 0, None);
+            self.write_one(out, i, &obj.id, 0, None);
         }
     }
 
@@ -1997,11 +2222,12 @@ impl Reader {
     fn write_one(
         &self,
         out: &mut Vec<(u32, String)>,
-        obj: &Obj,
+        i: usize,
         id: &str,
         side: usize,
         other: Option<&str>,
     ) {
+        let obj = &self.objs[i];
         let line = obj.line;
         let class = class_of(obj);
         if obj.kind == Kind::Room {
@@ -2012,7 +2238,7 @@ impl Reader {
         } else {
             out.push((line, format!("{id}: {class} '{}'", single(&vocab(obj)))));
         }
-        if let Some((l, text)) = &obj.desc {
+        if let Some((l, text)) = obj.side_desc[side].as_ref().or(obj.desc.as_ref()) {
             // A description ends with a space, as the language's do, so
             // that what is shown after it is spaced from it.
             out.push((*l, format!("    \"{} \"", double(text))));
@@ -2066,6 +2292,8 @@ impl Reader {
         for (dir, (to, l, _)) in exits {
             out.push((*l, format!("    {} = {to}", DIRECTIONS[*dir].1)));
         }
+        // Its rules, on each side of a door.
+        out.extend(self.rule_members(i));
         if side == 0 {
             out.extend(obj.members.iter().map(|(l, s)| (*l, format!("    {s}"))));
         }
@@ -2081,6 +2309,8 @@ enum Part {
     Player,
     Obj(usize),
     Block(usize),
+    Achievement(usize),
+    EveryTurn(usize),
 }
 
 #[derive(Default)]
