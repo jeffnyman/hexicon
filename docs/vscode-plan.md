@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stages 1, 2, and 3 done, 2026-11-30
+Status: draft for discussion, 2026-11-30; stages 1 to 4 done, 2026-11-30
 
 ## Goal
 
@@ -120,14 +120,16 @@ A `.hxg` opens in a tab that plays it, as a story file does in the Inform extens
 
 The tracker the TADS extension installs, to bring the player back to the same room after a rebuild, is left out. A scenario's `given()` does that, and does it in the game's own terms.
 
-### Stage 4: tests
+### Stage 4: tests (done, 2026-11-30)
 
 The game's scenarios and walkthroughs in VS Code's Testing view, as the Inform extension shows its tests:
 
-- **Found by the language server** once there is one (every object built on `Scenario` and `Walkthrough`, from `document()`), and until then by reading the manifest's `tests` sources for the declarations. Each has a place, so the Testing view can go to it.
-- **Run with `hexicon test`,** all at once or by name. **Run with walkthroughs** adds `--walkthroughs`.
-- **A failure says where:** the step, what was expected, and what the game said, from what `hexicon test` reports. For that, `hexicon test` gets a report meant for programs (`--report <file>`, below), since its text is for people and may change. The results file the game already writes, a line for each scenario, note, and failure, tab-separated, is most of it.
-- **The choices left unplayed** (moments never begun, choices never chosen), which `hexicon test` reports, are shown as warnings on their declarations.
+- **Found where the game's sources declare them:** each game in the workspace with tests is an item (named as its manifest names it), and each scenario and walkthrough an item in it, at its line. The sources read are those the manifest names (`sources` and `tests`); a declaration is `name: Scenario '...'` or `Walkthrough '...'` in Hexicon, and `The test "..." is` or `The walkthrough "..." plays` in English. A game with no tests is not listed. They are found again as sources and manifests change. The language server (stage 5) can find them from `document()` instead.
+- **Run with `hexicon test --report`:** a game run whole plays everything, walkthroughs too (`--walkthroughs`); tests run alone are played by name. What `hexicon test` says goes to the run's output. A test the sources' declarations missed, which the report names, is added to the view as it is reported.
+- **A failure says where:** the check that failed (an `expect`, a check, an `until`), or else its step, or else the scenario, with what failed, the step and its command, why the step is there, and what the game said; in a walkthrough, the scenario and its step there. A scenario not run because the one it starts after failed is skipped. Places in Hexicon's built-in files (`<hexicon>/...`) have nothing to open, and are not offered; a step of a scenario with no name has no place, and its scenario's is shown.
+- **A game that does not build** fails its tests with the first problem, and shows the build's messages in the Problems panel, as Build does.
+- **The choices left unplayed** (moments never begun, choices never listed or never chosen), from a run of a whole game, are shown on their declarations as information, "No scenario plays ...", and the problems read in the game's choices as warnings; a partial run does not change them.
+- **As built:** the tests read the guide's sources for their declarations, read captured reports, and run the view on copies of *The Gorge* and *The Harbor*: a whole game's tests, walkthroughs too, passed; a failure, and the scenario after it skipped, with the unplayed choices marked; one test alone; and a game that does not build.
 
 ### Stage 5: the language server
 
@@ -183,7 +185,7 @@ In the order the stages need them:
 ## Findings
 
 - **A game on Hexad without `LANGUAGE` overflowed the compiler's stack** (2026-11-30; fixed the same day). A manifest that named `hexad` with no `[defines]` `LANGUAGE` made `hexicon build` and `hexicon test` crash with "thread 'main' has overflowed its stack": Hexad's library, `$(LANGUAGE)`, came to an empty name, which is Hexad's own folder, so Hexad was read inside itself without end. Now the build says what Hexad's `[needs]` says, first, and fails; a library name made of an undefined macro is not followed; and a library that leads back to itself is an error. The schema still marks such a manifest, as it is typed.
-- **A game whose file's name has a space got a folder of saved games with `%25` in its name** (2026-11-30; fixed the same day). The extension's host gave the page the game's address escaped (`The%20Lighthouse.hxg`) and escaped again in `?game=`, and the page took the game's name from the address as it was, still escaped, so the folder was `Documents/Hexicon/The%2520Lighthouse`. The player was right only because it gave the page the address unescaped, which broke instead for a name with `#` or `?`, or with a `%` escape in it. Now `?game=` is always an address, escaped as a value: the player escapes it as VS Code does, and the page takes the game's name from the address's path, its escapes undone. So both name the folder `The Lighthouse`, and share it. The extension needs no change of its own, only the page copied in again (`npm run copy-player`).
+- **A game whose file's name has a space got a folder of saved games with `%25` in its name** (2026-11-30; fixed the same day). The extension's host gave the page the game's address escaped (`The%20Lighthouse.hxg`) and escaped again in `?game=`, and the page took the game's name from the address as it was, still escaped, so the folder was `Documents/Hexicon/The%2520Lighthouse`. The player was right only because it gave the page the address unescaped, which broke instead for a name with `#` or `?`, or with a `%` escape in it. Now `?game=` is always an address, escaped as a value: the player escapes it as VS Code does, and the page takes the game's name from the address's path, its escapes undone. So both name the folder `The Lighthouse`, and share it. The extension needed a change of its own too: it listed a game's files, and found their folder, by the name escaped, as the page had named the game, so a game whose name has a space was given back none of the files it had kept. Now it names the game as the page does, its escapes undone, everywhere but in the game's address, and its tests play such a game.
 
 ## Open questions
 

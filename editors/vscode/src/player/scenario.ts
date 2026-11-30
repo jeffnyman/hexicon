@@ -29,7 +29,10 @@ export function quoted(text: string): string {
  * as one name ("the whole game" is wholeGameScenario), unlike any name in
  * `taken`.
  */
-export function scenarioName(about: string, taken: (name: string) => boolean): string {
+export function scenarioName(
+  about: string,
+  taken: (name: string) => boolean,
+): string {
   const words = about
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")

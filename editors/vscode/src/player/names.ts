@@ -123,7 +123,21 @@ export function kindFilter(
   }
 }
 
-/** The page's name for a game: its file's name, as it goes in an address. */
-export function pageName(gameFile: string): string {
-  return encode(path.basename(gameFile));
+/**
+ * How a game is named, given to the page by its address. The page takes
+ * the game's name from the address's last part, its escapes undone, and
+ * names it so in its messages and when it asks for its files.
+ */
+export interface GameNames {
+  /** The game's file, as the last part of its address: escaped. */
+  address: string;
+  /** The name the page knows the game by: the file's own. */
+  page: string;
+  /** The folder its files are kept in. */
+  folder: string;
+}
+
+export function gameNames(games: string, gameFile: string): GameNames {
+  const page = path.basename(gameFile);
+  return { address: encode(page), page, folder: gameFolder(games, page) };
 }

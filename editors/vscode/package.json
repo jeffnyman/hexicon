@@ -37,7 +37,9 @@
     "choice games"
   ],
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "workspaceContains:**/hexicon.toml"
+  ],
   "contributes": {
     "customEditors": [
       {

@@ -181,6 +181,42 @@ describe("Playing in a tab", function () {
     }
   });
 
+  it("keeps a game's files in a folder of its own name, spaces and all", async () => {
+    const spaced = path.join(work, "spaced", "The Lighthouse.hxg");
+    fs.mkdirSync(path.dirname(spaced), { recursive: true });
+    fs.copyFileSync(game, spaced);
+    const opening = waitingFor(
+      spaced,
+      /The storm has been building/,
+      "opening",
+    );
+    await vscode.commands.executeCommand(
+      "hexicon.play",
+      vscode.Uri.file(spaced),
+    );
+    await opening;
+
+    const folder = path.join(work, "games", "The Lighthouse");
+    const window = vscode.window as unknown as Record<string, unknown>;
+    const showSaveDialog = window.showSaveDialog;
+    let offered: string | undefined;
+    try {
+      window.showSaveDialog = async (options: vscode.SaveDialogOptions) => {
+        offered = options.defaultUri?.fsPath;
+        return vscode.Uri.file(path.join(folder, "spaced.hxs"));
+      };
+      await playCommands(spaced, ["save"]);
+    } finally {
+      window.showSaveDialog = showSaveDialog;
+    }
+    assert.strictEqual(
+      path.dirname(offered ?? ""),
+      vscode.Uri.file(folder).fsPath,
+    );
+    assert.ok(fs.existsSync(path.join(folder, "spaced.hxs")));
+    api.sessionOf(spaced)?.panel.dispose();
+  });
+
   it("makes a scenario of the session, which hexicon test plays", async () => {
     const opening = waitingFor(game, /The storm has been building/, "opening");
     await vscode.commands.executeCommand("hexicon.playAgain");

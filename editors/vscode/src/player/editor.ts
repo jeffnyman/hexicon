@@ -11,7 +11,7 @@ import {
   kindFilter,
   listing,
   nameFromFile,
-  pageName,
+  gameNames,
 } from "./names";
 
 /**
@@ -55,19 +55,22 @@ export class Session {
   }
 }
 
+/** The games being played, by their files, the one last active last. */
 const sessions = new Map<string, Session>();
-let lastActive: Session | undefined;
 
-/** The game being played in a tab, if there is one: the active one, or the last one active. */
+/** Make a game's session the one last active. */
+function touch(session: Session): void {
+  sessions.delete(session.game.fsPath);
+  sessions.set(session.game.fsPath, session);
+}
+
+/**
+ * The game being played in a tab, if there is one: the active one, or
+ * else the one last active of those still open.
+ */
 export function activeSession(): Session | undefined {
-  for (const session of sessions.values()) {
-    if (session.panel.active) {
-      return session;
-    }
-  }
-  return lastActive && sessions.has(lastActive.game.fsPath)
-    ? lastActive
-    : undefined;
+  const open = [...sessions.values()];
+  return open.find((session) => session.panel.active) ?? open.at(-1);
 }
 
 /** The game being played from a game file, if it is open. */
@@ -117,7 +120,10 @@ export class PlayerProvider
   ): Promise<void> {
     const game = document.uri.fsPath;
     const playerDir = vscode.Uri.joinPath(this.context.extensionUri, "player");
-    const webviewDir = vscode.Uri.joinPath(this.context.extensionUri, "webview");
+    const webviewDir = vscode.Uri.joinPath(
+      this.context.extensionUri,
+      "webview",
+    );
     // The game, and its files' listing, where the page can load them.
     const stage = vscode.Uri.joinPath(
       this.context.globalStorageUri,
@@ -142,8 +148,7 @@ export class PlayerProvider
       }
     };
     const session = new Session(document.uri, panel, load);
-    sessions.set(document.uri.fsPath, session);
-    lastActive = session;
+    touch(session);
 
     // Play the game again from its start when it is built again.
     const watcher = vscode.workspace.createFileSystemWatcher(
@@ -175,7 +180,7 @@ export class PlayerProvider
     panel.onDidChangeViewState(
       () => {
         if (panel.active) {
-          lastActive = session;
+          touch(session);
         }
       },
       null,
@@ -241,30 +246,35 @@ export class PlayerProvider
     game: string,
     stage: vscode.Uri,
   ): Promise<string> {
-    const name = pageName(game);
+    const names = gameNames(gamesFolder(), game);
     const stageDir = stage.fsPath;
     const files = path.join(stageDir, "files");
     fs.mkdirSync(files, { recursive: true });
 
     // The game, copied, so that a build writing it while it loads is no
-    // matter; and its files, as the player lists them.
+    // matter; and its files, as the player lists them, where the page asks
+    // for them: files/ and the page's name for the game.
     fs.copyFileSync(game, path.join(stageDir, path.basename(game)));
-    const folder = gameFolder(gamesFolder(), name);
     const kept: [string, Uint8Array][] = [];
-    if (fs.existsSync(folder)) {
-      for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+    if (fs.existsSync(names.folder)) {
+      for (const entry of fs.readdirSync(names.folder, {
+        withFileTypes: true,
+      })) {
         if (entry.isFile() && !entry.name.startsWith(".")) {
-          kept.push([entry.name, fs.readFileSync(path.join(folder, entry.name))]);
+          kept.push([
+            entry.name,
+            fs.readFileSync(path.join(names.folder, entry.name)),
+          ]);
         }
       }
     }
-    fs.writeFileSync(path.join(files, name), listing(kept));
+    fs.writeFileSync(path.join(files, names.page), listing(kept));
 
     const playerDir = vscode.Uri.joinPath(this.context.extensionUri, "player");
     const at = (dir: vscode.Uri, file: string) =>
       webview.asWebviewUri(vscode.Uri.joinPath(dir, file)).toString();
     const base = `${webview.asWebviewUri(stage).toString()}/`;
-    const gameUrl = `${base}${name}`;
+    const gameUrl = `${base}${names.address}`;
     const nonce = crypto.randomBytes(16).toString("hex");
     const csp = [
       "default-src 'none'",
@@ -312,13 +322,17 @@ export class PlayerProvider
       if (verb === "write" && name !== undefined) {
         const file = filePath(folder, name, chosen);
         if (!file) {
-          throw new Error("it is outside the game's folder, and was not chosen there");
+          throw new Error(
+            "it is outside the game's folder, and was not chosen there",
+          );
         }
         writeFile(file, Buffer.from(words[3] ?? "", "base64"));
       } else if (verb === "delete" && name !== undefined) {
         const file = filePath(folder, name, chosen);
         if (!file) {
-          throw new Error("it is outside the game's folder, and was not chosen there");
+          throw new Error(
+            "it is outside the game's folder, and was not chosen there",
+          );
         }
         fs.rmSync(file, { force: true });
       } else if (verb === "show") {
@@ -341,7 +355,11 @@ export class PlayerProvider
   ): Promise<void> {
     fs.mkdirSync(asked.folder, { recursive: true });
     const filter = kindFilter(asked.kind);
-    const title = asked.prompt.trim().replace(/[>:]+$/, "").trim() || undefined;
+    const title =
+      asked.prompt
+        .trim()
+        .replace(/[>:]+$/, "")
+        .trim() || undefined;
     const filters: Record<string, string[]> = {};
     if (filter) {
       filters[filter.description] = [filter.extension];

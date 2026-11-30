@@ -14,7 +14,7 @@ import {
   gameFolder,
   listing,
   nameFromFile,
-  pageName,
+  gameNames,
 } from "../player/names";
 import {
   commandsOf,
@@ -53,7 +53,21 @@ describe("The names of a game's files, as Hexicon's player has them", () => {
     assert.strictEqual(encode("The Lighthouse.hxg"), "The%20Lighthouse.hxg");
     assert.strictEqual(encode("café~"), "caf%C3%A9~");
     assert.strictEqual(decode("caf%C3%A9%20%zz"), "café %zz");
-    assert.strictEqual(pageName("/games/my game.hxg"), "my%20game.hxg");
+  });
+
+  it("names a game as the page does: escaped in its address only", () => {
+    const games = path.resolve("/games");
+    // The page takes the game's name from its address with the escapes
+    // undone, and asks for its files, and sends their names, by that.
+    assert.deepStrictEqual(gameNames(games, "/built/The Lighthouse.hxg"), {
+      address: "The%20Lighthouse.hxg",
+      page: "The Lighthouse.hxg",
+      folder: path.join(games, "The Lighthouse"),
+    });
+    assert.strictEqual(
+      gameNames(games, "/built/100%.hxg").folder,
+      path.join(games, "100%25"),
+    );
   });
 
   it("has a folder for each game, and keeps its files in it", () => {

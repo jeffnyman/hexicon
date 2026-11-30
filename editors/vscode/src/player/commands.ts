@@ -63,10 +63,7 @@ function playing(): Session | undefined {
  */
 function enterOnceStarted(session: Session, commands: string[]): void {
   const listening = playerEvents((event) => {
-    if (
-      event.kind === "waiting" &&
-      event.game.fsPath === session.game.fsPath
-    ) {
+    if (event.kind === "waiting" && event.game.fsPath === session.game.fsPath) {
       listening.dispose();
       session.enter(commands);
     }
@@ -181,10 +178,7 @@ async function makeScenario(about?: string): Promise<string | undefined> {
     const edit = new vscode.WorkspaceEdit();
     edit.replace(
       doc.uri,
-      new vscode.Range(
-        doc.positionAt(0),
-        doc.positionAt(doc.getText().length),
-      ),
+      new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)),
       newManifest,
     );
     await vscode.workspace.applyEdit(edit);
@@ -197,7 +191,10 @@ async function makeScenario(about?: string): Promise<string | undefined> {
   const line = text.split("\n").findIndex((l) => l.startsWith(`${name}:`));
   const at = new vscode.Position(Math.max(line, 0), 0);
   editor.selection = new vscode.Selection(at, at);
-  editor.revealRange(new vscode.Range(at, at), vscode.TextEditorRevealType.InCenter);
+  editor.revealRange(
+    new vscode.Range(at, at),
+    vscode.TextEditorRevealType.InCenter,
+  );
   return target;
 }
 

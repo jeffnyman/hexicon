@@ -77,14 +77,18 @@ export function xdgDocuments(
   configHome: string,
 ): string | undefined {
   try {
-    const text = fs.readFileSync(path.join(configHome, "user-dirs.dirs"), "utf8");
+    const text = fs.readFileSync(
+      path.join(configHome, "user-dirs.dirs"),
+      "utf8",
+    );
     const value = /^\s*XDG_DOCUMENTS_DIR\s*=\s*"(.*)"\s*$/m.exec(text)?.[1];
     if (!value) {
       return undefined;
     }
     const expanded = value.replace(/^\$HOME/, home);
     // A documents folder that is the home folder is no documents folder.
-    return path.isAbsolute(expanded) && path.resolve(expanded) !== path.resolve(home)
+    return path.isAbsolute(expanded) &&
+      path.resolve(expanded) !== path.resolve(home)
       ? expanded
       : undefined;
   } catch {
