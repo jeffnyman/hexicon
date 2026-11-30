@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/jeffnyman/hexicon/editors/vscode/schemas/hexicon-toml.schema.json",
+  "title": "hexicon.toml",
+  "description": "A Hexicon manifest: a game's, with [game], or a library's, with [library].",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": ["game"],
+      "properties": {
+        "game": { "$ref": "#/definitions/game" },
+        "defines": { "$ref": "#/definitions/defines" },
+        "build": { "$ref": "#/definitions/build" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "required": ["library"],
+      "properties": {
+        "library": { "$ref": "#/definitions/library" },
+        "needs": { "$ref": "#/definitions/needs" }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "if": {
+    "required": ["game"],
+    "properties": {
+      "game": {
+        "required": ["libraries"],
+        "properties": {
+          "libraries": {
+            "contains": {
+              "anyOf": [
+                { "const": "hexad" },
+                {
+                  "type": "object",
+                  "required": ["name"],
+                  "properties": { "name": { "const": "hexad" } }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": ["defines"],
+    "properties": {
+      "defines": {
+        "required": ["LANGUAGE"],
+        "description": "A game on Hexad says the language of its messages and parsing: LANGUAGE = \"english\"."
+      }
+    }
+  },
+  "definitions": {
+    "names": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "game": {
+      "type": "object",
+      "description": "The game: its sources, the libraries it is built on, and the image a build writes.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The game's name."
+        },
+        "sources": {
+          "$ref": "#/definitions/names",
+          "description": "The game's own sources, in the order they are read. A name without an extension is a .hxn file; an English source is named with its .hxe."
+        },
+        "libraries": {
+          "type": "array",
+          "description": "What the game is built on: \"system\" always, and for a game \"hexad\" too. A library given as a table can leave out its sources (exclude) or add its extensions (include).",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/definitions/library-entry" }
+            ]
+          }
+        },
+        "modules": {
+          "type": "array",
+          "description": "Sources and libraries in one list, where the order matters: a source is a string, and a library a table with \"library\". A manifest with modules has no sources or libraries.",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/definitions/module-library" }
+            ]
+          }
+        },
+        "tests": {
+          "$ref": "#/definitions/names",
+          "description": "Sources built only for debugging, such as the game's scenarios, which hexicon test plays."
+        },
+        "image": {
+          "type": "string",
+          "description": "The file hexicon build writes (default: the first source's name, as .hxg)."
+        },
+        "resources": {
+          "$ref": "#/definitions/names",
+          "description": "Files and folders to bundle in the game, each as file or file=name."
+        },
+        "stylesheets": {
+          "$ref": "#/definitions/names",
+          "description": "Style sheets a rich display applies, in order; bundled as resources."
+        }
+      },
+      "additionalProperties": false,
+      "dependencies": {
+        "modules": {
+          "not": {
+            "anyOf": [{ "required": ["sources"] }, { "required": ["libraries"] }]
+          }
+        }
+      }
+    },
+    "library-entry": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "description": "The library's name." },
+        "exclude": {
+          "$ref": "#/definitions/names",
+          "description": "Its sources to leave out."
+        },
+        "include": {
+          "$ref": "#/definitions/names",
+          "description": "Sources from its folder to add, such as \"extensions/choices\" or \"extensions/scenarios\"."
+        }
+      },
+      "additionalProperties": false
+    },
+    "module-library": {
+      "type": "object",
+      "required": ["library"],
+      "properties": {
+        "library": { "type": "string", "description": "The library's name." },
+        "exclude": {
+          "$ref": "#/definitions/names",
+          "description": "Its sources to leave out."
+        },
+        "include": {
+          "$ref": "#/definitions/names",
+          "description": "Sources from its folder to add."
+        }
+      },
+      "additionalProperties": false
+    },
+    "defines": {
+      "type": "object",
+      "description": "Macros, as -D gives them: a string or a number is the macro's value, true defines it as nothing, and false undefines it.",
+      "additionalProperties": {
+        "type": ["string", "integer", "boolean"]
+      }
+    },
+    "build": {
+      "type": "object",
+      "description": "How the game is built, as the command line's options say it.",
+      "properties": {
+        "preinit": {
+          "type": "boolean",
+          "description": "Run the program once before its image is written (default: true, unless debug)."
+        },
+        "debug": {
+          "type": "boolean",
+          "description": "Build for debugging, as -d does."
+        },
+        "warnings": {
+          "type": "boolean",
+          "description": "Show warnings (default: true)."
+        },
+        "warnings-as-errors": {
+          "type": "boolean",
+          "description": "Write no image if there are warnings."
+        },
+        "verbose": {
+          "type": "boolean",
+          "description": "List the sources as they are compiled."
+        },
+        "charset": {
+          "type": "string",
+          "description": "The character set of sources that do not say what they are in (default: UTF-8)."
+        },
+        "include-paths": {
+          "$ref": "#/definitions/names",
+          "description": "Folders to look for included files in, as -I."
+        },
+        "library-paths": {
+          "$ref": "#/definitions/names",
+          "description": "Folders to look for sources and libraries in, before HEXICON_LIB and the libraries built in."
+        },
+        "source-text-group": {
+          "type": "boolean",
+          "description": "Group the source's text, as --source-text-groups."
+        },
+        "system": {
+          "type": "boolean",
+          "description": "Build on the system library (default: true). Without it, the program defines its own _main."
+        }
+      },
+      "additionalProperties": false
+    },
+    "library": {
+      "type": "object",
+      "description": "A library: its sources, the libraries it is built on, and what a game gets by importing it.",
+      "properties": {
+        "name": { "type": "string", "description": "The library's name." },
+        "sources": {
+          "$ref": "#/definitions/names",
+          "description": "Its sources, in the order they are read."
+        },
+        "libraries": {
+          "type": "array",
+          "description": "The libraries it is built on. $(NAME) is a macro's value.",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["name"],
+                "properties": { "name": { "type": "string" } },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "modules": {
+          "type": "array",
+          "description": "Sources and libraries in one list, where the order matters.",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["library"],
+                "properties": { "library": { "type": "string" } },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "resources": {
+          "$ref": "#/definitions/names",
+          "description": "Files and folders it bundles in a game."
+        },
+        "header": {
+          "type": "string",
+          "description": "The file a source gets by importing the library (import name;), relative to its folder."
+        },
+        "text-tags": {
+          "$ref": "#/definitions/names",
+          "description": "The tags its output filters read in a game's text (<.p>), besides its StyleTags."
+        },
+        "object-tags": {
+          "$ref": "#/definitions/names",
+          "description": "The tags whose argument is an object's name, which the build checks."
+        },
+        "object-keys": {
+          "$ref": "#/definitions/names",
+          "description": "Where a key is an object: a string given there is an error."
+        }
+      },
+      "additionalProperties": false,
+      "dependencies": {
+        "modules": {
+          "not": {
+            "anyOf": [{ "required": ["sources"] }, { "required": ["libraries"] }]
+          }
+        }
+      }
+    },
+    "needs": {
+      "type": "object",
+      "description": "The macros a game must define to use the library, each with why.",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

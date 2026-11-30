@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+.gitignore
+.prettierrc
+.vscode-test.mjs
+esbuild.mjs
+eslint.config.mjs
+tsconfig.json
+**/*.ts
+**/*.map
+out/**
+src/**
+test/**
+node_modules/**

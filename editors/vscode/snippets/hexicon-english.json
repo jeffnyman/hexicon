@@ -1,0 +1,110 @@
+{
+  "Story": {
+    "prefix": "story",
+    "description": "The story: its name, who wrote it, and how it begins",
+    "body": [
+      "The story is \"${1:Title}\", by ${2:Author}.",
+      "It begins: \"${3:How the story begins.}\"",
+      "",
+      "The ${4:Hall} is a room. \"${5:What the player sees there.}\"",
+      "The player is in the ${4:Hall}.",
+      "$0"
+    ]
+  },
+  "Room": {
+    "prefix": "room",
+    "description": "A room, and where it is",
+    "body": [
+      "The ${1:Study} is a room ${2|north,south,east,west,up,down|} of the ${3:Hall}. \"${4:What the player sees there.}\"",
+      "$0"
+    ]
+  },
+  "Thing": {
+    "prefix": "thing",
+    "description": "A thing, and where it is",
+    "body": [
+      "The ${1:lamp} is a ${2|thing,fixture,decoration,container,surface,key|} in the ${3:Hall}. \"${4:What it looks like.}\"",
+      "$0"
+    ]
+  },
+  "Door": {
+    "prefix": "door",
+    "description": "A door between two rooms, and its key",
+    "body": [
+      "The ${1:door} is a door, ${2|north,south,east,west,up,down|} of the ${3:Hall} and ${4|south,north,west,east,down,up|} of the ${5:Study}. \"${6:What it looks like.}\"",
+      "The ${7:key} unlocks it.",
+      "$0"
+    ]
+  },
+  "Character": {
+    "prefix": "character",
+    "description": "A character, and what they say",
+    "body": [
+      "The ${1:keeper} is a ${2|man,woman,person|} in the ${3:Hall}. \"${4:What they look like.}\"",
+      "Greeted, the ${1:keeper} says: \"${5:What they say when greeted.}\"",
+      "Asked about the ${6:lamp}, the ${1:keeper} says: \"${7:What they say.}\"",
+      "Otherwise, the ${1:keeper} says: \"${8:What they say to anything else.}\"",
+      "$0"
+    ]
+  },
+  "Rule": {
+    "prefix": "rule",
+    "description": "What happens instead of, before, or after an action",
+    "body": [
+      "${1|Instead of,Before,After|} ${2:taking} the ${3:lamp}: \"${4:What happens.}\"",
+      "$0"
+    ]
+  },
+  "Score": {
+    "prefix": "score",
+    "description": "An action that scores a point",
+    "body": [
+      "${1:Opening} the ${2:box} scores a point: \"${3:what it is for}\".",
+      "$0"
+    ]
+  },
+  "Hint": {
+    "prefix": "hint",
+    "description": "A question the player can look up, and its answers",
+    "body": [
+      "The hint \"${1:How do I ...?}\" opens when the ${2:door} is seen, and closes when the ${2:door} is unlocked. It says \"${3:A first nudge.}\", then \"${4:The answer.}\"",
+      "$0"
+    ]
+  },
+  "Moment": {
+    "prefix": "moment",
+    "description": "A moment of choosing, and its choices",
+    "body": [
+      "The moment \"${1:name}\" is \"${2:What the player sees as it begins.}\"",
+      "It begins the first time the player comes to the ${3:Hall}.",
+      "The choice \"${4:First choice}\" ends the moment: \"${5:What happens.}\"",
+      "The choice \"${6:Second choice}\" stays in the moment: \"${7:What happens.}\"",
+      "$0"
+    ]
+  },
+  "Test": {
+    "prefix": "test",
+    "description": "A test: commands, why each is there, and what must be true",
+    "body": [
+      "The test \"${1:name}\" is \"${2:Why it matters.}\"",
+      "Type \"${3:take lamp}\" to ${4:have it}: ${5:the player has the lamp}.",
+      "$0"
+    ]
+  },
+  "Walkthrough": {
+    "prefix": "walkthrough",
+    "description": "Tests played one after another, from the start",
+    "body": [
+      "The walkthrough \"${1:the whole game}\" plays \"${2:first test}\", then \"${3:second test}\".",
+      "$0"
+    ]
+  },
+  "Block of Hexicon": {
+    "prefix": "hexicon",
+    "description": "Lines of Hexicon added to a thing, or on their own",
+    "body": [
+      "In Hexicon${1:, for the ${2:lamp}}:",
+      "    $0"
+    ]
+  }
+}

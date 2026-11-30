@@ -1,0 +1,192 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Hexicon English",
+  "scopeName": "source.hexicon-english",
+  "fileTypes": [
+    "hxe"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#hexicon-block"
+    },
+    {
+      "include": "#text"
+    },
+    {
+      "include": "#sentences"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.block.hexicon-english",
+      "begin": "\\[",
+      "end": "\\]",
+      "captures": {
+        "0": {
+          "name": "punctuation.definition.comment.hexicon-english"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment"
+        }
+      ]
+    },
+    "hexicon-block": {
+      "comment": "In Hexicon: (or In Hexicon, for the clock:) and the indented lines after it are Hexicon.",
+      "name": "meta.block.hexicon.hexicon-english",
+      "begin": "^(In\\s+Hexicon)(?:(,)\\s*(for)\\s+(.*?))?(:)\\s*$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.block.hexicon-english"
+        },
+        "2": {
+          "name": "punctuation.separator.comma.hexicon-english"
+        },
+        "3": {
+          "name": "keyword.control.block.hexicon-english"
+        },
+        "4": {
+          "name": "entity.name.type.object.hexicon-english"
+        },
+        "5": {
+          "name": "punctuation.separator.colon.hexicon-english"
+        }
+      },
+      "end": "^(?=\\S)",
+      "contentName": "meta.embedded.block.hexicon",
+      "patterns": [
+        {
+          "include": "source.hexicon"
+        }
+      ]
+    },
+    "text": {
+      "name": "string.quoted.double.hexicon-english",
+      "begin": "[\"“”]",
+      "end": "[\"“”]",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.hexicon-english"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.hexicon-english"
+        }
+      }
+    },
+    "sentences": {
+      "patterns": [
+        {
+          "match": "\\b(?:The\\s+story\\s+is\\s+told\\s+in\\s+choices\\s+alone|The\\s+story\\s+is\\s+told\\s+in\\s+choices|The\\s+story's\\s+IFID\\s+is|The\\s+story\\s+is)\\b",
+          "name": "keyword.other.story.hexicon-english"
+        },
+        {
+          "match": "\\bIt\\s+begins(?=\\s*:)",
+          "name": "keyword.other.story.hexicon-english"
+        },
+        {
+          "match": "\\b(?:Instead\\s+of|Before|After|Every\\s+turn)\\b",
+          "name": "keyword.control.rule.hexicon-english"
+        },
+        {
+          "match": "\\b(?:for\\s+the\\s+first\\s+time|when|Now)\\b",
+          "name": "keyword.control.condition.hexicon-english"
+        },
+        {
+          "match": "\\b(?:It\\s+)?scores\\s+(?:a\\s+point|[0-9]+\\s+points)\\b|\\b(?:is\\s+not|is)\\s+scored\\b",
+          "name": "keyword.other.score.hexicon-english"
+        },
+        {
+          "match": "\\b(?:(?:The\\s+)?story\\s+ends|the\\s+story\\s+has\\s+(?:not\\s+)?ended)(?:\\s+in\\s+(?:victory|defeat|death))?",
+          "name": "keyword.other.ending.hexicon-english"
+        },
+        {
+          "match": "\\b(?:Greeted|Said\\s+goodbye\\s+to|Asked\\s+or\\s+told\\s+about|Asked\\s+about|Told\\s+about|Shown\\s+or\\s+given|Shown|Given|Otherwise|anything\\s+else|says)\\b",
+          "name": "keyword.control.talk.hexicon-english"
+        },
+        {
+          "match": "\\b(?:The\\s+moment|The\\s+choice|leads\\s+to|ends\\s+the\\s+moment|stays\\s+in\\s+the\\s+moment|It\\s+can\\s+be\\s+chosen\\s+again|It\\s+is\\s+offered\\s+when|It\\s+is\\s+also\\s+chosen\\s+by|It\\s+begins\\s+the\\s+first\\s+time|Its\\s+prompt\\s+is|It\\s+allows\\s+commands|is\\s+a\\s+choice\\s+in|is\\s+a\\s+choice|no\\s+moment\\s+is\\s+current|is\\s+current|begins)\\b",
+          "name": "keyword.other.choice.hexicon-english"
+        },
+        {
+          "match": "\\b(?:The\\s+hint|opens\\s+when|closes\\s+when|It\\s+says)\\b",
+          "name": "keyword.other.hint.hexicon-english"
+        },
+        {
+          "match": "\\b(?:The\\s+test|The\\s+walkthrough|Type|It\\s+starts\\s+after|It\\s+starts\\s+in|It\\s+starts\\s+with|it\\s+does\\s+not\\s+say|it\\s+says|plays|then)\\b",
+          "name": "keyword.other.test.hexicon-english"
+        },
+        {
+          "match": "\\bWait\\s+up\\s+to\\s+([0-9]+)\\s+turns?(?:\\s+for)?\\b",
+          "name": "keyword.other.test.hexicon-english",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.hexicon-english"
+            }
+          }
+        },
+        {
+          "match": "\\b(is\\s+called)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(in\\s+Hexicon)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.name.hexicon-english"
+            },
+            "2": {
+              "name": "entity.name.type.object.hexicon"
+            },
+            "3": {
+              "name": "keyword.other.name.hexicon-english"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:It\\s+is\\s+also\\s+called|is\\s+also\\s+called|It\\s+is\\s+listed\\s+as|is\\s+listed\\s+as|Everyone\\s+knows\\s+of\\s+it|unlocks)\\b",
+          "name": "keyword.other.name.hexicon-english"
+        },
+        {
+          "match": "\\b((?:northeast|northwest|southeast|southwest|north|south|east|west|up|down|inside|outside|in|out))\\s+(of|from)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.direction.hexicon-english"
+            },
+            "2": {
+              "name": "keyword.other.direction.hexicon-english"
+            }
+          }
+        },
+        {
+          "match": "^\\s*((?:Northeast|Northwest|Southeast|Southwest|North|South|East|West|Up|Down|Inside|Outside|In|Out))\\s+(from)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.direction.hexicon-english"
+            },
+            "2": {
+              "name": "keyword.other.direction.hexicon-english"
+            }
+          }
+        },
+        {
+          "match": "\\b((?:rooms|room|things|thing|containers|container|surfaces|surface|supporters|supporter|keys|key|fixtures|fixture|decorations|decoration|doors|door|man|men|woman|women|person|people|topics|topic))\\b(?=\\s*(?:[.,:]|$|\\b(?:in|on|northeast|northwest|southeast|southwest|north|south|east|west|up|down|inside|outside|in|out)\\b))",
+          "name": "support.type.kind.hexicon-english"
+        },
+        {
+          "match": "\\b(?:openable|enterable|switchable|lockable|wearable|edible|lit|unlit|locked|unlocked|closed|open|switched\\s+on|switched\\s+off|visited|seen|known|worn|fixed|hidden)\\b",
+          "name": "support.constant.property.hexicon-english"
+        },
+        {
+          "match": "\\b(?:[Tt]he\\s+player|nowhere|here)\\b",
+          "name": "variable.language.hexicon-english"
+        },
+        {
+          "match": "\\b[0-9]+\\b",
+          "name": "constant.numeric.hexicon-english"
+        }
+      ]
+    }
+  }
+}

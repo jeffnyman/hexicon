@@ -1,0 +1,223 @@
+{
+  "Import Hexad": {
+    "prefix": "import",
+    "description": "Bring in Hexad, and through it everything a game needs",
+    "body": ["import ${1:hexad};", "$0"]
+  },
+  "Story": {
+    "prefix": "story",
+    "description": "The story: its name, who wrote it, and how it begins",
+    "body": [
+      "story: Story",
+      "    IFID = '${1:IFID}'",
+      "    name = '${2:Title}'",
+      "    byline = 'by ${3:Author}'",
+      "    version = '1'",
+      "",
+      "    protagonist = me",
+      "",
+      "    showIntro()",
+      "    {",
+      "        \"${4:How the story begins.}\\b\";",
+      "    }",
+      ";",
+      "",
+      "me: Player 'you'",
+      "    location = ${5:startRoom}",
+      ";",
+      "$0"
+    ]
+  },
+  "Room": {
+    "prefix": "room",
+    "description": "A room, with its description and a way out",
+    "body": [
+      "${1:name}: Room '${2:Room Name}'",
+      "    \"${3:What the player sees here.} \"",
+      "",
+      "    ${4:north} = ${5:otherRoom}",
+      ";",
+      "$0"
+    ]
+  },
+  "Thing": {
+    "prefix": "thing",
+    "description": "A thing, in the object above it",
+    "body": [
+      "+ ${1:name}: ${2|Thing,Fixture,Decoration,Key,Container,OpenableContainer,Surface|} '${3:noun; adjectives}'",
+      "    \"${4:What it looks like.} \"",
+      ";",
+      "$0"
+    ]
+  },
+  "Door": {
+    "prefix": "door",
+    "description": "A door, and its other side in the next room",
+    "body": [
+      "+ ${1:name}: Door '${2:door; wooden}'",
+      "    \"${3:A wooden door.} \"",
+      "    otherSide = ${4:otherSideOfDoor}",
+      ";",
+      "$0"
+    ]
+  },
+  "Actor": {
+    "prefix": "actor",
+    "description": "A character, with a greeting and an answer for anything",
+    "body": [
+      "+ ${1:name}: Actor '${2:noun; adjectives; man him}'",
+      "    \"${3:What they look like.} \"",
+      ";",
+      "",
+      "++ HelloTopic",
+      "    \"${4:What they say when greeted.} \"",
+      ";",
+      "",
+      "++ DefaultAnyTopic",
+      "    \"${5:What they say to anything else.} \"",
+      ";",
+      "$0"
+    ]
+  },
+  "Topic entry": {
+    "prefix": "topic",
+    "description": "What a character says when asked or told about something",
+    "body": [
+      "++ ${1|AskTopic,TellTopic,AskTellTopic,GiveTopic,ShowTopic|} @${2:something}",
+      "    \"${3:What they say.} \"",
+      ";",
+      "$0"
+    ]
+  },
+  "Handler": {
+    "prefix": "dobj",
+    "description": "What an action does to this object",
+    "body": [
+      "${1|dobj,iobj|} ${2:Action}",
+      "{",
+      "    verify() { ${3} }",
+      "    action() { ${4} }",
+      "    report() { \"${5:What the player sees.} \"; }",
+      "}",
+      "$0"
+    ]
+  },
+  "Action": {
+    "prefix": "action",
+    "description": "A new action, and the words that mean it",
+    "body": [
+      "action ${1:Name}(dobj): TAction;",
+      "",
+      "verb ${1:Name} '${2:word}' singleDobj:",
+      "    verbPhrase = '${3:word/wording} (what)'",
+      "    missingQ = 'what do you want to ${4:word}'",
+      ";",
+      "$0"
+    ]
+  },
+  "Verb": {
+    "prefix": "verb",
+    "description": "More words for an action",
+    "body": [
+      "verb ${1:Name} '${2:word}' singleDobj:",
+      "    verbPhrase = '${3:word/wording} (what)'",
+      ";",
+      "$0"
+    ]
+  },
+  "Choice moment": {
+    "prefix": "moment",
+    "description": "A moment of choosing, and its choices",
+    "body": [
+      "${1:name}: ChoiceMoment",
+      "    \"${2:What the player sees as the moment begins.} \"",
+      ";",
+      "",
+      "+ Choice '${3:First choice}' ->${4:nil}",
+      "    \"${5:What happens.} \"",
+      ";",
+      "",
+      "+ Choice '${6:Second choice}' ->${7:nil}",
+      "    \"${8:What happens.} \"",
+      ";",
+      "$0"
+    ]
+  },
+  "Choice": {
+    "prefix": "choice",
+    "description": "One choice in a moment",
+    "body": [
+      "+ Choice '${1:Label}' ->${2:nil}",
+      "    \"${3:What happens.} \"",
+      ";",
+      "$0"
+    ]
+  },
+  "Achievement": {
+    "prefix": "achievement",
+    "description": "Something that earns points",
+    "body": ["${1:name}: Achievement +${2:1} \"${3:what it is for}\";", "$0"]
+  },
+  "Hint": {
+    "prefix": "goal",
+    "description": "A hint: a question and its answers, one at a time",
+    "body": [
+      "+ Goal ->${1:achievement} '${2:How do I ...?}'",
+      "    [",
+      "        '${3:A first nudge.}',",
+      "        '${4:The answer.}'",
+      "    ]",
+      "    openWhenSeen = ${5:something}",
+      ";",
+      "$0"
+    ]
+  },
+  "Scenario": {
+    "prefix": "scenario",
+    "description": "A test: a way through part of the story, with what must be true",
+    "body": [
+      "${1:name}: Scenario '${2:what it tests}'",
+      "    '${3:Why it matters.}'",
+      ";",
+      "+ Step '${4:command}' '${5:Why this step is here.}'",
+      "    expect = (${6:me.isIn(somewhere)})",
+      ";",
+      "$0"
+    ]
+  },
+  "Step": {
+    "prefix": "step",
+    "description": "One step of a scenario",
+    "body": [
+      "+ Step '${1:command}' '${2:Why this step is here.}'",
+      "    ${3|expect,mentions,avoids|} = ${4}",
+      ";",
+      "$0"
+    ]
+  },
+  "Walkthrough": {
+    "prefix": "walkthrough",
+    "description": "Scenarios played one after another, from the start",
+    "body": ["Walkthrough '${1:the whole game}'", "    [${2:scenarios}]", ";", "$0"]
+  },
+  "Modify": {
+    "prefix": "modify",
+    "description": "Add to or change an object or class defined elsewhere",
+    "body": ["modify ${1:Thing}", "    ${0}", ";"]
+  },
+  "foreach": {
+    "prefix": "foreach",
+    "description": "Each value of a list",
+    "body": ["foreach (local ${1:x} in ${2:list})", "{", "    $0", "}"]
+  },
+  "for": {
+    "prefix": "for",
+    "description": "A range of numbers",
+    "body": ["for (local ${1:i} in ${2:1}..${3:10})", "{", "    $0", "}"]
+  },
+  "if": {
+    "prefix": "if",
+    "description": "If a condition holds",
+    "body": ["if (${1:condition})", "{", "    $0", "}"]
+  }
+}

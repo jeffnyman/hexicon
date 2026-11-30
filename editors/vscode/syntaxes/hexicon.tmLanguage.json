@@ -1,0 +1,969 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Hexicon",
+  "scopeName": "source.hexicon",
+  "fileTypes": [
+    "hxn",
+    "hxh"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#preprocessor"
+    },
+    {
+      "include": "#import"
+    },
+    {
+      "include": "#forms"
+    },
+    {
+      "include": "#definitions"
+    },
+    {
+      "include": "#members"
+    },
+    {
+      "include": "#expression"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.documentation.hexicon",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/",
+          "captures": {
+            "0": {
+              "name": "punctuation.definition.comment.hexicon"
+            }
+          }
+        },
+        {
+          "name": "comment.block.hexicon",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "captures": {
+            "0": {
+              "name": "punctuation.definition.comment.hexicon"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.hexicon",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.hexicon"
+            }
+          }
+        }
+      ]
+    },
+    "preprocessor": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.include.hexicon",
+          "match": "^\\s*(#)\\s*(include)\\s*(<[^>]*>|\\\"[^\\\"]*\\\")",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.directive.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.directive.include.hexicon"
+            },
+            "3": {
+              "name": "string.quoted.other.include.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.preprocessor.macro.hexicon",
+          "begin": "^\\s*(#)\\s*(define)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:(\\()([^)]*)(\\)))?",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.directive.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.directive.define.hexicon"
+            },
+            "3": {
+              "name": "entity.name.function.preprocessor.hexicon"
+            },
+            "4": {
+              "name": "punctuation.definition.parameters.begin.hexicon"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "variable.parameter.preprocessor.hexicon"
+                },
+                {
+                  "match": "\\.\\.\\.",
+                  "name": "keyword.operator.variadic.hexicon"
+                }
+              ]
+            },
+            "6": {
+              "name": "punctuation.definition.parameters.end.hexicon"
+            }
+          },
+          "end": "(?<!\\\\)$",
+          "patterns": [
+            {
+              "match": "\\\\$",
+              "name": "constant.character.escape.line-continuation.hexicon"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.preprocessor.hexicon",
+          "begin": "^\\s*(#)\\s*(if|ifdef|ifndef|elif|else|endif|undef|error|pragma|line|charset)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.directive.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.directive.hexicon"
+            }
+          },
+          "end": "(?<!\\\\)$",
+          "patterns": [
+            {
+              "match": "\\bdefined\\b",
+              "name": "keyword.control.directive.defined.hexicon"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "import": {
+      "name": "meta.import.hexicon",
+      "match": "^\\s*(import)\\s+([A-Za-z_][A-Za-z0-9_/-]*)\\s*(;)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.import.hexicon"
+        },
+        "2": {
+          "name": "entity.name.namespace.hexicon"
+        },
+        "3": {
+          "name": "punctuation.terminator.hexicon"
+        }
+      }
+    },
+    "forms": {
+      "patterns": [
+        {
+          "name": "meta.action.hexicon",
+          "match": "^\\s*(action)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(\\()([^)]*)(\\)))?\\s*(:)\\s*((?:[A-Za-z_][A-Za-z0-9_]*\\s*,\\s*)*[A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": {
+              "name": "storage.type.action.hexicon"
+            },
+            "2": {
+              "name": "entity.name.type.action.hexicon"
+            },
+            "3": {
+              "name": "punctuation.definition.parameters.begin.hexicon"
+            },
+            "4": {
+              "patterns": [
+                {
+                  "match": "\\b(?:dobj|iobj|aobj)\\b",
+                  "name": "variable.language.role.hexicon"
+                }
+              ]
+            },
+            "5": {
+              "name": "punctuation.definition.parameters.end.hexicon"
+            },
+            "6": {
+              "name": "punctuation.separator.inheritance.hexicon"
+            },
+            "7": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "entity.other.inherited-class.hexicon"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "meta.verb.hexicon",
+          "match": "^\\s*(?:(modify|replace)\\s+)?(verb)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(for)\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.hexicon"
+            },
+            "2": {
+              "name": "storage.type.verb.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.verb.hexicon"
+            },
+            "4": {
+              "name": "keyword.other.for.hexicon"
+            },
+            "5": {
+              "name": "entity.name.type.action.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.handler.hexicon",
+          "match": "^\\s*(dobj|iobj|aobj)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*))?\\s*(?=\\{|$|//)",
+          "captures": {
+            "1": {
+              "name": "storage.type.handler.hexicon"
+            },
+            "2": {
+              "name": "entity.name.type.action.hexicon"
+            },
+            "3": {
+              "name": "keyword.other.as.hexicon"
+            },
+            "4": {
+              "name": "entity.name.type.action.hexicon"
+            }
+          }
+        }
+      ]
+    },
+    "definitions": {
+      "patterns": [
+        {
+          "name": "meta.class.hexicon",
+          "match": "^\\s*(?:(transient)\\s+)?(class)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*((?:[A-Za-z_][A-Za-z0-9_]*\\s*,\\s*)*[A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.hexicon"
+            },
+            "2": {
+              "name": "storage.type.class.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.class.hexicon"
+            },
+            "4": {
+              "name": "punctuation.separator.inheritance.hexicon"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "entity.other.inherited-class.hexicon"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "meta.modify.hexicon",
+          "match": "^\\s*(modify|replace)\\s+(?:(grammar|function)\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.hexicon"
+            },
+            "2": {
+              "name": "storage.type.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.object.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.function.hexicon",
+          "match": "^(?:(modify|replace)\\s+)?(?:(function)\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.hexicon"
+            },
+            "2": {
+              "name": "storage.type.function.hexicon"
+            },
+            "3": {
+              "name": "entity.name.function.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.template.hexicon",
+          "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+(template)\\b",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.class.hexicon"
+            },
+            "2": {
+              "name": "storage.type.template.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.grammar.hexicon",
+          "match": "^\\s*(?:(modify|replace)\\s+)?(grammar)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\)))?",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.hexicon"
+            },
+            "2": {
+              "name": "storage.type.grammar.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.grammar.hexicon"
+            },
+            "4": {
+              "name": "punctuation.definition.tag.begin.hexicon"
+            },
+            "5": {
+              "name": "entity.name.tag.hexicon"
+            },
+            "6": {
+              "name": "punctuation.definition.tag.end.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.enum.hexicon",
+          "match": "^\\s*(enum)(?:\\s+(token))?\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.enum.hexicon"
+            },
+            "2": {
+              "name": "storage.modifier.token.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.builtin.hexicon",
+          "match": "^\\s*(builtin|intrinsic)(?:\\s+(class))?\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.builtin.hexicon"
+            },
+            "2": {
+              "name": "storage.type.class.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.object.hexicon",
+          "match": "^\\s*(\\+*)\\s*(?:(transient)\\s+)?(?!(?:default|case|class)\\b)([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*((?:[A-Za-z_][A-Za-z0-9_]*\\s*,\\s*)*[A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.location.hexicon"
+            },
+            "2": {
+              "name": "storage.modifier.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.object.hexicon"
+            },
+            "4": {
+              "name": "punctuation.separator.inheritance.hexicon"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "entity.other.inherited-class.hexicon"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "meta.object.anonymous.hexicon",
+          "match": "^\\s*(\\++)\\s*([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[:(.=])",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.location.hexicon"
+            },
+            "2": {
+              "name": "entity.other.inherited-class.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.object.anonymous.hexicon",
+          "match": "^([A-Z][A-Za-z0-9_]*)(?=\\s*(?:['\\\"@\\[;]|->|$))",
+          "captures": {
+            "1": {
+              "name": "entity.other.inherited-class.hexicon"
+            }
+          }
+        }
+      ]
+    },
+    "members": {
+      "patterns": [
+        {
+          "name": "meta.method.hexicon",
+          "match": "^\\s+(?!(?:if|while|for|foreach|switch|catch|return|local|else|do|new|inherited|delegated|throw)\\b)([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()([^()]*)(\\))\\s*(?=\\{|$|//)",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.method.hexicon"
+            },
+            "2": {
+              "name": "punctuation.definition.parameters.begin.hexicon"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "variable.parameter.hexicon"
+                },
+                {
+                  "include": "#expression"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.parameters.end.hexicon"
+            }
+          }
+        },
+        {
+          "match": "^(?:\\t|[ ]{1,4})([A-Za-z_][A-Za-z0-9_]*)\\s*(=)(?!=)",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.hexicon"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.hexicon"
+            }
+          }
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#calls"
+        },
+        {
+          "include": "#names"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(local)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(in)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.local.hexicon"
+            },
+            "2": {
+              "name": "variable.other.local.hexicon"
+            },
+            "3": {
+              "name": "keyword.control.in.hexicon"
+            }
+          }
+        },
+        {
+          "match": "(?<=\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+(in)\\b",
+          "captures": {
+            "1": {
+              "name": "variable.other.local.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.in.hexicon"
+            }
+          }
+        },
+        {
+          "match": "\\b(is|not)\\s+(in)\\b",
+          "name": "keyword.operator.word.membership.hexicon"
+        },
+        {
+          "match": "\\b(?:if|else|for|foreach|while|do|switch|case|default|goto|break|continue|return|throw|try|catch|finally)\\b",
+          "name": "keyword.control.hexicon"
+        },
+        {
+          "match": "\\b(?:local|function|method|property|propertyset|class|object|enum|template|grammar|dictionary|builtin|intrinsic|operator)\\b",
+          "name": "storage.type.hexicon"
+        },
+        {
+          "match": "\\b(?:extern|external|export|static|transient|replace|modify|multimethod|formatstring)\\b",
+          "name": "storage.modifier.hexicon"
+        },
+        {
+          "match": "\\b(new)\\s+(?:(transient)\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.new.hexicon"
+            },
+            "2": {
+              "name": "storage.modifier.hexicon"
+            },
+            "3": {
+              "name": "entity.name.type.class.hexicon"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:new|inherited|delegated|pass)\\b",
+          "name": "keyword.other.hexicon"
+        },
+        {
+          "match": "\\b(?:nil|true)\\b",
+          "name": "constant.language.hexicon"
+        },
+        {
+          "match": "\\b(?:self|targetprop|targetobj|definingobj|invokee|argcount|replaced)\\b",
+          "name": "variable.language.hexicon"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "(&)\\s*(?=[A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.property-pointer.hexicon"
+            }
+          }
+        },
+        {
+          "match": "->",
+          "name": "keyword.operator.arrow.hexicon"
+        },
+        {
+          "match": "@",
+          "name": "keyword.operator.at.hexicon"
+        },
+        {
+          "match": "\\.\\.\\.",
+          "name": "keyword.operator.variadic.hexicon"
+        },
+        {
+          "match": "\\.\\.",
+          "name": "keyword.operator.range.hexicon"
+        },
+        {
+          "match": "\\?\\?",
+          "name": "keyword.operator.nil-coalescing.hexicon"
+        },
+        {
+          "match": "\\+\\+|--",
+          "name": "keyword.operator.increment.hexicon"
+        },
+        {
+          "match": "==|!=|<=|>=|<(?!<)|(?<!>)>(?!>)",
+          "name": "keyword.operator.comparison.hexicon"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.hexicon"
+        },
+        {
+          "match": ">>>=|<<=|>>=|[-+*/%&|^]=|=",
+          "name": "keyword.operator.assignment.hexicon"
+        },
+        {
+          "match": ">>>|<<|>>|[&|^~]",
+          "name": "keyword.operator.bitwise.hexicon"
+        },
+        {
+          "match": "[-+*/%]",
+          "name": "keyword.operator.arithmetic.hexicon"
+        },
+        {
+          "match": "[?:]",
+          "name": "keyword.operator.ternary.hexicon"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.hexicon"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.hexicon"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.hexicon"
+            },
+            "2": {
+              "name": "entity.name.function.member.hexicon"
+            }
+          }
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.hexicon"
+            },
+            "2": {
+              "name": "variable.other.property.hexicon"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:abs|arg|clearScreen|collectGarbage|concat|debugTrace|definitionPlace|enableSystemMenuCommand|firstObj|flushOutput|functionParams|getTime|globalSymbols|inPreinit|inputDialog|inputEvent|inputFile|inputKey|inputLine|inputLineCancel|inputLineTimeout|localCharSet|logConsoleClose|logConsoleCreate|logConsoleSay|logInputEvent|max|min|namedArg|namedArgList|newProperty|nextObj|paneClear|paneCreate|paneDelete|paneFlush|paneGoTo|paneInfo|paneSay|paneSetScreenColor|paneSetSize|paneSetTextColor|paneSizeToContents|pausePrompt|print|rand|randomize|regexGroup|regexMatch|regexReplace|regexSearch|regexSearchLast|repeatList|repeatString|resExists|restartGame|restoreGame|saveGame|savepoint|setLogFile|setSay|setScriptFile|sgn|showPopupMenu|sprintf|stackTrace|statusMode|statusRight|systemInfo|timeDelay|toInteger|toNumber|toString|typeOf|undo|vmBanner|vmId|vmVersion)\\b(?=\\s*\\()",
+          "name": "support.function.builtin.hexicon"
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.call.hexicon"
+            }
+          }
+        }
+      ]
+    },
+    "names": {
+      "patterns": [
+        {
+          "match": "\\b(?:Array|BuiltinClass|BuiltinClassModifier|ByteArray|CharacterSet|Collection|CompiledCode|Date|Decimal|Dictionary|File|FileName|Function|GrammarRule|HTTPRequest|HTTPServer|IndexedIterator|Iterator|List|Map|MapIterator|Object|ProgramObject|Regex|StackFrame|StackFrameRef|String|StringBuilder|StringComparator|TemporaryFile|TimeZone|Vector|WeakMap)\\b",
+          "name": "support.class.builtin.hexicon"
+        },
+        {
+          "match": "\\b[A-Z][A-Z0-9_]*[A-Z0-9]\\b",
+          "name": "constant.other.caps.hexicon"
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.class.hexicon"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b0[xX][0-9A-Fa-f]+\\b",
+          "name": "constant.numeric.hex.hexicon"
+        },
+        {
+          "match": "\\b[0-9]+\\.(?!\\.)[0-9]*(?:[eE][-+]?[0-9]+)?|(?<![\\w.])\\.[0-9]+(?:[eE][-+]?[0-9]+)?|\\b[0-9]+[eE][-+]?[0-9]+\\b",
+          "name": "constant.numeric.decimal.hexicon"
+        },
+        {
+          "match": "\\b[0-9]+\\b",
+          "name": "constant.numeric.integer.hexicon"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.regexp.hexicon",
+          "begin": "\\bR(')",
+          "end": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#regex-body"
+            }
+          ]
+        },
+        {
+          "name": "string.regexp.hexicon",
+          "begin": "\\bR(\\\")",
+          "end": "\\\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#regex-body"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.double.hexicon",
+          "begin": "\\\"\\\"\\\"",
+          "end": "\\\"\\\"\\\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escapes"
+            },
+            {
+              "include": "#embedded"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "include": "#message-parameters"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.single.hexicon",
+          "begin": "'''",
+          "end": "'''",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escapes"
+            },
+            {
+              "include": "#embedded"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "include": "#message-parameters"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.hexicon",
+          "begin": "\\\"",
+          "end": "\\\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escapes"
+            },
+            {
+              "include": "#embedded"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "include": "#message-parameters"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.hexicon",
+          "begin": "'",
+          "end": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.hexicon"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escapes"
+            },
+            {
+              "include": "#embedded"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "include": "#message-parameters"
+            }
+          ]
+        }
+      ]
+    },
+    "escapes": {
+      "match": "\\\\(?:u[0-9A-Fa-f]{1,4}|[0-7]{1,3}|.)",
+      "name": "constant.character.escape.hexicon"
+    },
+    "embedded": {
+      "patterns": [
+        {
+          "match": "(<<)\\s*(one\\s+of|or|cycling|stopping|purely\\s+at\\s+random|at\\s+random|half\\s+shuffled|shuffled|sticky\\s+random|as\\s+decreasingly\\s+likely\\s+outcomes|then\\s+purely\\s+at\\s+random|then\\s+at\\s+random|then\\s+half\\s+shuffled|then\\s+shuffled|else|end|first\\s+time|only)\\s*(>>)",
+          "captures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.string.hexicon"
+            },
+            "3": {
+              "name": "punctuation.section.embedded.end.hexicon"
+            }
+          }
+        },
+        {
+          "name": "meta.embedded.expression.hexicon",
+          "begin": "(<<)\\s*(if|unless|else\\s+if)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.hexicon"
+            },
+            "2": {
+              "name": "keyword.control.string.hexicon"
+            }
+          },
+          "end": ">>",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.embedded.expression.hexicon",
+          "begin": "<<",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.hexicon"
+            }
+          },
+          "end": ">>",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.hexicon"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "tags": {
+      "match": "(?<!<)(<)(?!<)(/?)(\\.?[A-Za-z][A-Za-z0-9_.-]*)([^<>\\\"']*)(>)",
+      "name": "meta.tag.hexicon",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.hexicon"
+        },
+        "2": {
+          "name": "punctuation.definition.tag.hexicon"
+        },
+        "3": {
+          "name": "entity.name.tag.hexicon"
+        },
+        "4": {
+          "name": "entity.other.attribute-name.hexicon"
+        },
+        "5": {
+          "name": "punctuation.definition.tag.end.hexicon"
+        }
+      }
+    },
+    "message-parameters": {
+      "match": "\\{[A-Za-z!*][^{}\\\"'\\n]*\\}",
+      "name": "variable.parameter.message.hexicon"
+    },
+    "regex-body": {
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.hexicon"
+        },
+        {
+          "match": "<[A-Za-z][A-Za-z0-9|]*>",
+          "name": "constant.other.character-class.regexp.hexicon"
+        },
+        {
+          "match": "[*+?]|\\{[0-9,]+\\}",
+          "name": "keyword.operator.quantifier.regexp.hexicon"
+        },
+        {
+          "match": "[|^$]",
+          "name": "keyword.operator.regexp.hexicon"
+        },
+        {
+          "match": "[()]",
+          "name": "punctuation.definition.group.regexp.hexicon"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "name": "hexicon",
+  "displayName": "Hexicon",
+  "publisher": "jeffnyman",
+  "icon": "./icons/hexicon.png",
+  "version": "0.1.0",
+  "description": "Write Hexicon games in VS Code: its language and its English, with Hexad's snippets and the manifest checked as you type.",
+  "license": "GPL-3.0-or-later",
+  "author": {
+    "name": "Jeff Nyman"
+  },
+  "galleryBanner": {
+    "color": "#2f3e7a",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/jeffnyman/hexicon/blob/main/editors/vscode/README.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeffnyman/hexicon.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/jeffnyman/hexicon/issues"
+  },
+  "engines": {
+    "vscode": "^1.98.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "hexicon",
+    "hexad",
+    "interactive fiction",
+    "text adventure",
+    "choice games"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "hexicon",
+        "aliases": [
+          "Hexicon",
+          "hexicon"
+        ],
+        "extensions": [
+          ".hxn",
+          ".hxh"
+        ],
+        "icon": {
+          "light": "./icons/hxn.svg",
+          "dark": "./icons/hxn.svg"
+        },
+        "configuration": "./configs/hexicon-language-configuration.json"
+      },
+      {
+        "id": "hexicon-english",
+        "aliases": [
+          "Hexicon English",
+          "hexicon-english"
+        ],
+        "extensions": [
+          ".hxe"
+        ],
+        "icon": {
+          "light": "./icons/hxe.svg",
+          "dark": "./icons/hxe.svg"
+        },
+        "configuration": "./configs/hexicon-english-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hexicon",
+        "scopeName": "source.hexicon",
+        "path": "./syntaxes/hexicon.tmLanguage.json"
+      },
+      {
+        "language": "hexicon-english",
+        "scopeName": "source.hexicon-english",
+        "path": "./syntaxes/hexicon-english.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.hexicon": "hexicon"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "hexicon",
+        "path": "./snippets/hexicon.json"
+      },
+      {
+        "language": "hexicon-english",
+        "path": "./snippets/hexicon-english.json"
+      }
+    ],
+    "tomlValidation": [
+      {
+        "fileMatch": "hexicon.toml",
+        "url": "./schemas/hexicon-toml.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "package": "npx @vscode/vsce package",
+    "build": "npm run clean && npm run compile && npm run check && npm run lint && node esbuild.mjs --production",
+    "test": "npm run compile-tests && node esbuild.mjs && npx vscode-test",
+    "compile-tests": "npx tsc -p . --outDir out",
+    "compile": "npx tsc --noEmit",
+    "lint": "npx eslint src",
+    "check": "npx prettier src --check",
+    "format": "npx prettier src --write",
+    "clean": "npx rimraf dist out"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.13.11",
+    "@types/vscode": "~1.98.0",
+    "@typescript-eslint/eslint-plugin": "^8.27.0",
+    "@typescript-eslint/parser": "^8.27.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^4.0.0",
+    "ajv": "^8.20.0",
+    "esbuild": "0.25.1",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "globals": "^16.0.0",
+    "prettier": "3.5.3",
+    "rimraf": "^6.0.1",
+    "smol-toml": "^1.9.1",
+    "typescript": "^5.8.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}

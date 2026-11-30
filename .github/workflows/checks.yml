@@ -9,6 +9,8 @@
 #           in Cargo.toml): the whole workspace built and tested, the
 #           player and its WebAssembly page among it, so that what
 #           rust-version says is proven.
+#   vscode  the VS Code extension, in editors/vscode: its format, its
+#           lint, and its tests, run in a copy of VS Code.
 
 name: Checks
 
@@ -103,3 +105,34 @@ jobs:
 
       - name: Build and test the workspace
         run: cargo test --release --workspace
+
+  vscode:
+    name: The VS Code extension
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Types, format, and lint
+        run: |
+          npm run compile
+          npm run check
+          npm run lint
+
+      # VS Code needs a display, even for tests that show nothing.
+      - name: Tests
+        run: xvfb-run -a npm test
+
+      - name: Package
+        run: npm run package

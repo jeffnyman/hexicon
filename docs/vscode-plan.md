@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30
+Status: draft for discussion, 2026-11-30; stage 1 done, 2026-11-30
 
 ## Goal
 
@@ -54,10 +54,9 @@ editors/vscode/
   .vscodeignore
   README.md               what it does, for the Marketplace
   CHANGELOG.md
-  icons/                  file icons for .hxn, .hxh, .hxe, .hxg; the extension's icon
+  icons/                  file icons for .hxn and .hxh, and .hxe; the extension's icon
   configs/                language configurations, one for each language
-  syntaxes/               hexicon.tmLanguage.json, hexicon-english.tmLanguage.json,
-                          and the injection for blocks of Hexicon in English
+  syntaxes/               hexicon.tmLanguage.json, hexicon-english.tmLanguage.json
   snippets/               hexicon.json, hexicon-english.json
   schemas/                hexicon.toml's schema
   player/                 the webview's page and the wasm build, copied in by a script
@@ -70,24 +69,24 @@ editors/vscode/
     testing/              the test controller
     views/                the English and preprocessed views, the reference
     test/                 the extension's tests
-  samples/                a small game in each language, for trying it by hand
 ```
 
-The extension is not part of the Cargo workspace. `hexicon-lsp` is, beside the other crates.
+The extension is not part of the Cargo workspace. `hexicon-lsp` is, beside the other crates. There is no folder of samples: the guide's examples are the samples, and `F5` opens a window on them.
 
 ## What it does, in stages
 
 Each stage is usable on its own, and is released before the next is begun.
 
-### Stage 1: the languages
+### Stage 1: the languages (done, 2026-11-30)
 
 - **Languages:** `hexicon` for `.hxn` and `.hxh`, and `hexicon-english` for `.hxe`. `.h` is left to C and C++ (see the open questions).
-- **Highlighting for `.hxn`**, starting from the TADS grammar and made Hexicon's: `import`, the forms of change 2 (`action`, `dobj`, `iobj`, `aobj`, `verb`, with `for`, `as`, `modify verb`, `replace verb`), `is in` and `not in`, `??`, the built-in functions and classes by their Hexicon names (change 0), templates, `<<...>>` in double-quoted strings with `<<if>>`, `<<one of>>` and the rest, the tags (`<.p>`, `<.reveal key>`, `<q>`), `R'...'` patterns, the `+` that places an object, and the preprocessor's lines. Scopes end in `.hexicon`.
-- **Highlighting for `.hxe`:** sentences, with the words that make them (`is a`, `is in`, `north of`, `Instead of`, `After`, `Every turn when`, `scores a point`, `Asked about`, `Greeted`), quoted text with its substitutions, and `[comments]`. A block of Hexicon (after `In Hexicon:` or `In Hexicon, for the clock:`, indented) is highlighted as Hexicon, by an injection, as the Inform extension highlights Inform 6 inside Inform 7.
+- **Highlighting for `.hxn`**, written new, with the TADS grammar as a checklist: `import`, the forms of change 2 (`action`, `dobj`, `iobj`, `aobj`, `verb`, with `for`, `as`, `modify verb`, `replace verb`), `is in` and `not in`, `??`, the built-in functions and classes by their Hexicon names (change 0), templates, `<<...>>` in double-quoted strings with `<<if>>`, `<<one of>>` and the rest, the tags (`<.p>`, `<.reveal key>`, `<q>`), `R'...'` patterns, the `+` that places an object, and the preprocessor's lines. Scopes end in `.hexicon`.
+- **Highlighting for `.hxe`:** sentences, with the words that make them (`is a`, `is in`, `north of`, `Instead of`, `After`, `Every turn when`, `scores a point`, `Asked about`, `Greeted`), quoted text (straight or curly quotes), and `[comments]`, which nest. A block of Hexicon (after `In Hexicon:` or `In Hexicon, for the clock:`, indented) is highlighted as Hexicon: the English grammar includes the Hexicon grammar for the block, which ends at the first line that is not indented. A sentence that runs onto the next line is highlighted as far as each line goes, since a TextMate grammar reads a line at a time.
 - **Language configurations:** comments (`//` and `/* */` for Hexicon, `[ ]` for English), brackets, the pairs that close themselves (`<<` and `>>`, `<q>` and `</q>`, both kinds of quote), and indentation after `{`.
 - **Snippets, written for Hexad:** a room, a thing, a door, a container, an actor and its topics, a handler (`dobj Take { verify() ... }`), an action and its verb, a `ChoiceMoment` and its `Choice`s, a `Scenario` with `Step`s, a `Walkthrough`; and for English, the same in sentences. A short set, written new. The TADS ones are adv3's and adv3Lite's, with the macros Hexicon has replaced.
-- **`hexicon.toml`:** a JSON schema of the manifest (`[game]`, `[library]`, `[defines]`, `[build]`), contributed through `tomlValidation`, which the common TOML extension (Even Better TOML) reads, so a misspelled key is marked as the build would mark it.
-- **File icons** for `.hxn`, `.hxh`, `.hxe`, and `.hxg`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has.
+- **`hexicon.toml`:** a JSON schema of the manifest (`[game]`, `[library]`, `[defines]`, `[build]`), contributed through `tomlValidation`, which the common TOML extension (Even Better TOML) reads, so a misspelled key is marked as the build would mark it. Its keys are those the compiler's manifest reader takes (with `stylesheets`, which a game's `[game]` has too), and a game on Hexad must say its `LANGUAGE`: without it, the build overflows its stack (see the findings).
+- **File icons** for `.hxn` and `.hxh`, and `.hxe`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has: Hexicon's three hexagons, with an amber middle for Hexicon and a green one for English. VS Code gives an icon to a language's files alone, and a `.hxg` is not a language's, so it has none until stage 3's player.
+- **As built:** the grammars are checked over every source in the repository (Hexad, the system library, the guide's examples, the tutorial's steps, and the compiler's test programs: 782 sources), and each ends with nothing left open but four test programs written to have a string with no end; the snippets were each filled in and built into a game, in Hexicon and in English, whose tests `hexicon test` passed.
 
 ### Stage 2: building and running
 
@@ -171,10 +170,15 @@ In the order the stages need them:
 
 ## Testing
 
-- **The extension:** unit tests for the pure parts (reading `hexicon build`'s two forms of message, the `test` report, finding the manifest and the program), with captured output; and tests in VS Code with `@vscode/test-cli`, which open `samples/`, build, and check the Problems, the outline, and the Testing view. As the Inform extension does.
-- **The grammars:** a sample of each language, with the scopes expected at chosen places, checked by `vscode-tmgrammar-test`. The guide's examples are the samples: every `.hxn` and `.hxe` in `docs/guide/examples` is highlighted with no part left unscoped where it should not be.
+- **The extension:** unit tests for the pure parts (reading `hexicon build`'s two forms of message, the `test` report, finding the manifest and the program), with captured output; and tests in VS Code with `@vscode/test-cli`, which open the guide's examples, build, and check the Problems, the outline, and the Testing view. As the Inform extension does.
+- **The grammars:** the extension's mocha tests read text with `vscode-textmate`, as VS Code does, and check the scopes of each form at chosen places; and they read every source under `lib` and `docs`, each of which must end with nothing left open, which is how a string, comment, or block that never closes shows itself. (Done, stage 1.)
+- **The manifest's schema:** every `hexicon.toml` in the repository must pass it, and manifests with a key the compiler does not know, a game on Hexad without `LANGUAGE`, or `modules` beside `sources` must not. (Done, stage 1.)
 - **The language server:** Rust tests in `hexicon-lsp` that send the protocol's messages and check the replies, over the guide's examples: the messages for a broken source, the outline of a known file, a definition in Hexad, a hover's comment.
-- **On GitHub:** `checks.yml` gets a job for `editors/vscode` (install, lint, check the format, build, test), and `release.yml` attaches the `.vsix` to a release.
+- **On GitHub:** `checks.yml` has a job for `editors/vscode` (install, types, format, lint, the tests under `xvfb-run`, and packaging; done, stage 1), and `release.yml` will attach the `.vsix` to a release.
+
+## Findings
+
+- **A game on Hexad without `LANGUAGE` overflows the compiler's stack** (2026-11-30). A manifest that names `hexad` with no `[defines]` `LANGUAGE` makes `hexicon build` and `hexicon test` crash with "thread 'main' has overflowed its stack", where Hexad's manifest has a `[needs]` message ready to say what is wrong. Every game in the repository defines it, and `hexicon new` writes it, so only a manifest written by hand meets it. The schema marks such a manifest; the compiler should say so itself.
 
 ## Open questions
 

@@ -1,0 +1,6 @@
+# What building, testing, and packaging the extension write.
+*.vsix
+out
+dist
+node_modules
+.vscode-test
