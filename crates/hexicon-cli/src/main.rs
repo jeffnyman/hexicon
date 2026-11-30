@@ -24,9 +24,11 @@ const USAGE: &str = "\
 usage: hexicon <command>
 
 commands:
-  new <folder>                 start a game in a new folder: a manifest
+  new [--choices] <folder>     start a game in a new folder: a manifest
                                (hexicon.toml) and a first source
-                               (start.hxn) on Hexad, ready to build
+                               (start.hxn) on Hexad, ready to build;
+                               with --choices, a game played by
+                               choosing, on Hexad's choices extension
   run [options] <game> [args...]
                                play a game (a .hxg file); the options
                                are:

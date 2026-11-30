@@ -814,6 +814,7 @@ impl<'a> Site<'a> {
                 break;
             }
         }
+        problems.extend(self.dead_ends());
         for (moment, _) in self.moments.iter().filter(|(m, _)| !in_room(m)) {
             if !ends.contains(moment.name.as_str()) {
                 problems.push(format!(
@@ -824,6 +825,67 @@ impl<'a> Site<'a> {
             }
         }
         problems
+    }
+
+    /// In a choice game (its story's `choiceGame` or `choicesOnly`), the
+    /// game's rooms with nothing to choose: no exit given as an object
+    /// (an exit that is code is not read), no moment of their own with
+    /// choices, and nothing in them with choices of its own. A player
+    /// who reaches one has nothing to choose, unless the game ends there.
+    fn dead_ends(&self) -> Vec<String> {
+        const EXITS: [&str; 16] = [
+            "north",
+            "south",
+            "east",
+            "west",
+            "northeast",
+            "northwest",
+            "southeast",
+            "southwest",
+            "up",
+            "down",
+            "in",
+            "out",
+            "port",
+            "starboard",
+            "fore",
+            "aft",
+        ];
+        let objects = &self.documented.objects;
+        let choice_game = objects.iter().any(|o| {
+            !o.is_class
+                && self.is_a(o, "Story")
+                && (o.value("choiceGame") == Some("true") || o.value("choicesOnly") == Some("true"))
+        });
+        if !choice_game {
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for room in objects
+            .iter()
+            .filter(|o| !o.is_class && !o.from_library && self.is_a(o, "Room"))
+        {
+            let exits = EXITS.iter().any(|d| {
+                room.value(d)
+                    .is_some_and(|v| v != "nil" && !v.starts_with('\''))
+            });
+            let moment = self.moments.iter().any(|(m, choices)| {
+                !choices.is_empty() && m.value("location") == Some(room.name.as_str())
+            });
+            let things = self
+                .thing_choices
+                .iter()
+                .any(|(thing, _)| thing.value("location") == Some(room.name.as_str()));
+            if !exits && !moment && !things {
+                out.push(format!(
+                    "{}: in a choice game, a room with no exits and no choices: a player who \
+                     reaches it has nothing to choose, unless the game ends there (an exit \
+                     that is code is not seen)",
+                    room.name
+                ));
+            }
+        }
+        out
     }
 
     /// Whether a moment is a room's (the choices extension's
@@ -2192,6 +2254,70 @@ mod tests {
                  allows no commands",
             ]
         );
+    }
+
+    #[test]
+    fn a_room_with_nothing_to_choose_in_a_choice_game_is_found() {
+        use hexicon_compiler::{DocObject, DocPlace};
+        let object =
+            |name: &str, is_class, superclasses: &[&str], values: &[(&str, &str)]| DocObject {
+                name: name.to_owned(),
+                is_class,
+                superclasses: superclasses.iter().map(|s| (*s).to_owned()).collect(),
+                place: DocPlace {
+                    file: "game.hxn".to_owned(),
+                    line: 1,
+                },
+                comment: String::new(),
+                modified_in: Vec::new(),
+                members: Vec::new(),
+                from_library: false,
+                values: values
+                    .iter()
+                    .map(|(p, v)| ((*p).to_owned(), (*v).to_owned()))
+                    .collect(),
+            };
+        let rooms = |choice_game: &str| hexicon_compiler::Documented {
+            objects: vec![
+                object("Story", true, &["object"], &[]),
+                object("Room", true, &["object"], &[]),
+                object("ChoiceMoment", true, &["object"], &[]),
+                object("RoomMoment", true, &["ChoiceMoment"], &[]),
+                object("Choice", true, &["object"], &[]),
+                object("story", false, &["Story"], &[("choiceGame", choice_game)]),
+                // Its exit is a door: there is a way on.
+                object("hall", false, &["Room"], &[("north", "frontDoor")]),
+                // No exit, but a moment of its own with a choice.
+                object(
+                    "study",
+                    false,
+                    &["Room"],
+                    &[("north", "'The wall is solid.'")],
+                ),
+                object(
+                    "studyMoment",
+                    false,
+                    &["RoomMoment"],
+                    &[("location", "study")],
+                ),
+                // Nothing.
+                object("cellar", false, &["Room"], &[]),
+            ],
+            anonymous: vec![object(
+                "",
+                false,
+                &["Choice"],
+                &[("label", "'Read'"), ("location", "studyMoment")],
+            )],
+            ..Default::default()
+        };
+        let found = rooms("true");
+        let problems = Site::new(&found, true).choice_problems();
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(problems[0].starts_with("cellar: in a choice game, a room with no exits"));
+        // In a parser game, a room is left by what is typed.
+        let parser = rooms("nil");
+        assert!(Site::new(&parser, true).choice_problems().is_empty());
     }
 
     #[test]

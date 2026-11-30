@@ -223,10 +223,26 @@ Made, 2026-11-30, as the user asked to go on to it; the choices below are the on
 - **Checked:** `tools/web-check.js` plays a game of choices only in a browser with no window: while choices wait, a command that is a digit presses that key, and any other clicks the choice (or the link after them) of those words; and it waits for the page to load before it asks it anything. The guide's example, *The Locked House* by choices alone (`examples/house-only`, its sources and one more), has a walkthrough on a rich display (`walk.doc`), which doc-check checks, and the Choices page a section, "Choices only".
 - **Not made:** a choice as a picture, or a choice on its own line between the paragraphs of a passage; and a way to choose with no mouse but the Tab key, besides the number keys, beyond what a browser does for links.
 
+## Closed (2026-11-30)
+
+With the three parts made, the choices work was closed out with:
+
+- **Choices said in full:** a choice's command is never terse (`Command.terseOK`, nil while a choice is done), so taking the lamp by choosing it says "You take the brass lamp", not "Taken".
+- **No blank line after a choice echoed:** after a number echoed as its choice's words, `<.p0>`, as a command's results begin, so travel's room name follows straight on.
+- **More words for a choice:** `Choice.words`, besides its label's; saying goodbye takes "bye".
+- **A room with nothing to choose:** in a choice game, a room of the game's with no exit given as an object, no moment of its own with choices, and nothing in it with choices of its own is found, by `hexicon test` and on the map (an exit that is code is not seen, and a game may end there).
+- **Conditions are found by playing:** a condition is code, which reading cannot run; a condition never met is a choice the scenarios never had listed, which `hexicon test` says.
+- **`hexicon new --choices`:** a game to start from, told in choices: the manifest with the hypothetical and choices extensions, a room, a note, and a moment with a choice to read it.
+
+What is left is below, and waits for games that want it.
+
 ### Still later
 
 - **A lighter form for prose**, if writing passages as objects proves heavy (the language plan's to decide).
 - **Showing state**, ChoiceScript's stat charts: a page or a status line of what a game keeps.
+- **A choice as a picture, or between a passage's paragraphs**, and choosing by keys besides the numbers and Tab.
+- **Reading conditions,** if playing them proves not enough.
+- **A part of the tutorial**, if Calder Ridge has a moment that wants one.
 
 ## Later
 

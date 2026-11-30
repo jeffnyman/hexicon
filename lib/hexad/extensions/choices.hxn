@@ -142,6 +142,9 @@ class Choice: object
     /* What the list shows, and the words that choose it. */
     label = ''
 
+    /* Other words that choose it too, besides its label's ('bye'). */
+    words = []
+
     /* What is shown when it is chosen. */
     response = nil
 
@@ -323,7 +326,8 @@ choiceManager: PreinitObject
             .subset({w: w != ''});
         if (words.length() == 0)
             return nil;
-        local found = lst.subset({c: words.indexWhich({w: !hasWord(c.label, w)}) == nil});
+        local found = lst.subset({c: words.indexWhich(
+            {w: !hasWord(c.label, w) && c.words.indexOf(w) == nil}) == nil});
         return found.length() == 1 ? found[1] : nil;
     }
 
@@ -449,8 +453,12 @@ choicePreparser: StringPreParser
             }
             return str;
         }
+        /*
+         *   A number is echoed as the choice's words, and what follows starts
+         *   as a command's results do, with no paragraph break before it.
+         */
         if (regexMatch(R'<space>*<digit>+<space>*$', str) != nil)
-            "<.inputline>\^<<c.label>><./inputline>\n";
+            "<.inputline>\^<<c.label>><./inputline>\n<.p0>";
         /*
          *   A choice that is a command as the player would type it (a topic
          *   to raise) is that command, done as if typed.
@@ -506,6 +514,18 @@ modify Command
             return;
         }
         inherited();
+    }
+
+    /*
+     *   A choice's command is never terse ("Done."): the player chose its
+     *   words but did not type them, so what was done is said in full ("You
+     *   light the brass lamp.").
+     */
+    terseOK()
+    {
+        if (action.ofKind(Choose) || choiceManager.choosing)
+            return nil;
+        return inherited();
     }
 
     /* UNDO and AGAIN say a choice as its words, not as CHOOSE. */
@@ -822,8 +842,18 @@ conversationMoment: ChoiceMoment
     {
         if (topicTab == nil)
             topicTab = new Map();
-        return topicTab[text] ?? (topicTab[text] = new TopicChoice(text));
+        local c = topicTab[text];
+        if (c == nil)
+        {
+            topicTab[text] = c = new TopicChoice(text);
+            if (text == goodbyeCommand)
+                c.words = goodbyeWords;
+        }
+        return c;
     }
+
+    /* Other words for saying goodbye. */
+    goodbyeWords = ['bye', 'good-bye']
 ;
 
 /*

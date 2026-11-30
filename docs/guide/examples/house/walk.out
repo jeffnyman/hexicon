@@ -32,7 +32,7 @@ This is a moment for choosing. Choose one by its number, or by its words.
 5. Go up
 
 >take the lamp
-Taken.
+You take the brass lamp.
 
 1. Light the lamp
 2. Talk to the keeper
@@ -40,7 +40,7 @@ Taken.
 4. Go up
 
 >light the lamp
-Done.
+You light the brass lamp.
 
 1. Talk to the keeper
 2. Go north, through the front door
@@ -100,13 +100,12 @@ You can see a brass key here.
 
 >1
 Take the key
-Taken.
+You take the brass key.
 
 1. Go down, to the hall
 
 >1
 Go down, to the hall
-
 Hall
 A cold hall. A staircase goes up, and the front door is north.
 

@@ -57,24 +57,38 @@ fn source_string(text: &str) -> String {
     format!("'{}'", text.replace('\\', "\\\\").replace('\'', "\\'"))
 }
 
-fn manifest(title: &str, image: &str) -> String {
+/// What a new game is built on: Hexad, and for a choice game, the
+/// extensions its choices need.
+fn libraries(choices: bool) -> &'static str {
+    if choices {
+        "[\"system\", { name = \"hexad\", include = [\"extensions/hypothetical\", \"extensions/choices\"] }]"
+    } else {
+        "[\"system\", \"hexad\"]"
+    }
+}
+
+fn manifest(title: &str, image: &str, choices: bool) -> String {
     format!(
         "# {title}, a game for Hexicon.\n\
          \n\
          [game]\n\
          name = {}\n\
-         libraries = [\"system\", \"hexad\"]\n\
+         libraries = {}\n\
          sources = [\"start\"]\n\
          image = {}\n\
          \n\
          [defines]\n\
          LANGUAGE = \"english\"\n",
         toml_string(title),
+        libraries(choices),
         toml_string(image)
     )
 }
 
-fn start(title: &str, ifid: &str) -> String {
+fn start(title: &str, ifid: &str, choices: bool) -> String {
+    if choices {
+        return start_choices(title, ifid);
+    }
     format!(
         "// Where {title} begins.\n\
          \n\
@@ -107,8 +121,52 @@ fn start(title: &str, ifid: &str) -> String {
     )
 }
 
-/// Make the game in `folder`: what is written, or what is wrong.
-pub(crate) fn create(folder: &Path) -> Result<(String, String), String> {
+/// A choice game to start from: played by choosing, with the room's
+/// choices and its exits listed, and reading the note one of them.
+fn start_choices(title: &str, ifid: &str) -> String {
+    format!(
+        "// Where {title} begins.\n\
+         \n\
+         import hexad;\n\
+         \n\
+         // The story: what it is called, who wrote it, and who the player\n\
+         // is as it begins. It is played by choosing.\n\
+         story: Story\n\
+         \x20   IFID = '{ifid}'\n\
+         \x20   name = {}\n\
+         \x20   byline = 'by the author'\n\
+         \x20   version = '1'\n\
+         \n\
+         \x20   protagonist = me\n\
+         \x20   choiceGame = true\n\
+         ;\n\
+         \n\
+         // The first room, and what is in it.\n\
+         startRoom: Room 'Start Room'\n\
+         \x20   \"This is where the game begins. \"\n\
+         ;\n\
+         \n\
+         + note: Thing 'note'\n\
+         \x20   \"A folded note. \"\n\
+         \x20   readDesc = \"It says: <q>Welcome to <<story.name>>.</q> \"\n\
+         ;\n\
+         \n\
+         // The player, who starts in the room.\n\
+         + me: Player 'you'\n\
+         ;\n\
+         \n\
+         // What can be done in the room: its own choices, and then its\n\
+         // exits, which it lists by itself.\n\
+         startMoment: RoomMoment @startRoom;\n\
+         \n\
+         + ActionChoice 'Read the note' action = Read dobj = note;\n",
+        source_string(title)
+    )
+}
+
+/// Make the game in `folder`, a choice game if `choices` says: what is
+/// written, or what is wrong.
+pub(crate) fn create(folder: &Path, choices: bool) -> Result<(String, String), String> {
     let shown = folder.display();
     if folder.exists()
         && std::fs::read_dir(folder)
@@ -127,8 +185,8 @@ pub(crate) fn create(folder: &Path) -> Result<(String, String), String> {
     let image = format!("{}.hxg", if name.is_empty() { "game" } else { &name });
     std::fs::create_dir_all(folder).map_err(|e| format!("{shown}: {e}"))?;
     for (file, text) in [
-        ("hexicon.toml", manifest(&title, &image)),
-        ("start.hxn", start(&title, &new_ifid())),
+        ("hexicon.toml", manifest(&title, &image, choices)),
+        ("start.hxn", start(&title, &new_ifid(), choices)),
     ] {
         let path = folder.join(file);
         std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -137,11 +195,15 @@ pub(crate) fn create(folder: &Path) -> Result<(String, String), String> {
 }
 
 pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
-    let [folder] = args else {
-        eprint!("{usage}");
-        return ExitCode::from(2);
+    let (folder, choices) = match args {
+        [folder] => (folder, false),
+        ["--choices", folder] => (folder, true),
+        _ => {
+            eprint!("{usage}");
+            return ExitCode::from(2);
+        }
     };
-    match create(Path::new(folder)) {
+    match create(Path::new(folder), choices) {
         Ok((title, image)) => {
             println!(
                 "Started {title} in {folder}: hexicon.toml and start.hxn.\n\
@@ -186,10 +248,30 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("hexicon-new-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         let game = folder.join("my-game");
-        let (title, image) = create(&game).unwrap();
+        let (title, image) = create(&game, false).unwrap();
         assert_eq!((title.as_str(), image.as_str()), ("My Game", "my-game.hxg"));
         // Not over a folder with something in it.
-        assert!(create(&game).is_err());
+        assert!(create(&game, false).is_err());
+
+        let game_dir = game.to_string_lossy().into_owned();
+        let out = game.join(&image).to_string_lossy().into_owned();
+        let _ = crate::build::run(&["-f", &game_dir, "-o", &out], "");
+        let built = std::fs::metadata(&out).map(|meta| meta.len()).unwrap_or(0);
+        let _ = std::fs::remove_dir_all(&folder);
+        assert!(built > 0, "no image was built");
+    }
+
+    #[test]
+    fn a_new_choice_game_builds_as_it_is() {
+        let folder =
+            std::env::temp_dir().join(format!("hexicon-new-choices-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let game = folder.join("the-choice");
+        let (_, image) = create(&game, true).unwrap();
+        let manifest = std::fs::read_to_string(game.join("hexicon.toml")).unwrap();
+        assert!(manifest.contains("extensions/choices"));
+        let source = std::fs::read_to_string(game.join("start.hxn")).unwrap();
+        assert!(source.contains("choiceGame = true"));
 
         let game_dir = game.to_string_lossy().into_owned();
         let out = game.join(&image).to_string_lossy().into_owned();

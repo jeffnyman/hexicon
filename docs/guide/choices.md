@@ -183,7 +183,9 @@ What the scenarios did not play of the choices:
     cheese: "Buy some cheese", listed, never chosen
 ```
 
-And it reads the choices for what is wrong with them, as the map does: a choice that leads to what is no moment; a moment that nothing leads to and the game's code never names, which never begins; and a moment with no way out, which allows no commands and no choices end, however they are chosen. *The Gorge* has none of these.
+And it reads the choices for what is wrong with them, as the map does: a choice that leads to what is no moment; a moment that nothing leads to and the game's code never names, which never begins; a moment with no way out, which allows no commands and no choices end, however they are chosen; and, in a game told in choices (below), a room with no exits and nothing to choose. *The Gorge* has none of these.
+
+A choice's condition, its `isAvailable`, is code, which reading cannot run: a condition never met is found by playing, as a choice the scenarios never had listed (above).
 
 [Testing a Story](testing.md) says more of scenarios.
 
@@ -234,7 +236,7 @@ The keeper is here.
 6. Go up
 ```
 
-The world decides what is offered and what happens. An action choice is in the list only while its objects are at hand and Hexad would allow the command, so unlocking the door is not offered until the key is held, and taking the lamp is not offered once it is taken. Choosing one carries out the command, and an exit's choice is travel, through a door that may be locked:
+The world decides what is offered and what happens. An action choice is in the list only while its objects are at hand and Hexad would allow the command, so unlocking the door is not offered until the key is held, and taking the lamp is not offered once it is taken. Choosing one carries out the command, and says what was done in full ("You take the brass lamp", not "Taken"), since the player chose the words but did not type them; and an exit's choice is travel, through a door that may be locked:
 
 ```transcript
 >go north
@@ -301,7 +303,9 @@ Ask him about the house
 2. Say goodbye
 ```
 
-Until it ends, the room's choices wait: a choice game's conversation is the moment.
+Until it ends, the room's choices wait: a choice game's conversation is the moment. Saying goodbye can be chosen by "bye" as well as by its words: a choice's `words` are more words that choose it.
+
+A new game told in choices can be started with `hexicon new --choices`, which writes one room, a note, and a moment with a choice to read it.
 
 ## Choices only
 
