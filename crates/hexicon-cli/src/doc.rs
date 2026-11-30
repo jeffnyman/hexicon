@@ -361,6 +361,10 @@ fn write_pages(
         std::fs::write(out.join(name), page)?;
         count += 1;
     }
+    if !site.moments.is_empty() {
+        std::fs::write(out.join("choices.html"), site.choices_index(title))?;
+        count += 1;
+    }
     for object in &documented.objects {
         let page = site.object_page(title, object);
         std::fs::write(out.join("objects").join(&site.pages[&object.name]), page)?;
@@ -393,6 +397,10 @@ struct Site<'a> {
     owners: Vec<Option<(&'a str, Option<&'a str>)>>,
     /// Each object's messages, by their places among the messages.
     messages_of: HashMap<&'a str, Vec<usize>>,
+    /// The choice moments, in the order they are defined, each with its
+    /// choices, in theirs (the choices extension's `ChoiceMoment` and
+    /// `Choice`).
+    moments: Vec<(&'a DocObject, Vec<&'a DocObject>)>,
 }
 
 impl<'a> Site<'a> {
@@ -455,6 +463,41 @@ impl<'a> Site<'a> {
                 messages_of.entry(object).or_default().push(n);
             }
         }
+        let is_kind = |object: &DocObject, kind: &str| {
+            let mut seen = HashSet::new();
+            let mut todo: Vec<&str> = object.superclasses.iter().map(String::as_str).collect();
+            while let Some(name) = todo.pop() {
+                if name == kind {
+                    return true;
+                }
+                if seen.insert(name) {
+                    if let Some(parent) = by_name.get(name) {
+                        todo.extend(parent.superclasses.iter().map(String::as_str));
+                    }
+                }
+            }
+            false
+        };
+        let choices: Vec<&DocObject> = documented
+            .objects
+            .iter()
+            .chain(&documented.anonymous)
+            .filter(|o| !o.is_class && is_kind(o, "Choice"))
+            .collect();
+        let moments = documented
+            .objects
+            .iter()
+            .filter(|o| !o.is_class && is_kind(o, "ChoiceMoment"))
+            .map(|moment| {
+                let mut own: Vec<&DocObject> = choices
+                    .iter()
+                    .copied()
+                    .filter(|c| c.value("location") == Some(moment.name.as_str()))
+                    .collect();
+                own.sort_by_key(|c| (c.place.file.clone(), c.place.line));
+                (moment, own)
+            })
+            .collect();
         Self {
             documented,
             by_name,
@@ -464,6 +507,7 @@ impl<'a> Site<'a> {
             game,
             owners,
             messages_of,
+            moments,
         }
     }
 
@@ -566,7 +610,7 @@ impl<'a> Site<'a> {
             }
             body.push_str("</dl>\n");
         }
-        page(&format!("Files: {title}"), "", &body)
+        self.page(&format!("Files: {title}"), "", &body)
     }
 
     /// The functions, each with its declaration, its place, and its
@@ -591,7 +635,7 @@ impl<'a> Site<'a> {
                 paragraphs(&function.comment)
             );
         }
-        page(&format!("Functions: {title}"), "", &body)
+        self.page(&format!("Functions: {title}"), "", &body)
     }
 
     /// The actions, each with the words that mean it: every object built
@@ -635,7 +679,7 @@ impl<'a> Site<'a> {
             );
         }
         body.push_str("</dl>\n");
-        page(&format!("Actions: {title}"), "", &body)
+        self.page(&format!("Actions: {title}"), "", &body)
     }
 
     /// The messages a game can give text of its own for, by their ids.
@@ -670,7 +714,103 @@ impl<'a> Site<'a> {
             );
         }
         body.push_str("</table>\n");
-        page(&format!("Messages: {title}"), "", &body)
+        self.page(&format!("Messages: {title}"), "", &body)
+    }
+
+    /// A whole page, with the bar every page has.
+    fn page(&self, title: &str, root: &str, body: &str) -> String {
+        page(title, root, body, !self.moments.is_empty())
+    }
+
+    /// The choice moments, as a map: each with its choices, where each
+    /// leads, what it asks to be in the list, and what leads to each
+    /// moment.
+    fn choices_index(&self, title: &str) -> String {
+        let mut body = String::from(
+            "<h1>Choices</h1>\n<p class=\"lede\">The game's choice moments, each with its \
+             choices, where each leads, and what leads to it: a map of its choices, read \
+             without playing them.</p>\n",
+        );
+        // What leads to each moment: each choice, by its moment and label.
+        let mut led_from: HashMap<&str, Vec<String>> = HashMap::new();
+        for (moment, choices) in &self.moments {
+            for choice in choices {
+                if let Some(to) = choice.value("leadsTo").filter(|v| *v != "nil") {
+                    led_from.entry(to).or_default().push(format!(
+                        "<a href=\"#{}\">{}</a>: {}",
+                        attr(&moment.name),
+                        html(&moment.name),
+                        html(&label_of(choice))
+                    ));
+                }
+            }
+        }
+        for (moment, choices) in &self.moments {
+            let _ = writeln!(
+                body,
+                "<div class=\"moment\" id=\"{}\">\n<h2>{}</h2>\n<p class=\"where\">{}</p>",
+                attr(&moment.name),
+                self.link(&moment.name, true),
+                self.place(&moment.place, "")
+            );
+            let about = summary(&moment.comment);
+            if !about.is_empty() {
+                let _ = writeln!(body, "<p>{}</p>", html(&about));
+            }
+            let mut notes = Vec::new();
+            if moment.value("allowCommands") == Some("true") {
+                notes.push("a command ends it");
+            }
+            if moment.value("takesTurn") == Some("nil") {
+                notes.push("choosing takes no turn");
+            }
+            if !notes.is_empty() {
+                let _ = writeln!(body, "<p class=\"from\">In it, {}.</p>", notes.join("; "));
+            }
+            let from = led_from.get(moment.name.as_str());
+            let _ = writeln!(
+                body,
+                "<p class=\"from\">Led to from: {}</p>",
+                from.map_or_else(
+                    || "nothing here; the game's code begins it.".to_owned(),
+                    |f| format!("{}.", f.join("; "))
+                )
+            );
+            if choices.is_empty() {
+                body.push_str("<p>It has no choices.</p>\n</div>\n");
+                continue;
+            }
+            body.push_str(
+                "<table class=\"messages\">\n<tr><th>Choice</th><th>Leads to</th>\
+                 <th>When</th><th>Where</th></tr>\n",
+            );
+            for choice in choices {
+                let leads = match choice.value("leadsTo") {
+                    Some("nil") => "<span class=\"from\">ends the moment</span>".to_owned(),
+                    Some(to) if self.moments.iter().any(|(m, _)| m.name == to) => {
+                        format!("<a href=\"#{}\">{}</a>", attr(to), html(to))
+                    }
+                    Some(to) => self.link(to, true),
+                    None => "<span class=\"from\">back to this moment</span>".to_owned(),
+                };
+                let mut when: Vec<String> = Vec::new();
+                if let Some(m) = choice.members.iter().find(|m| m.name == "isAvailable") {
+                    when.push(format!("<code>{}</code>", html(&m.declaration)));
+                }
+                if choice.value("isOnce") == Some("nil") {
+                    when.push("<span class=\"from\">as often as chosen</span>".to_owned());
+                }
+                let _ = writeln!(
+                    body,
+                    "<tr><td>{}</td><td>{leads}</td><td>{}</td><td>{}</td></tr>",
+                    html(&label_of(choice)),
+                    when.join("<br>"),
+                    self.place(&choice.place, "")
+                );
+            }
+            body.push_str("</table>\n</div>\n");
+        }
+        self.page(&format!("Choices: {title}"), "", &body)
     }
 
     /// The extensions: the sources in a library's folder `extensions`,
@@ -694,7 +834,7 @@ impl<'a> Site<'a> {
         let _ = writeln!(body, "<p class=\"lede\">{lede}</p>");
         if extensions.is_empty() {
             body.push_str("<p>The game is built with none.</p>\n");
-            return page(&format!("Extensions: {title}"), "", &body);
+            return self.page(&format!("Extensions: {title}"), "", &body);
         }
         body.push_str("<dl class=\"index\">\n");
         for file in extensions {
@@ -724,7 +864,7 @@ impl<'a> Site<'a> {
             );
         }
         body.push_str("</dl>\n");
-        page(&format!("Extensions: {title}"), "", &body)
+        self.page(&format!("Extensions: {title}"), "", &body)
     }
 
     /// The macros, and the enumerations.
@@ -771,7 +911,7 @@ impl<'a> Site<'a> {
                 paragraphs(&e.comment)
             );
         }
-        page(&format!("Macros: {title}"), "", &body)
+        self.page(&format!("Macros: {title}"), "", &body)
     }
 
     /// The search page: a box, and what matches it, from the index.
@@ -781,7 +921,7 @@ impl<'a> Site<'a> {
                     autofocus></p>\n<p id=\"count\" class=\"where\"></p>\n\
                     <ul id=\"results\" class=\"results\"></ul>\n\
                     <script src=\"search-index.js\"></script>\n<script src=\"search.js\"></script>\n";
-        page(&format!("Search: {title}"), "", body)
+        self.page(&format!("Search: {title}"), "", body)
     }
 
     /// The index the search page searches: every name, its kind, what
@@ -888,7 +1028,7 @@ impl<'a> Site<'a> {
             );
         }
         body.push_str("</pre>\n");
-        page(
+        self.page(
             &format!("{}: {title}", shown_file(&file.name)),
             "../",
             &body,
@@ -935,7 +1075,7 @@ impl<'a> Site<'a> {
             }
             body.push_str("</dl>\n");
         }
-        page(&format!("{title}: reference"), "", &body)
+        self.page(&format!("{title}: reference"), "", &body)
     }
 
     fn object_page(&self, title: &str, object: &DocObject) -> String {
@@ -1169,7 +1309,7 @@ impl<'a> Site<'a> {
             body.push_str("<h2>Inherited</h2>\n");
             body.push_str(&inherited);
         }
-        page(&format!("{}: {title}", object.name), "../", &body)
+        self.page(&format!("{}: {title}", object.name), "../", &body)
     }
 
     /// Whose a message is, the object and the member.
@@ -1302,6 +1442,14 @@ fn shown_file(file: &str) -> String {
         Some(at) => file[at + 5..].to_owned(),
         None => file,
     }
+}
+
+/// A choice's label, as its list shows it.
+fn label_of(choice: &DocObject) -> String {
+    choice
+        .value("label")
+        .map(|l| l.trim_matches('\'').to_owned())
+        .unwrap_or_default()
 }
 
 /// A message's text, or that the code makes it.
@@ -1446,7 +1594,13 @@ fn summary(comment: &str) -> String {
 }
 
 /// A whole page.
-fn page(title: &str, root: &str, body: &str) -> String {
+/// `choices` says the reference has a page of its choice moments.
+fn page(title: &str, root: &str, body: &str, choices: bool) -> String {
+    let choices = if choices {
+        format!("<a href=\"{root}choices.html\">Choices</a> ")
+    } else {
+        String::new()
+    };
     format!(
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
@@ -1455,7 +1609,7 @@ fn page(title: &str, root: &str, body: &str) -> String {
          objects</a> <a href=\"{root}files.html\">Files</a> <a href=\"{root}extensions.html\">\
          Extensions</a> <a href=\"{root}functions.html\">\
          Functions</a> <a href=\"{root}actions.html\">Actions</a> <a \
-         href=\"{root}messages.html\">Messages</a> <a href=\"{root}macros.html\">Macros</a> \
+         href=\"{root}messages.html\">Messages</a> <a href=\"{root}macros.html\">Macros</a> {choices}\
          <form class=\"search\" action=\"{root}search.html\"><input name=\"q\" \
          type=\"search\" placeholder=\"Search\" aria-label=\"Search\"></form></nav>\n\
          <main>\n{body}</main>\n</body>\n</html>\n",
@@ -1563,6 +1717,7 @@ mod tests {
             modified_in: Vec::new(),
             members,
             from_library: true,
+            values: Vec::new(),
         };
         let documented = hexicon_compiler::Documented {
             objects: vec![
@@ -1652,6 +1807,7 @@ mod tests {
                     member("brightMsg", 7),
                 ],
                 from_library: true,
+                values: Vec::new(),
             }],
             messages: vec![
                 message("lamp dim", 3),
@@ -1688,6 +1844,102 @@ mod tests {
         assert!(!page.contains("lamp help"));
         let index = site.messages_index("A game");
         assert!(index.contains("objects/Lamp.html#dimMsg\">Lamp.dimMsg</a>"));
+    }
+
+    #[test]
+    fn the_choices_page_maps_each_moment_and_where_its_choices_lead() {
+        use hexicon_compiler::{DocObject, DocPlace};
+        let object =
+            |name: &str, is_class, superclasses: &[&str], line, values: &[(&str, &str)]| {
+                DocObject {
+                    name: name.to_owned(),
+                    is_class,
+                    superclasses: superclasses.iter().map(|s| (*s).to_owned()).collect(),
+                    place: DocPlace {
+                        file: "gorge.hxn".to_owned(),
+                        line,
+                    },
+                    comment: String::new(),
+                    modified_in: Vec::new(),
+                    members: Vec::new(),
+                    from_library: !name.is_empty() && is_class,
+                    values: values
+                        .iter()
+                        .map(|(p, v)| ((*p).to_owned(), (*v).to_owned()))
+                        .collect(),
+                }
+            };
+        let documented = hexicon_compiler::Documented {
+            objects: vec![
+                object("ChoiceMoment", true, &["object"], 1, &[]),
+                object("Choice", true, &["object"], 2, &[]),
+                object("snap", false, &["ChoiceMoment"], 10, &[]),
+                object(
+                    "sway",
+                    false,
+                    &["ChoiceMoment"],
+                    20,
+                    &[("allowCommands", "true")],
+                ),
+            ],
+            anonymous: vec![
+                object(
+                    "",
+                    false,
+                    &["Choice"],
+                    11,
+                    &[
+                        ("label", "'Grab it'"),
+                        ("leadsTo", "sway"),
+                        ("location", "snap"),
+                    ],
+                ),
+                object(
+                    "",
+                    false,
+                    &["Choice"],
+                    12,
+                    &[
+                        ("label", "'Shout'"),
+                        ("isOnce", "nil"),
+                        ("location", "snap"),
+                    ],
+                ),
+                object(
+                    "",
+                    false,
+                    &["Choice"],
+                    21,
+                    &[
+                        ("label", "'Crawl on'"),
+                        ("leadsTo", "nil"),
+                        ("location", "sway"),
+                    ],
+                ),
+            ],
+            ..Default::default()
+        };
+        let site = Site::new(&documented, true);
+        let map = site.choices_index("A game");
+        // Each moment, with its choices in order, and where each leads.
+        assert!(map.contains("id=\"snap\"") && map.contains("id=\"sway\""));
+        assert!(map.find("Grab it") < map.find("Shout"));
+        assert!(map.contains("<td>Grab it</td><td><a href=\"#sway\">sway</a></td>"));
+        assert!(map.contains("<td>Shout</td><td><span class=\"from\">back to this moment</span>"));
+        assert!(map.contains("as often as chosen"));
+        assert!(map.contains("<td>Crawl on</td><td><span class=\"from\">ends the moment</span>"));
+        // What leads to each, and what the game's code begins.
+        assert!(map.contains("Led to from: <a href=\"#snap\">snap</a>: Grab it."));
+        assert!(map.contains("nothing here; the game's code begins it."));
+        assert!(map.contains("a command ends it"));
+        // Every page's bar has the map, when there is one; not otherwise.
+        assert!(site.index("A game").contains("choices.html"));
+        let none = hexicon_compiler::Documented::default();
+        assert!(
+            !Site::new(&none, true)
+                .index("A game")
+                .contains("choices.html")
+        );
     }
 
     #[test]

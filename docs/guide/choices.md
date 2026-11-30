@@ -159,6 +159,10 @@ A scenario chooses as a player does, by a choice's words or its number, and `cho
 
 [Testing a Story](testing.md) says more of scenarios.
 
+## A map of the choices
+
+`hexicon doc` writes, for a game with choice moments, a page of them, `choices.html`, in the bar of every page of its reference: each moment, with its choices in order, where each leads (another moment, linked, or the end of this one, or back to it), what a choice needs to be in the list (its `isAvailable`) and whether it can be chosen again, and what leads to each moment, or that the game's code begins it. A game's choices can be read there as a map, without playing them.
+
 ## What may come
 
 Choices in a parser game are the first part of a plan for more: whole games told in choices, with a world under them, and games of choices only. Hexicon's [choices plan](../choices-plan.md) says what may come of it.

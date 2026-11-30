@@ -242,6 +242,20 @@ def check_library_reference(hexicon, problems, log):
             problems.append("the reference of Hexad: its extensions' page lists no rules extension")
 
 
+def check_choices_reference(hexicon, problems, log):
+    """Write the reference of the guide's example of choices, The Gorge,
+    and check its links, and that its choices' page maps its moments."""
+    source = os.path.join(ROOT, "docs", "guide", "examples", "gorge")
+    if not os.path.isdir(source):
+        return
+    out = os.path.join(OUT, "reference-gorge")
+    if write_reference(hexicon, [], source, out, "reference of the gorge", problems, log):
+        choices = os.path.join(out, "choices.html")
+        page = text(choices) if os.path.exists(choices) else ""
+        if 'id="plankSnaps"' not in page or "Grab the satchel" not in page:
+            problems.append("the reference of the gorge: its choices' page does not map plankSnaps")
+
+
 def write_reference(hexicon, args, cwd, out, label, problems, log):
     """Write a reference with hexicon doc, and check its links; whether
     it was written."""
@@ -403,6 +417,7 @@ def main():
         written = [
             pool.submit(reference, check_reference),
             pool.submit(reference, check_library_reference),
+            pool.submit(reference, check_choices_reference),
         ]
         for found, log in pool.map(check, examples):
             for line in log:

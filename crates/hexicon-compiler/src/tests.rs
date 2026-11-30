@@ -5013,6 +5013,47 @@ mod documented {
     }
 
     #[test]
+    fn an_anonymous_object_is_documented_with_its_values() {
+        let source = "+ property location;\n\
+                      property leadsTo;\n\
+                      class Pick: object\n\
+                      \x20   label = ''\n\
+                      ;\n\
+                      Pick template 'label' ->leadsTo?;\n\
+                      menu: object;\n\
+                      + Pick 'Go on' ->menu;\n\
+                      + Pick 'Stop' ->nil\n\
+                      \x20   isOnce = nil\n\
+                      \x20   isAvailable = (menu != nil)\n\
+                      ;\n\
+                      _main(args) { }\n";
+        let mut files = Files::default().with("menu.hxn", source);
+        let found = document(&mut files, &["menu.hxn"], &CompileOptions::default());
+        assert!(found.diagnostics.is_empty(), "{:?}", found.diagnostics);
+        // Named objects are as they were; the two without names are apart.
+        assert!(found.objects.iter().any(|o| o.name == "menu"));
+        assert!(
+            !found
+                .objects
+                .iter()
+                .any(|o| o.name.is_empty() || o.name == ".anon")
+        );
+        assert_eq!(found.anonymous.len(), 2);
+        let (on, stop) = (&found.anonymous[0], &found.anonymous[1]);
+        assert_eq!(on.superclasses, ["Pick"]);
+        assert_eq!(on.place.line, 8);
+        // What the template gives, and where `+` puts it, by name.
+        assert_eq!(on.value("label"), Some("'Go on'"));
+        assert_eq!(on.value("leadsTo"), Some("menu"));
+        assert_eq!(on.value("location"), Some("menu"));
+        assert_eq!(stop.value("leadsTo"), Some("nil"));
+        assert_eq!(stop.value("isOnce"), Some("nil"));
+        // A value that is code is no value written out, but a member.
+        assert_eq!(stop.value("isAvailable"), None);
+        assert!(stop.members.iter().any(|m| m.name == "isAvailable"));
+    }
+
+    #[test]
     fn a_class_and_its_members_are_documented_from_their_comments() {
         let found = documented();
         assert!(found.diagnostics.is_empty(), "{:?}", found.diagnostics);

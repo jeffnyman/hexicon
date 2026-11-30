@@ -62,6 +62,22 @@ pub struct DocObject {
     pub members: Vec<DocMember>,
     /// It is defined in a library's source, not the game's.
     pub from_library: bool,
+    /// The properties it gives a value written out whole, by name, each
+    /// value as the source would write it: a string (`'Grab the
+    /// satchel'`), an object's name, `nil`, `true`, or a number. Those its
+    /// template gives are among them; `location`, for one written with
+    /// `+`, is the name of what it is in.
+    pub values: Vec<(String, String)>,
+}
+
+impl DocObject {
+    /// The value it gives a property, as the source would write it.
+    pub fn value(&self, prop: &str) -> Option<&str> {
+        self.values
+            .iter()
+            .find(|(name, _)| name == prop)
+            .map(|(_, value)| value.as_str())
+    }
 }
 
 /// A function.
@@ -159,6 +175,9 @@ pub struct DocFile {
 pub struct Documented {
     /// The classes and named objects, in the order they are defined.
     pub objects: Vec<DocObject>,
+    /// The objects with no name (`+ Choice 'Grab the root' ->ledge;`),
+    /// in the order they are defined, each with an empty name.
+    pub anonymous: Vec<DocObject>,
     /// The functions, in the order they are defined.
     pub functions: Vec<DocFunction>,
     /// The rules of the actions' grammar, in the order they are defined.
@@ -257,7 +276,7 @@ pub fn document(
             files,
             &mut texts,
             &mut by_name,
-            &mut documented.objects,
+            &mut documented,
         );
     }
     for (name, from_library) in order {
@@ -646,8 +665,17 @@ fn collect(
     files: &mut dyn SourceFiles,
     texts: &mut HashMap<String, Vec<String>>,
     by_name: &mut HashMap<String, usize>,
-    objects: &mut Vec<DocObject>,
+    documented: &mut Documented,
 ) {
+    let Documented {
+        objects, anonymous, ..
+    } = documented;
+    // Each object's name, by its number, for a value that is an object.
+    let names_by_id: HashMap<u32, String> = prog
+        .objs
+        .iter()
+        .map(|o| (o.id, String::from_utf8_lossy(&o.name).into_owned()))
+        .collect();
     let mut lines_of = |file: usize, files: &mut dyn SourceFiles| -> (String, Vec<String>) {
         let name = file_names.get(file).cloned().unwrap_or_default();
         let lines = texts
@@ -673,12 +701,12 @@ fn collect(
             continue;
         };
         let name = String::from_utf8_lossy(&prog.objs[sym].name).into_owned();
-        // Objects with no name of their own: anonymous ones, and those
-        // the compiler made; and the grammar's productions and the classes
-        // of their rules (`nounList(terminal)`), which the actions' rules
-        // stand for.
-        if name.is_empty()
-            || name.starts_with('.')
+        // An anonymous object (the compiler calls each `.anon`), kept
+        // apart; and, left out, those the compiler made, and the
+        // grammar's productions and the classes of their rules
+        // (`nounList(terminal)`), which the actions' rules stand for.
+        let unnamed = name == ".anon" && !def.is_class && !def.is_modify;
+        if (!unnamed && (name.is_empty() || name.starts_with('.')))
             || name.starts_with(' ')
             || name.contains('(')
             || prog.objs[sym].is_grammar_rule
@@ -719,6 +747,36 @@ fn collect(
             })
             .collect();
         let members = handlers(members, files);
+        let values: Vec<(String, String)> = def
+            .props
+            .iter()
+            .filter_map(|prop| {
+                let PropValue::Expr(expr) = &prop.value else {
+                    return None;
+                };
+                let prop_name =
+                    String::from_utf8_lossy(&prog.props.get(prop.prop)?.name).into_owned();
+                Some((prop_name, written_value(expr, &names_by_id)?))
+            })
+            .collect();
+        if unnamed {
+            anonymous.push(DocObject {
+                name: String::new(),
+                is_class: false,
+                superclasses: def
+                    .superclasses
+                    .iter()
+                    .map(|s| String::from_utf8_lossy(s).into_owned())
+                    .collect(),
+                comment: comment_above(&lines, def.line),
+                place,
+                modified_in: Vec::new(),
+                members,
+                from_library,
+                values,
+            });
+            continue;
+        }
 
         match by_name.get(&name).copied() {
             // A modify, of what is defined before it: its members go to
@@ -731,6 +789,10 @@ fn collect(
                         Some(i) => object.members[i] = member,
                         None => object.members.push(member),
                     }
+                }
+                for (prop, value) in values {
+                    object.values.retain(|(have, _)| *have != prop);
+                    object.values.push((prop, value));
                 }
             }
             // A modify of what this program has no definition of (a
@@ -751,6 +813,7 @@ fn collect(
                     modified_in: Vec::new(),
                     members,
                     from_library,
+                    values,
                 };
                 match by_name.get(&name) {
                     Some(&at) => objects[at] = object,
@@ -761,6 +824,25 @@ fn collect(
                 }
             }
         }
+    }
+}
+
+/// A property's value as the source would write it, if it is written out
+/// whole: a string, an object (by its name, or its number's), `nil`,
+/// `true`, or a whole number.
+fn written_value(expr: &crate::ast::Expr, names_by_id: &HashMap<u32, String>) -> Option<String> {
+    use crate::ast::{Expr, Value};
+    match expr {
+        Expr::Sym(name) => Some(String::from_utf8_lossy(name).into_owned()),
+        Expr::Const(c) => match &c.value {
+            Value::Nil => Some("nil".to_owned()),
+            Value::True => Some("true".to_owned()),
+            Value::Int(n) => Some(n.to_string()),
+            Value::SStr(bytes) => Some(format!("'{}'", String::from_utf8_lossy(bytes))),
+            Value::Obj(id) => names_by_id.get(id).filter(|n| !n.is_empty()).cloned(),
+            _ => None,
+        },
+        _ => None,
     }
 }
 
