@@ -9,11 +9,11 @@
  *   of rules declarations.  
  */
 
-#include "hexicon.h"
-#include "vm.h"
-#include "dict.h"
-#include "tok.h"
-#include "vector.h"
+#include "hexicon.hxh"
+#include "vm.hxh"
+#include "dict.hxh"
+#include "tok.hxh"
+#include "vector.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*

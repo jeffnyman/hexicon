@@ -1,5 +1,5 @@
-#include <decimal.h>
-#include <hexicon.h>
+#include <decimal.hxh>
+#include <hexicon.hxh>
 obj: object
     half = 0.5
     big = 4294967296

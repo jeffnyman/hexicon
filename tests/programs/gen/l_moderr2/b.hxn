@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 modify gDict x = 1;
 replace f(a, b) { return 2; }
 modify o x = 1;

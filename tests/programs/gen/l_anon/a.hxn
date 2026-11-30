@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 class Room: object desc = 'room';
 object template 'name';
 Room 'hall';

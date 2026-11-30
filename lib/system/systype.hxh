@@ -218,7 +218,7 @@ builtin class IndexedIterator 'indexed-iterator/030000': Iterator
 /*
  *   Function depends on Vector 
  */
-#include "vector.h"
+#include "vector.hxh"
 
 /*
  *   Anonymous function pointer built-in class 
@@ -343,8 +343,8 @@ builtin class ProgramObject 'hexicon-object/030005': Object
  *   wait to include these until after we've defined Object, since everything
  *   depends on Object.)  
  */
-#include "charset.h"
-#include "bytearr.h"
+#include "charset.hxh"
+#include "bytearr.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*

@@ -4,8 +4,8 @@
  *   using the CompiledCode class.  
  */
 
-#include <hexicon.h>
-#include <compiledcode.h>
+#include <hexicon.hxh>
+#include <compiledcode.hxh>
 
 
 /* ------------------------------------------------------------------------ */

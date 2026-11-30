@@ -2,10 +2,10 @@
 // be called what a property is called; the name on its own is the
 // object, and after a dot, after &, and where an object defines it, the
 // property.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
 
 // A property the program gives, before the object of its name.
 box: object

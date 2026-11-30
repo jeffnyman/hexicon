@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 enum red, green, blue;
 enum token tokWord;
 _main(args) { return [red, blue, tokPunct, yellow]; }

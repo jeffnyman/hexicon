@@ -81,7 +81,7 @@ Each stage is usable on its own, and is released before the next is begun.
 
 ### Stage 1: the languages
 
-- **Languages:** `hexicon` for `.hxn`, and `hexicon-english` for `.hxe`. `.h` is not claimed, since C and C++ claim it (see the open questions).
+- **Languages:** `hexicon` for `.hxn` and `.hxh`, and `hexicon-english` for `.hxe`. `.h` is left to C and C++ (see the open questions).
 - **Highlighting for `.hxn`**, starting from the TADS grammar and made Hexicon's: `import`, the forms of change 2 (`action`, `dobj`, `iobj`, `aobj`, `verb`, with `for`, `as`, `modify verb`, `replace verb`), `is in` and `not in`, `??`, the built-in functions and classes by their Hexicon names (change 0), templates, `<<...>>` in double-quoted strings with `<<if>>`, `<<one of>>` and the rest, the tags (`<.p>`, `<.reveal key>`, `<q>`), `R'...'` patterns, the `+` that places an object, and the preprocessor's lines. Scopes end in `.hexicon`.
 - **Highlighting for `.hxe`:** sentences, with the words that make them (`is a`, `is in`, `north of`, `Instead of`, `After`, `Every turn when`, `scores a point`, `Asked about`, `Greeted`), quoted text with its substitutions, and `[comments]`. A block of Hexicon (after `In Hexicon:` or `In Hexicon, for the clock:`, indented) is highlighted as Hexicon, by an injection, as the Inform extension highlights Inform 6 inside Inform 7.
 - **Language configurations:** comments (`//` and `/* */` for Hexicon, `[ ]` for English), brackets, the pairs that close themselves (`<<` and `>>`, `<q>` and `</q>`, both kinds of quote), and indentation after `{`.
@@ -179,7 +179,7 @@ In the order the stages need them:
 ## Open questions
 
 1. **Publishing.** To the Marketplace and Open VSX as `jeffnyman.hexicon`, or only as a `.vsix` with each release, until Hexicon itself is released?
-2. **`.h` files.** Hexicon's headers (`hexicon.h`, `hexad.h`) are `.h`, which VS Code gives to C. Should a game's headers become `.hxh`, or should the extension claim `.h` only in a folder with a `hexicon.toml`, through a workspace's `files.associations`?
+2. **`.h` files.** Settled, 2026-11-30: Hexicon's headers are `.hxh` (`hexicon.hxh`, `hexad.hxh`), so the extension claims `.hxh` and leaves `.h` to C.
 3. **The player's styles.** Should the player tab follow VS Code's theme, or show the game as the player app does, in its own colors?
 4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
 5. **The reference.** Generate a game's reference into the game's folder (where `hexicon doc` writes it, and `.gitignore` already has it), or into the extension's storage, so the game's folder is left alone?

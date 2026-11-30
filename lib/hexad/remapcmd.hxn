@@ -14,7 +14,7 @@
  */
 
 import hexad;
-#include <map.h>
+#include <map.hxh>
 
 /*
  *   The object put into your code

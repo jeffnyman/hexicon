@@ -1,9 +1,9 @@
 // A program to run: methods that stand for operators, methods borrowed
 // from another object with `delegated`, and the count of arguments.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
 
 say(val) { print(val); }
 

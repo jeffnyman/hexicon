@@ -162,7 +162,7 @@ def check_example(name, source, hexicon, accept, problems, log):
     shutil.copytree(source, work)
     found = material(name)
     for file in sorted(os.listdir(source)):
-        if file.endswith((".hxn", ".hxe", ".toml", ".h", ".css")):
+        if file.endswith((".hxn", ".hxe", ".toml", ".hxh", ".css")):
             found["sources"].append(text(os.path.join(source, file)))
     image = image_of(work)
     if image is None:

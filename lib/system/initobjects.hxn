@@ -4,9 +4,9 @@
  *   order their execBeforeMe and execAfterMe say.
  */
 
-#include "hexicon.h"
-#include "reflect.h"
-#include "stringbuilder.h"
+#include "hexicon.hxh"
+#include "reflect.hxh"
+#include "stringbuilder.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*

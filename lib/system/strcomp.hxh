@@ -6,7 +6,7 @@
 
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 /*
  *   StringComparator built-in class.  This class provides support for

@@ -488,7 +488,7 @@ mod tests {
         let sources: Vec<(&str, String)> = crate::builtin::FILES
             .iter()
             .filter(|(path, _)| {
-                path.starts_with("hexad/") && (path.ends_with(".hxn") || path.ends_with(".h"))
+                path.starts_with("hexad/") && (path.ends_with(".hxn") || path.ends_with(".hxh"))
             })
             .map(|(path, bytes)| (*path, String::from_utf8_lossy(bytes).into_owned()))
             .collect();
@@ -620,7 +620,7 @@ mod tests {
         assert!(!library.object_keys.is_empty());
         let mut problems = Vec::new();
         for (path, bytes) in crate::builtin::FILES {
-            if path.starts_with("hexad/") && (path.ends_with(".hxn") || path.ends_with(".h")) {
+            if path.starts_with("hexad/") && (path.ends_with(".hxn") || path.ends_with(".hxh")) {
                 let text = String::from_utf8_lossy(bytes);
                 for key in string_keys(&text, &library.object_keys) {
                     problems.push(format!("{path}:{}: {} '{}'", key.line, key.of, key.key));

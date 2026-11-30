@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 dictionary gDict;
 dictionary property noun;
 grammar np(basic): 'the' noun->n_ : object x = 1;

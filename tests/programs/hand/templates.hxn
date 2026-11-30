@@ -1,10 +1,10 @@
 // A program to run: object templates, which let an object definition
 // start with values and no property names; names declared ahead of
 // their definitions; and objects that are not saved.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
 
 // Declared here, defined further down.
 extern function describe(thing);

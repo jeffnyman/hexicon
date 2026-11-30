@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 a1: object;
 #pragma sourceTextGroup(on)
 class C: object;

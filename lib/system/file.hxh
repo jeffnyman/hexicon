@@ -6,18 +6,18 @@
 
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 /*
  *   File methods use the CharacterSet and ByteArray built-in
  *   classes, so include their headers to make sure they're available to
  *   File users.  
  */
-#include "charset.h"
-#include "bytearr.h"
+#include "charset.hxh"
+#include "bytearr.hxh"
 
 /* if we're using File objects, we probably want FileName objects as well */
-#include "filename.h"
+#include "filename.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*

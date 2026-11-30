@@ -47,7 +47,7 @@
  *   information in the class objects.)  
  */
 
-#include <hexicon.h>
+#include <hexicon.hxh>
 
 
 /* ------------------------------------------------------------------------ */

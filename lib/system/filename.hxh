@@ -6,10 +6,10 @@
 
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 /* if we're using FileName objects, we probably want File objects as well */
-#include "file.h"
+#include "file.hxh"
 
 
 /* ------------------------------------------------------------------------ */
@@ -38,7 +38,7 @@
  *.            new object represents the combined path
  *   
  *.    new FileName(specialID) - creates a FileName from one of the special
- *.            file identifiers defined in file.h.
+ *.            file identifiers defined in file.hxh.
  *   
  *   You can also use the fromUniversal() static method, which creates a
  *   FileName from a path in universal (URL-style) notation.

@@ -1,7 +1,7 @@
 // A tour of Hexicon's language: a program that tries each part of it
 // and prints what comes of it.
 
-#include <hexicon.h>
+#include <hexicon.hxh>
 
 main(args)
 {

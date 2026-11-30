@@ -87,7 +87,7 @@ builtin 'hexicon-io-ext/030000'
      *   'id' is the ID of the command to enable/disable, or a list or vector
      *   of IDs to set.  If a list or vector is used, all of the commands
      *   listed are set to the same new status.  Command IDs are given by the
-     *   XxxCommand values defined in io.h.
+     *   XxxCommand values defined in io.hxh.
      *   
      *   'stat' is the new status to send.  This is a combination of the
      *   MenuStatXxxEnable and MenuStatXxxDisable flags defined below.  For

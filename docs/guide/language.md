@@ -19,8 +19,10 @@ image = "language.hxg"
 A file starts by bringing in what it uses. A game says `import hexad;`, which brings in Hexad and, through it, everything else. A program without Hexad includes the system's header:
 
 ```hexicon
-#include <hexicon.h>
+#include <hexicon.hxh>
 ```
+
+A header is a `.hxh` file, as the system's and Hexad's are, and a program's own headers are named the same way.
 
 A program on the system library alone starts at its `main()` function. (A game on Hexad has no `main()`: Hexad starts it, from `story`.)
 
@@ -151,7 +153,7 @@ ADA da 2
 
 Positions in a string, like those in a list, count from 1.
 
-A string written `R'...'` is a **pattern**, a regular expression, in which `<digit>`, `<alpha>`, `<space>`, and the like stand for a kind of character, `+` for one or more, and `*` for any number. `regexMatch(pattern, str)` says how much of the start of the string matches, or `nil`; `regexSearch(pattern, str)` finds the first match anywhere, as a list of where it starts, how long it is, and what it is; and `regexReplace(pattern, str, with, ReplaceAll)` replaces every match (`ReplaceOnce`, only the first). The methods of strings, and the system's other functions, are in its headers (`general.h` among them), and Hexad adds some of its own for games, such as `spellNumber(5)`, which is `'five'`.
+A string written `R'...'` is a **pattern**, a regular expression, in which `<digit>`, `<alpha>`, `<space>`, and the like stand for a kind of character, `+` for one or more, and `*` for any number. `regexMatch(pattern, str)` says how much of the start of the string matches, or `nil`; `regexSearch(pattern, str)` finds the first match anywhere, as a list of where it starts, how long it is, and what it is; and `regexReplace(pattern, str, with, ReplaceAll)` replaces every match (`ReplaceOnce`, only the first). The methods of strings, and the system's other functions, are in its headers (`general.hxh` among them), and Hexad adds some of its own for games, such as `spellNumber(5)`, which is `'five'`.
 
 ## Lists
 
@@ -538,4 +540,4 @@ The pages on Hexad describe the forms that are Hexicon's own:
 - `action Toll(dobj): TAction;`, which declares an action, and `dobj Toll { ... }` and `dobj Toll as Pull`, which handle one, and `verb Toll 'toll' singleDobj: ...;`, the words for it: [Actions and Their Handlers](actions.md);
 - `+ scenery 'dust; thick': "..." ... ;`, a decoration for each line: [Things and Rooms](things-and-rooms.md#scenery).
 
-The built-in functions (`print()`, `rand()`, `toString()`, and the rest) are declared in the system library's headers: `general.h`, `vm.h`, and `io.h`, which `hexicon.h` brings in.
+The built-in functions (`print()`, `rand()`, `toString()`, and the rest) are declared in the system library's headers: `general.hxh`, `vm.hxh`, and `io.hxh`, which `hexicon.hxh` brings in.

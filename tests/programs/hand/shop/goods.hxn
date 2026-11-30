@@ -1,7 +1,7 @@
 // The goods: a class and its objects.
-#include <systype.h>
-#include <general.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <vm.hxh>
 
 dictionary shopWords;
 dictionary property noun;

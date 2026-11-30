@@ -4,13 +4,13 @@
  *   "restore", it restores a saved game and walks what it finds.
  */
 
-#include <hexicon.h>
-#include <decimal.h>
-#include <stringbuilder.h>
-#include <bytearr.h>
-#include <dict.h>
-#include <compiledcode.h>
-#include <date.h>
+#include <hexicon.hxh>
+#include <decimal.hxh>
+#include <stringbuilder.hxh>
+#include <bytearr.hxh>
+#include <dict.hxh>
+#include <compiledcode.hxh>
+#include <date.hxh>
 
 dictionary probeDict;
 dictionary property noun;

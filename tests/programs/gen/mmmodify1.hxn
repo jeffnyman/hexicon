@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 class A: object;
 class B: A;
 kf(A a1, A a2) { return 1; }

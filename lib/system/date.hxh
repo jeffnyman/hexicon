@@ -5,7 +5,7 @@
  */
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 
 /* ------------------------------------------------------------------------ */

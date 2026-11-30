@@ -7,7 +7,7 @@
 
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 /*
  *   The GrammarRule built-in class is a specialized type that's designed

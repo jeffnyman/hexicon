@@ -3785,14 +3785,14 @@ fn a_manifest_does_not_ignore_what_it_does_not_know() {
     assert!(failed("[game\n").starts_with("error: hexicon.toml: TOML parse error"));
 }
 
-/// The system headers `hexicon.h` includes, as empty files, so that a
-/// test sees only what `hexicon.h` itself declares.
+/// The system headers `hexicon.hxh` includes, as empty files, so that a
+/// test sees only what `hexicon.hxh` itself declares.
 fn stub_system_headers() -> Files {
     Files::default()
-        .with("inc/vm.h", "")
-        .with("inc/general.h", "")
-        .with("inc/io.h", "")
-        .with("inc/systype.h", "")
+        .with("inc/vm.hxh", "")
+        .with("inc/general.hxh", "")
+        .with("inc/io.hxh", "")
+        .with("inc/systype.hxh", "")
 }
 
 fn options_with_inc() -> CompileOptions {
@@ -3804,7 +3804,7 @@ fn options_with_inc() -> CompileOptions {
 
 #[test]
 fn a_built_in_header_comes_after_the_include_path() {
-    let program = "#include <hexicon.h>\n#ifdef FROM_DISK\n#error from disk\n#endif\n\
+    let program = "#include <hexicon.hxh>\n#ifdef FROM_DISK\n#error from disk\n#endif\n\
                    _main(args) { print('x'); }\n";
     // Built in: found though no folder has it, and named as built in.
     let mut files = stub_system_headers().with("main.hxn", program);
@@ -3817,7 +3817,7 @@ fn a_built_in_header_comes_after_the_include_path() {
     // A file of the name on the include path comes first.
     let mut files = stub_system_headers()
         .with("main.hxn", program)
-        .with("inc/hexicon.h", "#define FROM_DISK\n");
+        .with("inc/hexicon.hxh", "#define FROM_DISK\n");
     let messages: Vec<String> = compile(&mut files, "main.hxn", &options_with_inc())
         .diagnostics
         .into_iter()
@@ -3825,7 +3825,7 @@ fn a_built_in_header_comes_after_the_include_path() {
         .collect();
     assert_eq!(messages[0], "main.hxn(3): #error :  from disk");
     // With no headers anywhere, the system library's built-in ones are
-    // what hexicon.h includes.
+    // what hexicon.hxh includes.
     let mut files = Files::default().with("main.hxn", program);
     let compiled = compile(&mut files, "main.hxn", &CompileOptions::default());
     assert!(compiled.image.is_some(), "{:?}", compiled.diagnostics);
@@ -3838,7 +3838,7 @@ mod system_library {
     fn a_program_on_the_system_library_needs_a_main() {
         let mut files = Files::default().with(
             "start.hxn",
-            "#include <hexicon.h>\nhelper() { return 1; }\n",
+            "#include <hexicon.hxh>\nhelper() { return 1; }\n",
         );
         let paths = crate::ProjectPaths {
             user_libraries: Vec::new(),
@@ -3874,7 +3874,7 @@ mod system_library {
             )
             .with(
                 "game/start.hxn",
-                "#include <hexicon.h>\nmain(args) { \"Hello, world.\"; }\n",
+                "#include <hexicon.hxh>\nmain(args) { \"Hello, world.\"; }\n",
             );
         let paths = crate::ProjectPaths {
             user_libraries: Vec::new(),
@@ -3916,7 +3916,7 @@ mod system_library {
                 let name = format!("{prefix}/{}", path.file_name().unwrap().to_string_lossy());
                 if path.is_dir() {
                     walk(&path, &name, out);
-                } else if [".h", ".t", ".hxn", ".toml"]
+                } else if [".hxh", ".t", ".hxn", ".toml"]
                     .iter()
                     .any(|ext| name.ends_with(ext))
                 {
@@ -4006,7 +4006,7 @@ mod system_library {
                 .find(|(name, _)| name == "hexad"),
             Some(&(
                 "hexad".to_owned(),
-                Some("<hexicon>/hexad/hexad.h".to_owned())
+                Some("<hexicon>/hexad/hexad.hxh".to_owned())
             ))
         );
     }

@@ -218,7 +218,7 @@ clockManager: PreinitObject
      *   supplied as a Date object.
      *
      *   The format string (fmt) is specified in the same way as for the
-     *   formatDate() method of the Date class (for which see date.h in the
+     *   formatDate() method of the Date class (for which see date.hxh in the
      *   system library). [SUBTIME EXTENSION]
      */
     formatTime(t, fmt)    

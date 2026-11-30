@@ -64,7 +64,7 @@ import hexad;
  *   another goes on from that one's story, a walkthrough's from its
  *   first scenario, and given conditions are not part of it.
  *
- *   The templates are in hexad.h:
+ *   The templates are in hexad.hxh:
  *
  *.  Scenario 'scenarioName' 'purpose'?;
  *.  Step 'command' 'why'?;

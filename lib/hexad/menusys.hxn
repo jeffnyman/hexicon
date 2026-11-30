@@ -44,7 +44,7 @@ import hexad;
  *   be shown in the menu; "menuContents" is either a string to be printed
  *   or a routine to be called.
  *   
- *   hexad.h contains templates for MenuItems, for your convenience.
+ *   hexad.hxh contains templates for MenuItems, for your convenience.
  *   
  *   A simple example menu:
  *   

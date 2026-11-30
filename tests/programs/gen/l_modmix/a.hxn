@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 class Thing: object name = 'thing' describe() { return name; };
 rock: Thing name = 'rock';
 modify Thing describe() { return '[' + inherited() + ']'; };

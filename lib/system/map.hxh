@@ -8,7 +8,7 @@
 
 
 /* include our base class definitions */
-#include "systype.h"
+#include "systype.hxh"
 
 /*
  *   The Map built-in class provides a general-purpose hash table

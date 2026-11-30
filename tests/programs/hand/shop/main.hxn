@@ -1,10 +1,10 @@
 // A program to run, in several source files: this one has where it
 // starts, and uses what the others define.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
-#include <dict.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
+#include <dict.hxh>
 
 // Results go one to a line.
 line(val) { print(toString(val)); print('\n'); }

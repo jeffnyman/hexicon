@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 dictionary gDict;
 dictionary property noun, adjective, plural;
 key: Thing noun = 'key' adjective = 'brass' 'small' plural = 'keys';

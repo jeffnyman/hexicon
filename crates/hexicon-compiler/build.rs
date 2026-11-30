@@ -9,7 +9,7 @@ use std::path::Path;
 const LIBRARIES: [&str; 2] = ["system", "hexad"];
 
 /// The kinds of file a build reads.
-const KINDS: [&str; 4] = ["h", "t", "hxn", "toml"];
+const KINDS: [&str; 4] = ["hxh", "t", "hxn", "toml"];
 
 fn collect(dir: &Path, prefix: &str, out: &mut Vec<(String, String)>) {
     let mut entries: Vec<_> = std::fs::read_dir(dir)

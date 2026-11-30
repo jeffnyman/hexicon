@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 method topLoc() { return location == nil ? self : location; }
 method showName(x) { "<<name>> <<x>>\n"; return self; }
 o: object name = 'o' location = nil;

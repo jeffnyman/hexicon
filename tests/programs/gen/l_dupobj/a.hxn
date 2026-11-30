@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 o: object x = 1;
 class C: object;
 _main(args) { return o.x; }

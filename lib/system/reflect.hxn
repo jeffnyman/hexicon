@@ -1,6 +1,6 @@
-#include <hexicon.h>
-#include <stringbuilder.h>
-#include "reflect.h"
+#include <hexicon.hxh>
+#include <stringbuilder.hxh>
+#include "reflect.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*
@@ -394,7 +394,7 @@ modify List
  *   is compiled with REFLECT_BIGNUM defined.  
  */
 #ifdef REFLECT_BIGNUM
-#include "decimal.h"
+#include "decimal.hxh"
 
 modify Decimal
     valToSymbol()

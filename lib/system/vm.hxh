@@ -10,7 +10,7 @@
  *   include the Map built-in class, since globalSymbols()
  *   returns an instance of this class 
  */
-#include "map.h"
+#include "map.hxh"
 
 
 /*

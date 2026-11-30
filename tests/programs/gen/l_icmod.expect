@@ -1,4 +1,4 @@
-image: d58c1f9491bfed4f32407feb5f531de48922bd14a8df48049e3de04e32891767
+image: 3b8c302d50c8e08bd21f9aa7fd2089777ed7f9ee7eeb607bd782486b9d0ca11a
 --- messages
 warning: "first2" is given a value here, but nothing reads it
   --> b.hxn:2

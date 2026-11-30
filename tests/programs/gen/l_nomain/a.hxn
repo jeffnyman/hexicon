@@ -1,2 +1,2 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 f(x) { return g(x); }

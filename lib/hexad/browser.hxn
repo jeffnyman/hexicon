@@ -31,7 +31,7 @@ transient browserGlobals: object
      */
     logFile = nil
     
-    /* logging type (LogTypeXxx from io.h, or nil if not logging) */
+    /* logging type (LogTypeXxx from io.hxh, or nil if not logging) */
     logFileType = nil
 ;
 

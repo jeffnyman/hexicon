@@ -1,10 +1,10 @@
 // A program to run: second definitions. `replace` puts a new definition
 // in an old one's place; `modify` puts a new one in front of the old,
 // which it can still reach.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
 
 // Results go three to a line, so that the output fits on one screen.
 out: object count = 0;

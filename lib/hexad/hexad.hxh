@@ -18,16 +18,16 @@
  *   headers in the same order, which is important for built-in function
  *   set definitions.  
  */
-#include <hexicon.h>
-#include <tok.h>
-#include <vm.h>
-#include <vector.h>
-#include <stringbuilder.h>
-#include <file.h>
-#include <dict.h>
-#include <decimal.h>
-#include <grammarrule.h>
-#include <strcomp.h>
+#include <hexicon.hxh>
+#include <tok.hxh>
+#include <vm.hxh>
+#include <vector.hxh>
+#include <stringbuilder.hxh>
+#include <file.hxh>
+#include <dict.hxh>
+#include <decimal.hxh>
+#include <grammarrule.hxh>
+#include <strcomp.hxh>
 
 
 /* ------------------------------------------------------------------------ */
@@ -1094,7 +1094,7 @@ CustomMessages template [messages] +priority?;
 
 
 #ifdef __DEBUG
-#include <compiledcode.h>
+#include <compiledcode.hxh>
 #endif
 
 /*
@@ -1495,6 +1495,6 @@ enum suggestionStyleExhaustive, suggestionStyleOpen, suggestionStyleAuto;
  *   Include the header for the Date built-in class. For some reason the
  *   compiler seems to prefer this to be at the end of this header file.
  */
-#include <date.h>
+#include <date.hxh>
 
 #endif

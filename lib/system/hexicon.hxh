@@ -13,7 +13,7 @@
  *   function, before this header is included (or with -D).
  */
 #ifndef HEXICON_IO_HEADER
-#define HEXICON_IO_HEADER "io.h"
+#define HEXICON_IO_HEADER "io.hxh"
 #endif
 #ifndef _hexicon_io_say
 #define _hexicon_io_say(str) print(str)
@@ -21,22 +21,22 @@
 
 
 /* the virtual machine's own functions */
-#include "vm.h"
+#include "vm.hxh"
 
 /* the general functions: data types, conversions, and the like */
-#include "general.h"
+#include "general.hxh"
 
 /* input and output */
 #include HEXICON_IO_HEADER
 
 /* the built-in classes */
-#include "systype.h"
+#include "systype.hxh"
 
 /* if we're building a network program, include the net headers */
 #ifdef HEXICON_INCLUDE_NET
-#include <net.h>
-#include <httpsrv.h>
-#include <httpreq.h>
+#include <net.hxh>
+#include <httpsrv.hxh>
+#include <httpreq.hxh>
 #endif
 
 

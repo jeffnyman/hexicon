@@ -516,7 +516,7 @@ What is left: macOS for the player, as an app bundle, which also says that it op
 
 ### Where a method is written (2026-11-28)
 
-`definitionPlace(obj, prop)`, in the VM's function set (`hexicon-vm/010007`, `vm.h`): the file and line where the method `obj.prop` is written, as `'file:line'`, from the first line record of its code, without calling it; nil for a value, for nothing, or for code with no line records. Every build records the line of each statement, so it answers in any build. Scenarios use it to say where a failed check is (see [story-testing.md](story-testing.md)); a test in `hexicon-cli` compiles a program and checks it for a method of an object's own, an inherited one, a value, and nothing. The 49 test programs that include `vm.h` were recorded again, their images alone changed, for the set's new version.
+`definitionPlace(obj, prop)`, in the VM's function set (`hexicon-vm/010007`, `vm.hxh`): the file and line where the method `obj.prop` is written, as `'file:line'`, from the first line record of its code, without calling it; nil for a value, for nothing, or for code with no line records. Every build records the line of each statement, so it answers in any build. Scenarios use it to say where a failed check is (see [story-testing.md](story-testing.md)); a test in `hexicon-cli` compiles a program and checks it for a method of an object's own, an inherited one, a value, and nothing. The 49 test programs that include `vm.hxh` were recorded again, their images alone changed, for the set's new version.
 
 ### Keeping UNDO through a visit (2026-11-28)
 

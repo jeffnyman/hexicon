@@ -12,7 +12,7 @@
 import hexad;
 
 /* we also require file access */
-#include <file.h>
+#include <file.hxh>
 
 
 /* ------------------------------------------------------------------------ */

@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 extern function nowhere(x);
 extern object nothing;
 extern class Missing;

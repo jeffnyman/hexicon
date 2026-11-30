@@ -1,2 +1,2 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 g(x) { local unused2; return x +; }

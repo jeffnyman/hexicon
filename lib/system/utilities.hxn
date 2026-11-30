@@ -5,9 +5,9 @@
  *   each <<one of>> list in a string.
  */
 
-#include "hexicon.h"
-#include "reflect.h"
-#include "stringbuilder.h"
+#include "hexicon.hxh"
+#include "reflect.hxh"
+#include "stringbuilder.hxh"
 
 /* ------------------------------------------------------------------------ */
 /*

@@ -40,7 +40,7 @@ import hexad;
  *   A moment can have a prompt of its own, shown while it is current
  *   (choicePrompt = 'Which way? >').
  *
- *   The templates are in hexad.h:
+ *   The templates are in hexad.hxh:
  *
  *.  ChoiceMoment template "desc"?;
  *.  Choice template 'label' ->leadsTo? "response"?;

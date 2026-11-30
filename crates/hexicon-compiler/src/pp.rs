@@ -3289,10 +3289,13 @@ mod path_tests {
         // An image records the files it was built from, so the built-in
         // ones must not take the system's separator.
         assert_eq!(
-            join_path("<hexicon>/system", "vector.h"),
-            "<hexicon>/system/vector.h"
+            join_path("<hexicon>/system", "vector.hxh"),
+            "<hexicon>/system/vector.hxh"
         );
         let sep = std::path::MAIN_SEPARATOR;
-        assert_eq!(join_path("inc", "vector.h"), format!("inc{sep}vector.h"));
+        assert_eq!(
+            join_path("inc", "vector.hxh"),
+            format!("inc{sep}vector.hxh")
+        );
     }
 }

@@ -4,8 +4,8 @@
  *   subclasses thrown by File methods.  
  */
 
-#include <hexicon.h>
-#include <file.h>
+#include <hexicon.hxh>
+#include <file.hxh>
 
 
 /* ------------------------------------------------------------------------ */
@@ -52,13 +52,13 @@ class FileInfo: object
 
     /* 
      *   type of the file, as a combination of FileTypeXxx bit flags (see
-     *   filename.h) 
+     *   filename.hxh) 
      */
     fileType = 0
 
     /*
      *   file attributes, as a combination of FileAttrXxx bit flags (see
-     *   filename.h) 
+     *   filename.hxh) 
      */
     fileAttrs = 0
 

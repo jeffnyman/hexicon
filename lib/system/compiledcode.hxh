@@ -12,7 +12,7 @@
 
 
 /* include our base class definitions */
-#include "systype.h"
+#include "systype.hxh"
 
 /*
  *   The CompiledCode class is used to create new functions from source code

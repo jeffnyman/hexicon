@@ -1,7 +1,7 @@
 // More goods, and the functions that work on them all.
-#include <systype.h>
-#include <general.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <vm.hxh>
 
 dictionary shopWords;
 dictionary property noun;

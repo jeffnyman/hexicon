@@ -3,8 +3,8 @@
  *   class.  
  */
 
-#include <hexicon.h>
-#include <grammarrule.h>
+#include <hexicon.hxh>
+#include <grammarrule.hxh>
 
 
 /* ------------------------------------------------------------------------ */
@@ -109,7 +109,7 @@ class GrammarAltTokInfo: object
 
     /*
      *   The token type.  This is one of the GramTokTypeXxx values (see
-     *   grammarrule.h) indicating what kind of token slot this is.  
+     *   grammarrule.hxh) indicating what kind of token slot this is.  
      */
     gramTokenType = nil
 

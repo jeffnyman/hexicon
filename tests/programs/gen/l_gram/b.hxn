@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 dictionary gDict;
 dictionary property noun, adjective;
 enum token tokWord;

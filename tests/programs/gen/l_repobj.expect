@@ -1,4 +1,4 @@
-image: d287ae1edcb7b4b189fa383af9a67b8d4b43ae3a3880f5bcfe5a34cfc3e1681a
+image: b349a6c7441550072cb5479b31cc3b2d095503d17fee9ef3a87c32db46ce995a
 --- messages
 warning: "b" is given a value here, but nothing reads it
   --> a.hxn:4

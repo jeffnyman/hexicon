@@ -2956,7 +2956,7 @@ enumTabInitializer: PreinitObject
 
 /* 
  *   Service function primarily intended for use with the symcomm extension to facilitate the use of
- *   a string template, defined in hexad.h, allowing a string to vary by room. The arg parameter
+ *   a string template, defined in hexad.hxh, allowing a string to vary by room. The arg parameter
  *   should be supplied as a list of strings (symcomm expects a list of two, bur other uses could do
  *   something different).
  *

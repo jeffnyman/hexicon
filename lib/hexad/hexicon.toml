@@ -7,7 +7,7 @@
 [library]
 name = "Hexad"
 # What a Hexicon source gets by importing Hexad (`import hexad;`).
-header = "hexad.h"
+header = "hexad.hxh"
 # The tags Hexad's output filters read in a game's text, besides the style
 # tags its sources make (`<.parser>`, `<.roomname>`, ...): the paragraph
 # breaks; the markers between the output of several commands; and the

@@ -1,5 +1,5 @@
-#include <general.h>
-#include <hexicon.h>
+#include <general.hxh>
+#include <hexicon.hxh>
 f() { }
 _main(args)
 {

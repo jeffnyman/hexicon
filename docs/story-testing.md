@@ -186,7 +186,7 @@ not run  bringing Ada her flour, since "grinding the flour" did not pass
 
 - **The exit status** is 0 if every scenario passed, 1 if any failed or was not run, and 2 if the game could not be built, or did not play its scenarios (a game without the scenario runner, which the report says, with how its output ends).
 - **How it plays them:** the game is built into a file of its own beside the manifest's image, which is left alone, and played by `hexicon run` with the random numbers and the clock game-check uses, given the arguments `-hexicon-test=<file>` and `-scenario=<name>` for each scenario named. The scenario runner sees them at the first prompt, plays the scenarios, writes a line for each, one for each failure, and a last line to the file, and quits; `hexicon test` reads the file and deletes both. `--transcript` keeps everything the game printed.
-- **Where a check is written:** `definitionPlace(obj, prop)`, a function of the VM's own (`vm.h`, `hexicon-vm/010007`), gives the file and line of a method without calling it, from the line records every build keeps. A failed `expect`, `Check`, or `Await` is reported at its line.
+- **Where a check is written:** `definitionPlace(obj, prop)`, a function of the VM's own (`vm.hxh`, `hexicon-vm/010007`), gives the file and line of a method without calling it, from the line records every build keeps. A failed `expect`, `Check`, or `Await` is reported at its line.
 - **game-check** plays the scenarios of each game that has them (a source that defines `name: Scenario`) and wants them all to pass: `SAME tidemill/scenarios (12 passed)`.
 - **Tried** on The Tide Mill with the flour's timing broken and with the hopper never filling (above): each failure named its step, its reason, and its line, and the scenarios after the hopper were not run. A scenario named that is not there fails, and so does a game with no scenarios, with exit status 2.
 - **Still in the playground:** the scenario runner itself, in Tidemill's folder, until step 5 brings it into Hexad, so `hexicon test` works today for a game that has it among its sources.
@@ -225,12 +225,12 @@ While scenarios play, the story so far is kept: each moment, in order, with its 
 
 ## Step 5: into Hexad (2026-11-28)
 
-- **`lib/hexad/extensions/scenarios.hxn`**, which a game names with Hexad in its manifest (`include = ["extensions/scenarios"]`); its templates are in `hexad.h`, as the relations extension's are. The names are as tried, the user agreed (2026-11-28).
+- **`lib/hexad/extensions/scenarios.hxn`**, which a game names with Hexad in its manifest (`include = ["extensions/scenarios"]`); its templates are in `hexad.hxh`, as the relations extension's are. The names are as tried, the user agreed (2026-11-28).
 - **The Tide Mill** names it, where it had the trial's files of its own, and plays as before: 13 passed.
 - **`hexicon test`** takes `--library-path`, as `build` does, and says, of a game that did not play its scenarios, that its manifest may not include the extension.
 - **The guide's page, [Testing a Story](guide/testing.md)**, with *The Well House*, an example game of a garden, a locked well house, and a bell in a dark cellar that brings the farmer: four scenarios and a walkthrough. doc-check plays an example's scenarios, which have to pass, and checks a block marked `report` against what `hexicon test` reports and one marked `walkthrough` against a walkthrough it prints. Its first scenario, as first written, expected LOOK IN NEST to take the key, and failed, which the page shows.
 
-- **A name every game has:** templates in `hexad.h` give their property names to every game, with scenarios or without, and a name is one thing in a program, so the `Check` template's `label` failed a game with an object of that name (Hexad Fixes' paper label, found by game-check). It is `checkName`, a name no game would give an object.
+- **A name every game has:** templates in `hexad.hxh` give their property names to every game, with scenarios or without, and a name is one thing in a program, so the `Check` template's `label` failed a game with an object of that name (Hexad Fixes' paper label, found by game-check). It is `checkName`, a name no game would give an object.
 
 ## Tests in the manifest (2026-11-28)
 

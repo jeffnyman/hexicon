@@ -5,10 +5,10 @@
  */
 
 /* include our base class definition */
-#include "systype.h"
+#include "systype.hxh"
 
 /* we need the CharacterSet class for mapToString */
-#include "charset.h"
+#include "charset.hxh"
 
 /*
  *   'ByteArray' built-in class.  This class provides a fixed-size array of

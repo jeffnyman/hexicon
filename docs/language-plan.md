@@ -63,7 +63,7 @@ Today every stage is checked against the reference. A Hexicon-only feature has n
 | What | TADS 3 | Hexicon |
 |---|---|---|
 | Source | `.t` | `.hxn` |
-| Header | `.h` | None needed once modules exist (below). A `.h` can still be included. |
+| Header | `.h` | `.hxh` (2026-11-30), so that no editor takes Hexicon's headers for C's. None needed once modules exist (below). `#include` takes a file of any name, so a `.h` can still be included. |
 | Library manifest | `.tl` | `hexicon.toml` |
 | Project | `.t3m` | `hexicon.toml` |
 | Game (the image) | `.t3` | `.hxg` (2026-11-24), a Hexicon image: T3's layout under its own signature, `HX-image`. Since step 3 of the break, `hexicon run` and the web player take nothing else |
@@ -151,7 +151,7 @@ These are in rough order of value for the cost. The syntax shown is illustrative
 
 The VM's function sets are bound by their identifiers (`hexicon-vm/010006`, `hexicon-gen/030008`), not by the names a header gives their functions. A header written for Hexicon can give the same functions new names. The identifiers themselves changed with stage 3 of retiring TADS 3 (below).
 
-Done (2026-11-23) for the functions and constants. `#include <hexicon.h>` gives these names:
+Done (2026-11-23) for the functions and constants. `#include <hexicon.hxh>` gives these names:
 
 | TADS 3 | Hexicon |
 |---|---|
@@ -180,8 +180,8 @@ None of the new names is defined anywhere in adv3, adv3Lite, the system library,
 
 | TADS 3 | Hexicon |
 |---|---|
-| `tads.h` | `hexicon.h`, which brings in the rest as `tads.h` did |
-| `t3.h`, `tadsgen.h`, `tadsio.h`, `tadsiox.h`, `tadsnet.h`, `t3test.h` | `vm.h`, `general.h`, `io.h`, `ioext.h`, `net.h`, `vmtest.h` |
+| `tads.h` | `hexicon.hxh`, which brings in the rest as `tads.h` did |
+| `t3.h`, `tadsgen.h`, `tadsio.h`, `tadsiox.h`, `tadsnet.h`, `t3test.h` | `vm.hxh`, `general.hxh`, `io.hxh`, `ioext.hxh`, `net.hxh`, `vmtest.hxh` |
 | `TadsObject` | `ProgramObject` |
 | `T3StackInfo` | `StackInfo` |
 | `FileTypeT3Save`, `FileTypeT3Image` | `FileTypeSave`, `FileTypeGame` |
@@ -207,11 +207,11 @@ A game built on Hexicon's system library has no TADS names in its image. At firs
 
 **Decided with it (2026-11-24): converted games move fully.** What is built in is Hexicon's alone. `hexicon convert` rewrites a game onto Hexicon's names, headers included, and it builds on the built-in system library with nothing installed. A TADS 3 game builds unconverted when pointed at a TADS 3 installation (`-FL`, `-FI`), as the reference checks do. The compiler takes either name for what it calls itself (`t3GetNamedArg` or `namedArg`, `TadsObject` or `ProgramObject`).
 
-What was found before that, when `hexicon.h` gave TADS 3's headers a second set of names. All of it was settled by Hexicon's own system library, above (checked 2026-11-29): `hexicon.h` includes Hexicon's headers (`vm.h`, `general.h`, `io.h`, `systype.h`), `tadsSay` is declared nowhere, and `TadsObject` and `T3StackInfo` are `ProgramObject` and `StackInfo`.
+What was found before that, when `hexicon.hxh` gave TADS 3's headers a second set of names. All of it was settled by Hexicon's own system library, above (checked 2026-11-29): `hexicon.hxh` includes Hexicon's headers (`vm.hxh`, `general.hxh`, `io.hxh`, `systype.hxh`), `tadsSay` is declared nowhere, and `TadsObject` and `T3StackInfo` are `ProgramObject` and `StackInfo`.
 
-- **`hexicon.h` is part of the compiler**, with the rest of the system library (`lib/system`, built in since 2026-11-24). It is now the system header itself. An `#include` that finds nothing on the include path looks among the compiler's own headers last, so a file of the same name on the include path comes first. Messages place it in `<hexicon>/system/hexicon.h`. Because it is built in, it works wherever the compiler does, in WebAssembly too.
-- **A function set can be declared twice in one program, under different names.** The reference accepts it, and gives the image one entry for the set; the second declaration only adds names. Declaring the same name again in the same place is accepted too. So `hexicon.h` and `tads.h` can be included together, which Hexad needs while its sources still include `advlite.h`.
-- **`hexicon.h` includes the reference's `tadsgen.h`, `tadsio.h`, and `systype.h`**, whose names are already neutral, rather than copies of them. So `tadsSay` is still declared beside `print`, until Hexicon has its own copies of the system headers.
+- **`hexicon.hxh` is part of the compiler**, with the rest of the system library (`lib/system`, built in since 2026-11-24). It is now the system header itself. An `#include` that finds nothing on the include path looks among the compiler's own headers last, so a file of the same name on the include path comes first. Messages place it in `<hexicon>/system/hexicon.hxh`. Because it is built in, it works wherever the compiler does, in WebAssembly too.
+- **A function set can be declared twice in one program, under different names.** The reference accepts it, and gives the image one entry for the set; the second declaration only adds names. Declaring the same name again in the same place is accepted too. So `hexicon.hxh` and `tads.h` can be included together, which Hexad needs while its sources still include `advlite.h`.
+- **`hexicon.hxh` includes the reference's `tadsgen.h`, `tadsio.h`, and `systype.hxh`**, whose names are already neutral, rather than copies of them. So `tadsSay` is still declared beside `print`, until Hexicon has its own copies of the system headers.
 - **An intrinsic class cannot be renamed this way.** The reference says "intrinsic class has been previously defined as \"TadsObject\"" when a second name is given to one. `TadsObject` keeps its name for now. Authors rarely write it, since `object` and `class` stand for it. `T3StackInfo` is a class in the system library's `_main.t`, not in a header, so renaming it waits for Hexicon's own system library.
 - **The check is a lowering check.** The same program written with each set of names gives an identical image (a unit test, and a test program that calls most of the renamed functions). With preinitialization, one object's number differs, because the build gives preinitialization the program's symbols and macros, and the two programs define different names.
 
@@ -374,7 +374,7 @@ TADS 3's start was a module, `_main.t`, that the build added to every program un
 
 Two habits of TADS 3's that came along by inertia, found in a survey of what was left (2026-11-28):
 
-- **`#charset "us-ascii"`** opened 123 of the library's files. Hexicon reads a source as UTF-8 unless it says otherwise, so the lines said nothing; and three files were not in what they said, but in Windows' Latin-1, each for one character in a comment (`misc.hxn`'s pound sign, `thing.hxn`'s curly apostrophe, `httpreq.h`'s accented letter). The three are UTF-8, and the lines are gone. `#charset` still works, for a source that is not in UTF-8.
+- **`#charset "us-ascii"`** opened 123 of the library's files. Hexicon reads a source as UTF-8 unless it says otherwise, so the lines said nothing; and three files were not in what they said, but in Windows' Latin-1, each for one character in a comment (`misc.hxn`'s pound sign, `thing.hxn`'s curly apostrophe, `httpreq.hxh`'s accented letter). The three are UTF-8, and the lines are gone. `#charset` still works, for a source that is not in UTF-8.
 - **No two modules could have one name**, wherever their files were, "as their object files would be one file". Hexicon compiles a program in memory and has no object files, and a module's name is used only as the `sourceTextGroupName` of a program that asks for source text groups, which two can share. The rule reserved every name of Hexad's 45 files (`status`, `score`, `events`, `input`, `main`, and the rest) and of the system library's from every game. Now two files of one name in different folders are two modules, and what is refused is one file among the sources twice ("is among the sources twice"), which would define everything in it twice. A game with its own `status.hxn` and `score.hxn` built, played, and built for debugging.
 
 ### 7. The command line's options (done, 2026-11-28)
@@ -424,12 +424,12 @@ The tutorial's car could not be called `car`: `"car" is already the name of a pr
 
 1. **The dialect switch and the manifest.** `.hxn` files compile as `.t` files do, without the parity-only behavior, and `hexicon.toml` builds a project. Exit: Airport's sources, renamed and built from a manifest, give an image identical to the one built from `airport.t3m`. Done (2026-11-23). `tools/compile-tests/manifest-compare.sh` builds Airport as `.hxn` sources from a `hexicon.toml`, with adv3Lite and its English library described by manifests written from their `.tl` files. The image is identical to the one built from `airport.t3m`.
 2. **The converter.** Exit: adv3, adv3Lite, Airport, and Ditch Day each convert, compile, and give images identical to the originals'. Done (2026-11-23), with one qualification about preinitialization (below). `hexicon convert <folder> <new-folder>` converts a game or a library into a new folder: Since 2026-11-24, a converted game builds on Hexicon's own system library, which no longer has TADS 3's names, so the round trip is checked by play: Airport, and Ditch Day through its whole walkthrough, on converted adv3Lite and adv3, play as the originals do on TADS 3's.
-   - **Sources:** `.t` files become `.hxn` files and headers stay `.h`. Each has Hexicon's names for the built-in functions in its code and comments, but never in the text of a string, and gets `#include <hexicon.h>` where its code uses one. The scanner that finds names knows comments, the three kinds of quotes, regular expressions (`R'...'`), expressions embedded in strings, and the directives whose text is not code (`#include`, `#error`, `#charset`, `#line`).
+   - **Sources:** `.t` files become `.hxn` files and headers stay `.h`. Each has Hexicon's names for the built-in functions in its code and comments, but never in the text of a string, and gets `#include <hexicon.hxh>` where its code uses one. The scanner that finds names knows comments, the three kinds of quotes, regular expressions (`R'...'`), expressions embedded in strings, and the directives whose text is not code (`#include`, `#error`, `#charset`, `#line`).
    - **Names already in use:** a rename is not made if its new name is already used in the code being converted. The converter says so.
    - **Project and library files:** a `.t3m` becomes `hexicon.toml`, or `<name>.toml` if its folder has more than one. A `.tl` becomes `<name>.toml` beside it. A source the folder holds is named without its extension, and one from elsewhere (Ditch Day's `reflect`, from the system library) with its `.t`. `-FL` and `-FI` name where one computer keeps the system library, so they are left out with a note.
    - **Everything else** is copied.
 
-   `tools/compile-tests/convert-compare.sh` checks the round trip for adv3, adv3Lite, Airport, and Ditch Day. Without preinitialization, the images are identical. With it, the objects the program makes while preinitializing are numbered differently. The converted program's tables of symbols and macros have the 13 names and 11 macros `hexicon.h` declares and nothing else new, and adv3Lite and Ditch Day's reflection keep those tables in the image. So the preinitialized builds are compared by play instead. Ditch Day's whole walkthrough (7,104 lines) and a short Airport script give the same transcripts. The compilers' messages are the same too: none.
+   `tools/compile-tests/convert-compare.sh` checks the round trip for adv3, adv3Lite, Airport, and Ditch Day. Without preinitialization, the images are identical. With it, the objects the program makes while preinitializing are numbered differently. The converted program's tables of symbols and macros have the 13 names and 11 macros `hexicon.hxh` declares and nothing else new, and adv3Lite and Ditch Day's reflection keep those tables in the image. So the preinitialized builds are compared by play instead. Ditch Day's whole walkthrough (7,104 lines) and a short Airport script give the same transcripts. The compilers' messages are the same too: none.
 3. **Checked names.** Exit: no false warnings over adv3Lite, Hexad, and the converted games, and every misspelling a test plants is caught. Done (2026-11-24), as described under change 1 (`crates/hexicon-compiler/src/names.rs`):
    - **Over 15 games converted to Hexicon** (Airport, Ditch Day, the ten exercises of adv3Lite's manual, the adv3 sample game, and Heidi from *Getting Started in TADS 3*), on adv3, adv3Lite, and Hexad, it gives no false warnings. Every warning it gave was a real bug:
      - Airport and Exercises 11 and 23: `missinqQ` where the library reads `missingQ`, so the question written for it is not the one used.

@@ -1,6 +1,6 @@
-#include <dict.h>
-#include <strcomp.h>
-#include <tok.h>
+#include <dict.hxh>
+#include <strcomp.hxh>
+#include <tok.hxh>
 import hexad;
 
 

@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 g(x) { return x; }
 g(x) { return x; }
 o: object;

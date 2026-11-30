@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 f(a) { return 1; }
 g(a) { return 10; }
 k(a) { return 100; }

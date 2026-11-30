@@ -1,5 +1,5 @@
-#include <grammarrule.h>
-#include <hexicon.h>
+#include <grammarrule.hxh>
+#include <hexicon.hxh>
 dictionary gDict;
 dictionary property noun, adjective;
 enum token tokWord, tokInt;

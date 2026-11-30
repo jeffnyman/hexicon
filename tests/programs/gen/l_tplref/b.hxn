@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 object template 'name';
 Cls0 template 'name' @loc;
 class Cls0: object;

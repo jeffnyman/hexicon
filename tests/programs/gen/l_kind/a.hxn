@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 thing(x) { return 1; }
 other: object x = 1;
 _main(args) { return thing(1) + other.x + red; }

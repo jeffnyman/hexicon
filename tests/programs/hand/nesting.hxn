@@ -1,10 +1,10 @@
 // A program to run: objects put inside one another with `+` signs,
 // objects written in place as the values of properties, and groups of
 // properties that share a pattern for their names.
-#include <systype.h>
-#include <general.h>
-#include <io.h>
-#include <vm.h>
+#include <systype.hxh>
+#include <general.hxh>
+#include <io.hxh>
+#include <vm.hxh>
 
 say(val) { print(val); }
 

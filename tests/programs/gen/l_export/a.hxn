@@ -1,4 +1,4 @@
-#include <hexicon.h>
+#include <hexicon.hxh>
 export f 'entry';
 export o;
 f(x) { return 1; }
