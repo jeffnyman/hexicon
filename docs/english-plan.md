@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: stages 1, 2, 3a, and 3b done, 2026-11-30: the world, its rules, its characters' talk, its hints, and its tests in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stage 3c (choices) is not begun.
+Status: stages 1, 2, 3a, and 3b done, 2026-11-30: the world, its rules, its characters' talk, its hints, and its tests in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stage 3c (choices) is sketched below, for discussion, and not begun.
 
 ## Goal
 
@@ -192,3 +192,108 @@ Decided by the user, 2026-11-30, as recommended: tests next, with the listing se
 - **Tests:** the reader's own; and *The Harbor* has a test source, `tests.hxe`, with three tests and a walkthrough, which doc-check plays with `hexicon test` (it now looks for English tests, `The test "`, as well as `name: Scenario`).
 
 What stage 3b showed: tests read well in English, and their failures point at their sentences. That sources had to be read together was found by the first test source, which named the game's things and knew none of them.
+
+## Stage 3c, a sketch
+
+Choices, the last part, as they might be written: a draft for discussion (2026-11-30), not built. Its measure would be the guide's *The Gorge*, written in English, playing as `examples/gorge` does, word for word, with its tests passing.
+
+### The Gorge in English
+
+```
+The story is "The Gorge".
+The story's byline is "An example for the Hexicon guide".
+The story's IFID is "5B0E7C2A-91D4-4F38-A6E2-7D3C9B1F0A64".
+
+The Top of the Gorge is a room. "A rope bridge crosses the gorge to the
+north, over the river far below."
+The player is in the Top of the Gorge.
+The leather satchel is a thing. "An old leather satchel, with everything
+you own in it." It is also called the old satchel and the bag.
+The player carries the leather satchel.
+
+The Rope Bridge is a room north of the Top of the Gorge. "Planks and old
+rope, swaying over the river. The far side is north, and the top of the
+gorge south."
+The Far Side is a room north of the Rope Bridge. "The path climbs on into
+the hills. The bridge is south."
+
+The moment "the plank snaps" is "A plank snaps under your foot. You drop
+to your knees, clinging to the ropes, and your satchel slides toward the
+gap."
+It begins the first time the player comes to the Rope Bridge.
+The choice "Grab the satchel" leads to "swaying": "You lunge, and catch
+the satchel by its strap."
+The choice "Hold on to the ropes" ends the moment: "You hold on, and the
+satchel tumbles into the river far below. The bridge stops swaying." Now
+the satchel is nowhere.
+The choice "Shout for help" stays in the moment: "Your voice is lost in
+the roar of the river."
+
+The moment "swaying" is "The satchel is safe, but the bridge sways harder."
+Its prompt is "Which way? >".
+The choice "Crawl on" ends the moment: "You crawl on, plank by plank,
+until the bridge holds steady again."
+The choice "Crawl back" ends the moment: "You crawl back until the bridge
+holds steady again."
+
+The moment "the cheese" is "A boy with a goat is sitting by the path.
+'Cheese?' he asks."
+It begins the first time the player comes to the Far Side.
+It allows commands, and when it ends: "The boy shrugs, and leads the goat
+away."
+The choice "Buy some cheese" ends the moment: "You buy a lump of cheese,
+and the boy grins."
+```
+
+About 40 lines, against the language's 92. And its tests:
+
+```
+The test "keeping the satchel" is "The plank snaps on the bridge, and the
+satchel is saved."
+Type "n" to reach the bridge, where the plank snaps: the moment "the plank
+snaps" is current.
+Type "look" to find nothing but a choice is taken: it says "moment for
+choosing".
+Type "grab the satchel" to save it: the player has the satchel and the
+moment "swaying" is current.
+Type "1" to crawl on, which ends it: no moment is current and the player
+is in the Rope Bridge.
+Type "n" to reach the far side: the player is in the Far Side and the
+player has the satchel.
+```
+
+### What each becomes
+
+| English | Hexad |
+| --- | --- |
+| The moment "…" is "…". | a `ChoiceMoment`, named from its name, with its text |
+| It begins the first time the player comes to the Rope Bridge. | the room's `afterTravel`, beginning it once (`timesBegun == 0`) |
+| (in a rule) the moment "…" begins | `begin()`, as something a rule does: "After pushing the button: the moment "…" begins." |
+| Its prompt is "…". | `choicePrompt` |
+| It allows commands. | `allowCommands = true` |
+| When it ends: "…" | `onEnd()` |
+| The choice "…" leads to "…": "…" | a `Choice` in the moment before it, `->` the other moment, and its response |
+| … ends the moment: "…" | `->nil` |
+| … stays in the moment: "…" | no destination: the moment is shown again |
+| What follows the response ("Now the satchel is nowhere.", a score, an ending) | its `effect()`, as a rule's effects are written |
+| The choice "…" is offered when …. | `isAvailable`, from the conditions of rules |
+| It can be chosen again. | `isOnce = nil` (a choice is offered once by default) |
+| It is also chosen by "help". | `words` |
+| (in a test) the moment "…" is current; no moment is current | `choiceManager.current` |
+
+A choice belongs to the moment the sentences before it are about, as a test's steps do to their test.
+
+### Small things it needs from the stages before
+
+- "The player carries the leather satchel.": a thing the player starts with (stage 1 has where the player is, not what the player has).
+- "The story's byline is "…".": a byline that is not "by" someone, as the Gorge's is.
+
+### What would come after
+
+The rest of the choices extension, a part of its own: a thing's own choices, as actions ("Taking the lamp is a choice: "Take the lamp"." for an `ActionChoice`); choices in a conversation, from what a character is asked about; a room's moment, listing its exits and its things' choices; and games told in choices ("The story is told in choices." for `choiceGame`, "… in choices alone." for `choicesOnly`).
+
+### Questions for the user
+
+1. **Build it in two parts?** Recommended: 3c-1 is moments and their choices, beginning a moment, and testing them, measured on The Gorge; 3c-2 is the rest above, a decision point of its own.
+2. **Where a choice goes:** "leads to "…"", "ends the moment", or "stays in the moment", one of them always said (recommended, so that what a choice does is never a default the author has to know), or staying when neither of the others is said, as the language does.
+3. **How a moment begins:** "It begins the first time the player comes to …", and "the moment "…" begins" as something any rule does (recommended); or rules alone ("After going to the Rope Bridge for the first time: the moment "…" begins."), which would need rules about going first.
