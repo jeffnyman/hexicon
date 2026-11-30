@@ -78,7 +78,7 @@ The ledge crumbles under your left foot.
 ```
 
 - **Each choice is numbered,** and on a display that shows links, each is a link too, as suggestions are.
-- **The prompt is the game's,** so the moment looks like the rest of the game. (A prompt of a moment's own, `choicePrompt`, is for later.)
+- **The prompt is the game's,** so the moment looks like the rest of the game, unless the moment gives one of its own (`choicePrompt`).
 - **A number is echoed** as the choice's words, as a numbered suggestion is (`<.inputline>`), so a transcript reads as what was done; words and a click are the choice's words already.
 
 ### What the prompt takes during a moment
@@ -119,7 +119,9 @@ The ledge crumbles under your left foot.
 - **The guide's page, Choices,** with *The Gorge*: a plank that snaps on a rope bridge, a choice that leads back and is gone from the list after, one that leads on to another moment, one that ends the moment and loses the satchel, a refused command, UNDO, and an offer that any command ends; and its scenario.
 - **What the parser cannot make a command of** (a word it does not know, a verb with nothing to act on), during a moment that does not allow commands, is refused as a command is, and asks no question for the next input to answer (2026-11-30). Hexad shows such an error through `Parser.showParseError(err)`, which the extension overrides; in a moment that allows commands, the parser's own message is shown, and the moment stays.
 - **The map, in the reference** (2026-11-30): `choices.html`, for a game with moments, and in its bar: each moment, linked, with its place, its comment's first sentence, what is so of it (a command ends it; choosing takes no turn), and what leads to it (each choice, by its moment and label) or that the game's code begins it; and a table of its choices, in the order the source has them: the label, where it leads (a moment, linked on the page; "ends the moment"; "back to this moment"), its `isAvailable` as written, whether it can be chosen as often as one likes, and its place. A choice is usually an object with no name, which the reference had left out: `document()` now gives those too (`Documented::anonymous`), and every object the properties it gives a value written out whole (`DocObject::values`: a string, an object's name, `nil`, `true`, a number), its template's and its `location` among them, which is how a choice is known to be in its moment.
-- **Not yet:** a moment's own prompt (`choicePrompt`).
+- **A moment's own prompt** (2026-11-30): `choicePrompt`, shown while the moment is current, in place of the game's. Hexad shows its prompt through one function, `showCommandPrompt()` (the message `command prompt`, which a game can give text of its own for), wherever it reads a command: its main loop, its test sequences, and the sysrules extension's rule; the choices extension modifies it.
+
+With that, the first part is whole.
 
 ## Later
 

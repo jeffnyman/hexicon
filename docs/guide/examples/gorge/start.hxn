@@ -55,8 +55,10 @@ plankSnaps: ChoiceMoment
     "Your voice is lost in the roar of the river. "
 ;
 
+// While it is current, the prompt asks which way.
 swaying: ChoiceMoment
     "The satchel is safe, but the bridge sways harder. "
+    choicePrompt = 'Which way? >'
 ;
 
 + Choice 'Crawl on' ->nil

@@ -640,7 +640,7 @@ startInputLineRule: TurnStartRule
 displayCommandPromptRule: TurnStartRule
     follow()    
     {            
-        showMsg(command prompt, '>');        
+        showCommandPrompt();        
     }
     
     /* 

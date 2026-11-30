@@ -866,7 +866,7 @@ class Test: object
                 
                 /* Read a new command from the keyboard. */
                 "<.inputline>";
-                showMsg(command prompt, '>');
+                showCommandPrompt();
                 txt = inputManager.getInputLine();
                 "<./inputline>\n";   
                 

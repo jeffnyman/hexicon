@@ -106,18 +106,30 @@ Choosing is a command, so UNDO takes it back, and says it as the choice's words:
 One turn undone: crawl on
 ```
 
+## A prompt of its own
+
+A moment's prompt is the game's, unless its `choicePrompt` gives one of its own, shown while it is current:
+
+```hexicon
+// While it is current, the prompt asks which way.
+swaying: ChoiceMoment
+    "The satchel is safe, but the bridge sways harder. "
+    choicePrompt = 'Which way? >'
+;
+```
+
 ## Commands during a moment
 
 While a moment is current, what is outside the story (UNDO, SAVE, RESTORE, QUIT, HELP, and the rest) is done as always, and any other command is refused, with the choices shown again; so is what the story cannot make a command of, a word it does not know or a verb with nothing to act on:
 
 ```transcript
->i
+Which way? >i
 This is a moment for choosing. Choose one by its number, or by its words.
 
 1. Crawl on
 2. Crawl back
 
->xyzzy
+Which way? >xyzzy
 This is a moment for choosing. Choose one by its number, or by its words.
 
 1. Crawl on

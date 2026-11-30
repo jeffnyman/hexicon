@@ -178,12 +178,22 @@ mainCommandLoop()
     
 }
 
+/*
+ *   Show the command prompt: the message 'command prompt', which a game can
+ *   give text of its own for. An extension can show another (the choices
+ *   extension, a moment's own).
+ */
+showCommandPrompt()
+{
+    showMsg(command prompt, '>');
+}
+
 /* Show the command prompt, read the player's input and return the result */
 readCommandLine()
 {
     /* Read a new command from the keyboard. */
     "<.inputline>";
-    showMsg(command prompt, '>');
+    showCommandPrompt();
     local txt = inputManager.getInputLine();
     "<./inputline>\n";   
     
