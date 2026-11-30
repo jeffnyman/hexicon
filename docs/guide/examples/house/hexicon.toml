@@ -1,0 +1,9 @@
+[game]
+name = "The Locked House"
+libraries = ["system", { name = "hexad", include = ["extensions/hypothetical", "extensions/choices", "extensions/scenarios"] }]
+sources = ["start"]
+tests = ["tests"]
+image = "house.hxg"
+
+[defines]
+LANGUAGE = "english"

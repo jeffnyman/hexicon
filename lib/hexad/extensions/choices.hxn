@@ -48,7 +48,7 @@ import hexad;
  *   docs/choices-plan.md says what this is for and what may come of it.
  */
 
-property leadsTo;
+property leadsTo, roomMoment, choiceGame;
 
 /*
  *   A moment of choosing: its text, and the choices in it. [CHOICES
@@ -197,11 +197,69 @@ choiceManager: PreinitObject
             if (c.location != nil && c.location.ofKind(ChoiceMoment))
                 c.location.choices += c;
         }
+        forEachInstance(RoomMoment, function(m)
+        {
+            if (m.location != nil)
+                m.location.roomMoment = m;
+        });
+    }
+
+    /* The choices have been listed since the last prompt. */
+    listed = nil
+
+    /* The room the player was in at the last prompt. */
+    lastRoom = nil
+
+    /*
+     *   Before each prompt: the moment of the player's room, if it has one,
+     *   is current, and its choices listed. In a choice game it is begun
+     *   whenever no other moment is current; in a parser game, when the
+     *   player arrives. A room's moment ends when the player leaves.
+     */
+    beforePrompt()
+    {
+        settle();
+        if (current != nil && !listed)
+        {
+            local lst = current.availableChoices();
+            if (lst.length() == 0)
+                current.end();
+            else
+                listChoices(lst);
+        }
+        listed = nil;
+    }
+
+    /*
+     *   Make the moment of the player's room current, as the prompt finds
+     *   it: before each prompt, and before what is typed is read as a
+     *   choice, since a scenario's steps come one after another with no
+     *   prompt between them.
+     */
+    settle()
+    {
+        local room = now.player.getOutermostRoom();
+        local here = room.roomMoment;
+        /* In a choice game, a room with no moment has one made: its exits. */
+        if (here == nil && story.choiceGame)
+            here = room.roomMoment = new RoomMoment(room);
+        local arrived = (room != lastRoom);
+        lastRoom = room;
+        if (current != nil && current.ofKind(RoomMoment) && current != here)
+            current = nil;
+        if (current == nil && here != nil
+            && ((story.choiceGame && here.availableChoices().length() > 0) || arrived))
+        {
+            current = here;
+            here.timesBegun++;
+            choiceCoverage.note(&begun, here);
+        }
     }
 
     /* List the choices, each numbered, and a link where links are shown. */
     listChoices(lst)
     {
+        listed = true;
         foreach (local c in lst)
             choiceCoverage.note(&listed, c);
         "<.p>";
@@ -302,6 +360,12 @@ choiceManager: PreinitObject
         /* Its effect began a moment, or ended this one: that is where it goes. */
         if (current != from)
             return;
+        /*
+         *   A command, done: the moment of where the player now is lists
+         *   what can be done there, before the prompt.
+         */
+        if (c.ofKind(CommandChoice))
+            return;
         if (c.hasProp(&leadsTo))
         {
             if (c.leadsTo == nil)
@@ -325,10 +389,15 @@ choicePreparser: StringPreParser
 
     doParsing(str, which)
     {
+        if (which == rmcCommand)
+            choiceManager.settle();
         local moment = choiceManager.current;
         if (which != rmcCommand || moment == nil || str == nil)
             return str;
         local lst = moment.availableChoices();
+        /* What could be chosen now was there to choose, listed or not. */
+        foreach (local c in lst)
+            choiceCoverage.note(&listed, c);
         local c = choiceManager.choiceFor(str, lst);
         if (c == nil)
         {
@@ -429,6 +498,166 @@ modify showCommandPrompt()
 }
 
 /*
+ *   A room's moment: what can be done there, listed whenever the player is
+ *   there and no other moment is current (in a choice game), or when the
+ *   player arrives (in a parser game, where it is a hub, and commands are
+ *   taken). It lists its own choices, then the room's exits, as choices
+ *   to go that way. The room's description is what describes it, so it
+ *   has no text of its own unless it is given one. [CHOICES EXTENSION]
+ *
+ *.  hallMoment: RoomMoment @hall;
+ */
+class RoomMoment: ChoiceMoment
+    /* A room's moment made while the game is played, for a room with none. */
+    construct(room)
+    {
+        location = room;
+        isMade = true;
+        momentName = room.roomTitle;
+    }
+
+    /* It was made for a room with no moment of its own. */
+    isMade = nil
+
+    /* Commands are taken in a parser game, and refused in a choice game. */
+    allowCommands = (!story.choiceGame)
+
+    /* The room's exits are listed as choices, after its own. */
+    listsExits = true
+
+    availableChoices()
+    {
+        local lst = inherited();
+        if (listsExits && location != nil)
+            lst += exitChoices();
+        return lst;
+    }
+
+    /* The exits the exit lister would list, each as a choice. */
+    exitChoices()
+    {
+        local room = location;
+        local lit = room.isIlluminated();
+        local out = [];
+        foreach (local dir in Direction.allDirections)
+        {
+            local info = exitLister.exitInfo(room, dir, lit);
+            if (info != nil)
+                out += exitChoice(dir, info.dest_);
+        }
+        return out;
+    }
+
+    /* Each exit's choice, made once for each direction. */
+    exitChoiceTab = nil
+    exitChoice(dir, dest)
+    {
+        if (exitChoiceTab == nil)
+            exitChoiceTab = new Map();
+        local c = exitChoiceTab[dir];
+        if (c == nil)
+            exitChoiceTab[dir] = c = new ExitChoice(self, dir);
+        c.dest = dest;
+        return c;
+    }
+;
+
+/* Each room is told its moment, at preinit. */
+modify Room
+    roomMoment = nil
+;
+
+modify Story
+    /*
+     *   The game is played by choosing: every prompt is a moment's, and
+     *   commands are refused unless a moment takes them.
+     */
+    choiceGame = nil
+;
+
+/*
+ *   A choice that is a command: done as the command would be, after which
+ *   the moment of where the player is lists what can be done. [CHOICES
+ *   EXTENSION]
+ */
+class CommandChoice: Choice
+    /* What can be done again is offered again, while it can be done. */
+    isOnce = nil
+;
+
+/*
+ *   A command offered as a choice: its action, and its objects. It is in
+ *   the list only while the action would be allowed, as the hypothetical
+ *   extension finds it without doing it, so a game with action choices
+ *   includes extensions/hypothetical too. [CHOICES EXTENSION]
+ *
+ *.  + ActionChoice 'Take the lamp' action = Take dobj = lamp;
+ */
+class ActionChoice: CommandChoice
+    action = nil
+    dobj = nil
+    iobj = nil
+
+    /* Its objects, as many as it has. */
+    objects()
+    {
+        return iobj != nil ? [dobj, iobj] : dobj != nil ? [dobj] : [];
+    }
+
+    /*
+     *   It can be chosen while its objects are where the player can act on
+     *   them (in scope, as the parser has it), and the action would be
+     *   allowed on them.
+     */
+    isAvailable()
+    {
+        local scope = Q.scopeList(now.player).toList();
+        if (objects().indexWhich({o: scope.indexOf(o) == nil}) != nil)
+            return nil;
+        return !defined(wouldBeLogical) || wouldBeLogical(now.player, action, objects()...);
+    }
+
+    effect() { nestedAction(action, objects()...); }
+;
+
+/*
+ *   An exit offered as a choice, which a room's moment makes for each exit
+ *   it lists: to go that way, as GO NORTH does. [CHOICES EXTENSION]
+ */
+class ExitChoice: CommandChoice
+    construct(moment, d)
+    {
+        location = moment;
+        dir = d;
+    }
+
+    /* The direction, and where it leads, as the exit list has it. */
+    dir = nil
+    dest = nil
+
+    /*
+     *   "Go north", "Go north, to the Landing" once that is known, or "Go
+     *   north, through the front door".
+     */
+    label()
+    {
+        local room = location.location;
+        if (room.propType(dir.dirProp) == TypeObject && room.(dir.dirProp).ofKind(Door))
+            return 'Go ' + dir.name + ', through ' + room.(dir.dirProp).theName;
+        if (dest != nil && dest.ofKind(Room) && dest.visited)
+            return 'Go ' + dir.name + ', to ' + dest.theName;
+        return 'Go ' + dir.name;
+    }
+
+    effect() { nestedAction(Go, dir); }
+;
+
+/* What runs before each prompt. [CHOICES EXTENSION] */
+choicePromptInit: InitObject
+    execute() { new PromptDaemon(choiceManager, &beforePrompt); }
+;
+
+/*
  *   What scenarios have done with the choices: the moments begun, and the
  *   choices listed and chosen, in any scenario, kept across the restoring
  *   and undoing between them. The scenarios extension writes it in its
@@ -458,7 +687,7 @@ transient choiceCoverage: object
     {
         local out = [];
         local moments = [];
-        forEachInstance(ChoiceMoment, {m: moments += m});
+        forEachInstance(ChoiceMoment, {m: moments += (m.ofKind(RoomMoment) && m.isMade ? [] : [m])});
         moments = moments.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
         foreach (local m in moments)
         {

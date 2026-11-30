@@ -1,6 +1,13 @@
 import hexad;
 
 /*
+ *   A branch point's visit(), the reversion extension's, which
+ *   imagineBackAt uses: a game with this extension and not that one has
+ *   the name, and no warning of it.
+ */
+property visit;
+
+/*
  *   Hypothetical actions: what would happen if an actor tried an action,
  *   found out without the actor trying it.
  *

@@ -189,13 +189,23 @@ Once the lamp is taken, it is not offered again: TAKE LAMP is no longer allowed.
 - **Travel.** After travel, the moment of the room arrived in begins (as `afterTravel` begins one now, but by itself).
 - **The map, and the checks,** take in the rooms: a room's moment is reached by travel, and a choice game's map shows each room with its moment, its exits, and its choices. A place with no exit and no choice that leaves it is a moment with no way out.
 
-### Questions for the user
+### Decided (the user, 2026-11-30)
 
-1. **A story-wide mode, or a room at a time?** Recommended: both, as one machinery: a room can have a moment in a parser game (a hub, a crossroads), and `story.choiceGame` makes every room's moment what is played.
-2. **An action choice that would not be allowed:** left out of the list (recommended), or shown and refused with Hexad's reason when chosen? Left out is how choice games read; shown is how a player learns the world's rules.
-3. **Exits as choices by default** in a choice game? Recommended: yes, with a room or an exit able to leave itself out (`listsExits`, and an exit's `isListed`).
-4. **The parser, now and then:** a choice game where a moment allows commands works already. Should a choice game also offer, in every list, "Do something else…", which takes one typed command? Recommended: not by default; a game can add it to a moment.
-5. **An example:** recommended, a second guide example, a few rooms played wholly by choosing, with its scenarios; and the guide's Choices page grows a section for it.
+1. **Both, as one machinery:** a room can have a moment in a parser game (a hub, which takes commands), and `story.choiceGame` makes every room's moment what is played.
+2. **An action choice that would not be allowed is left out of the list.**
+3. **Exits are choices by default,** with a room's moment able to leave them out (`listsExits`).
+4. **No "Do something else…" by default;** a game can add a moment that allows commands.
+5. **A second guide example,** played wholly by choosing, with its scenario, and a section of the guide's Choices page.
+
+### Made: the first installment (2026-11-30)
+
+- **`story.choiceGame`**, `RoomMoment` (`@room`, its template; `listsExits`; `allowCommands`, true in a parser game and nil in a choice game), `CommandChoice` (repeatable, and the place's moment lists what can be done after it, not the moment it was chosen in), `ActionChoice` (`action`, `dobj`, `iobj`; listed while its objects are in scope and `wouldBeLogical` says the action would be allowed, so a game with action choices includes the hypothetical extension; done as a nested action), and `ExitChoice`, which a room's moment makes for each exit the exit lister lists ("Go north", "Go north, to the Landing" once the landing has been visited, "Go north, through the front door"), done as `Go` in its direction.
+- **Before each prompt** (a prompt daemon, as the room sounds are), and before what is typed is read as a choice (a scenario's steps have no prompts between them), the moment of the player's room is made current: in a choice game whenever no other is, in a parser game when the player arrives; a room's moment ends when the player leaves. In a choice game, a room with no moment has one made, of its exits. And before a prompt, the current moment's choices are listed if nothing has listed them since the last one: after UNDO, and after a number that is no choice, the player sees the choices again (*The Gorge*'s transcript has them now).
+- **The map and the checks:** a room's moment says whose it is, and that its exits come after its choices; an action choice shows its command and that it is listed while the command would be allowed; and neither check of moments is for a room's moment, which being there begins and its exits leave.
+- **Coverage:** a choice counts as listed when it could be chosen as what was typed was read, so that a scenario, which sees no lists, counts it.
+- **Found on the way:** `DestInfo`'s constructor compared its name (`destName_ == ...`) where it meant to give it one (now given, and nil for an exit with no destination it can name, as Exercise 23 has); and the hypothetical extension named the reversion extension's `visit()` without it, a warning for any game with the one and not the other.
+- **The guide:** *The Locked House*, in the Choices page's section "A game told in choices".
+- **Not yet:** a thing's choices and a character's (conversation as choices), which are the next installment.
 
 ### Still later
 

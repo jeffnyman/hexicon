@@ -191,6 +191,75 @@ And it reads the choices for what is wrong with them, as the map does: a choice 
 
 `hexicon doc` writes, for a game with choice moments, a page of them, `choices.html`, in the bar of every page of its reference: each moment, with its choices in order, where each leads (another moment, linked, or the end of this one, or back to it), what a choice needs to be in the list (its `isAvailable`) and whether it can be chosen again, and what leads to each moment, or that the game's code begins it. A game's choices can be read there as a map, without playing them, and what `hexicon test` finds wrong with them is at its top.
 
+## A game told in choices
+
+A game can be played wholly by choosing, with the world under it as real as a parser game's. This part's example, *The Locked House*, is in [examples/house](examples/house): a hall, a landing, a locked front door, and its key upstairs. Its story says it is a choice game, which closes the parser: every prompt is a moment's. Its manifest includes the hypothetical extension too, which action choices need:
+
+```toml
+libraries = ["system", { name = "hexad", include = ["extensions/hypothetical", "extensions/choices", "extensions/scenarios"] }]
+```
+
+```hexicon
+    choiceGame = true
+```
+
+A room's moment, a `RoomMoment`, is what can be done there. It is current whenever the player is in the room and no other moment is, and it lists its own choices, then the room's exits, each a choice to go that way. An `ActionChoice` is a command offered as a choice, its action and its objects:
+
+```hexicon
+// What can be done in the hall, besides going its ways.
+hallMoment: RoomMoment @hall;
+
++ ActionChoice 'Take the lamp' action = Take dobj = lamp;
++ ActionChoice 'Unlock the front door with the key'
+    action = UnlockWith dobj = frontDoor iobj = brassKey
+;
++ Choice 'Listen at the stairs'
+    "Something creaks above. "
+;
+```
+
+```transcript
+Hall
+A cold hall. A staircase goes up, and the front door is north.
+
+You can see a brass lamp here.
+
+1. Take the lamp
+2. Listen at the stairs
+3. Go north, through the front door
+4. Go up
+```
+
+The world decides what is offered and what happens. An action choice is in the list only while its objects are at hand and Hexad would allow the command, so unlocking the door is not offered until the key is held, and taking the lamp is not offered once it is taken. Choosing one carries out the command, and an exit's choice is travel, through a door that may be locked:
+
+```transcript
+>go north
+(first trying to open the front door)
+The front door is locked.
+
+1. Go north, through the front door
+2. Go up
+```
+
+```transcript
+>unlock
+You unlock the front door with the brass key.
+
+1. Go north, through the front door
+2. Go up, to the landing
+```
+
+A room with no moment of its own has one made in a choice game, of its exits, so the game never stands at a bare prompt:
+
+```transcript
+Outside
+The night air, at last. The house is south.
+
+1. Go south, through the front door
+```
+
+In a parser game, a room's moment is a hub: its choices are listed when the player arrives, and commands are taken too.
+
 ## What may come
 
-Choices in a parser game are the first part of a plan for more: whole games told in choices, with a world under them, and games of choices only. Hexicon's [choices plan](../choices-plan.md) says what may come of it.
+Choices in a parser game, and games told in choices with a world under them, are the first parts of a plan for more: things and characters with choices of their own, and games of choices only. Hexicon's [choices plan](../choices-plan.md) says what may come of it.

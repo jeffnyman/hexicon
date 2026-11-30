@@ -746,8 +746,11 @@ impl<'a> Site<'a> {
                 }
             }
         }
+        // A room's moment is begun by being there, and left by its exits:
+        // neither check is for it.
+        let in_room = |moment: &DocObject| self.is_room_moment(moment);
         // Begun by a choice, or by the game's code.
-        for (moment, _) in &self.moments {
+        for (moment, _) in self.moments.iter().filter(|(m, _)| !in_room(m)) {
             let led_to = self.moments.iter().any(|(_, choices)| {
                 choices
                     .iter()
@@ -771,7 +774,8 @@ impl<'a> Site<'a> {
                 if ends.contains(moment.name.as_str()) {
                     continue;
                 }
-                let way_out = moment.value("allowCommands") == Some("true")
+                let way_out = in_room(moment)
+                    || moment.value("allowCommands") == Some("true")
                     || choices
                         .iter()
                         .all(|c| c.value("leadsTo").is_none() && c.value("isOnce") != Some("nil"))
@@ -788,7 +792,7 @@ impl<'a> Site<'a> {
                 break;
             }
         }
-        for (moment, _) in &self.moments {
+        for (moment, _) in self.moments.iter().filter(|(m, _)| !in_room(m)) {
             if !ends.contains(moment.name.as_str()) {
                 problems.push(format!(
                     "{}: it has no way out: no choice ends it or leads to a moment that ends, \
@@ -798,6 +802,29 @@ impl<'a> Site<'a> {
             }
         }
         problems
+    }
+
+    /// Whether a moment is a room's (the choices extension's
+    /// `RoomMoment`).
+    fn is_room_moment(&self, moment: &DocObject) -> bool {
+        self.is_a(moment, "RoomMoment")
+    }
+
+    /// Whether an object is built on a class, however far up.
+    fn is_a(&self, object: &DocObject, class: &str) -> bool {
+        let mut todo: Vec<&str> = object.superclasses.iter().map(String::as_str).collect();
+        let mut seen = HashSet::new();
+        while let Some(name) = todo.pop() {
+            if name == class {
+                return true;
+            }
+            if seen.insert(name)
+                && let Some(parent) = self.by_name.get(name)
+            {
+                todo.extend(parent.superclasses.iter().map(String::as_str));
+            }
+        }
+        false
     }
 
     /// Whether the game's code names a moment, as it does to begin it
@@ -864,6 +891,14 @@ impl<'a> Site<'a> {
                 let _ = writeln!(body, "<p>{}</p>", html(&about));
             }
             let mut notes = Vec::new();
+            let room_note;
+            if self.is_room_moment(moment) {
+                room_note = format!(
+                    "the moment of {}, with its exits as choices after these",
+                    moment.value("location").unwrap_or("its room")
+                );
+                notes.push(room_note.as_str());
+            }
             if moment.value("allowCommands") == Some("true") {
                 notes.push("a command ends it");
             }
@@ -874,13 +909,15 @@ impl<'a> Site<'a> {
                 let _ = writeln!(body, "<p class=\"from\">In it, {}.</p>", notes.join("; "));
             }
             let from = led_from.get(moment.name.as_str());
+            let begun = if self.is_room_moment(moment) {
+                "being there begins it."
+            } else {
+                "nothing here; the game's code begins it."
+            };
             let _ = writeln!(
                 body,
                 "<p class=\"from\">Led to from: {}</p>",
-                from.map_or_else(
-                    || "nothing here; the game's code begins it.".to_owned(),
-                    |f| format!("{}.", f.join("; "))
-                )
+                from.map_or_else(|| begun.to_owned(), |f| format!("{}.", f.join("; ")))
             );
             if choices.is_empty() {
                 body.push_str("<p>It has no choices.</p>\n</div>\n");
@@ -891,7 +928,18 @@ impl<'a> Site<'a> {
                  <th>When</th><th>Where</th></tr>\n",
             );
             for choice in choices {
+                let command = self.is_a(choice, "ActionChoice").then(|| {
+                    ["action", "dobj", "iobj"]
+                        .iter()
+                        .filter_map(|p| choice.value(p))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                });
                 let leads = match choice.value("leadsTo") {
+                    _ if command.is_some() => format!(
+                        "<span class=\"from\">the command</span> <code>{}</code>",
+                        html(command.as_deref().unwrap_or_default())
+                    ),
                     Some("nil") => "<span class=\"from\">ends the moment</span>".to_owned(),
                     Some(to) if self.moments.iter().any(|(m, _)| m.name == to) => {
                         format!("<a href=\"#{}\">{}</a>", attr(to), html(to))
@@ -903,7 +951,11 @@ impl<'a> Site<'a> {
                 if let Some(m) = choice.members.iter().find(|m| m.name == "isAvailable") {
                     when.push(format!("<code>{}</code>", html(&m.declaration)));
                 }
-                if choice.value("isOnce") == Some("nil") {
+                if command.is_some() {
+                    when.push(
+                        "<span class=\"from\">while the command would be allowed</span>".to_owned(),
+                    );
+                } else if choice.value("isOnce") == Some("nil") {
                     when.push("<span class=\"from\">as often as chosen</span>".to_owned());
                 }
                 let _ = writeln!(
@@ -1989,7 +2041,7 @@ mod tests {
         use hexicon_compiler::{DocFile, DocObject, DocPlace};
         let object = |name: &str, superclasses: &[&str], line, values: &[(&str, &str)]| DocObject {
             name: name.to_owned(),
-            is_class: matches!(name, "ChoiceMoment" | "Choice"),
+            is_class: matches!(name, "ChoiceMoment" | "Choice" | "RoomMoment"),
             superclasses: superclasses.iter().map(|s| (*s).to_owned()).collect(),
             place: DocPlace {
                 file: "game.hxn".to_owned(),
@@ -2022,6 +2074,10 @@ mod tests {
                 object("snap", &["ChoiceMoment"], 1, &[]),
                 object("sway", &["ChoiceMoment"], 3, &[]),
                 object("trap", &["ChoiceMoment"], 5, &[]),
+                // A room's moment is begun by being there and left by its
+                // exits: no choice leads to it, and none of its own ends it.
+                object("RoomMoment", &["ChoiceMoment"], 1, &[]),
+                object("hallMoment", &["RoomMoment"], 9, &[("location", "hall")]),
             ],
             anonymous: vec![
                 object(

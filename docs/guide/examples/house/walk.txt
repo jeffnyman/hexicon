@@ -1,0 +1,13 @@
+<eventscript>
+<line>2
+<line>look
+<line>take the lamp
+<line>listen
+<line>go north
+<line>go up
+<line>1
+<line>1
+<line>unlock
+<line>go north
+<line>undo
+<line>go north

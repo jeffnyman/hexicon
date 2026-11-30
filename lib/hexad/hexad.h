@@ -889,6 +889,7 @@ Walkthrough template 'walkthroughName' 'purpose'? [scenarios];
 /* templates for the choices extension: choice moments in a parser game */
 ChoiceMoment template "desc"?;
 Choice template 'label' ->leadsTo? "response"?;
+RoomMoment template @location "desc"?;
 
 /* Define some convenient abbreviations for ConvNode related objects */
 #define NEC NodeEndCheck

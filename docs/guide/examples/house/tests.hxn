@@ -1,0 +1,25 @@
+// The Locked House's scenarios, the tests its manifest names.
+
+import hexad;
+
+getOut: Scenario 'getting out'
+    'The front door is locked, and its key is upstairs.'
+;
++ Step 'go north' 'Locked, the door refuses, as GO NORTH would.'
+    mentions = 'locked'
+;
++ Step 'go up' 'The key is on the landing.'
+    expect = (me.isIn(landing))
+;
++ Step 'take the key' 'A choice that is a command.'
+    expect = (brassKey.isIn(me))
+;
++ Step '1' 'Down again: the landing has one way left.'
+    expect = (me.isIn(hall))
+;
++ Step 'unlock' 'With the key held, unlocking is offered.'
+    expect = (!frontDoor.isLocked)
+;
++ Step 'go north' 'Out at last.'
+    expect = (me.isIn(outside))
+;

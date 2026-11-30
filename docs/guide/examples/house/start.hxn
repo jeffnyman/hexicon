@@ -1,0 +1,69 @@
+// The Locked House: a game played by choosing, with a world under it,
+// for the guide's page Choices.
+
+import hexad;
+
+story: Story
+    IFID = '8E4C1D2B-6A7F-4B39-9D05-C2E8F1A3B647'
+    name = 'The Locked House'
+    byline = 'An example for the Hexicon guide'
+    version = '1'
+    protagonist = me
+    choiceGame = true
+;
+
+me: Player 'you'
+    location = hall
+;
+
+hall: Room 'Hall'
+    "A cold hall. A staircase goes up, and the front door is north. "
+    north = frontDoor
+    up = landing
+;
+
++ lamp: Thing 'brass lamp'
+    "A brass lamp. "
+;
+
++ frontDoor: Door 'front door'
+    "A heavy front door. "
+    otherSide = outsideDoor
+    lockability = lockableWithKey
+    isLocked = true
+    keyList = [brassKey]
+;
+
+// What can be done in the hall, besides going its ways.
+hallMoment: RoomMoment @hall;
+
++ ActionChoice 'Take the lamp' action = Take dobj = lamp;
++ ActionChoice 'Unlock the front door with the key'
+    action = UnlockWith dobj = frontDoor iobj = brassKey
+;
++ Choice 'Listen at the stairs'
+    "Something creaks above. "
+;
+
+landing: Room 'Landing'
+    "A dusty landing. The stairs go down. "
+    down = hall
+;
+
++ brassKey: Key 'brass key'
+    "A small brass key. "
+;
+
+landingMoment: RoomMoment @landing;
+
++ ActionChoice 'Take the key' action = Take dobj = brassKey;
+
+// Outside has no moment of its own: its exits are its choices.
+outside: Room 'Outside'
+    "The night air, at last. The house is south. "
+    south = outsideDoor
+;
+
++ outsideDoor: Door 'front door'
+    otherSide = frontDoor
+;

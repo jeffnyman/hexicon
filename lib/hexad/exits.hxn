@@ -559,7 +559,7 @@ class DestInfo: object
         /* remember the direction, destination, and destination name */
         dir_ = dir;
         dest_ = dest;
-        destName_ == destName ?? dest.theName;
+        destName_ = destName ?? (dest != nil ? dest.theName : nil);
     }
 
     /* the direction of travel */
