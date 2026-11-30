@@ -6,7 +6,8 @@
 //! how rooms connect, what things are like, and their text), and blocks
 //! of Hexicon's language, in the same file, do the rest. Rules, what
 //! happens instead of, before, or after an action, and every turn, are
-//! read by [`rules`]; what characters say, and hints, by [`talk`]:
+//! read by [`rules`]; what characters say, and hints, by [`talk`]; and
+//! tests, by [`scenarios`]:
 //!
 //! ```text
 //! The Hall is a room. "A bare hall."
@@ -27,6 +28,7 @@
 use std::collections::HashMap;
 
 mod rules;
+mod scenarios;
 mod talk;
 
 /// Whether a file is an English source, by its name.
@@ -37,13 +39,28 @@ pub fn is_english(name: &str) -> bool {
             .is_some_and(|ext| ext.eq_ignore_ascii_case(".hxe"))
 }
 
+/// The English sources a story is read from are numbered, and a line
+/// number carries its source's number in its top bits: line 12 of the
+/// second source is `(1 << FILE_SHIFT) + 12`. A sentence in one source
+/// can make lines in another's Hexicon, as a test's rule does in the
+/// thing it is about, and each line is still reported as its sentence.
+const FILE_SHIFT: u32 = 24;
+const LINE_MASK: u32 = (1 << FILE_SHIFT) - 1;
+
+/// The number of the source a line is in, and its line there.
+fn split_line(line: u32) -> (usize, u32) {
+    ((line >> FILE_SHIFT) as usize, line & LINE_MASK)
+}
+
 /// What an English source becomes.
 #[derive(Debug, Default)]
 pub struct Translation {
     /// The Hexicon source, line by line, each with the line of the
-    /// English it was made from.
+    /// English it was made from (which, when several sources are read
+    /// together, may be in another of them: see [`split_line`]).
     pub lines: Vec<(u32, String)>,
-    /// What could not be read, by line, in the order of the lines.
+    /// What could not be read in this source, by line, in the order of
+    /// the lines.
     pub problems: Vec<(u32, String)>,
 }
 
@@ -58,23 +75,27 @@ impl Translation {
         out
     }
 
-    /// The source the compiler reads for the file `name`: the Hexicon
-    /// source with `#line` directives, so that each line is reported as
-    /// the sentence it came from; or, if there are problems, those alone,
-    /// as `#error` directives at their lines.
-    pub fn source(&self, name: &str) -> String {
-        let quoted = format!("'{}'", name.replace('\\', "\\\\").replace('\'', "\\'"));
+    /// The source the compiler reads for the `n`th of the files `names`,
+    /// read together: the Hexicon source with `#line` directives, so that
+    /// each line is reported as the sentence it came from; or, if there
+    /// are problems, its own alone, as `#error` directives at their lines.
+    pub fn source(&self, names: &[&str], n: usize) -> String {
+        let quoted = |file: usize| {
+            let name = names.get(file).copied().unwrap_or("");
+            format!("'{}'", name.replace('\\', "\\\\").replace('\'', "\\'"))
+        };
         let mut out = String::new();
         if !self.problems.is_empty() {
             for (line, message) in &self.problems {
-                out.push_str(&format!("#line {line} {quoted}\n#error {message}\n"));
+                out.push_str(&format!("#line {line} {}\n#error {message}\n", quoted(n)));
             }
             return out;
         }
-        let mut next = 0;
+        let mut next = u32::MAX;
         for (line, text) in &self.lines {
             if *line != next {
-                out.push_str(&format!("#line {line} {quoted}\n"));
+                let (file, local) = split_line(*line);
+                out.push_str(&format!("#line {local} {}\n", quoted(file)));
             }
             out.push_str(text);
             out.push('\n');
@@ -86,20 +107,72 @@ impl Translation {
 
 /// Read an English source, and write the Hexicon source it means.
 pub fn translate(text: &str) -> Translation {
-    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    translate_all(&[("", text)]).remove(0)
+}
+
+/// Read several English sources as one story, in order, each named, so
+/// that a sentence in one can name what another makes; and write the
+/// Hexicon source each means.
+pub fn translate_all(sources: &[(&str, &str)]) -> Vec<Translation> {
     let mut reader = Reader::default();
-    let items = read_items(text, &mut reader.problems);
-    for item in items {
-        match item {
-            Item::Sentence(sentence) => reader.sentence(&sentence),
-            Item::Block(block) => reader.block(block),
+    for (n, (_, text)) in sources.iter().enumerate() {
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+        let base = (n as u32) << FILE_SHIFT;
+        let items = read_items(text, base, &mut reader.problems);
+        // "It" is never what another source was about.
+        reader.last_subject = None;
+        for item in items {
+            match item {
+                Item::Sentence(sentence) => reader.sentence(&sentence),
+                Item::Block(block) => reader.block(block),
+            }
+        }
+        reader.open_rule = None;
+        reader.open_hint = None;
+        reader.open_test = None;
+    }
+    let (lines, problems) = reader.finish(sources.len());
+    let failed = !problems.is_empty();
+    let names: Vec<&str> = sources.iter().map(|(name, _)| *name).collect();
+    lines
+        .into_iter()
+        .enumerate()
+        .map(|(n, lines)| Translation {
+            lines: if failed { Vec::new() } else { lines },
+            problems: problems
+                .iter()
+                .filter(|(line, _)| split_line(*line).0 == n)
+                .map(|(line, message)| {
+                    (split_line(*line).1, typeset(&relocate(message, n, &names)))
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+/// A message about the `n`th source, with each "line N" it names in
+/// another source said with that source's name.
+fn relocate(message: &str, n: usize, names: &[&str]) -> String {
+    let mut out = String::new();
+    let mut rest = message;
+    while let Some(at) = rest.find("line ") {
+        let (before, after) = rest.split_at(at + 5);
+        out.push_str(before);
+        let digits: String = after.chars().take_while(char::is_ascii_digit).collect();
+        rest = &after[digits.len()..];
+        match digits.parse::<u32>() {
+            Ok(line) => {
+                let (file, local) = split_line(line);
+                out.push_str(&local.to_string());
+                if file != n {
+                    out.push_str(&format!(" of {}", names.get(file).copied().unwrap_or("")));
+                }
+            }
+            Err(_) => out.push_str(&digits),
         }
     }
-    let mut translation = reader.finish();
-    for (_, message) in &mut translation.problems {
-        *message = typeset(message);
-    }
-    translation
+    out.push_str(rest);
+    out
 }
 
 /// A message with its quotation marks and apostrophes curled, so that a
@@ -307,7 +380,7 @@ impl Scanner<'_> {
 }
 
 /// Split the text into its sentences and its blocks of Hexicon.
-fn read_items(text: &str, problems: &mut Vec<(u32, String)>) -> Vec<Item> {
+fn read_items(text: &str, base: u32, problems: &mut Vec<(u32, String)>) -> Vec<Item> {
     let lines: Vec<&str> = text.lines().collect();
     let mut scanner = Scanner {
         items: Vec::new(),
@@ -322,7 +395,7 @@ fn read_items(text: &str, problems: &mut Vec<(u32, String)>) -> Vec<Item> {
     let mut i = 0;
     while i < lines.len() {
         let line = lines[i];
-        let number = i as u32 + 1;
+        let number = base + i as u32 + 1;
         i += 1;
         let at_start = !line.starts_with([' ', '\t']);
         if at_start
@@ -349,7 +422,7 @@ fn read_items(text: &str, problems: &mut Vec<(u32, String)>) -> Vec<Item> {
                 if !line.trim().is_empty() && !line.starts_with([' ', '\t']) {
                     break;
                 }
-                block.push((i as u32 + 1, line.to_owned()));
+                block.push((base + i as u32 + 1, line.to_owned()));
                 i += 1;
             }
             while block.last().is_some_and(|(_, l)| l.trim().is_empty()) {
@@ -660,6 +733,8 @@ enum Statement {
         door: Phrase,
         text: String,
     },
+    /// The harbor master is listed as "...": how it is shown in a room.
+    Listed { subject: Phrase, text: String },
     /// Asked about the lamp, the keeper says: "...".
     Topic {
         character: Phrase,
@@ -753,6 +828,12 @@ struct Reader {
     hints: Vec<talk::Hint>,
     written_hints: Vec<talk::WrittenHint>,
     open_hint: Option<usize>,
+    /// The tests and walkthroughs, as read, the test a step adds to, and
+    /// each written, with where it goes.
+    tests: Vec<scenarios::Test>,
+    walkthroughs: Vec<scenarios::WalkthroughRead>,
+    open_test: Option<usize>,
+    written_tests: Vec<(usize, Vec<(u32, String)>)>,
 }
 
 fn word_of(token: &Token) -> Option<String> {
@@ -895,6 +976,7 @@ impl Reader {
         if self.rule_continues(line, t)
             || self.rule_sentence(line, t)
             || self.talk_sentence(line, t)
+            || self.test_sentence(line, t)
         {
             return;
         }
@@ -1198,6 +1280,28 @@ impl Reader {
                 Statement::HexName {
                     subject,
                     name: name.clone(),
+                },
+            );
+            return;
+        }
+
+        // The harbor master is listed as "The harbor master dozes.".
+        if let [
+            listed,
+            as_,
+            Token {
+                tok: Tok::Text(text),
+                ..
+            },
+        ] = right
+            && is_word(Some(listed), &["listed"])
+            && is_word(Some(as_), &["as"])
+        {
+            self.add(
+                line,
+                Statement::Listed {
+                    subject,
+                    text: text.clone(),
                 },
             );
             return;
@@ -1616,6 +1720,7 @@ impl Reader {
         self.sentences += 1;
         self.open_rule = None;
         self.open_hint = None;
+        self.open_test = None;
         match block.target {
             Some(target) => {
                 let Some(target) = self.subject(target) else {
@@ -1748,7 +1853,10 @@ impl Reader {
         Some(i)
     }
 
-    fn finish(mut self) -> Translation {
+    /// The Hexicon of each of the `files` sources, and the problems of
+    /// them all.
+    #[allow(clippy::type_complexity)]
+    fn finish(mut self, files: usize) -> (Vec<Lines>, Vec<(u32, String)>) {
         let statements = std::mem::take(&mut self.statements);
 
         // Other names first, since the other sentences may use them.
@@ -1976,6 +2084,24 @@ impl Reader {
                     Err(message) => self.problem(target.line, message),
                 },
                 Statement::HexName { .. } => {}
+                Statement::Listed { subject, text } => {
+                    let Some(i) = self.resolve_obj(&subject) else {
+                        continue;
+                    };
+                    if matches!(self.objs[i].kind, Kind::Room | Kind::Topic) {
+                        let name = self.objs[i].called();
+                        self.problem(
+                            line,
+                            format!("\"{name}\" is not listed in a room, so it has no listing."),
+                        );
+                        continue;
+                    }
+                    self.objs[i].props.push((
+                        line,
+                        "specialDesc".to_owned(),
+                        format!("\"{} \"", double(&text)),
+                    ));
+                }
                 Statement::Topic {
                     character,
                     class,
@@ -2056,6 +2182,7 @@ impl Reader {
 
         self.write_rules();
         self.write_hints();
+        self.write_tests();
 
         if story.is_some() && player_at.is_none() && self.problems.is_empty() {
             let line = story.as_ref().map_or(1, |s| s.line);
@@ -2069,11 +2196,11 @@ impl Reader {
         problems.sort_by_key(|(line, _)| *line);
         problems.dedup();
         let lines = if problems.is_empty() {
-            self.write(story.as_ref(), player_at)
+            self.write(story.as_ref(), player_at, files)
         } else {
-            Vec::new()
+            vec![Vec::new(); files]
         };
-        Translation { lines, problems }
+        (lines, problems)
     }
 
     fn set_exit(&mut self, line: u32, from: usize, dir: usize, id: String, said: bool) {
@@ -2127,8 +2254,11 @@ impl Reader {
         &self,
         story: Option<&StoryInfo>,
         player_at: Option<(u32, usize)>,
-    ) -> Vec<(u32, String)> {
-        let mut out: Vec<(u32, String)> = vec![(1, "import hexad;".to_owned())];
+        files: usize,
+    ) -> Vec<Lines> {
+        let mut outs: Vec<Lines> = (0..files)
+            .map(|n| vec![(((n as u32) << FILE_SHIFT) + 1, "import hexad;".to_owned())])
+            .collect();
         // What goes where: by the order of the sentences that make it.
         let mut parts: Vec<(usize, Part)> = Vec::new();
         if let Some(story) = story {
@@ -2154,12 +2284,15 @@ impl Reader {
         for (i, hint) in self.written_hints.iter().enumerate() {
             parts.push((hint.order, Part::Hint(i)));
         }
+        for (i, (order, _)) in self.written_tests.iter().enumerate() {
+            parts.push((*order, Part::Test(i)));
+        }
         parts.sort_by_key(|(order, _)| *order);
         let mut every_turn_ids = self.used_ids.clone();
         let mut menu = String::new();
 
         for (_, part) in parts {
-            out.push((0, String::new()));
+            let mut out: Lines = vec![(0, String::new())];
             match part {
                 Part::Story => {
                     if let Some(story) = story {
@@ -2197,6 +2330,7 @@ impl Reader {
                     every_turn_ids.push(id.clone());
                     self.write_every_turn(&mut out, &self.written[i], &id);
                 }
+                Part::Test(i) => out.extend(self.written_tests[i].1.iter().cloned()),
                 Part::Hint(i) => {
                     // The menu the hints are in, before the first.
                     if menu.is_empty() {
@@ -2214,17 +2348,28 @@ impl Reader {
                     self.write_hint(&mut out, &self.written_hints[i], &menu);
                 }
             }
-        }
-        // A blank line belongs to the line after it.
-        let mut next = 1;
-        for (line, _) in out.iter_mut().rev() {
-            if *line == 0 {
-                *line = next;
-            } else {
-                next = *line;
+            // Each part is written in the source of the sentence that makes
+            // it.
+            let home = out
+                .iter()
+                .find(|(line, _)| *line != 0)
+                .map_or(0, |(line, _)| split_line(*line).0);
+            if let Some(source) = outs.get_mut(home) {
+                source.extend(out);
             }
         }
-        out
+        // A blank line belongs to the line after it.
+        for (n, out) in outs.iter_mut().enumerate() {
+            let mut next = ((n as u32) << FILE_SHIFT) + 1;
+            for (line, _) in out.iter_mut().rev() {
+                if *line == 0 {
+                    *line = next;
+                } else {
+                    next = *line;
+                }
+            }
+        }
+        outs
     }
 
     fn write_story(&self, out: &mut Vec<(u32, String)>, story: &StoryInfo, has_player: bool) {
@@ -2377,6 +2522,7 @@ enum Part {
     Achievement(usize),
     EveryTurn(usize),
     Hint(usize),
+    Test(usize),
 }
 
 #[derive(Default)]
@@ -2790,7 +2936,7 @@ mod tests {
     #[test]
     fn each_line_is_reported_as_its_sentence() {
         let translation = translate("The Hall is a room.\n\n\"A hall.\"\n");
-        let source = translation.source("start.hxe");
+        let source = translation.source(&["start.hxe"], 0);
         assert!(
             source.contains(
                 "#line 1 'start.hxe'\nhall: Room 'Hall'\n#line 3 'start.hxe'\n    \"A hall. \"\n#line 1 'start.hxe'\n;"

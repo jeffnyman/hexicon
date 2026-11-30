@@ -89,14 +89,68 @@ fn is_folder(path: &str) -> bool {
 }
 
 /// Files as a build sees them: the built-in ones in [`ROOT`], and the
-/// rest as `files` has them.
+/// rest as `files` has them, but for an English source (`.hxe`), which
+/// is read as the Hexicon source it means.
 pub(crate) struct WithBuiltIns<'f> {
     files: &'f mut dyn SourceFiles,
+    /// The build's English sources, which are read together, as one
+    /// story, so that each can name what the others make.
+    english: Vec<String>,
+    /// What each became, once they have been read.
+    translated: Option<std::collections::HashMap<String, Vec<u8>>>,
 }
 
 impl<'f> WithBuiltIns<'f> {
     pub(crate) fn new(files: &'f mut dyn SourceFiles) -> Self {
-        Self { files }
+        Self::for_sources(files, &[])
+    }
+
+    /// Files for a build of these sources.
+    pub(crate) fn for_sources(files: &'f mut dyn SourceFiles, sources: &[&str]) -> Self {
+        Self {
+            files,
+            english: sources
+                .iter()
+                .filter(|name| crate::english::is_english(name))
+                .map(|name| (*name).to_owned())
+                .collect(),
+            translated: None,
+        }
+    }
+
+    /// An English source, as the Hexicon it means: read with the build's
+    /// others, or alone if it is not one of them.
+    fn english(&mut self, name: &str) -> Option<Vec<u8>> {
+        if let Some(have) = self.translated.as_ref().and_then(|t| t.get(name)) {
+            return Some(have.clone());
+        }
+        let names: Vec<String> = if self.english.iter().any(|n| n == name) {
+            self.english.clone()
+        } else {
+            vec![name.to_owned()]
+        };
+        let mut texts = Vec::new();
+        for n in &names {
+            match self.files.read(n) {
+                Some(bytes) => texts.push(String::from_utf8_lossy(&bytes).into_owned()),
+                None if n == name => return None,
+                None => texts.push(String::new()),
+            }
+        }
+        let sources: Vec<(&str, &str)> = names
+            .iter()
+            .zip(&texts)
+            .map(|(n, text)| (n.as_str(), text.as_str()))
+            .collect();
+        let shown: Vec<&str> = names.iter().map(String::as_str).collect();
+        let translated = self.translated.get_or_insert_with(Default::default);
+        for (i, translation) in crate::english::translate_all(&sources)
+            .into_iter()
+            .enumerate()
+        {
+            translated.insert(names[i].clone(), translation.source(&shown, i).into_bytes());
+        }
+        translated.get(name).cloned()
     }
 }
 
@@ -105,13 +159,10 @@ impl SourceFiles for WithBuiltIns<'_> {
         if is_built_in(name) {
             return file(name).map(<[u8]>::to_vec);
         }
-        let bytes = self.files.read(name)?;
-        // An English source is read as the Hexicon source it means.
         if crate::english::is_english(name) {
-            let text = String::from_utf8_lossy(&bytes);
-            return Some(crate::english::translate(&text).source(name).into_bytes());
+            return self.english(name);
         }
-        Some(bytes)
+        self.files.read(name)
     }
 
     fn exists(&mut self, name: &str) -> bool {

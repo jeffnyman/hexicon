@@ -337,7 +337,7 @@ pub fn compile_program(
     options: &CompileOptions,
 ) -> Compiled {
     // The built-in libraries' files are part of the compiler.
-    let mut files = crate::builtin::WithBuiltIns::new(files);
+    let mut files = crate::builtin::WithBuiltIns::for_sources(files, sources);
     let files: &mut dyn SourceFiles = &mut files;
     let mut compiled = Compiled::default();
 

@@ -202,7 +202,7 @@ pub fn document(
     sources: &[&str],
     options: &CompileOptions,
 ) -> Documented {
-    let mut files = crate::builtin::WithBuiltIns::new(files);
+    let mut files = crate::builtin::WithBuiltIns::for_sources(files, sources);
     let files: &mut dyn SourceFiles = &mut files;
     let mut documented = Documented::default();
 

@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: stages 1, 2, and 3a done, 2026-11-30: the world, its rules, its characters' talk, and its hints in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stages 3b (tests) and 3c (choices) are not begun.
+Status: stages 1, 2, 3a, and 3b done, 2026-11-30: the world, its rules, its characters' talk, its hints, and its tests in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stage 3c (choices) is not begun.
 
 ## Goal
 
@@ -128,7 +128,7 @@ A block "for" a thing adds to that thing's definition; its lines from the first 
 
 1. **The world, for The Lighthouse (done):** layer 1's patterns (kinds, places, exits and ways back, doors from one sentence, names and words, what things are like, descriptions, the player's place, the story's name and beginning), blocks of Hexicon, `hexicon english`, and the errors. The Lighthouse's rules as Hexicon blocks. Exit: it plays as the guide's example does.
 2. **Rules:** instead of, before, and after actions, with a bounded set of conditions ("when the lamp is lit", "when the player has the key", "when the keeper is here"), every turn, scores, the ending; The Lighthouse's blocks become sentences. (Done.)
-3. **Conversation, choices, hints, and tests:** what characters say, asked about what; choice moments and their choices; hints; scenarios ("Test getting in: …"). In three parts: 3a conversation and hints (done), 3b tests, 3c choices.
+3. **Conversation, choices, hints, and tests:** what characters say, asked about what; choice moments and their choices; hints; scenarios ("Test getting in: …"). In three parts: 3a conversation and hints (done), 3b tests (done), 3c choices.
 
 Each stage is a decision point: if the first does not read and write better than the language, the plan stops there, and what was learned is kept.
 
@@ -179,3 +179,16 @@ Decided by the user, 2026-11-30, as recommended: stage 3 in three parts, each a 
 - **Tests:** the reader's own; The Lighthouse in English, now with no Hexicon in it, plays as the guide's (and its hints, played by hand, as the guide's do); and a second example, *The Harbor* (`docs/guide/examples/harbor`), written to use what the Lighthouse does not: rules instead of and before actions, conditions, "for the first time", every turn, talk to a character about things, a hint, a name chosen in Hexicon, and blocks of Hexicon for a thing and on their own.
 
 What stage 3a showed: a small game is now written in English from end to end, and reads as the sketch did. The Harbor's blocks are what sentences don't yet say: how a character is shown in a room (`specialDesc`), and a new verb.
+
+## Stage 3b, as built
+
+Decided by the user, 2026-11-30, as recommended: tests next, with the listing sentence that 3a showed was wanted.
+
+- **The reader** is `crates/hexicon-compiler/src/english/scenarios.rs`.
+- **Tests:** "The test "…" is "…"." is a `Scenario` (its name and what it is for); "It starts after "…".", "It starts in the Office.", and "It starts with the player holding …." are its `after`, `startAt`, and `holding`. "Type "…" to …: …" is a `Step`, its command, its reason (the words before the colon), and what it checks; "Wait up to 2 turns for …: …" is an `Await`. "The walkthrough "…" plays "…", then "…"." is a `Walkthrough`.
+- **What a step checks:** the conditions of rules; "it says "…"" and "it does not say "…"" (`mentions`, `avoids`); ""…" is scored" (the achievement a rule scores, `achieved`); and "the story has ended (in victory)" (`scenarioMemory.ending`); joined by "and".
+- **A build's English sources are read together**, as one story: a test source names what the game's sources make, and a rule in one source about a thing in another is written in that thing. The compiler's file reader (`builtin.rs`) is given the build's sources, and translates the English ones together the first time one is read. Each line written carries its source's number (in its line number's top bits), so a line written in one source's Hexicon from a sentence in another is still reported at that sentence; a message that names a line in another source names the source. `hexicon english` takes several sources, read together.
+- **"X is listed as "…"."**, how a thing is shown in a room's description (its `specialDesc`): the Harbor's harbor master is listed so, and its block for him is gone.
+- **Tests:** the reader's own; and *The Harbor* has a test source, `tests.hxe`, with three tests and a walkthrough, which doc-check plays with `hexicon test` (it now looks for English tests, `The test "`, as well as `name: Scenario`).
+
+What stage 3b showed: tests read well in English, and their failures point at their sentences. That sources had to be read together was found by the first test source, which named the game's things and knew none of them.

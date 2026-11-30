@@ -1,0 +1,25 @@
+[The Harbor's tests, which hexicon test plays: a build for release leaves
+them out.]
+
+The test "the oars" is "The oars are locked in the office, and the harbor
+master knows where the key is."
+Type "enter boat" to find it needs oars: it says "without oars".
+Type "north. ask master about oars" to learn where they are: it says
+"in the locker".
+Type "take key. unlock locker with key. open locker" to find them: the
+pair of oars is in the locker and "opening the locker" is scored.
+Type "take oars" to have them: the player has the oars.
+
+The test "crossing" is "With the oars, the boat crosses the water."
+It starts after "the oars".
+Type "south. enter boat" to cross: the story has ended in victory and
+"crossing the water" is scored.
+
+The test "the clock" is "The office's clock ticks while the player is
+there, and only then."
+It starts in the Office.
+Type "wait" to hear it: it says "the clock on the wall ticks".
+Type "south" to leave: the player is on the Quay and it does not say
+"ticks".
+
+The walkthrough "the way across" plays "the oars", then "crossing".

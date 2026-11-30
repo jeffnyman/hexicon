@@ -27,8 +27,8 @@ An example with a walk.doc is played a second time with --rich, as on a
 rich display, and the document its markup makes, checked, has to be
 walk.doc; a block marked `document` has to be part of one.
 
-An example with scenarios (a source that defines one, `name: Scenario`)
-has them and its walkthroughs played by `hexicon test`, and they have to
+An example with scenarios (a source that defines one, `name: Scenario`,
+or, in English, `The test "name"`) has them and its walkthroughs played by `hexicon test`, and they have to
 pass; a block marked `report` has to be part of what that reports, and
 one marked `walkthrough` part of a walkthrough it prints (--print, and
 --print --for-players).
@@ -97,12 +97,17 @@ def material(name):
 
 
 def has_scenarios(folder):
-    """Whether an example defines scenarios, for `hexicon test` to play."""
-    pattern = re.compile(r"^\s*\w+\s*:\s*Scenario\b", re.MULTILINE)
+    """Whether an example defines scenarios, for `hexicon test` to play:
+    in Hexicon, `name: Scenario`, and in English, `The test "name"`."""
+    patterns = {
+        ".hxn": re.compile(r"^\s*\w+\s*:\s*Scenario\b", re.MULTILINE),
+        ".hxe": re.compile(r'^The test "', re.MULTILINE),
+    }
     return any(
         pattern.search(text(os.path.join(folder, file)))
         for file in os.listdir(folder)
-        if file.endswith(".hxn")
+        for ext, pattern in patterns.items()
+        if file.endswith(ext)
     )
 
 

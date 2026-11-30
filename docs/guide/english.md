@@ -2,9 +2,9 @@
 
 A game, or any part of one, can be written in sentences of English instead of in the language: "The Rocky Shore is a room." "The small brass key is a key in the tin box." Hexicon reads them as strictly as it reads the language. Each kind of sentence has one meaning, and one it cannot read is an error that says what it expected. What the sentences say becomes Hexicon source, built on Hexad, as if it had been written by hand.
 
-The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, and its hints. Anything more is written in the language, in a block of it in the same file.
+The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, its hints, and its tests. Anything more is written in the language, in a block of it in the same file.
 
-This page has two examples, each written in English alone. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has blocks of Hexicon. Each piece of code here is part of one of them.
+This page has two examples, each written in English alone. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has tests, and blocks of Hexicon. Each piece of code here is part of one of them.
 
 ## An English source
 
@@ -14,7 +14,7 @@ An English source is a `.hxe` file, named in the manifest's `sources` with its e
 sources = ["start.hxe"]
 ```
 
-A game can mix English and Hexicon sources freely, since they make the same objects: `sources = ["start.hxe", "rules.hxn"]`.
+A game can mix English and Hexicon sources freely, since they make the same objects: `sources = ["start.hxe", "rules.hxn"]`. A game's English sources are read together, as one story, so a sentence in one can name what another makes.
 
 A sentence ends with a full stop. Quoted text whose last mark is a full stop, a question mark, or an exclamation mark ends its sentence, so a description needs no full stop after it. Text in square brackets is a comment:
 
@@ -98,6 +98,12 @@ shivering."
 ```
 
 A man is "him" and a woman "her", and each is also called "man" or "woman".
+
+How a thing is listed in a room's description, in place of "You can see ... here", is said with "listed as":
+
+```english
+He is listed as "The harbor master dozes at his desk."
+```
 
 A later sentence names a thing by its name, or by any of its words that name only it: "the keeper" is the old keeper, and "the lamp" the great lamp, not the Lamp Room, since "lamp" is what the great lamp is. "It", "he", and "she" are what the sentence before was about.
 
@@ -228,13 +234,67 @@ there a key nearby?", then "Look in the tin box on the shore."
 
 It is listed once its "opens when" conditions are true, and no longer once its "closes when" conditions are; with no "opens when", it is listed from the start. Its conditions are those of rules. All of a game's hints are in one menu.
 
-## Blocks of Hexicon
+## Tests
 
-Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition: here, how the harbor master is shown in the room's description, which no sentence says.
+A test is a way through part of the story, played by `hexicon test`, with what must be true at each step, as [Testing a Story](testing.md) describes. Tests go in a source of their own, named among the manifest's `tests`, so that a build for players leaves them out; and they need Hexad's scenarios extension:
+
+```toml
+libraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]
+sources = ["start.hxe"]
+tests = ["tests.hxe"]
+```
+
+A test is named, with what it is for, and its steps follow it:
 
 ```english
-In Hexicon, for the harbor master:
-    specialDesc = "The harbor master dozes at his desk. "
+The test "the oars" is "The oars are locked in the office, and the harbor
+master knows where the key is."
+Type "enter boat" to find it needs oars: it says "without oars".
+Type "north. ask master about oars" to learn where they are: it says
+"in the locker".
+Type "take key. unlock locker with key. open locker" to find them: the
+pair of oars is in the locker and "opening the locker" is scored.
+Type "take oars" to have them: the player has the oars.
+```
+
+Each step types a command, as a player would (several, with full stops between them), and says why it is there, before a colon; a walkthrough printed from the tests gives each command with its reason. After the colon is what must be true after it, joined by "and":
+
+- a condition, as a rule has: "the player has the oars", "the pair of oars is in the locker";
+- what the game said: "it says "in the locker"", "it does not say "ticks"", ignoring case and line breaks;
+- a score: ""opening the locker" is scored", or "is not scored";
+- the ending: "the story has ended in victory", "the story has ended", or "the story has not ended".
+
+A test starts at the start of the game, or where another ends, or where it says:
+
+```english
+The test "crossing" is "With the oars, the boat crosses the water."
+It starts after "the oars".
+```
+
+"It starts in the Office." puts the player there first, and "It starts with the player holding the small key." gives the player things. "Wait up to 2 turns for the farmer: the story has ended in victory." waits for something that happens on its own, a turn at a time.
+
+A walkthrough is tests played one after another, from the start of the game, as a player would go:
+
+```english
+The walkthrough "the way across" plays "the oars", then "crossing".
+```
+
+`hexicon test` plays them all, and a test that fails says which step, and its sentence:
+
+```
+FAILED   the oars
+           at step 4: take oars
+           why: To have them.
+           failed: expect is not true, at tests.hxe:11
+```
+
+## Blocks of Hexicon
+
+Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition: here, what the clock says to anything the player tries but looking at it, which no sentence says.
+
+```english
+In Hexicon, for the clock:
+    notImportantMsg = 'The clock is too high on the wall to reach. '
 ```
 
 Its lines go in the thing's definition until one that starts with `+`; from there, they are objects in it, such as a character's topic entries.

@@ -30,12 +30,15 @@ The Office is a room north of the Quay. "A cramped office, its walls
 papered with charts."
 Every turn when the player is in the Office: "The clock on the wall ticks."
 
+The clock is a decoration in the Office. "A round clock, high on the wall."
+
+In Hexicon, for the clock:
+    notImportantMsg = 'The clock is too high on the wall to reach. '
+
 The harbor master is a man in the Office. "He is grey and sleepy, with
 his boots up on the desk." He is also called the sleepy master.
 He is called master in Hexicon.
-
-In Hexicon, for the harbor master:
-    specialDesc = "The harbor master dozes at his desk. "
+He is listed as "The harbor master dozes at his desk."
 
 Greeted, the harbor master says: "'Mm? The ferry's gone,' he mumbles.
 'Till morning.'"

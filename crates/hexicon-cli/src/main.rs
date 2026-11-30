@@ -146,9 +146,10 @@ commands:
                                its extensions, and the libraries it is
                                built on; LANGUAGE is english unless -D
                                says
-  english <source>             show the Hexicon source an English source
-                               (a .hxe file) becomes, or what in it
-                               could not be read
+  english <source>...          show the Hexicon source English sources
+                               (.hxe files) become, read together as a
+                               build reads them, or what in them could
+                               not be read
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
@@ -297,34 +298,55 @@ fn main() -> ExitCode {
     }
 }
 
-/// `hexicon english`: the Hexicon source an English source becomes, or
-/// what in it could not be read, as the build shows a problem.
+/// `hexicon english`: the Hexicon source English sources become, read
+/// together as a build reads them, or what in them could not be read, as
+/// the build shows a problem.
 fn english(args: &[&str]) -> ExitCode {
-    let [path] = args else {
+    if args.is_empty() || args.iter().any(|arg| arg.starts_with('-')) {
         eprint!("{USAGE}");
         return ExitCode::from(2);
-    };
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(err) => {
-            eprintln!("hexicon: {path}: {err}");
-            return ExitCode::FAILURE;
+    }
+    let mut texts = Vec::new();
+    for path in args {
+        match std::fs::read(path) {
+            Ok(bytes) => texts.push(String::from_utf8_lossy(&bytes).into_owned()),
+            Err(err) => {
+                eprintln!("hexicon: {path}: {err}");
+                return ExitCode::FAILURE;
+            }
         }
-    };
-    let translation = hexicon_compiler::english::translate(&String::from_utf8_lossy(&bytes));
-    if translation.problems.is_empty() {
-        emit(&translation.text());
+    }
+    let sources: Vec<(&str, &str)> = args
+        .iter()
+        .zip(&texts)
+        .map(|(path, text)| (*path, text.as_str()))
+        .collect();
+    let translations = hexicon_compiler::english::translate_all(&sources);
+    if translations.iter().all(|t| t.problems.is_empty()) {
+        let mut out = String::new();
+        for (path, translation) in args.iter().zip(&translations) {
+            if args.len() > 1 {
+                out.push_str(&format!("// {path}\n"));
+            }
+            out.push_str(&translation.text());
+            if args.len() > 1 {
+                out.push('\n');
+            }
+        }
+        emit(&out);
         return ExitCode::SUCCESS;
     }
-    for (line, message) in &translation.problems {
-        let problem = hexicon_compiler::pp::Diagnostic {
-            file: (*path).to_owned(),
-            line: *line,
-            message: message.clone(),
-            hexicon: true,
-            ..Default::default()
-        };
-        eprint!("{}", build::show_hexicon(&problem, "error"));
+    for (path, translation) in args.iter().zip(&translations) {
+        for (line, message) in &translation.problems {
+            let problem = hexicon_compiler::pp::Diagnostic {
+                file: (*path).to_owned(),
+                line: *line,
+                message: message.clone(),
+                hexicon: true,
+                ..Default::default()
+            };
+            eprint!("{}", build::show_hexicon(&problem, "error"));
+        }
     }
     ExitCode::FAILURE
 }

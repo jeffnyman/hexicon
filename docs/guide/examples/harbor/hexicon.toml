@@ -1,7 +1,8 @@
 [game]
 name = "The Harbor"
-libraries = ["system", "hexad"]
+libraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]
 sources = ["start.hxe"]
+tests = ["tests.hxe"]
 image = "harbor.hxg"
 
 [defines]

@@ -4,6 +4,7 @@
 <line>row
 <line>north
 <line>x master
+<line>take clock
 <line>talk to master
 <line>ask master about ferry
 <line>ask master about oars

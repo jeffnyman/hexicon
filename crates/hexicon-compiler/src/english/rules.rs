@@ -112,7 +112,7 @@ const CHANGES: &[(&str, &str)] = &[
 ];
 
 /// How a story can end, and Hexad's ending for each.
-const ENDINGS: &[(&str, &str)] = &[
+pub(super) const ENDINGS: &[(&str, &str)] = &[
     ("victory", "storyVictory"),
     ("defeat", "storyFailure"),
     ("failure", "storyFailure"),
