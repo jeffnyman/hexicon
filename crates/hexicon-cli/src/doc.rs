@@ -722,6 +722,104 @@ impl<'a> Site<'a> {
         page(title, root, body, !self.moments.is_empty())
     }
 
+    /// What is wrong with the game's choices, as far as reading them can
+    /// tell: a choice that leads to what is no moment; a moment that
+    /// nothing leads to and the game's code does not name, which never
+    /// begins; and a moment with no way out, which allows no commands and
+    /// that no choices end, however they are chosen. The conditions on
+    /// choices (`isAvailable`) are not read, so a way out may yet be one
+    /// a condition shuts.
+    fn choice_problems(&self) -> Vec<String> {
+        let is_moment = |name: &str| self.moments.iter().any(|(m, _)| m.name == name);
+        let mut problems = Vec::new();
+        for (moment, choices) in &self.moments {
+            for choice in choices {
+                if let Some(to) = choice.value("leadsTo")
+                    && to != "nil"
+                    && !is_moment(to)
+                {
+                    problems.push(format!(
+                        "{}: the choice \"{}\" leads to {to}, which is no choice moment",
+                        moment.name,
+                        label_of(choice)
+                    ));
+                }
+            }
+        }
+        // Begun by a choice, or by the game's code.
+        for (moment, _) in &self.moments {
+            let led_to = self.moments.iter().any(|(_, choices)| {
+                choices
+                    .iter()
+                    .any(|c| c.value("leadsTo") == Some(moment.name.as_str()))
+            });
+            if !led_to && !self.named_in_code(moment) {
+                problems.push(format!(
+                    "{}: no choice leads to it, and the game's code does not name it, so it \
+                     never begins",
+                    moment.name
+                ));
+            }
+        }
+        // A way out: a choice that ends it, or leads to a moment with a way
+        // out; or choices all chosen once and leading back, which run out,
+        // and end it; or commands, which end a moment that allows them.
+        let mut ends: HashSet<&str> = HashSet::new();
+        loop {
+            let before = ends.len();
+            for (moment, choices) in &self.moments {
+                if ends.contains(moment.name.as_str()) {
+                    continue;
+                }
+                let way_out = moment.value("allowCommands") == Some("true")
+                    || choices
+                        .iter()
+                        .all(|c| c.value("leadsTo").is_none() && c.value("isOnce") != Some("nil"))
+                    || choices.iter().any(|c| match c.value("leadsTo") {
+                        Some("nil") => true,
+                        Some(to) => ends.contains(to),
+                        None => false,
+                    });
+                if way_out {
+                    ends.insert(moment.name.as_str());
+                }
+            }
+            if ends.len() == before {
+                break;
+            }
+        }
+        for (moment, _) in &self.moments {
+            if !ends.contains(moment.name.as_str()) {
+                problems.push(format!(
+                    "{}: it has no way out: no choice ends it or leads to a moment that ends, \
+                     and it allows no commands",
+                    moment.name
+                ));
+            }
+        }
+        problems
+    }
+
+    /// Whether the game's code names a moment, as it does to begin it
+    /// (`plankSnaps.begin()`): anywhere in a source but its own
+    /// definition, a choice's `->`, and comments.
+    fn named_in_code(&self, moment: &DocObject) -> bool {
+        self.documented.files.iter().any(|file| {
+            file.lines.iter().enumerate().any(|(i, line)| {
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//")
+                    || trimmed.starts_with('*')
+                    || trimmed.starts_with("/*")
+                    || trimmed.starts_with(&format!("{}:", moment.name))
+                    || (file.name == moment.place.file && i + 1 == moment.place.line as usize)
+                {
+                    return false;
+                }
+                has_name(line, &moment.name) && !line.contains(&format!("->{}", moment.name))
+            })
+        })
+    }
+
     /// The choice moments, as a map: each with its choices, where each
     /// leads, what it asks to be in the list, and what leads to each
     /// moment.
@@ -731,6 +829,14 @@ impl<'a> Site<'a> {
              choices, where each leads, and what leads to it: a map of its choices, read \
              without playing them.</p>\n",
         );
+        let problems = self.choice_problems();
+        if !problems.is_empty() {
+            body.push_str("<h2>Problems</h2>\n<ul>\n");
+            for problem in &problems {
+                let _ = writeln!(body, "<li>{}</li>", html(problem));
+            }
+            body.push_str("</ul>\n");
+        }
         // What leads to each moment: each choice, by its moment and label.
         let mut led_from: HashMap<&str, Vec<String>> = HashMap::new();
         for (moment, choices) in &self.moments {
@@ -1444,6 +1550,38 @@ fn shown_file(file: &str) -> String {
     }
 }
 
+/// What is wrong with a game's choices, as [`Site::choice_problems`]
+/// tells, for `hexicon test`: nothing for a game without the choices
+/// extension, or whose sources cannot be read.
+pub(crate) fn choice_problems(project_args: &[String]) -> Vec<String> {
+    let Ok(project) = read_project(&mut DiskFiles, project_args, &crate::build::default_paths())
+    else {
+        return Vec::new();
+    };
+    let has_choices = project.sources.iter().any(|s| {
+        let s = s.replace('\\', "/");
+        s.ends_with("/extensions/choices.hxn")
+    });
+    if !has_choices {
+        return Vec::new();
+    }
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let documented = document(&mut DiskFiles, &sources, &project.options);
+    if !documented.diagnostics.is_empty() {
+        return Vec::new();
+    }
+    Site::new(&documented, true).choice_problems()
+}
+
+/// Whether a line has a name as a whole word.
+fn has_name(line: &str, name: &str) -> bool {
+    let is_word = |c: char| c.is_alphanumeric() || c == '_';
+    line.match_indices(name).any(|(at, _)| {
+        !line[..at].chars().next_back().is_some_and(is_word)
+            && !line[at + name.len()..].chars().next().is_some_and(is_word)
+    })
+}
+
 /// A choice's label, as its list shows it.
 fn label_of(choice: &DocObject) -> String {
     choice
@@ -1844,6 +1982,103 @@ mod tests {
         assert!(!page.contains("lamp help"));
         let index = site.messages_index("A game");
         assert!(index.contains("objects/Lamp.html#dimMsg\">Lamp.dimMsg</a>"));
+    }
+
+    #[test]
+    fn what_is_wrong_with_the_choices_is_found_by_reading_them() {
+        use hexicon_compiler::{DocFile, DocObject, DocPlace};
+        let object = |name: &str, superclasses: &[&str], line, values: &[(&str, &str)]| DocObject {
+            name: name.to_owned(),
+            is_class: matches!(name, "ChoiceMoment" | "Choice"),
+            superclasses: superclasses.iter().map(|s| (*s).to_owned()).collect(),
+            place: DocPlace {
+                file: "game.hxn".to_owned(),
+                line,
+            },
+            comment: String::new(),
+            modified_in: Vec::new(),
+            members: Vec::new(),
+            from_library: false,
+            values: values
+                .iter()
+                .map(|(p, v)| ((*p).to_owned(), (*v).to_owned()))
+                .collect(),
+        };
+        let lines = [
+            "snap: ChoiceMoment",            // 1
+            "+ Choice 'Grab it' ->sway;",    // 2
+            "sway: ChoiceMoment",            // 3
+            "+ Choice 'Crawl' ->nil;",       // 4
+            "trap: ChoiceMoment",            // 5
+            "+ Choice 'Pace' isOnce = nil;", // 6
+            "// trap is never begun.",       // 7
+            "+ Choice 'Leave' ->hall;",      // 8
+            "bell() { snap.begin(); }",      // 9
+        ];
+        let documented = hexicon_compiler::Documented {
+            objects: vec![
+                object("ChoiceMoment", &["object"], 1, &[]),
+                object("Choice", &["object"], 1, &[]),
+                object("snap", &["ChoiceMoment"], 1, &[]),
+                object("sway", &["ChoiceMoment"], 3, &[]),
+                object("trap", &["ChoiceMoment"], 5, &[]),
+            ],
+            anonymous: vec![
+                object(
+                    "",
+                    &["Choice"],
+                    2,
+                    &[
+                        ("label", "'Grab it'"),
+                        ("leadsTo", "sway"),
+                        ("location", "snap"),
+                    ],
+                ),
+                object(
+                    "",
+                    &["Choice"],
+                    4,
+                    &[
+                        ("label", "'Crawl'"),
+                        ("leadsTo", "nil"),
+                        ("location", "sway"),
+                    ],
+                ),
+                object(
+                    "",
+                    &["Choice"],
+                    6,
+                    &[("label", "'Pace'"), ("isOnce", "nil"), ("location", "trap")],
+                ),
+                object(
+                    "",
+                    &["Choice"],
+                    8,
+                    &[
+                        ("label", "'Leave'"),
+                        ("leadsTo", "hall"),
+                        ("location", "sway"),
+                    ],
+                ),
+            ],
+            files: vec![DocFile {
+                name: "game.hxn".to_owned(),
+                lines: lines.iter().map(|s| (*s).to_owned()).collect(),
+                from_library: false,
+            }],
+            ..Default::default()
+        };
+        let problems = Site::new(&documented, true).choice_problems();
+        assert_eq!(
+            problems,
+            [
+                "sway: the choice \"Leave\" leads to hall, which is no choice moment",
+                "trap: no choice leads to it, and the game's code does not name it, so it never \
+                 begins",
+                "trap: it has no way out: no choice ends it or leads to a moment that ends, and it \
+                 allows no commands",
+            ]
+        );
     }
 
     #[test]

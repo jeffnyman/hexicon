@@ -79,6 +79,9 @@ class ChoiceMoment: object
      */
     choicePrompt = nil
 
+    /* Its name in the source, for what is said of it; set at preinit. */
+    momentName = nil
+
     /* The choices in it, in the order the source has them; set at preinit. */
     choices = []
 
@@ -95,6 +98,7 @@ class ChoiceMoment: object
     begin()
     {
         timesBegun++;
+        choiceCoverage.note(&begun, self);
         choiceManager.current = self;
         show();
     }
@@ -180,6 +184,11 @@ choiceManager: PreinitObject
      */
     execute()
     {
+        /* Each moment's name, for what hexicon test says of them. */
+        local names = new Map();
+        globalSymbols().forEachAssoc({name, val: names[val] = name});
+        forEachInstance(ChoiceMoment, {m: m.momentName = names[m] ?? 'a moment'});
+
         local all = [];
         forEachInstance(Choice, {c: all += c});
         all = all.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
@@ -193,6 +202,8 @@ choiceManager: PreinitObject
     /* List the choices, each numbered, and a link where links are shown. */
     listChoices(lst)
     {
+        foreach (local c in lst)
+            choiceCoverage.note(&listed, c);
         "<.p>";
         for (local c in lst, local i = 1 ;; ++i)
         {
@@ -277,6 +288,7 @@ choiceManager: PreinitObject
         local from = current;
         choseIn = from;
         choosing = true;
+        choiceCoverage.note(&chosen, c);
         try
         {
             c.timesChosen++;
@@ -415,3 +427,48 @@ modify showCommandPrompt()
     else
         replaced();
 }
+
+/*
+ *   What scenarios have done with the choices: the moments begun, and the
+ *   choices listed and chosen, in any scenario, kept across the restoring
+ *   and undoing between them. The scenarios extension writes it in its
+ *   results, and hexicon test says which were never played. [CHOICES
+ *   EXTENSION]
+ */
+transient choiceCoverage: object
+    begun = []
+    listed = []
+    chosen = []
+
+    /* Note that what is in a list happened. */
+    note(prop, what)
+    {
+        if (self.(prop).indexOf(what) == nil)
+            self.(prop) += what;
+    }
+
+    /*
+     *   A row of results for each moment and each choice: whether it was
+     *   begun, or listed, or chosen.
+     *
+     *.  choice-moment <tab> moment <tab> begun|never begun
+     *.  choice <tab> moment <tab> label <tab> chosen|listed|never listed
+     */
+    rows()
+    {
+        local out = [];
+        local moments = [];
+        forEachInstance(ChoiceMoment, {m: moments += m});
+        moments = moments.sort(SortAsc, {a, b: a.sourceTextOrder - b.sourceTextOrder});
+        foreach (local m in moments)
+        {
+            out += [['choice-moment', m.momentName,
+                     begun.indexOf(m) != nil ? 'begun' : 'never begun']];
+            foreach (local c in m.choices)
+                out += [['choice', m.momentName, c.label,
+                         chosen.indexOf(c) != nil ? 'chosen'
+                         : listed.indexOf(c) != nil ? 'listed' : 'never listed']];
+        }
+        return out;
+    }
+;

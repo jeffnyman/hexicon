@@ -123,9 +123,11 @@ The ledge crumbles under your left foot.
 
 With that, the first part is whole.
 
+- **Checks** (2026-11-30). Read from the sources, by `hexicon test` (when a game has the extension) and at the top of the map: a choice that leads to what is no moment; a moment that nothing leads to and the game's code does not name (it is looked for in the sources' text, outside comments, its definition, and choices' `->`), which never begins; and a moment with no way out, which allows no commands and that no choices end: none leads to `nil` or to a moment with a way out, and they are not all chosen once and lead back, which would run out. Conditions are not read, so a way out a condition shuts is not seen. And played, by `hexicon test` after the scenarios: the moments never begun, and the choices never listed and listed but never chosen, in any scenario. The game keeps what was begun, listed, and chosen in a transient object, `choiceCoverage`, so restoring and undoing between scenarios keep it, and the scenarios extension writes it with its results (`choice-moment` and `choice` lines) when the game has the choices extension. Both are notes: a test passes or fails as before.
+
 ## Later
 
 - **Choice games with a world under them (the second way):** moments that lead to moments for most of a game, choices that move the player between rooms, and the parser opened or closed by the story.
 - **Choices only (the third way):** the prompt replaced by the list, on the web player buttons, not a typed number.
-- **Checks for those:** moments no choice leads to, moments with no way out, choices whose conditions are never met in any scenario.
+- **Checks for those:** made for choice moments (above, 2026-11-30); a choice game will want more of them, and reading conditions, so that a way out a condition shuts is seen.
 - **Prose-heavy writing.** A choice game is mostly prose; if writing it as objects proves heavy, a lighter form for passages (a language change, and so decided in the language plan, not here).

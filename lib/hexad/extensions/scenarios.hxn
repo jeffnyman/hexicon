@@ -795,6 +795,12 @@ scenarioRunner: object
             out.writeFile(fields(['failure', n, '0', '', '',
                 'there is no scenario or walkthrough of that name', '', '']));
         }
+        /* What the scenarios did with a game's choices, if it has them. */
+        if (defined(choiceCoverage))
+        {
+            foreach (local row in choiceCoverage.rows())
+                out.writeFile(fields(row));
+        }
         out.writeFile(fields(['done', toString(passed), toString(failed),
             toString(notRun)]));
         out.closeFile();

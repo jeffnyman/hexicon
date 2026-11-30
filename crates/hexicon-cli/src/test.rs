@@ -132,6 +132,7 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
         return ExitCode::from(2);
     }
 
+    let problems = crate::doc::choice_problems(&project_args);
     let played = play(&folder, &asked);
     let _ = std::fs::remove_file(&image);
     let said = match played {
@@ -151,7 +152,7 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
     let _ = std::fs::remove_file(&results);
     let _ = std::fs::remove_file(&printed);
 
-    let Some((text, status)) = report(&lines, transcript.is_some()) else {
+    let Some((mut text, status)) = report(&lines, transcript.is_some()) else {
         eprintln!(
             "hexicon test: the game did not play its scenarios: does its \
              manifest include Hexad's extensions/scenarios? What it printed \
@@ -163,6 +164,12 @@ pub(crate) fn run(args: &[&str], usage: &str) -> ExitCode {
         }
         return ExitCode::from(2);
     };
+    if !problems.is_empty() {
+        text.push_str("\nThe game's choices, read:\n");
+        for problem in &problems {
+            let _ = writeln!(text, "    {problem}");
+        }
+    }
     if asked.print {
         // The walkthrough is the output; how it went is said aside.
         eprint!("{text}");
@@ -225,6 +232,10 @@ struct Outcome {
 fn report(lines: &str, kept: bool) -> Option<(String, ExitCode)> {
     let mut outcomes: Vec<Outcome> = Vec::new();
     let mut done: Option<(usize, usize, usize)> = None;
+    // What the scenarios did with the choices: each moment, and each
+    // choice (its moment and label), and what became of it.
+    let mut unplayed: Vec<String> = Vec::new();
+    let mut choices = 0;
     for line in lines.lines() {
         let fields: Vec<&str> = line.split('\t').collect();
         match fields.as_slice() {
@@ -253,6 +264,21 @@ fn report(lines: &str, kept: bool) -> Option<(String, ExitCode)> {
             ["failure", name, rest @ ..] if rest.len() == 6 => {
                 if let Some(found) = outcomes.iter_mut().rfind(|o| o.name == *name) {
                     found.failure = Some(rest.iter().map(|s| (*s).to_owned()).collect());
+                }
+            }
+            ["choice-moment", moment, state] => {
+                if *state != "begun" {
+                    unplayed.push(format!("{moment}: never begun"));
+                }
+            }
+            ["choice", moment, label, state] => {
+                choices += 1;
+                match *state {
+                    "chosen" => {}
+                    "listed" => {
+                        unplayed.push(format!("{moment}: \"{label}\", listed, never chosen"))
+                    }
+                    _ => unplayed.push(format!("{moment}: \"{label}\", never listed")),
                 }
             }
             ["done", passed, failed, not_run] => {
@@ -322,6 +348,16 @@ fn report(lines: &str, kept: bool) -> Option<(String, ExitCode)> {
         }
     }
     let _ = writeln!(out, "\n{passed} passed, {failed} failed, {not_run} not run");
+    if choices > 0 {
+        if unplayed.is_empty() {
+            let _ = writeln!(out, "Every choice was chosen in a scenario.");
+        } else {
+            let _ = writeln!(out, "\nWhat the scenarios did not play of the choices:");
+            for line in &unplayed {
+                let _ = writeln!(out, "    {line}");
+            }
+        }
+    }
     if failed + not_run == 0 {
         return Some((out, ExitCode::SUCCESS));
     }
@@ -329,4 +365,36 @@ fn report(lines: &str, kept: bool) -> Option<(String, ExitCode)> {
         out.push_str("(--transcript <file> keeps the whole of what the game said)\n");
     }
     Some((out, ExitCode::FAILURE))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::report;
+
+    #[test]
+    fn what_the_scenarios_did_not_play_of_the_choices_is_said() {
+        let lines = "scenario\tsaving it\tpassed\t2\t\n\
+                     choice-moment\tsnap\tbegun\n\
+                     choice\tsnap\tGrab it\tchosen\n\
+                     choice\tsnap\tShout\tlisted\n\
+                     choice-moment\toffer\tnever begun\n\
+                     choice\toffer\tBuy\tnever listed\n\
+                     done\t1\t0\t0\n";
+        let (text, _) = report(lines, false).expect("a report");
+        assert!(text.contains("What the scenarios did not play of the choices:"));
+        assert!(text.contains("snap: \"Shout\", listed, never chosen"));
+        assert!(text.contains("offer: never begun"));
+        assert!(text.contains("offer: \"Buy\", never listed"));
+        assert!(!text.contains("Grab it"));
+        // With every choice chosen, it says so; with none, nothing.
+        let all = "scenario\tsaving it\tpassed\t2\t\n\
+                   choice-moment\tsnap\tbegun\n\
+                   choice\tsnap\tGrab it\tchosen\n\
+                   done\t1\t0\t0\n";
+        let (text, _) = report(all, false).expect("a report");
+        assert!(text.contains("Every choice was chosen in a scenario."));
+        let none = "scenario\tsaving it\tpassed\t2\t\ndone\t1\t0\t0\n";
+        let (text, _) = report(none, false).expect("a report");
+        assert!(!text.contains("choice"));
+    }
 }

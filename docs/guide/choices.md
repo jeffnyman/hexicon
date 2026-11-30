@@ -169,11 +169,27 @@ A scenario chooses as a player does, by a choice's words or its number, and `cho
 ;
 ```
 
+`hexicon test` says, after the scenarios, which choices they did not play: a moment never begun, a choice never in the list (its condition never met), and a choice in the list but never chosen. It is a note, not a failure, of what is left to test:
+
+```report
+passed   keeping the satchel (5 steps)
+
+1 passed, 0 failed, 0 not run
+
+What the scenarios did not play of the choices:
+    plankSnaps: "Hold on to the ropes", listed, never chosen
+    plankSnaps: "Shout for help", listed, never chosen
+    swaying: "Crawl back", listed, never chosen
+    cheese: "Buy some cheese", listed, never chosen
+```
+
+And it reads the choices for what is wrong with them, as the map does: a choice that leads to what is no moment; a moment that nothing leads to and the game's code never names, which never begins; and a moment with no way out, which allows no commands and no choices end, however they are chosen. *The Gorge* has none of these.
+
 [Testing a Story](testing.md) says more of scenarios.
 
 ## A map of the choices
 
-`hexicon doc` writes, for a game with choice moments, a page of them, `choices.html`, in the bar of every page of its reference: each moment, with its choices in order, where each leads (another moment, linked, or the end of this one, or back to it), what a choice needs to be in the list (its `isAvailable`) and whether it can be chosen again, and what leads to each moment, or that the game's code begins it. A game's choices can be read there as a map, without playing them.
+`hexicon doc` writes, for a game with choice moments, a page of them, `choices.html`, in the bar of every page of its reference: each moment, with its choices in order, where each leads (another moment, linked, or the end of this one, or back to it), what a choice needs to be in the list (its `isAvailable`) and whether it can be chosen again, and what leads to each moment, or that the game's code begins it. A game's choices can be read there as a map, without playing them, and what `hexicon test` finds wrong with them is at its top.
 
 ## What may come
 
