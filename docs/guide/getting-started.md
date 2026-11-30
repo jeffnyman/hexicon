@@ -10,7 +10,7 @@ This guide takes you from nothing to a small finished game, *The Lighthouse*. It
 
 ## Getting Hexicon
 
-Hexicon is written in Rust. To build it, install Rust (from [rustup.rs](https://rustup.rs)), and then, in Hexicon's source folder:
+Hexicon is written in Rust. To build it, install Rust (from [rustup.rs](https://rustup.rs)), 1.98 or later, and then, in Hexicon's source folder:
 
 ```
 cargo build --release

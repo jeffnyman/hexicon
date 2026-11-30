@@ -8,7 +8,7 @@ Hexicon is a system for writing interactive fiction: games the player reads, and
 
 ## Getting started
 
-Hexicon is written in Rust. With Rust installed ([rustup.rs](https://rustup.rs)), build it from this folder:
+Hexicon is written in Rust, and builds with Rust 1.98 or later, which rustup keeps current. With Rust installed ([rustup.rs](https://rustup.rs)), build it from this folder:
 
 ```
 cargo build --release
