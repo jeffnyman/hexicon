@@ -1,0 +1,610 @@
+//! Hexicon's language server: `hexicon lsp`.
+//!
+//! It speaks the Language Server Protocol over standard input and output,
+//! for VS Code and any other editor that speaks it, and uses the compiler
+//! as `hexicon build` and `hexicon doc` do, so that the editor and the
+//! build never disagree.
+//!
+//! A source is in the game of the nearest manifest (`hexicon.toml`) above
+//! it, as `hexicon build` finds one; a library's manifest is not a game.
+//! A game is compiled when one of its sources is opened or saved, with
+//! the editor's text of the files it has open in place of the disk's,
+//! and nothing is written. Compiling is done on a thread of its own, one
+//! game at a time, so the editor's questions are answered meanwhile.
+//!
+//! What it gives:
+//!
+//! - **Problems** (`textDocument/publishDiagnostics`): what the build
+//!   says of the game, each in its file and on its lines (a note after a
+//!   newline). One in a library built into the program, or in no file, is
+//!   on the game's manifest, saying where it is.
+//! - **The outline** (`textDocument/documentSymbol`): what a file defines,
+//!   nested as `+` places objects in each other.
+//! - **The text of a built-in file** (`hexicon/source`, with `{ "uri":
+//!   "hexicon:/hexad/thing.hxn" }`, gives `{ "text": ... }`), whose places
+//!   are `hexicon:` URIs, for the editor to show it.
+//!
+//! Positions are in UTF-16 units, as VS Code counts them. The compiler
+//! keeps lines and not columns, so a problem's range runs from the first
+//! character of its first line that is not a space to the end of its last.
+
+mod files;
+mod games;
+mod outline;
+mod uri;
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use crossbeam_channel::{Receiver, Sender, select};
+use hexicon_compiler::{Documented, ProjectPaths};
+use lsp_server::{Connection, ErrorCode, Message, Notification, Request, RequestId, Response};
+use lsp_types::notification::{
+    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, DidSaveTextDocument,
+    Notification as _, PublishDiagnostics,
+};
+use lsp_types::request::{DocumentSymbolRequest, Request as _};
+use lsp_types::{
+    Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, InitializeResult, Location,
+    MessageType, Position, PositionEncodingKind, PublishDiagnosticsParams, Range, SaveOptions,
+    ServerCapabilities, ServerInfo, TextDocumentSyncCapability, TextDocumentSyncKind,
+    TextDocumentSyncOptions, TextDocumentSyncSaveOptions, Uri,
+};
+use serde_json::{Value, json};
+
+use crate::games::{Done, Game, Job, Level, Problem, game_of};
+use crate::uri::{key, path_of, uri_of};
+
+/// The request for a built-in file's text.
+pub const SOURCE_REQUEST: &str = "hexicon/source";
+
+/// Serve over standard input and output until the editor says to stop.
+/// `paths` are the library paths, as `hexicon build` has them.
+pub fn run(paths: ProjectPaths) -> Result<(), String> {
+    let (connection, threads) = Connection::stdio();
+    serve(&connection, paths)?;
+    drop(connection);
+    threads.join().map_err(|e| e.to_string())
+}
+
+/// Serve over a connection until the editor says to stop.
+pub fn serve(connection: &Connection, paths: ProjectPaths) -> Result<(), String> {
+    let (id, _params) = connection.initialize_start().map_err(|e| e.to_string())?;
+    let result = InitializeResult {
+        capabilities: capabilities(),
+        server_info: Some(ServerInfo {
+            name: "hexicon".to_owned(),
+            version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+        }),
+    };
+    let result = serde_json::to_value(result).map_err(|e| e.to_string())?;
+    connection
+        .initialize_finish(id, result)
+        .map_err(|e| e.to_string())?;
+
+    // The compiling is done on a thread of its own, with room for the
+    // compiler's recursion.
+    let (jobs, job_receiver) = crossbeam_channel::unbounded::<Job>();
+    let (done_sender, done) = crossbeam_channel::unbounded::<Done>();
+    let worker = std::thread::Builder::new()
+        .name("hexicon-compile".to_owned())
+        .stack_size(64 << 20)
+        .spawn(move || {
+            for job in &job_receiver {
+                games::run(job, &paths, |result| {
+                    let _ = done_sender.send(result);
+                });
+            }
+        })
+        .map_err(|e| e.to_string())?;
+
+    let mut server = Server {
+        sender: connection.sender.clone(),
+        jobs,
+        docs: HashMap::new(),
+        games: HashMap::new(),
+    };
+    let outcome = server.serve(&connection.receiver, &done, connection);
+    drop(server);
+    let _ = worker.join();
+    outcome
+}
+
+/// What the server can do, as `initialize` tells the editor.
+fn capabilities() -> ServerCapabilities {
+    ServerCapabilities {
+        position_encoding: Some(PositionEncodingKind::UTF16),
+        text_document_sync: Some(TextDocumentSyncCapability::Options(
+            TextDocumentSyncOptions {
+                open_close: Some(true),
+                change: Some(TextDocumentSyncKind::FULL),
+                save: Some(TextDocumentSyncSaveOptions::SaveOptions(SaveOptions {
+                    include_text: Some(false),
+                })),
+                ..TextDocumentSyncOptions::default()
+            },
+        )),
+        document_symbol_provider: Some(lsp_types::OneOf::Left(true)),
+        ..ServerCapabilities::default()
+    }
+}
+
+/// A document the editor has open.
+struct Doc {
+    /// Its URI, as the editor gave it.
+    uri: Uri,
+    /// Its path.
+    path: String,
+    /// Its text, saved or not.
+    text: String,
+}
+
+/// What is known of a game.
+#[derive(Default)]
+struct GameState {
+    /// Which compile was asked for last, and which is running, if one is.
+    generation: u64,
+    running: Option<u64>,
+    /// Another compile is wanted when the one running is done.
+    again: bool,
+    /// The files its problems were last published for, by URI.
+    published: HashSet<String>,
+    /// What its sources define, as last read.
+    documented: Option<Arc<Documented>>,
+    /// The outlines asked for before they could be given, each of a file.
+    waiting: Vec<(RequestId, String)>,
+}
+
+struct Server {
+    sender: Sender<Message>,
+    jobs: Sender<Job>,
+    /// The documents open, by their keys.
+    docs: HashMap<String, Doc>,
+    /// The games, by their ids.
+    games: HashMap<String, (Game, GameState)>,
+}
+
+impl Server {
+    fn serve(
+        &mut self,
+        messages: &Receiver<Message>,
+        done: &Receiver<Done>,
+        connection: &Connection,
+    ) -> Result<(), String> {
+        loop {
+            select! {
+                recv(messages) -> message => {
+                    let Ok(message) = message else { return Ok(()) };
+                    match message {
+                        Message::Request(request) => {
+                            if connection.handle_shutdown(&request).map_err(|e| e.to_string())? {
+                                return Ok(());
+                            }
+                            self.request(request);
+                        }
+                        Message::Notification(notification) => self.notification(notification),
+                        Message::Response(_) => {}
+                    }
+                }
+                recv(done) -> result => {
+                    if let Ok(result) = result {
+                        self.done(result);
+                    }
+                }
+            }
+        }
+    }
+
+    fn send(&self, message: impl Into<Message>) {
+        let _ = self.sender.send(message.into());
+    }
+
+    fn reply(&self, id: RequestId, result: Value) {
+        self.send(Response::new_ok(id, result));
+    }
+
+    fn fail(&self, id: RequestId, code: ErrorCode, message: String) {
+        self.send(Response::new_err(id, code as i32, message));
+    }
+
+    /// Say something in the editor's log of the server.
+    fn log(&self, message: String) {
+        self.send(Notification::new(
+            "window/logMessage".to_owned(),
+            json!({ "type": MessageType::LOG, "message": message }),
+        ));
+    }
+
+    fn request(&mut self, request: Request) {
+        match request.method.as_str() {
+            DocumentSymbolRequest::METHOD => self.outline(request),
+            SOURCE_REQUEST => self.source(request),
+            _ => self.fail(
+                request.id,
+                ErrorCode::MethodNotFound,
+                format!("hexicon lsp does not answer {}", request.method),
+            ),
+        }
+    }
+
+    fn notification(&mut self, notification: Notification) {
+        let params = notification.params;
+        match notification.method.as_str() {
+            DidOpenTextDocument::METHOD => {
+                let Ok(params) =
+                    serde_json::from_value::<lsp_types::DidOpenTextDocumentParams>(params)
+                else {
+                    return;
+                };
+                let document = params.text_document;
+                let Some(path) = path_of(document.uri.as_str()) else {
+                    return;
+                };
+                self.docs.insert(
+                    key(&path),
+                    Doc {
+                        uri: document.uri,
+                        path: path.clone(),
+                        text: document.text,
+                    },
+                );
+                // A game not compiled yet, or with this text as it was
+                // not when it was, is compiled.
+                if let Some(game) = self.game_of(&path) {
+                    let fresh = self
+                        .games
+                        .get(&game.id())
+                        .is_some_and(|(_, state)| state.documented.is_some());
+                    let saved = std::fs::read_to_string(&path).ok();
+                    let changed =
+                        saved.as_deref() != self.docs.get(&key(&path)).map(|d| d.text.as_str());
+                    if !fresh || changed {
+                        self.compile(&game);
+                    }
+                }
+            }
+            DidChangeTextDocument::METHOD => {
+                let Ok(params) =
+                    serde_json::from_value::<lsp_types::DidChangeTextDocumentParams>(params)
+                else {
+                    return;
+                };
+                let Some(path) = path_of(params.text_document.uri.as_str()) else {
+                    return;
+                };
+                // The whole text comes with each change.
+                if let (Some(doc), Some(change)) = (
+                    self.docs.get_mut(&key(&path)),
+                    params.content_changes.into_iter().last(),
+                ) {
+                    doc.text = change.text;
+                }
+            }
+            DidSaveTextDocument::METHOD => {
+                let Ok(params) =
+                    serde_json::from_value::<lsp_types::DidSaveTextDocumentParams>(params)
+                else {
+                    return;
+                };
+                if let Some(path) = path_of(params.text_document.uri.as_str())
+                    && let Some(game) = self.game_of(&path)
+                {
+                    self.compile(&game);
+                }
+            }
+            DidCloseTextDocument::METHOD => {
+                let Ok(params) =
+                    serde_json::from_value::<lsp_types::DidCloseTextDocumentParams>(params)
+                else {
+                    return;
+                };
+                let Some(path) = path_of(params.text_document.uri.as_str()) else {
+                    return;
+                };
+                // A file closed unsaved is the disk's again.
+                if let Some(doc) = self.docs.remove(&key(&path)) {
+                    let saved = std::fs::read_to_string(&path).ok();
+                    if saved.as_deref() != Some(doc.text.as_str())
+                        && let Some(game) = self.game_of(&path)
+                    {
+                        self.compile(&game);
+                    }
+                }
+            }
+            "$/cancelRequest" => {
+                let Some(id) = params.get("id").cloned() else {
+                    return;
+                };
+                let Ok(id) = serde_json::from_value::<RequestId>(id) else {
+                    return;
+                };
+                let mut cancelled = false;
+                for (_, state) in self.games.values_mut() {
+                    let before = state.waiting.len();
+                    state.waiting.retain(|(waiting, _)| *waiting != id);
+                    cancelled |= state.waiting.len() != before;
+                }
+                if cancelled {
+                    self.fail(id, ErrorCode::RequestCanceled, "cancelled".to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The game a file is in, if it is a source on disk.
+    fn game_of(&self, path: &str) -> Option<Game> {
+        if path.starts_with(hexicon_compiler::builtin::ROOT) {
+            return None;
+        }
+        game_of(path)
+    }
+
+    /// Compile a game: now, or when the compile running is done.
+    fn compile(&mut self, game: &Game) {
+        let (_, state) = self
+            .games
+            .entry(game.id())
+            .or_insert_with(|| (game.clone(), GameState::default()));
+        if state.running.is_some() {
+            state.again = true;
+            return;
+        }
+        state.generation += 1;
+        state.running = Some(state.generation);
+        let open = self
+            .docs
+            .iter()
+            .filter(|(_, doc)| !doc.path.starts_with(hexicon_compiler::builtin::ROOT))
+            .map(|(k, doc)| (k.clone(), doc.text.clone()))
+            .collect();
+        let _ = self.jobs.send(Job {
+            game: game.clone(),
+            open,
+            generation: state.generation,
+        });
+    }
+
+    fn done(&mut self, result: Done) {
+        match result {
+            Done::Problems {
+                game,
+                problems,
+                millis,
+                ..
+            } => {
+                self.log(format!(
+                    "{}: compiled in {millis} ms, {} problems",
+                    game.home(),
+                    problems.len()
+                ));
+                self.publish(&game, problems);
+            }
+            Done::Symbols {
+                game,
+                generation,
+                documented,
+                millis,
+            } => {
+                if documented.is_some() {
+                    self.log(format!("{}: read its symbols in {millis} ms", game.home()));
+                }
+                let Some((_, state)) = self.games.get_mut(&game.id()) else {
+                    return;
+                };
+                if state.running == Some(generation) {
+                    state.running = None;
+                }
+                // A reading a problem stopped (a syntax error) has little
+                // or nothing in it; the last whole one is kept instead,
+                // until the problem is mended.
+                let stopped = documented
+                    .as_ref()
+                    .is_some_and(|d| !d.diagnostics.is_empty());
+                if documented.is_some() && !(stopped && state.documented.is_some()) {
+                    state.documented = documented;
+                }
+                let again = std::mem::take(&mut state.again);
+                let waiting = std::mem::take(&mut state.waiting);
+                for (id, path) in waiting {
+                    self.answer_outline(id, &game, &path);
+                }
+                if again {
+                    self.compile(&game);
+                }
+            }
+        }
+    }
+
+    /// Publish a game's problems, and that those of the files it had
+    /// problems in before and has none in now are gone.
+    fn publish(&mut self, game: &Game, problems: Vec<Problem>) {
+        // The game's files the editor has open are said to have none, if
+        // they have none.
+        let mut by_file: HashMap<String, (Uri, Vec<Diagnostic>)> = self
+            .docs
+            .values()
+            .filter(|doc| self.game_of(&doc.path).as_ref() == Some(game))
+            .map(|doc| (doc.uri.as_str().to_owned(), (doc.uri.clone(), Vec::new())))
+            .collect();
+        for problem in problems {
+            let uri = self.uri_for(&problem.file);
+            let diagnostic = Diagnostic {
+                range: Range::new(
+                    Position::new(problem.start.0, problem.start.1),
+                    Position::new(problem.end.0, problem.end.1),
+                ),
+                severity: Some(match problem.level {
+                    Level::Error => DiagnosticSeverity::ERROR,
+                    Level::Warning => DiagnosticSeverity::WARNING,
+                    Level::Note => DiagnosticSeverity::INFORMATION,
+                }),
+                source: Some("hexicon".to_owned()),
+                message: problem.message,
+                related_information: problem.really.and_then(|(file, line)| {
+                    let uri = uri_of(&file).parse::<Uri>().ok()?;
+                    let at = Position::new(line, 0);
+                    Some(vec![DiagnosticRelatedInformation {
+                        location: Location::new(uri, Range::new(at, at)),
+                        message: "where it is".to_owned(),
+                    }])
+                }),
+                ..Diagnostic::default()
+            };
+            by_file
+                .entry(uri.as_str().to_owned())
+                .or_insert_with(|| (uri, Vec::new()))
+                .1
+                .push(diagnostic);
+        }
+        let Some((_, state)) = self.games.get_mut(&game.id()) else {
+            return;
+        };
+        let before = std::mem::take(&mut state.published);
+        state.published = by_file.keys().cloned().collect();
+        let gone: Vec<String> = before.difference(&state.published).cloned().collect();
+        for gone in gone {
+            if let Ok(uri) = gone.parse::<Uri>() {
+                self.send_diagnostics(uri, Vec::new());
+            }
+        }
+        for (_, (uri, diagnostics)) in by_file {
+            self.send_diagnostics(uri, diagnostics);
+        }
+    }
+
+    fn send_diagnostics(&self, uri: Uri, diagnostics: Vec<Diagnostic>) {
+        let params = PublishDiagnosticsParams {
+            uri,
+            diagnostics,
+            version: None,
+        };
+        self.send(Notification::new(
+            PublishDiagnostics::METHOD.to_owned(),
+            params,
+        ));
+    }
+
+    /// The URI of a file: the editor's, if it has it open, so that the
+    /// two are the same.
+    fn uri_for(&self, path: &str) -> Uri {
+        if let Some(doc) = self.docs.get(&key(path)) {
+            return doc.uri.clone();
+        }
+        uri_of(path).parse::<Uri>().unwrap_or_else(|_| {
+            self.docs
+                .values()
+                .next()
+                .map_or_else(|| "file:///".parse().expect("a URI"), |doc| doc.uri.clone())
+        })
+    }
+
+    fn outline(&mut self, request: Request) {
+        let Some(path) = request
+            .params
+            .pointer("/textDocument/uri")
+            .and_then(Value::as_str)
+            .and_then(path_of)
+        else {
+            self.fail(
+                request.id,
+                ErrorCode::InvalidParams,
+                "no document".to_owned(),
+            );
+            return;
+        };
+        // A built-in file's is any game's that reads it.
+        if path.starts_with(hexicon_compiler::builtin::ROOT) {
+            let file_key = key(&path);
+            let found = self.games.values().find_map(|(_, state)| {
+                state
+                    .documented
+                    .as_ref()
+                    .filter(|d| d.files.iter().any(|f| key(&f.name) == file_key))
+                    .cloned()
+            });
+            let text = self.text_of(&path);
+            let symbols = found
+                .map(|d| outline::outline(&d, &path, &text))
+                .unwrap_or_default();
+            self.reply(request.id, json!(symbols));
+            return;
+        }
+        let Some(game) = self.game_of(&path) else {
+            self.reply(request.id, json!([]));
+            return;
+        };
+        let id = game.id();
+        let ready = self
+            .games
+            .get(&id)
+            .is_some_and(|(_, s)| s.running.is_none() && s.documented.is_some());
+        if ready {
+            self.answer_outline(request.id, &game, &path);
+            return;
+        }
+        // It is given when the compile running, or one started now, is
+        // done.
+        let idle = self.games.get(&id).is_none_or(|(_, s)| s.running.is_none());
+        self.games
+            .entry(id)
+            .or_insert_with(|| (game.clone(), GameState::default()))
+            .1
+            .waiting
+            .push((request.id, path));
+        if idle {
+            self.compile(&game);
+        }
+    }
+
+    fn answer_outline(&self, id: RequestId, game: &Game, path: &str) {
+        let text = self.text_of(path);
+        let symbols = self
+            .games
+            .get(&game.id())
+            .and_then(|(_, state)| state.documented.as_ref())
+            .map(|d| outline::outline(d, path, &text))
+            .unwrap_or_default();
+        self.reply(id, json!(symbols));
+    }
+
+    /// A file's text: the editor's, a built-in one's, or the disk's.
+    fn text_of(&self, path: &str) -> String {
+        if let Some(doc) = self.docs.get(&key(path)) {
+            return doc.text.clone();
+        }
+        files::text_of(&HashMap::new(), path).unwrap_or_default()
+    }
+
+    /// The text of a built-in file, for the editor to show.
+    fn source(&self, request: Request) {
+        let path = request
+            .params
+            .get("uri")
+            .and_then(Value::as_str)
+            .filter(|uri| uri.starts_with(uri::BUILT_IN))
+            .and_then(path_of);
+        let text = path
+            .as_deref()
+            .and_then(hexicon_compiler::builtin::file)
+            .map(|bytes| String::from_utf8_lossy(bytes).into_owned());
+        match text {
+            Some(text) => self.reply(request.id, json!({ "text": text })),
+            None => {
+                let asked = request
+                    .params
+                    .get("uri")
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                self.fail(
+                    request.id,
+                    ErrorCode::InvalidParams,
+                    format!("no file built into hexicon is at \"{asked}\""),
+                );
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

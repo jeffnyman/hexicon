@@ -8,6 +8,7 @@ members = [
     "crates/hexicon-vm",
     "crates/hexicon-compiler",
     "crates/hexicon-cli",
+    "crates/hexicon-lsp",
     "crates/hexicon-wasm",
     "crates/hexicon-fuzz",
     "crates/hexicon-app",
@@ -22,6 +23,7 @@ default-members = [
     "crates/hexicon-vm",
     "crates/hexicon-compiler",
     "crates/hexicon-cli",
+    "crates/hexicon-lsp",
     "crates/hexicon-wasm",
     "crates/hexicon-fuzz",
 ]

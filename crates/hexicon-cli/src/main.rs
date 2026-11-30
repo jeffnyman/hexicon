@@ -153,6 +153,10 @@ commands:
                                (.hxe files) become, read together as a
                                build reads them, or what in them could
                                not be read
+  lsp                          be a language server for an editor, over
+                               standard input and output: the problems
+                               of a game's sources as they are opened
+                               and saved, and their outlines
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
@@ -266,6 +270,15 @@ fn main() -> ExitCode {
     }
     if let ["doc", rest @ ..] = args.as_slice() {
         return doc::run(rest, USAGE);
+    }
+    if let ["lsp"] = args.as_slice() {
+        return match hexicon_lsp::run(build::default_paths()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(problem) => {
+                eprintln!("hexicon lsp: {problem}");
+                ExitCode::FAILURE
+            }
+        };
     }
     if let ["english", rest @ ..] = args.as_slice() {
         return english(rest);

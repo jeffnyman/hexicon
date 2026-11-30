@@ -1,0 +1,400 @@
+//! The server, spoken to as an editor would, over the guide's examples.
+//! Nothing is written: unsaved text is the editor's, sent to the server.
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use lsp_server::{Connection, Message, Notification, Request, RequestId, Response};
+use serde_json::{Value, json};
+
+use crate::uri::uri_of;
+
+/// How long to wait for what a compile says.
+const PATIENCE: Duration = Duration::from_secs(120);
+
+/// A file of the repository.
+fn repo(path: &str) -> String {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let root = std::fs::canonicalize(root).expect("the repository");
+    let mut text = root.join(path).to_string_lossy().into_owned();
+    // Windows' canonical paths start `\\?\`, which no editor writes.
+    if let Some(rest) = text.strip_prefix(r"\\?\") {
+        text = rest.to_owned();
+    }
+    text
+}
+
+/// An editor, with the server it started.
+struct Editor {
+    connection: Connection,
+    server: Option<std::thread::JoinHandle<Result<(), String>>>,
+    next: i32,
+}
+
+impl Editor {
+    fn start() -> Editor {
+        let (client, server) = Connection::memory();
+        let thread = std::thread::spawn(move || {
+            crate::serve(&server, hexicon_compiler::ProjectPaths::default())
+        });
+        let mut editor = Editor {
+            connection: client,
+            server: Some(thread),
+            next: 0,
+        };
+        let result = editor.ask("initialize", json!({ "capabilities": {} }));
+        assert_eq!(result["capabilities"]["positionEncoding"], "utf-16");
+        assert_eq!(result["serverInfo"]["name"], "hexicon");
+        editor.tell("initialized", json!({}));
+        editor
+    }
+
+    fn tell(&self, method: &str, params: Value) {
+        let notification = Notification::new(method.to_owned(), params);
+        self.connection.sender.send(notification.into()).unwrap();
+    }
+
+    fn send(&mut self, method: &str, params: Value) -> RequestId {
+        self.next += 1;
+        let id = RequestId::from(self.next);
+        let request = Request::new(id.clone(), method.to_owned(), params);
+        self.connection.sender.send(request.into()).unwrap();
+        id
+    }
+
+    /// Ask, and wait for the answer, passing by what else the server
+    /// says meanwhile.
+    fn ask(&mut self, method: &str, params: Value) -> Value {
+        self.answer(method, params)
+            .expect("an answer, not an error")
+    }
+
+    fn answer(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        let id = self.send(method, params);
+        loop {
+            match self.next_message() {
+                Message::Response(Response {
+                    id: answered,
+                    response_result,
+                }) if answered == id => {
+                    return response_result.map_err(|e| e.message);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn next_message(&self) -> Message {
+        self.connection
+            .receiver
+            .recv_timeout(PATIENCE)
+            .expect("the server to say something")
+    }
+
+    /// The problems next published for a file.
+    fn problems_of(&self, path: &str) -> Vec<Value> {
+        let uri = uri_of(path);
+        loop {
+            if let Message::Notification(n) = self.next_message()
+                && n.method == "textDocument/publishDiagnostics"
+                && n.params["uri"] == uri.as_str()
+            {
+                return n.params["diagnostics"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default();
+            }
+        }
+    }
+
+    fn open(&self, path: &str, text: &str) {
+        let language = if path.ends_with(".hxe") {
+            "hexicon-english"
+        } else {
+            "hexicon"
+        };
+        self.tell(
+            "textDocument/didOpen",
+            json!({ "textDocument": {
+                "uri": uri_of(path), "languageId": language, "version": 1, "text": text,
+            }}),
+        );
+    }
+
+    fn change(&self, path: &str, version: i32, text: &str) {
+        self.tell(
+            "textDocument/didChange",
+            json!({
+                "textDocument": { "uri": uri_of(path), "version": version },
+                "contentChanges": [{ "text": text }],
+            }),
+        );
+    }
+
+    fn save(&self, path: &str) {
+        self.tell(
+            "textDocument/didSave",
+            json!({ "textDocument": { "uri": uri_of(path) } }),
+        );
+    }
+
+    fn outline(&mut self, path: &str) -> Vec<Value> {
+        let result = self.ask(
+            "textDocument/documentSymbol",
+            json!({ "textDocument": { "uri": uri_of(path) } }),
+        );
+        result.as_array().cloned().unwrap_or_default()
+    }
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        let _ = self.answer("shutdown", Value::Null);
+        self.tell("exit", Value::Null);
+        if let Some(server) = self.server.take() {
+            let result = server.join().expect("the server not to panic");
+            if !std::thread::panicking() {
+                result.expect("the server to stop cleanly");
+            }
+        }
+    }
+}
+
+/// The outline's names, nested, with each one's line (from 1) and
+/// detail: `belfry 66 Room`, `  me 71 Player`.
+fn outline_names(symbols: &[Value]) -> Vec<String> {
+    fn add(symbols: &[Value], depth: usize, out: &mut Vec<String>) {
+        for s in symbols {
+            let line = s["selectionRange"]["start"]["line"].as_u64().unwrap() + 1;
+            let detail = s["detail"]
+                .as_str()
+                .map(|d| format!(" {d}"))
+                .unwrap_or_default();
+            let name = s["name"].as_str().unwrap();
+            out.push(format!("{}{name} {line}{detail}", "  ".repeat(depth)));
+            if let Some(children) = s["children"].as_array() {
+                add(children, depth + 1, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    add(symbols, 0, &mut out);
+    out
+}
+
+#[test]
+fn unsaved_text_is_compiled_and_its_problems_shown_until_mended() {
+    let editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    // The garden's definition is left without its end.
+    let broken = saved.replacen("    north = wellDoor\n;\n", "    north = wellDoor\n\n", 1);
+    assert_ne!(broken, saved);
+    editor.open(&start, &broken);
+    let problems = editor.problems_of(&start);
+    let error = problems
+        .iter()
+        .find(|p| p["severity"] == 1)
+        .unwrap_or_else(|| panic!("an error in {problems:#?}"));
+    assert!(
+        error["message"].as_str().unwrap().contains("';'"),
+        "{error}"
+    );
+    assert_eq!(error["source"], "hexicon");
+    // Its range starts where its line's text does.
+    let line = error["range"]["start"]["line"].as_u64().unwrap() as usize;
+    let text = broken.lines().nth(line).unwrap();
+    let column = error["range"]["start"]["character"].as_u64().unwrap() as usize;
+    assert_eq!(column, text.len() - text.trim_start().len());
+
+    // Mended, and saved, it has none.
+    editor.change(&start, 2, &saved);
+    editor.save(&start);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+}
+
+#[test]
+fn a_problem_of_the_manifest_is_shown_on_it() {
+    let editor = Editor::start();
+    let manifest = repo("docs/guide/examples/wellhouse/hexicon.toml");
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&manifest).unwrap();
+    // The manifest as the editor has it, unsaved: its language gone.
+    let unsaved = saved.replace("LANGUAGE = \"english\"\n", "");
+    assert_ne!(unsaved, saved);
+    editor.open(&manifest, &unsaved);
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    let problems = editor.problems_of(&manifest);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p["message"].as_str().unwrap().contains("LANGUAGE")),
+        "{problems:#?}"
+    );
+}
+
+#[test]
+fn a_problem_in_a_built_in_library_is_on_the_manifest_saying_where() {
+    let editor = Editor::start();
+    let manifest = repo("docs/guide/examples/wellhouse/hexicon.toml");
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&manifest).unwrap();
+    // A macro that Hexad's sources are written with, made to stand for
+    // something they cannot be.
+    let unsaved = saved.replace(
+        "LANGUAGE = \"english\"",
+        "LANGUAGE = \"english\"\nFixture = \"3\"",
+    );
+    editor.open(&manifest, &unsaved);
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    let problems = editor.problems_of(&manifest);
+    let in_hexad = problems
+        .iter()
+        .find(|p| p["message"].as_str().unwrap().starts_with("hexad/"))
+        .unwrap_or_else(|| panic!("a problem in Hexad in {problems:#?}"));
+    let related = &in_hexad["relatedInformation"][0]["location"]["uri"];
+    assert!(
+        related.as_str().unwrap().starts_with("hexicon:/hexad/"),
+        "{related}"
+    );
+}
+
+#[test]
+fn the_outline_nests_objects_as_plus_does() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/belfry/start.hxn");
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    let names = outline_names(&editor.outline(&start));
+    for expected in [
+        "story 5 Story",
+        "  IFID 6",
+        "Toll 15 TAction",
+        "verb Toll 18 'toll' singleDobj",
+        "Thing 25 modify",
+        "  dobj Toll 25 verify",
+        "belfry 66 Room",
+        "  me 71 Player",
+        "    rag 74 Thing",
+        "      iobj CleanWith 78 verify",
+        "  bell 85 Fixture",
+        "    dobj Toll 89 verify, action, report",
+        "    startHumming 113",
+        "  niche 157 Container, Fixture",
+    ] {
+        assert!(
+            names.iter().any(|n| n == expected),
+            "{expected} in {names:#?}"
+        );
+    }
+    // What the action's declaration makes is not written there.
+    assert!(
+        !names.iter().any(|n| n.contains("baseActionClass")),
+        "{names:#?}"
+    );
+}
+
+#[test]
+fn an_english_source_s_outline_is_of_the_objects_its_sentences_make() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/house-english/start.hxe");
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    let names = outline_names(&editor.outline(&start));
+    for expected in [
+        "story 4 Story",
+        "hall 10 Room",
+        "  brassLamp 14 Thing",
+        "    ActionChoice 'Light the lamp' 15",
+        "hallMoment 34 RoomMoment",
+        "  ActionChoice 'Take the lamp' 34",
+    ] {
+        assert!(
+            names.iter().any(|n| n == expected),
+            "{expected} in {names:#?}"
+        );
+    }
+}
+
+#[test]
+fn a_built_in_file_s_text_is_given_for_its_uri() {
+    let mut editor = Editor::start();
+    let text = editor.ask(
+        "hexicon/source",
+        json!({ "uri": "hexicon:/hexad/thing.hxn" }),
+    );
+    let built_in = hexicon_compiler::builtin::file("<hexicon>/hexad/thing.hxn").unwrap();
+    assert_eq!(text["text"].as_str().unwrap().as_bytes(), built_in);
+    let missing = editor.answer(
+        "hexicon/source",
+        json!({ "uri": "hexicon:/hexad/none.hxn" }),
+    );
+    assert!(missing.unwrap_err().contains("hexicon:/hexad/none.hxn"));
+}
+
+#[test]
+fn a_source_in_a_library_is_in_no_game() {
+    let mut editor = Editor::start();
+    let thing = repo("lib/hexad/thing.hxn");
+    editor.open(&thing, &std::fs::read_to_string(&thing).unwrap());
+    assert_eq!(editor.outline(&thing), Vec::<Value>::new());
+}
+
+#[test]
+fn the_outline_stays_while_a_syntax_error_stops_the_reading() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &saved);
+    let whole = outline_names(&editor.outline(&start));
+    assert!(whole.iter().any(|n| n == "garden 24 Room"), "{whole:#?}");
+    let broken = saved.replacen("keyList = [ironKey]", "keyList = [ironKey", 1);
+    editor.change(&start, 2, &broken);
+    editor.save(&start);
+    assert!(!editor.problems_of(&start).is_empty());
+    assert_eq!(outline_names(&editor.outline(&start)), whole);
+}
+
+/// How long compiling takes, for problems and for symbols, of the
+/// guide's games and the tutorial's last chapter (as
+/// `tools/doc-check.py` builds it): `cargo test --release -p hexicon-lsp
+/// -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement"]
+fn measure() {
+    let mut games: Vec<String> = std::fs::read_dir(repo("docs/guide/examples"))
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|e| e.path().join("hexicon.toml"))
+        .filter(|p| p.is_file())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    games.sort();
+    let chapters = std::fs::read_dir(repo("build/doc-check/tutorial"))
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .map(|e| e.path().join("hexicon.toml"))
+                .filter(|p| p.is_file())
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    if let Some(last) = chapters.into_iter().max() {
+        games.push(last.to_string_lossy().into_owned());
+    }
+    for manifest in games {
+        let job = crate::games::Job {
+            game: crate::games::Game::Manifest(manifest.clone()),
+            open: std::collections::HashMap::new(),
+            generation: 1,
+        };
+        let mut said = Vec::new();
+        crate::games::run(job, &hexicon_compiler::ProjectPaths::default(), |done| {
+            said.push(match done {
+                crate::games::Done::Problems {
+                    millis, problems, ..
+                } => format!("problems {millis} ms ({})", problems.len()),
+                crate::games::Done::Symbols { millis, .. } => format!("symbols {millis} ms"),
+            });
+        });
+        println!("{manifest}: {}", said.join(", "));
+    }
+}

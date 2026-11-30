@@ -21,6 +21,7 @@ hexicon-bytecode = { path = "../hexicon-bytecode" }
 hexicon-compiler = { path = "../hexicon-compiler" }
 hexicon-host = { path = "../hexicon-host" }
 hexicon-image = { path = "../hexicon-image" }
+hexicon-lsp = { path = "../hexicon-lsp" }
 hexicon-vm = { path = "../hexicon-vm" }
 
 [lints]
