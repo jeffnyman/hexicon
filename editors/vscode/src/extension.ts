@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 
 import { registerBuildCommands } from "./build/commands";
+import { registerProblems } from "./build/problems";
 import { registerPlayerCommands } from "./player/commands";
 import { PlayerProvider, playerEvents, sessionOf } from "./player/editor";
 import { registerLanguageServer } from "./server/client";
@@ -27,6 +28,7 @@ export interface HexiconApi {
  * a game.
  */
 export function activate(context: vscode.ExtensionContext): HexiconApi {
+  registerProblems(context);
   registerBuildCommands(context);
   registerViews(context);
   registerPlayerCommands(context);

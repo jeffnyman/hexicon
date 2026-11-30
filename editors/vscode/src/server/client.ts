@@ -21,11 +21,6 @@ const SOURCE_REQUEST = "hexicon/source";
 
 let client: LanguageClient | undefined;
 
-/** Whether the language server is running. */
-export function serverRunning(): boolean {
-  return client?.isRunning() ?? false;
-}
-
 function config() {
   return vscode.workspace.getConfiguration("hexicon");
 }

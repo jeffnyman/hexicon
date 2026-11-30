@@ -159,7 +159,7 @@ describe("Building and running", function () {
     assert.ok(result && !result.ok);
     const [problem] = problemsIn(manifest);
     assert.match(problem.message, /LANGUAGE/);
-    assert.match(problem.message, /\(<hexicon>\/hexad\/hexicon\.toml\)$/);
+    assert.match(problem.message, /^hexad\/hexicon\.toml: /);
   });
 
   it("builds a game and plays it in a terminal", async () => {

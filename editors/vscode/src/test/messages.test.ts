@@ -2,6 +2,7 @@ import * as assert from "assert";
 import { describe, it } from "mocha";
 
 import { builtImage, parseMessages } from "../build/messages";
+import { sameProblem } from "../build/problems";
 
 // What hexicon build wrote, captured.
 const WARNINGS_AND_AN_ERROR = `warning: "nowhereRoom" is not defined anywhere
@@ -147,5 +148,31 @@ describe("Reading the build's messages", () => {
       "games/my game.hxg",
     );
     assert.strictEqual(builtImage(""), undefined);
+  });
+});
+
+describe("Telling a build's problem from the language server's", () => {
+  it("knows the same problem, however each says where it is", () => {
+    assert.ok(sameProblem("expected ';'", "expected ';'"));
+    assert.ok(
+      sameProblem(
+        "hexad/extras.hxn, line 356: no such thing\nnote",
+        "hexad/extras.hxn, line 356: no such thing\nnote",
+      ),
+    );
+    assert.ok(
+      sameProblem(
+        '<hexicon>/hexad/hexicon.toml: library requires the macro "LANGUAGE"',
+        'hexad/hexicon.toml: library requires the macro "LANGUAGE"',
+      ),
+    );
+    assert.ok(
+      sameProblem(
+        'hexicon.toml: unknown key "imagee" in [game]',
+        'unknown key "imagee" in [game]',
+      ),
+    );
+    assert.ok(!sameProblem("expected ';'", "expected ')'"));
+    assert.ok(!sameProblem("a note: one", "a note: two"));
   });
 });

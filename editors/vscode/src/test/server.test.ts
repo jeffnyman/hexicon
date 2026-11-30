@@ -158,6 +158,53 @@ describe("The language server", function () {
     assert.match(doc.getText(), /^class Thing:/m);
   });
 
+  it("shows the problems of the game's sources that are not open, once", async () => {
+    // A game with a second source, which the editor never opens, with a
+    // misspelling; made whole before the server first sees it, since the
+    // tests' folder is outside the workspace, whose manifests are watched.
+    const game = path.join(work, "two-sources");
+    fs.cpSync(lighthouse, game, { recursive: true });
+    const rooms = path.join(game, "rooms.hxn");
+    fs.writeFileSync(
+      rooms,
+      "import hexad;\n\ncellar: Room 'Cellar'\n    up = lighthouseBas\n;\n",
+    );
+    const manifest = path.join(game, "hexicon.toml");
+    fs.writeFileSync(
+      manifest,
+      fs
+        .readFileSync(manifest, "utf8")
+        .replace('sources = ["start"]', 'sources = ["start", "rooms"]'),
+    );
+    const misspelled = (p: vscode.Diagnostic[]) =>
+      p.filter((d) => /lighthouseBas\b/.test(d.message));
+
+    const gameStart = path.join(game, "start.hxn");
+    await vscode.window.showTextDocument(
+      await vscode.workspace.openTextDocument(gameStart),
+    );
+    const fromServer = await problemsWhen(
+      rooms,
+      (p) => misspelled(p).length > 0,
+      "the unopened source's warning",
+    );
+    assert.strictEqual(misspelled(fromServer)[0].source, "hexicon");
+
+    // A build finds it too, and leaves it to the server.
+    const result = await vscode.commands.executeCommand<BuildResult>(
+      "hexicon.build",
+      vscode.Uri.file(gameStart),
+    );
+    assert.ok(result?.ok);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.strictEqual(
+      misspelled(vscode.languages.getDiagnostics(vscode.Uri.file(rooms)))
+        .length,
+      1,
+      "shown twice",
+    );
+  });
+
   it("shows each problem once, when a build shows it too", async () => {
     const text = fs.readFileSync(start, "utf8");
     const doc = await vscode.workspace.openTextDocument(start);
@@ -179,10 +226,12 @@ describe("The language server", function () {
       (p) => p.some((d) => /lighthouseDor/.test(d.message)),
       "the misspelling's warning",
     );
-    assert.strictEqual(
-      problems.filter((d) => /lighthouseDor/.test(d.message)).length,
-      1,
-      "shown twice",
-    );
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const shown = vscode.languages
+      .getDiagnostics(vscode.Uri.file(start))
+      .filter((d) => /lighthouseDor/.test(d.message));
+    assert.strictEqual(shown.length, 1, "shown twice");
+    assert.strictEqual(shown[0].source, "hexicon", "the server's");
+    void problems;
   });
 });
