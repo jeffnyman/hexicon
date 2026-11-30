@@ -1,9 +1,14 @@
 # Hexicon
 
-Hexicon is a system for writing interactive fiction: games the player reads, and plays by typing commands such as `open the box` or `go north`. It has three parts:
+Hexicon is a system for writing interactive fiction, of both kinds authors write:
+
+- **parser games**, played by typing commands such as `open the box` or `go north`;
+- **choice games**, played by choosing from a list, by a click or a number, as Twine and ChoiceScript games are;
+
+and of the two together: moments of choosing inside a parser game, or a game played by choosing with a whole world under it, where a choice to take the lamp is a real TAKE, which the world can refuse. It has three parts:
 
 - **the language** a game is written in, in `.hxn` files;
-- **Hexad**, the library every game is built on: rooms, things, doors, characters, the parser, and the messages a game prints;
+- **Hexad**, the library every game is built on: rooms, things, doors, characters, the parser and the choices, and the messages a game prints;
 - **the `hexicon` program**, which builds a game into a single `.hxg` file and plays it in a terminal; and **the player**, which plays it in a window of its own, with its pictures, sounds, and styled text, as a web browser does.
 
 ## Getting started
@@ -46,7 +51,7 @@ On GitHub, every push to `main` and every pull request is checked (`.github/work
 
 ## Documentation
 
-[The Hexicon Guide](docs/guide/README.md) takes you from nothing to a small finished game, and covers Hexad and the language. The plans behind Hexicon are in [docs](docs).
+[The Hexicon Guide](docs/guide/README.md) takes you from nothing to a small finished game, and covers Hexad and the language. Its page [Choices](docs/guide/choices.md) is about choice games, from one moment of choosing in a parser game to a game played by choosing alone, and `hexicon new --choices` starts one. The plans behind Hexicon are in [docs](docs).
 
 ## Testing
 
