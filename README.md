@@ -11,6 +11,8 @@ and of the two together: moments of choosing inside a parser game, or a game pla
 - **Hexad**, the library every game is built on: rooms, things, doors, characters, the parser and the choices, and the messages a game prints;
 - **the `hexicon` program**, which builds a game into a single `.hxg` file and plays it in a terminal; and **the player**, which plays it in a window of its own, with its pictures, sounds, and styled text, as a web browser does.
 
+Hexicon owes much of its design to TADS 3 and the libraries written for it: the shape of its language, its model of a game's world, and the way that world answers what a player does. But it is its own system, not a version of TADS. It is not bound to be compatible with TADS 3: its games, files, and libraries are Hexicon's own, and it changes as and when I come up with more and (hopefully!) interesting ideas.
+
 ## Getting started
 
 Hexicon is written in Rust, and builds with Rust 1.98 or later, which rustup keeps current. With Rust installed ([rustup.rs](https://rustup.rs)), build it from this folder:
