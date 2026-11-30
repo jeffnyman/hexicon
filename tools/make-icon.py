@@ -7,6 +7,8 @@ and a warm one in the middle. Drawn here in Python alone, sampled sixteen
 times a pixel (four for the largest sizes), so it needs nothing installed.
 
 usage: python tools/make-icon.py
+       python tools/make-icon.py --hicolor <folder>   the icon theme's
+                                         sizes, for a Linux package
 """
 
 import math
@@ -31,9 +33,16 @@ SIZES = [16, 24, 32, 48, 64, 128, 256]
 # The Mac's sizes, each with the type that names it in an .icns: the
 # pictures for a Retina screen are twice the size they are shown at.
 ICNS_TYPES = [
-    (b"icp4", 16), (b"icp5", 32), (b"icp6", 64),
-    (b"ic07", 128), (b"ic08", 256), (b"ic09", 512),
-    (b"ic11", 32), (b"ic12", 64), (b"ic13", 256), (b"ic14", 512),
+    (b"icp4", 16),
+    (b"icp5", 32),
+    (b"icp6", 64),
+    (b"ic07", 128),
+    (b"ic08", 256),
+    (b"ic09", 512),
+    (b"ic11", 32),
+    (b"ic12", 64),
+    (b"ic13", 256),
+    (b"ic14", 512),
     (b"ic10", 1024),
 ]
 
@@ -72,8 +81,14 @@ def draw(size):
                         r, g, b = r + c[0], g + c[1], b + c[2]
                         covered += 1
             if covered:
-                row += bytes([r // covered, g // covered, b // covered,
-                              round(255 * covered / samples ** 2)])
+                row += bytes(
+                    [
+                        r // covered,
+                        g // covered,
+                        b // covered,
+                        round(255 * covered / samples**2),
+                    ]
+                )
             else:
                 row += bytes(4)
         rows.append(bytes(row))
@@ -84,9 +99,14 @@ def png(size, raw):
     def chunk(kind, data):
         body = kind + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
     header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
-            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
 
 
 def ico(images):
@@ -102,8 +122,9 @@ def ico(images):
 
 def icns(images):
     """An .icns of PNG images, as macOS has read since 10.7."""
-    body = b"".join(kind + struct.pack(">I", len(data) + 8) + data
-                    for kind, data in images)
+    body = b"".join(
+        kind + struct.pack(">I", len(data) + 8) + data for kind, data in images
+    )
     return b"icns" + struct.pack(">I", len(body) + 8) + body
 
 
@@ -113,15 +134,52 @@ def svg():
         return " ".join(
             f"{128 + r * math.cos(math.radians(-90 + 60 * k)):.2f},"
             f"{128 + r * math.sin(math.radians(-90 + 60 * k)):.2f}"
-            for k in range(6))
+            for k in range(6)
+        )
+
     shapes = "\n".join(
         f'  <polygon points="{points(radius)}" fill="#{c[0]:02x}{c[1]:02x}{c[2]:02x}"/>'
-        for radius, c in LAYERS)
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" '
-            'width="256" height="256">\n' + shapes + "\n</svg>\n")
+        for radius, c in LAYERS
+    )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" '
+        'width="256" height="256">\n' + shapes + "\n</svg>\n"
+    )
+
+
+def hicolor(folder):
+    """The icon as Linux's desktops find it, in an icon theme's folders
+    (folder/48x48/apps/hexicon.png, and scalable/apps/hexicon.svg): for the
+    player, and for a game's file (application-x-hexicon-game)."""
+    for size in HICOLOR_SIZES:
+        picture = draw(size)
+        for kind, name in (
+            ("apps", "hexicon"),
+            ("mimetypes", "application-x-hexicon-game"),
+        ):
+            place = folder / f"{size}x{size}" / kind
+            place.mkdir(parents=True, exist_ok=True)
+            (place / f"{name}.png").write_bytes(picture)
+    for kind, name in (
+        ("apps", "hexicon"),
+        ("mimetypes", "application-x-hexicon-game"),
+    ):
+        place = folder / "scalable" / kind
+        place.mkdir(parents=True, exist_ok=True)
+        (place / f"{name}.svg").write_text(svg(), encoding="utf-8", newline="\n")
+    print(f"wrote the icon theme's sizes in {folder}")
+
+
+# The sizes Linux's desktops look for in an icon theme.
+HICOLOR_SIZES = [16, 24, 32, 48, 64, 128, 256, 512]
 
 
 def main():
+    import sys
+
+    if sys.argv[1:2] == ["--hicolor"] and len(sys.argv) == 3:
+        hicolor(Path(sys.argv[2]))
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "hexicon.svg").write_text(svg(), encoding="utf-8", newline="\n")
     drawn = {}
@@ -133,7 +191,8 @@ def main():
 
     (OUT / "hexicon.ico").write_bytes(ico([(s, picture(s)) for s in SIZES]))
     (OUT / "hexicon.icns").write_bytes(
-        icns([(kind, picture(size)) for kind, size in ICNS_TYPES]))
+        icns([(kind, picture(size)) for kind, size in ICNS_TYPES])
+    )
     print(f"wrote hexicon.svg, hexicon.ico, and hexicon.icns in {OUT}")
 
 

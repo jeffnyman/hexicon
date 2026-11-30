@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Hexicon game, as Linux's desktops know a kind of file: by its name
+     (.hxg) and by how it begins (an image's signature, HX-image). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-hexicon-game">
+    <comment>Hexicon game</comment>
+    <icon name="application-x-hexicon-game"/>
+    <glob pattern="*.hxg"/>
+    <magic priority="50">
+      <match type="string" offset="0" value="HX-image"/>
+    </magic>
+  </mime-type>
+</mime-info>

@@ -38,6 +38,8 @@ On Windows, `tools/build-installer.sh` builds an installer, `build/installer/hex
 
 On a Mac, `tools/build-mac-app.sh` builds the player as an app, `build/mac/Hexicon.app`, which opens `.hxg` files from the Finder, and a disk image to hand to others, `build/mac/Hexicon-<version>.dmg` (`UNIVERSAL=1` builds it for Apple silicon and Intel Macs both). The app is signed for the Mac that built it alone; another Mac will refuse it until it is signed and notarized for a release.
 
+On Linux, `tools/build-linux-package.sh` builds the player and the compiler as packages to hand to others, in `build/linux`: a `.deb` for Debian, Ubuntu, and the distributions made from them, which `sudo apt install ./hexicon_<version>_<arch>.deb` installs with what the player needs (WebKitGTK, and GStreamer's plugins for the games' sounds); and a `.tar.gz` of the same files for any other, with a README of what to install. Either puts the player in the desktop's menus, opening `.hxg` files from a file manager, and the compiler on your PATH. Building them needs `dpkg-dev` as well as what `tools/build-app.sh` needs.
+
 `tools/build-web.sh` builds the browser's page alone, into `web/`; `node tools/web-serve.js` serves it at `http://127.0.0.1:8765/web/index.html`.
 
 ## Documentation
