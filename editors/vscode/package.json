@@ -4,7 +4,7 @@
   "publisher": "jeffnyman",
   "icon": "./icons/hexicon.png",
   "version": "0.1.0",
-  "description": "Write, build, and play Hexicon games in VS Code: its language and its English, Hexad's snippets, the compiler's problems, and the manifest checked as you type.",
+  "description": "Write, build, and play Hexicon games in VS Code: its language and its English, Hexad's snippets, the compiler's problems, a game played in a tab, and the manifest checked as you type.",
   "license": "GPL-3.0-or-later",
   "author": {
     "name": "Jeff Nyman"
@@ -39,6 +39,18 @@
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
+    "customEditors": [
+      {
+        "viewType": "hexicon.player",
+        "displayName": "Hexicon Player",
+        "priority": "default",
+        "selector": [
+          {
+            "filenamePattern": "*.hxg"
+          }
+        ]
+      }
+    ],
     "commands": [
       {
         "command": "hexicon.newGame",
@@ -61,6 +73,30 @@
         "title": "Play",
         "category": "Hexicon",
         "icon": "$(play)"
+      },
+      {
+        "command": "hexicon.playInTerminal",
+        "title": "Play in Terminal",
+        "category": "Hexicon",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "hexicon.playAgain",
+        "title": "Play Again from the Start",
+        "category": "Hexicon",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "hexicon.replayCommands",
+        "title": "Replay Commands...",
+        "category": "Hexicon",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "hexicon.makeScenario",
+        "title": "Make a Scenario from This Session...",
+        "category": "Hexicon",
+        "icon": "$(beaker)"
       },
       {
         "command": "hexicon.addSource",
@@ -107,6 +143,21 @@
           "command": "hexicon.showEnglish",
           "when": "resourceLangId == hexicon-english",
           "group": "navigation@90"
+        },
+        {
+          "command": "hexicon.playAgain",
+          "when": "activeCustomEditorId == 'hexicon.player'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hexicon.replayCommands",
+          "when": "activeCustomEditorId == 'hexicon.player'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hexicon.makeScenario",
+          "when": "activeCustomEditorId == 'hexicon.player'",
+          "group": "navigation@3"
         }
       ],
       "explorer/context": [
@@ -117,6 +168,11 @@
         },
         {
           "command": "hexicon.play",
+          "when": "resourceFilename == hexicon.toml || resourceExtname == .hxg",
+          "group": "1_hexicon@2"
+        },
+        {
+          "command": "hexicon.playInTerminal",
           "when": "resourceFilename == hexicon.toml || resourceExtname == .hxg",
           "group": "1_hexicon@2"
         },
@@ -145,6 +201,18 @@
         {
           "command": "hexicon.showEnglish",
           "when": "editorLangId == hexicon-english"
+        },
+        {
+          "command": "hexicon.playAgain",
+          "when": "activeCustomEditorId == 'hexicon.player'"
+        },
+        {
+          "command": "hexicon.replayCommands",
+          "when": "activeCustomEditorId == 'hexicon.player'"
+        },
+        {
+          "command": "hexicon.makeScenario",
+          "when": "activeCustomEditorId == 'hexicon.player'"
         }
       ]
     },
@@ -156,6 +224,11 @@
           "default": "",
           "scope": "machine-overridable",
           "markdownDescription": "The `hexicon` program. Leave empty to use the build of a Hexicon repository the workspace is in, then the one on the PATH, then the one the installers put in place. **Hexicon: Show Program Location** says which is used."
+        },
+        "hexicon.player.reloadOnChange": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play a game again from its start, in its tab, when its file changes, as it does when the game is built again."
         }
       }
     },
@@ -227,14 +300,15 @@
   "scripts": {
     "vscode:prepublish": "npm run build",
     "package": "npx @vscode/vsce package",
-    "build": "npm run clean && npm run compile && npm run check && npm run lint && node esbuild.mjs --production",
-    "test": "npm run compile-tests && node esbuild.mjs && npx vscode-test",
+    "build": "npm run copy-player && npm run clean && npm run compile && npm run check && npm run lint && node esbuild.mjs --production",
+    "test": "npm run copy-player && npm run compile-tests && node esbuild.mjs && npx vscode-test",
     "compile-tests": "npx tsc -p . --outDir out",
     "compile": "npx tsc --noEmit",
     "lint": "npx eslint src",
     "check": "npx prettier src --check",
     "format": "npx prettier src --write",
-    "clean": "npx rimraf dist out"
+    "clean": "npx rimraf dist out",
+    "copy-player": "node scripts/copy-player.mjs"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

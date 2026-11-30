@@ -165,7 +165,7 @@ describe("Building and running", function () {
   it("builds a game and plays it in a terminal", async () => {
     const dir = copyOf("lighthouse");
     await vscode.commands.executeCommand(
-      "hexicon.play",
+      "hexicon.playInTerminal",
       vscode.Uri.file(path.join(dir, "start.hxn")),
     );
     const terminal = vscode.window.terminals.find(

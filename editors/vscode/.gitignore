@@ -4,3 +4,7 @@ out
 dist
 node_modules
 .vscode-test
+
+# Hexicon's web page and its WebAssembly build, copied in by
+# npm run copy-player.
+/player/

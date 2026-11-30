@@ -6,6 +6,8 @@ import { describe, it } from "mocha";
 
 import {
   addSource,
+  addToList,
+  withScenarios,
   findProject,
   imageOf,
   readManifest,
@@ -126,5 +128,44 @@ describe("Finding a game's manifest", () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("Naming a game's tests in its manifest", () => {
+  it("adds to its tests, or makes the list after its sources", () => {
+    assert.strictEqual(
+      addToList(GORGE, "tests", "more"),
+      GORGE.replace('tests = ["tests"]', 'tests = ["tests", "more"]'),
+    );
+    const noTests = `[game]\nname = "X"\nsources = [\n  "start",\n]\nimage = "x.hxg"\n`;
+    assert.strictEqual(
+      addToList(noTests, "tests", "tests"),
+      `[game]\nname = "X"\nsources = [\n  "start",\n]\ntests = ["tests"]\nimage = "x.hxg"\n`,
+    );
+    assert.strictEqual(
+      addToList(`[library]\nsources = ["a"]\n`, "tests", "t"),
+      undefined,
+    );
+  });
+
+  it("includes Hexad's scenarios extension, however Hexad is named", () => {
+    const named = `[game]\nlibraries = ["system", "hexad"]\nsources = ["start"]\n`;
+    assert.strictEqual(
+      withScenarios(named),
+      `[game]\nlibraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]\nsources = ["start"]\n`,
+    );
+    const table = `[game]\nlibraries = ["system", { name = "hexad" }]\n`;
+    assert.strictEqual(
+      withScenarios(table),
+      `[game]\nlibraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]\n`,
+    );
+    const including = `[game]\nlibraries = ["system", { name = "hexad", include = ["extensions/choices"] }]\n`;
+    assert.strictEqual(
+      withScenarios(including),
+      `[game]\nlibraries = ["system", { name = "hexad", include = ["extensions/choices", "extensions/scenarios"] }]\n`,
+    );
+    assert.strictEqual(withScenarios(GORGE), GORGE, "it has it already");
+    const system = `[game]\nlibraries = ["system"]\n`;
+    assert.strictEqual(withScenarios(system), system, "not on Hexad");
   });
 });

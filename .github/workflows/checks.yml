@@ -11,7 +11,8 @@
 #           rust-version says is proven.
 #   vscode  the VS Code extension, in editors/vscode: its format, its
 #           lint, and its tests, run in a copy of VS Code, with the
-#           hexicon program built for those that build and play games.
+#           hexicon program and the web page built for those that build
+#           and play games.
 
 name: Checks
 
@@ -116,10 +117,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The tests build and play games with the hexicon program.
+      # The tests build games with the hexicon program, and play them in
+      # the player tab, which is Hexicon's web page and its WebAssembly
+      # build.
       - name: Rust
         run: |
-          rustup toolchain install stable --profile minimal
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           rustup default stable
 
       - uses: actions/cache@v6
@@ -127,6 +130,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.cargo/bin/wasm-bindgen
             target
           key: vscode-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: vscode-${{ runner.os }}-
@@ -134,6 +138,20 @@ jobs:
       - name: Build hexicon
         working-directory: .
         run: cargo build --release -p hexicon-cli
+
+      # The command-line tool must be the version of the wasm-bindgen crate
+      # in Cargo.lock.
+      - name: wasm-bindgen
+        working-directory: .
+        run: |
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p' | tr -d '\r')
+          if ! wasm-bindgen --version 2>/dev/null | grep -q " $version"; then
+            cargo install wasm-bindgen-cli --version "$version" --locked --force
+          fi
+
+      - name: The web page
+        working-directory: .
+        run: tools/build-web.sh
 
       - uses: actions/setup-node@v7
         with:

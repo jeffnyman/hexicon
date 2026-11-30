@@ -27,7 +27,8 @@ With a Hexicon source or a game's `hexicon.toml` open, the buttons in the editor
 | Hexicon: New Game... | Asks for a folder, a name, and whether the game is played by typing commands or by choosing, starts it with `hexicon new`, and opens its first source |
 | Hexicon: Build | Saves what is unsaved and builds the game with `hexicon build`; its problems go to the Problems panel, each on its lines, and everything the build said to the "Hexicon" output |
 | Hexicon: Build for Debugging | The same, with `-d` |
-| Hexicon: Play | Builds the game, and plays it in a terminal with `hexicon run`; given a game file, plays that |
+| Hexicon: Play | Builds the game, and plays it in a tab beside the source (below); given a game file, plays that |
+| Hexicon: Play in Terminal | Builds the game, and plays it in a terminal with `hexicon run` |
 | Hexicon: Add Source to Game... | Makes a source beside the manifest, and adds it to the manifest's sources: a `.hxn`, unless its name ends `.hxe` |
 | Hexicon: Show the Hexicon This English Becomes | Shows what `hexicon english` makes of an English source, read with the game's other English sources as a build reads them; it is made again each time a source is saved |
 | Hexicon: Describe Game File | What is in a game file, as `hexicon dump` says |
@@ -36,17 +37,27 @@ With a Hexicon source or a game's `hexicon.toml` open, the buttons in the editor
 
 The build gives each problem its lines but not its column, so a problem marks its lines from their first character that is not a space. A problem in a library built into `hexicon`, such as Hexad, is shown on the game's manifest, saying where it is.
 
+## The player
+
+A game file (`.hxg`) opens in a tab that plays it, as **Hexicon: Play** opens it, beside the source. The tab is Hexicon's own web page, as a browser and Hexicon's player show a game: its pictures, sounds, styled text, panes, links, and choices, and its settings (colors, font, size, and more), which the tab remembers. Its colors follow VS Code's theme, light or dark, unless its settings say otherwise.
+
+- **It plays the game again from its start when the game is built again** (`hexicon.player.reloadOnChange`).
+- **Saved games are kept where Hexicon's player keeps them:** in your documents, in the folder Hexicon, with a folder for each game. A game saved in VS Code can be restored in the player, and the other way about. Saving and restoring show VS Code's file dialogs, starting in that folder.
+- **Hexicon: Play Again from the Start**, **Hexicon: Replay Commands...**, and **Hexicon: Make a Scenario from This Session...** are in the tab's title bar:
+  - Replay Commands plays the game from its start and enters the commands of a script: an event script, as `hexicon run --script` reads (`walk.txt` in the guide's examples), or a file with a command on each line.
+  - Make a Scenario writes the commands played since the game started as a scenario for `hexicon test`, a step for each, in the game's first test source; or in a new one, `tests.hxn`, which it adds to the manifest's `tests`, with Hexad's scenarios extension. Each step can then say what it must show (`mentions = '...'`) or make true (`expect = (...)`).
+
 ### Where the program comes from
 
 The extension does not bring the `hexicon` program with it; it finds it. It looks, in order, at the `hexicon.path` setting; at the build of a Hexicon repository the workspace is in (`target/release`), for those working on Hexicon itself; at the PATH, where the installers put it; and where the installers put it, if the PATH does not have it yet, and where `cargo install` puts it.
 
 ## What is coming
 
-A game played in a tab beside its source, its scenarios in the Testing view, and a language server in the `hexicon` program itself, for problems as you type, the outline, going to a definition, and hovering. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
+A game's scenarios in the Testing view, and a language server in the `hexicon` program itself, for problems as you type, the outline, going to a definition, and hovering. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
 
 ## Working on the extension
 
-The extension is in `editors/vscode` of the Hexicon repository, with Node 22 or later:
+The extension is in `editors/vscode` of the Hexicon repository, with Node 22 or later. The player is Hexicon's web page, which `npm test` and `npm run package` copy in from `web/`, so build that first, with `tools/build-web.sh` (see its top for what it needs):
 
 ```
 npm install
@@ -56,4 +67,4 @@ npm run package   # makes hexicon-<version>.vsix
 
 `F5` in VS Code, with this folder open, starts a window with the extension, opened on the guide's examples.
 
-The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games.
+The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games, the player among them: a game played, saved, and restored, a scenario made from a session and played by `hexicon test`, a walkthrough replayed, and a game of choices alone.

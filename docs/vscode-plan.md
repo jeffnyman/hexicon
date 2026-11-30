@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stages 1 and 2 done, 2026-11-30
+Status: draft for discussion, 2026-11-30; stages 1, 2, and 3 done, 2026-11-30
 
 ## Goal
 
@@ -105,16 +105,18 @@ Each stage is usable on its own, and is released before the next is begun.
   - **Hexicon: Describe Game File** and **Hexicon: Disassemble Game File** show `hexicon dump` and `hexicon disasm`, also from the Explorer on a `.hxg`, and are made again when the game is written. A new game's disassembly is 2.8 MB, which VS Code shows without trouble.
 - **As built:** the commands take what they would ask for as arguments, so the tests run each on copies of the guide's games with the `hexicon` the repository builds: a build with no problems; a warning on its line and column; an error; both cleared when mended; a manifest's problem and Hexad's on the manifest; playing in a terminal; a new game, parser and choice, that builds; a source added that builds; the English of *The Harbor*, both sources read together, and English that cannot be read; and a game described and disassembled. On GitHub, the extension's job builds `hexicon` first, and these must run there.
 
-### Stage 3: the player
+### Stage 3: the player (done, 2026-11-30)
 
 A `.hxg` opens in a tab that plays it, as a story file does in the Inform extension:
 
-- A custom read-only editor for `*.hxg`, whose webview is `web/`'s page and `hexicon-wasm`'s build, copied into `player/` when the extension is packaged (the build needs `tools/build-web.sh` first, as the player app does).
-- **Reloads when the game changes on disk** (`hexicon.player.reloadOnChange`), which is the TADS extension's "restart when the image changes", without a terminal.
-- **Keeps the game's files,** its saves among them, in the extension's storage for that game, as the web page keeps them in the browser, so a save made in one session can be restored in the next.
-- **Plays as it is themed:** the page's light and dark styles follow VS Code's.
-- **Hexicon: Play Again from the Start** and **Hexicon: Replay Commands...**, which plays a file of commands, as `--script` does, in place of the TADS extension's "game scripts" view.
-- **Hexicon: Make a Scenario from This Session** (later in the stage): the commands played so far, written as a `Scenario` with a `Step` for each, for the author to give expectations. The Inform extension records tests from its player the same way.
+- **A custom read-only editor for `*.hxg`, whose webview is `web/`'s page, unchanged,** and `hexicon-wasm`'s build, copied into `player/` by `npm run copy-player` when the extension is built or tested (the build needs `tools/build-web.sh` first, as the player app does). The extension is the page's host as Hexicon's player is: a small script of its own, `webview/host.js`, runs before the page, gives it `window.ipc`, and answers through `window.hexiconPlayer`, so the page takes VS Code for the player. The page is made from `web/index.html` with a security policy, a `<base>` in the extension's storage, and the host's script before its own; a test makes it from the real file, so a change to its shape is found there rather than in a blank tab.
+- **The game is named in the page's address** (`?game=`), as the player names it; the host sets it before the page reads it. The game is copied beside the page first, so a build writing it while it loads does it no harm.
+- **Plays again from its start when the game changes on disk** (`hexicon.player.reloadOnChange`), which is the TADS extension's "restart when the image changes", without a terminal; only for a change, so Play after a build does not start it twice. **Hexicon: Play** opens the player beside the source, or plays it again from the start if it is open; **Hexicon: Play in Terminal** keeps stage 2's.
+- **Keeps the game's files where Hexicon's player keeps them,** in the documents folder's `Hexicon`, a folder for each game (or `HEXICON_GAMES_FOLDER`), named as the player names them: the player's rules for names (`file_name_for`, its address encoding) are ported with its tests. So a game saved in VS Code is restored in the player, and the other way about, and the page's "Saved games" button and its words are true. Saving and restoring show VS Code's file dialogs, starting in the game's folder; a file chosen outside it is one the game may then write, and no other, as in the player. The documents folder is where Windows says it is (it can be moved, to OneDrive, say), and on Linux `XDG_DOCUMENTS_DIR`, or the home folder without one, as the player finds it.
+- **Plays as it is themed:** the page's own look follows `prefers-color-scheme`, which a webview gives as VS Code's theme (checked: dark in a dark theme), so the player follows VS Code's theme with nothing done, unless its settings say otherwise. That answers the open question of its styles. The page's settings, which a webview forgets when its tab closes, are kept by the extension.
+- **Hexicon: Play Again from the Start** and **Hexicon: Replay Commands...**, which plays the game from its start and enters a script's commands: an event script, as `--script` reads, or a command a line. In place of the TADS extension's "game scripts" view.
+- **Hexicon: Make a Scenario from This Session...:** the commands played since the game started, written as a `Scenario` with a `Step` for each (`+ Step 'open box';`), for the author to give expectations, in the game's first test source in Hexicon; or in a new `tests.hxn`, which the manifest then names among its `tests`, with Hexad's scenarios extension included. The Inform extension records tests from its player the same way. A command played is known by the page showing it as typed, so a command typed, a choice clicked, and a choice's number all count.
+- **As built:** the tests play copies of the guide's games in a tab: *The Lighthouse* opened by Play, commands entered and known, a game saved and restored through the dialogs into a games folder of the tests' own, a scenario made from a session that `hexicon test` then passes, the walkthrough replayed to its end, a game of choices alone played by number, and a game played again when it is built again.
 
 The tracker the TADS extension installs, to bring the player back to the same room after a rebuild, is left out. A scenario's `given()` does that, and does it in the game's own terms.
 
@@ -181,12 +183,13 @@ In the order the stages need them:
 ## Findings
 
 - **A game on Hexad without `LANGUAGE` overflowed the compiler's stack** (2026-11-30; fixed the same day). A manifest that named `hexad` with no `[defines]` `LANGUAGE` made `hexicon build` and `hexicon test` crash with "thread 'main' has overflowed its stack": Hexad's library, `$(LANGUAGE)`, came to an empty name, which is Hexad's own folder, so Hexad was read inside itself without end. Now the build says what Hexad's `[needs]` says, first, and fails; a library name made of an undefined macro is not followed; and a library that leads back to itself is an error. The schema still marks such a manifest, as it is typed.
+- **A game whose file's name has a space gets a folder of saved games with `%25` in its name** (2026-11-30). The page names a game by the last part of its address, which the player writes encoded (`The%20Lighthouse.hxg`), and encodes it again in its messages; the player decodes it once, and so escapes the `%` in the folder's name: `Documents/Hexicon/The%2520Lighthouse`, not `The Lighthouse`. The extension does as the player does, so the two share the folder; a fix (decoding the page's name of the game, or the player decoding twice) has to be made in both, together.
 
 ## Open questions
 
 1. **Publishing.** To the Marketplace and Open VSX as `jeffnyman.hexicon`, or only as a `.vsix` with each release, until Hexicon itself is released?
 2. **`.h` files.** Settled, 2026-11-30: Hexicon's headers are `.hxh` (`hexicon.hxh`, `hexad.hxh`), so the extension claims `.hxh` and leaves `.h` to C.
-3. **The player's styles.** Should the player tab follow VS Code's theme, or show the game as the player app does, in its own colors?
+3. **The player's styles.** Settled, 2026-11-30: the page's own look follows the color scheme, which a webview gives as VS Code's theme, so the tab follows VS Code's theme as the player app follows the system's, and the page's settings can say otherwise.
 4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
 5. **The reference.** Generate a game's reference into the game's folder (where `hexicon doc` writes it, and `.gitignore` already has it), or into the extension's storage, so the game's folder is left alone?
 

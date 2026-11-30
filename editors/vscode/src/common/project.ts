@@ -41,14 +41,26 @@ export function findProject(
   }
 }
 
+/** An item of a list, and where it is in the text. */
+export interface Item {
+  /** The string it is, or undefined for a table. */
+  value?: string;
+  start: number;
+  end: number;
+}
+
 /** A list of names in a manifest, and where it is in the text. */
 export interface NameList {
   /** The strings in it; a library given as a table is left out. */
   names: string[];
+  /** Its items, strings and tables. */
+  items: Item[];
   /** Where the last item ends, or the list's [ if it has none. */
   afterLast: number;
   /** Whether it has items. */
   empty: boolean;
+  /** Where the line it ends on ends. */
+  lineEnd: number;
 }
 
 /** What a manifest's [game] or [library] says that the extension uses. */
@@ -59,6 +71,7 @@ export interface Manifest {
   sources?: NameList;
   tests?: NameList;
   modules?: NameList;
+  libraries?: NameList;
 }
 
 type Token =
@@ -135,25 +148,42 @@ export function readManifest(text: string): Manifest {
     }
     if (tok.kind === "punct" && (tok.value === "[" || tok.value === "{")) {
       const isList = tok.value === "[";
-      const list: NameList = { names: [], afterLast: tok.end, empty: true };
+      const list: NameList = {
+        names: [],
+        items: [],
+        afterLast: tok.end,
+        empty: true,
+        lineEnd: text.length,
+      };
       let depth = 0;
+      let tableStart = 0;
       let j = k;
+      const ended = (end: number) => {
+        const newline = text.indexOf("\n", end);
+        list.lineEnd = newline === -1 ? text.length : newline;
+      };
       for (; j < toks.length; j++) {
         const t = toks[j];
         if (t.kind === "punct" && (t.value === "[" || t.value === "{")) {
           depth++;
+          if (depth === 2 && isList) {
+            tableStart = t.start;
+          }
         } else if (t.kind === "punct" && (t.value === "]" || t.value === "}")) {
           depth--;
           if (depth === 1 && isList) {
             list.afterLast = t.end;
             list.empty = false;
+            list.items.push({ start: tableStart, end: t.end });
           }
           if (depth === 0) {
+            ended(t.end);
             return [j + 1, isList ? list : undefined];
           }
         } else if (depth === 1 && isList && t.kind !== "newline") {
           if (t.kind === "string") {
             list.names.push(t.value);
+            list.items.push({ value: t.value, start: t.start, end: t.end });
           }
           if (!(t.kind === "punct" && t.value === ",")) {
             list.afterLast = t.end;
@@ -198,7 +228,10 @@ export function readManifest(text: string): Manifest {
         } else if (key === "image" && val?.kind === "string") {
           manifest.image = val.value;
         } else if (
-          (key === "sources" || key === "tests" || key === "modules") &&
+          (key === "sources" ||
+            key === "tests" ||
+            key === "modules" ||
+            key === "libraries") &&
           list
         ) {
           manifest[key] = list;
@@ -244,4 +277,80 @@ export function addSource(text: string, name: string): string | undefined {
   const item = JSON.stringify(name);
   const insert = list.empty ? item : `, ${item}`;
   return text.slice(0, list.afterLast) + insert + text.slice(list.afterLast);
+}
+
+/**
+ * The manifest's text with a name added to a list of its [game] (its
+ * sources, say, or its tests), the list made after the sources if the
+ * game has none; or undefined if it is not a game's.
+ */
+export function addToList(
+  text: string,
+  key: "sources" | "tests",
+  name: string,
+): string | undefined {
+  const manifest = readManifest(text);
+  if (manifest.section !== "game") {
+    return undefined;
+  }
+  const item = JSON.stringify(name);
+  const list = manifest[key];
+  if (list) {
+    const insert = list.empty ? item : `, ${item}`;
+    return text.slice(0, list.afterLast) + insert + text.slice(list.afterLast);
+  }
+  const after = manifest.sources ?? manifest.modules;
+  if (!after) {
+    return undefined;
+  }
+  return (
+    text.slice(0, after.lineEnd) +
+    `\n${key} = [${item}]` +
+    text.slice(after.lineEnd)
+  );
+}
+
+/**
+ * The manifest's text with Hexad's scenarios extension included, which a
+ * game's tests need, if it is not already; or the text as it is if the
+ * game is not on Hexad, or has it.
+ */
+export function withScenarios(text: string): string {
+  const EXTENSION = "extensions/scenarios";
+  const libraries = readManifest(text).libraries;
+  if (!libraries || text.includes(`"${EXTENSION}"`)) {
+    return text;
+  }
+  for (const item of libraries.items) {
+    if (item.value === "hexad") {
+      return (
+        text.slice(0, item.start) +
+        `{ name = "hexad", include = ["${EXTENSION}"] }` +
+        text.slice(item.end)
+      );
+    }
+    if (item.value !== undefined) {
+      continue;
+    }
+    const table = text.slice(item.start, item.end);
+    if (!/\bname\s*=\s*["']hexad["']/.test(table)) {
+      continue;
+    }
+    const include = /\binclude\s*=\s*\[/.exec(table);
+    let changed: string;
+    if (include) {
+      // Into its list of includes, at its end.
+      const close = table.indexOf("]", include.index);
+      const inside = table.slice(include.index + include[0].length, close);
+      changed =
+        table.slice(0, close).replace(/\s*$/, "") +
+        (inside.trim() === "" ? "" : ", ") +
+        `"${EXTENSION}"` +
+        table.slice(close);
+    } else {
+      changed = table.replace(/\s*\}$/, `, include = ["${EXTENSION}"] }`);
+    }
+    return text.slice(0, item.start) + changed + text.slice(item.end);
+  }
+  return text;
 }

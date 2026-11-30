@@ -177,26 +177,47 @@ function playInTerminal(program: Program, image: string, name: string) {
   terminal.show();
 }
 
+/** A game to play: its file, its name, and the program. */
+export interface GameToPlay {
+  program: Program;
+  image: string;
+  name: string;
+}
+
 /**
- * Build a game and play it; or, given a game file (.hxg), play that.
- * Until the player is a tab of its own, a game is played in a terminal.
+ * The game a command is to play: the game file (.hxg) it was given, or
+ * the game of the project in hand, built first; or undefined if there is
+ * none, or it did not build.
  */
-async function play(uri?: vscode.Uri): Promise<void> {
+export async function gameToPlay(
+  uri?: vscode.Uri,
+): Promise<GameToPlay | undefined> {
   if (uri?.fsPath.toLowerCase().endsWith(".hxg")) {
     const program = await requireProgram();
-    if (program) {
-      playInTerminal(program, uri.fsPath, path.basename(uri.fsPath));
-    }
-    return;
+    return (
+      program && {
+        program,
+        image: uri.fsPath,
+        name: path.basename(uri.fsPath),
+      }
+    );
   }
   const project = await chooseProject(uri);
   const program = project && (await requireProgram());
   if (!project || !program) {
-    return;
+    return undefined;
   }
   const result = await build(project, program);
-  if (result.ok && result.image) {
-    playInTerminal(program, result.image, gameName(project));
+  return result.ok && result.image
+    ? { program, image: result.image, name: gameName(project) }
+    : undefined;
+}
+
+/** Build a game and play it in a terminal; or, given a game file, play that. */
+async function playInATerminal(uri?: vscode.Uri): Promise<void> {
+  const game = await gameToPlay(uri);
+  if (game) {
+    playInTerminal(game.program, game.image, game.name);
   }
 }
 
@@ -421,7 +442,7 @@ export function registerBuildCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("hexicon.build", withProject(false)),
     vscode.commands.registerCommand("hexicon.buildDebug", withProject(true)),
-    vscode.commands.registerCommand("hexicon.play", play),
+    vscode.commands.registerCommand("hexicon.playInTerminal", playInATerminal),
     vscode.commands.registerCommand("hexicon.newGame", newGame),
     vscode.commands.registerCommand("hexicon.addSource", addSourceToGame),
     vscode.commands.registerCommand("hexicon.showProgram", showProgram),

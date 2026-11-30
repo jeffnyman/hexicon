@@ -12,3 +12,4 @@ out/**
 src/**
 test/**
 node_modules/**
+scripts/**
