@@ -117,7 +117,8 @@ For later: `hexicon doc` listing the moments in a page of their own, each with i
 
 - **`extensions/choices`:** `ChoiceMoment` (its text, `allowCommands`, `takesTurn`, `timesBegun`, `begin()`, `end()`, `onEnd()`), `Choice` (its label, response, `effect()`, `isAvailable`, `isOnce`, `timesChosen`, and `->leadsTo`), `choiceManager` (the current moment, `current`), the preparser, and the action `Choose`; the templates in `hexad.h`.
 - **The guide's page, Choices,** with *The Gorge*: a plank that snaps on a rope bridge, a choice that leads back and is gone from the list after, one that leads on to another moment, one that ends the moment and loses the satchel, a refused command, UNDO, and an offer that any command ends; and its scenario.
-- **Not yet:** a parser's error (a word it does not know) during a moment is the parser's message, not the moment's; a moment's own prompt (`choicePrompt`); and the moments' page in the reference.
+- **What the parser cannot make a command of** (a word it does not know, a verb with nothing to act on), during a moment that does not allow commands, is refused as a command is, and asks no question for the next input to answer (2026-11-30). Hexad shows such an error through `Parser.showParseError(err)`, which the extension overrides; in a moment that allows commands, the parser's own message is shown, and the moment stays.
+- **Not yet:** a moment's own prompt (`choicePrompt`); and the moments' page in the reference.
 
 ## Later
 

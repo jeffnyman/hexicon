@@ -747,7 +747,7 @@ class Parser: object
              */
             libGlobal.parseAddressee = addresseeOf(toks);
             try
-                err.display();
+                showParseError(err);
             finally
                 libGlobal.parseAddressee = nil;
         }
@@ -766,6 +766,13 @@ class Parser: object
      *   command.  
      */
     lastTokens = nil
+
+    /*
+     *   Show the error that a command could not be made of: by default, as
+     *   the error displays itself. An extension can show something else
+     *   (the choices extension shows the current moment's choices).
+     */
+    showParseError(err) { err.display(); }
 
     /*
      *   The outstanding Question object.  When we ask an interactive

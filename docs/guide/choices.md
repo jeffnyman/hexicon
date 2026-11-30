@@ -108,7 +108,7 @@ One turn undone: crawl on
 
 ## Commands during a moment
 
-While a moment is current, what is outside the story (UNDO, SAVE, RESTORE, QUIT, HELP, and the rest) is done as always, and any other command is refused, with the choices shown again:
+While a moment is current, what is outside the story (UNDO, SAVE, RESTORE, QUIT, HELP, and the rest) is done as always, and any other command is refused, with the choices shown again; so is what the story cannot make a command of, a word it does not know or a verb with nothing to act on:
 
 ```transcript
 >i
@@ -116,9 +116,15 @@ This is a moment for choosing. Choose one by its number, or by its words.
 
 1. Crawl on
 2. Crawl back
+
+>xyzzy
+This is a moment for choosing. Choose one by its number, or by its words.
+
+1. Crawl on
+2. Crawl back
 ```
 
-A moment that is an offer, not a demand, allows commands: then a command ends the moment, and is done. Its `onEnd()` says what happens when it ends:
+A moment that is an offer, not a demand, allows commands: then a command ends the moment, and is done, and what is not a command gets the story's usual answer, with the moment still open. Its `onEnd()` says what happens when it ends:
 
 ```hexicon
 // An offer, not a demand: any command ends it.

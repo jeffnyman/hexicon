@@ -242,6 +242,15 @@ choiceManager: PreinitObject
         return true;
     }
 
+    /*
+     *   Whether every command is refused now: a moment is current that
+     *   does not allow commands, and no choice is being done.
+     */
+    refusesAll()
+    {
+        return current != nil && !current.allowCommands && !choosing;
+    }
+
     /* Refuse a command, and list the choices again. */
     refuse()
     {
@@ -364,5 +373,26 @@ modify Command
         if (action.ofKind(Choose) && choiceManager.pending != nil)
             return choiceManager.pending.label.toLower();
         return inherited();
+    }
+;
+
+/*
+ *   While a moment that does not allow commands is current, what the
+ *   parser cannot make a command of (a word the story does not know, a
+ *   verb with no object) is refused as a command is, with the choices
+ *   shown again, and asks no question for the next input to answer. In a
+ *   moment that allows commands, the parser says what was wrong, and the
+ *   moment stays.
+ */
+modify Parser
+    showParseError(err)
+    {
+        if (choiceManager.refusesAll())
+        {
+            question = nil;
+            choiceManager.refuse();
+            return;
+        }
+        inherited(err);
     }
 ;

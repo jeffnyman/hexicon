@@ -995,7 +995,7 @@ modify Parser
              */
             libGlobal.parseAddressee = addresseeOf(toks);
             try
-                err.display();
+                showParseError(err);
             finally
                 libGlobal.parseAddressee = nil;
         }
