@@ -105,7 +105,13 @@ impl SourceFiles for WithBuiltIns<'_> {
         if is_built_in(name) {
             return file(name).map(<[u8]>::to_vec);
         }
-        self.files.read(name)
+        let bytes = self.files.read(name)?;
+        // An English source is read as the Hexicon source it means.
+        if crate::english::is_english(name) {
+            let text = String::from_utf8_lossy(&bytes);
+            return Some(crate::english::translate(&text).source(name).into_bytes());
+        }
+        Some(bytes)
     }
 
     fn exists(&mut self, name: &str) -> bool {

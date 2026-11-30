@@ -53,7 +53,7 @@ On GitHub, every push to `main` and every pull request is checked (`.github/work
 
 ## Documentation
 
-[The Hexicon Guide](docs/guide/README.md) takes you from nothing to a small finished game, and covers Hexad and the language. Its page [Choices](docs/guide/choices.md) is about choice games, from one moment of choosing in a parser game to a game played by choosing alone, and `hexicon new --choices` starts one. The plans behind Hexicon are in [docs](docs).
+[The Hexicon Guide](docs/guide/README.md) takes you from nothing to a small finished game, and covers Hexad and the language. Its page [Choices](docs/guide/choices.md) is about choice games, from one moment of choosing in a parser game to a game played by choosing alone, and `hexicon new --choices` starts one. Its page [Writing in English](docs/guide/english.md) is about writing a game in sentences ("The Rocky Shore is a room."), in `.hxe` sources, with blocks of the language for the rest. The plans behind Hexicon are in [docs](docs).
 
 ## Testing
 

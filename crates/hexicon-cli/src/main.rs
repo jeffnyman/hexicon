@@ -146,6 +146,9 @@ commands:
                                its extensions, and the libraries it is
                                built on; LANGUAGE is english unless -D
                                says
+  english <source>             show the Hexicon source an English source
+                               (a .hxe file) becomes, or what in it
+                               could not be read
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
@@ -260,6 +263,9 @@ fn main() -> ExitCode {
     if let ["doc", rest @ ..] = args.as_slice() {
         return doc::run(rest, USAGE);
     }
+    if let ["english", rest @ ..] = args.as_slice() {
+        return english(rest);
+    }
     if let ["preprocess", rest @ ..] = args.as_slice() {
         return preprocess::run(rest, USAGE, preprocess::Output::Text);
     }
@@ -289,6 +295,38 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// `hexicon english`: the Hexicon source an English source becomes, or
+/// what in it could not be read, as the build shows a problem.
+fn english(args: &[&str]) -> ExitCode {
+    let [path] = args else {
+        eprint!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            eprintln!("hexicon: {path}: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let translation = hexicon_compiler::english::translate(&String::from_utf8_lossy(&bytes));
+    if translation.problems.is_empty() {
+        emit(&translation.text());
+        return ExitCode::SUCCESS;
+    }
+    for (line, message) in &translation.problems {
+        let problem = hexicon_compiler::pp::Diagnostic {
+            file: (*path).to_owned(),
+            line: *line,
+            message: message.clone(),
+            hexicon: true,
+            ..Default::default()
+        };
+        eprint!("{}", build::show_hexicon(&problem, "error"));
+    }
+    ExitCode::FAILURE
 }
 
 /// Write to standard output. A reader that stops early, such as a pager, is

@@ -17,6 +17,7 @@ mod compile;
 mod docs;
 pub mod dynamic;
 mod emit;
+pub mod english;
 mod flow;
 mod fold;
 mod image;

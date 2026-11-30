@@ -1,0 +1,98 @@
+[The Lighthouse, written in English: the example game of Getting Started
+with Hexicon, as sentences, with blocks of Hexicon for its rules.]
+
+The story is "The Lighthouse", by the Hexicon guide.
+The story's IFID is "5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64".
+The story's version is "1".
+It begins: "The storm has been building all afternoon, and the lighthouse
+has not been lit. Somebody has to do it."
+
+[The shore, where the game begins.]
+
+The Rocky Shore is a room. "Waves break on the rocks behind you. The
+lighthouse rises to the north, its door set into the stone."
+The player is on the Rocky Shore.
+
+The door is a door, north of the Rocky Shore and south of the Foot of the
+Lighthouse. "A heavy wooden door, studded with iron."
+It is also called the heavy wooden door.
+The small brass key unlocks it.
+
+The tin box is an openable container on the Rocky Shore. "A battered tin
+box, wedged between two rocks." It is also called the battered tin box.
+
+The small brass key is a key in the tin box. "A small brass key, green
+with age."
+
+[Inside the lighthouse.]
+
+The Foot of the Lighthouse is a room. "A spiral stair climbs into the dark.
+The door leads back out, to the south."
+Up from the Foot of the Lighthouse is the Lamp Room.
+
+The old keeper is a man in the Foot of the Lighthouse. He is also called
+the grey-bearded keeper. "The keeper is old and grey-bearded, and he is
+shivering."
+
+In Hexicon, for the keeper:
+    + HelloTopic
+        "<q>Thank goodness,</q> the keeper says. <q>My legs won't take the
+        stairs tonight.</q> "
+    ;
+    + AskTopic @greatLamp
+        "<q>It's at the top of the stair,</q> he says. <q>Just switch it
+        on.</q> "
+    ;
+    + AskTopic @storm
+        "<q>Worst I've seen,</q> he says. <q>There'll be ships out there.</q> "
+    ;
+    + DefaultAnyTopic
+        "The keeper only shakes his head. "
+    ;
+
+The storm is a topic.
+
+[The lamp room, where the game ends.]
+
+The Lamp Room is a room. "Glass on every side, and the sea black beyond it.
+The stair leads back down."
+
+The great lamp is a switchable fixture in the Lamp Room. It is also called
+the great brass lamp. "A great brass lamp, cold and dark."
+Everyone knows of it.
+
+In Hexicon, for the lamp:
+    makeOn(stat)
+    {
+        inherited(stat);
+        if (stat)
+        {
+            "The lamp flares, and its beam swings out over the water. ";
+            litLamp.awardPointsOnce();
+            endStory(storyVictory, [endOptionUndo]);
+        }
+    }
+
+[What can earn points, and the hints.]
+
+In Hexicon, for the door:
+    makeLocked(stat)
+    {
+        inherited(stat);
+        if (!stat)
+            openedDoor.awardPointsOnce();
+    }
+
+In Hexicon:
+    openedDoor: Achievement +1 "unlocking the lighthouse";
+    litLamp: Achievement +1 "lighting the lamp";
+
+    TopHintMenu 'Hints';
+
+    + Goal ->openedDoor 'How do I get into the lighthouse?'
+        [
+            'The door is locked. Is there a key nearby?',
+            'Look in the tin box on the shore.'
+        ]
+        openWhenSeen = door
+    ;

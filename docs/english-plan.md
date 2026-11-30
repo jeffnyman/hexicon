@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: draft for discussion, 2026-11-30
+Status: stage 1 done, 2026-11-30: the world in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse in English plays as the guide's does. Stages 2 and 3 are not begun.
 
 ## Goal
 
@@ -108,7 +108,7 @@ In Hexicon, for the lamp:
     }
 ```
 
-A block "for" a thing adds to that thing's definition (as `modify` would); a block on its own is source as it is. Its lines are the language's, with its checks, its errors at their own lines, and every name the English made usable in it (`lamp`, `smallBrassKey`).
+A block "for" a thing adds to that thing's definition; its lines from the first that starts with `+` are objects in it (a character's topic entries). A block on its own is source as it is. Its lines are the language's, with its checks, its errors at their own lines, and every name the English made usable in it, each from its name's words (`greatLamp`, `smallBrassKey`).
 
 ## How it is made
 
@@ -132,10 +132,22 @@ A block "for" a thing adds to that thing's definition (as `modify` would); a blo
 
 Each stage is a decision point: if the first does not read and write better than the language, the plan stops there, and what was learned is kept.
 
-## Questions for the user
+## Decided
 
-1. **Go ahead with stage 1 as a prototype?** Recommended: yes, as above, with The Lighthouse as its measure, before committing to more.
-2. **The file's extension:** `.hxe` (Hexicon English) recommended; or `.hxs` (story), or `.txt`.
-3. **A block of Hexicon:** "In Hexicon:" and indented lines (recommended, since English has no braces to give), or a fenced block (three backquotes), as Markdown has.
-4. **Ways back by default:** recommended, as a reader expects ("up from A is B" means down from B is A), with "one way" to say otherwise.
-5. **How free the sentences are:** recommended, a few phrasings for each pattern, chosen from how authors write ("X is in Y", "X is a thing in Y"), not many; more can be added as games show they are wanted, and each is a test.
+By the user, 2026-11-30, as recommended:
+
+1. **Stage 1 as a prototype,** with The Lighthouse as its measure, before committing to more.
+2. **The file's extension** is `.hxe` (Hexicon English).
+3. **A block of Hexicon** is "In Hexicon:" (or "In Hexicon, for the lamp:") and indented lines.
+4. **Ways back by default,** as a reader expects ("up from A is B" means down from B is A), with "one way" to say otherwise.
+5. **A few phrasings for each pattern,** chosen from how authors write; more as games show they are wanted, each a test.
+
+## Stage 1, as built
+
+- **The reader** is `crates/hexicon-compiler/src/english.rs`. The compiler's files are read through it: a `.hxe` file is read as the Hexicon source it means, with a `#line` before each line written that came from a sentence other than the line before's, so that a message about it names the sentence. A sentence that cannot be read becomes an `#error` at its line, as the reader says it, and nothing else is written, so that one mistake does not bring others after it.
+- **What it reads:** the story ("The story is …, by …", its IFID, version, headline, genre, description, and author's email, and "It begins: …"); the player's place; things by kind (room, thing, container, surface or supporter, door, key, man, woman, person, fixture, decoration, topic) and what they are like (openable, open, closed, locked, unlocked, lit, unlit, dark, switchable, wearable, edible, fixed, portable, transparent, enterable, climbable, familiar, and "Everyone knows of it."); where they are; ways between rooms, said either way round or as a room is made, with ways back unless "one way"; doors from one sentence; keys; other names ("also called"); descriptions, as quoted text after a sentence; comments in square brackets; and blocks of Hexicon.
+- **Names:** a thing is named by its name, or by any of its words that name it alone; of several, the one whose noun is the phrase's last word ("the lamp" is the great lamp, not the Lamp Room). "It", "he", and "she" are what the sentence before was about. A name that names nothing is an error with the name nearest it; one that names several, an error listing them.
+- **Text:** single quotation marks become `<q>` and `</q>` (one between two letters, or a possessive's after an "s", is an apostrophe); a blank line, `<.p>`; `<<`, not an expression; a description ends with a space, as the language's do.
+- **Tests:** the reader's own (the patterns, what each becomes, and what each problem says); The Lighthouse in English (`docs/guide/examples/lighthouse-english`), which doc-check plays and has to print what the guide's does, word for word; and the guide's page, [Writing in English](guide/english.md), whose blocks are checked against it.
+
+What stage 1 showed: the world reads as the sketch did, and the errors are exact; the rules, the keeper's talk, scoring, and the hints are still blocks of Hexicon, about half of the English Lighthouse, which is what stages 2 and 3 are for.

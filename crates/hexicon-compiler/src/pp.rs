@@ -2825,6 +2825,21 @@ impl<'a> Preprocessor<'a> {
 
     fn pp_error(&mut self) {
         let startofs = self.curtok.end();
+        // A problem in an English source, as its reader wrote it: plain
+        // words, not to be expanded.
+        let english = self
+            .streams
+            .last()
+            .and_then(|stream| self.descs.get(stream.desc))
+            .is_some_and(|desc| crate::english::is_english(&desc.name));
+        if english && !self.pp_only {
+            let message = String::from_utf8_lossy(slice(&self.linebuf, startofs, usize::MAX))
+                .trim()
+                .to_owned();
+            self.error(message);
+            self.clear_linebuf();
+            return;
+        }
         self.expbuf = slice(&self.linebuf, 0, startofs).to_vec();
         if self.expand_macros_curline(false, false, true) {
             self.clear_linebuf();

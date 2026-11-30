@@ -13,11 +13,15 @@ change them.
 
 Each Markdown file in docs/guide is checked too: a code block marked
 `hexicon` or `toml` has to be, word for word, part of an example's source
-or manifest, one marked `css` part of an example's style sheet, and one
-marked `transcript` part of an example's transcript. A chapter of the
+or manifest, one marked `english` part of an example's English source
+(.hxe), one marked `css` part of an example's style sheet, and one marked
+`transcript` part of an example's transcript. A chapter of the
 tutorial, a page whose name starts with its number (03-what-you-see.md),
 is checked the same way against its own chapter's game alone (steps/03);
 the tutorial's other pages, against any chapter's.
+
+An example that is another written again (PLAYS_AS: the Lighthouse in
+English) has to print what that one does, word for word.
 
 An example with a walk.doc is played a second time with --rich, as on a
 rich display, and the document its markup makes, checked, has to be
@@ -58,6 +62,10 @@ TUTORIAL = os.path.join(ROOT, "docs", "tutorial")
 STEPS = os.path.join(TUTORIAL, "steps")
 OUT = os.path.join(ROOT, "build", "doc-check")
 EXE = ".exe" if os.name == "nt" else ""
+
+# Examples that are others written again, and have to play as they do,
+# word for word: The Lighthouse in English sentences is the guide's.
+PLAYS_AS = {"lighthouse-english": "lighthouse"}
 
 # What each example is: its sources, transcripts and documents, what its
 # scenarios reported, and the walkthroughs it printed. Keyed by its name.
@@ -142,7 +150,7 @@ def check_example(name, source, hexicon, accept, problems, log):
     shutil.copytree(source, work)
     found = material(name)
     for file in sorted(os.listdir(source)):
-        if file.endswith((".hxn", ".toml", ".h", ".css")):
+        if file.endswith((".hxn", ".hxe", ".toml", ".h", ".css")):
             found["sources"].append(text(os.path.join(source, file)))
     image = image_of(work)
     if image is None:
@@ -181,6 +189,15 @@ def check_example(name, source, hexicon, accept, problems, log):
         return
     found["transcripts"].append(transcript)
     log.append(f"SAME {name} ({transcript.count(chr(10))} lines)")
+
+    # An example that is another written again has to play as it does.
+    same = PLAYS_AS.get(name)
+    if same is not None:
+        other = os.path.join(EXAMPLES, same, "walk.out")
+        if not os.path.exists(other) or text(other) != transcript:
+            problems.append(f"{name}: it does not play as {same} does")
+        else:
+            log.append(f"SAME {name} as {same}")
 
     if has_scenarios(work):
         check_scenarios(name, work, hexicon, problems, log)
@@ -310,6 +327,7 @@ def write_reference(hexicon, args, cwd, out, label, problems, log):
 
 KINDS = {
     "hexicon": "sources",
+    "english": "sources",
     "toml": "sources",
     "css": "sources",
     "transcript": "transcripts",

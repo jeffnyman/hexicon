@@ -67,7 +67,7 @@ fn timestamp(now: SystemTime) -> [u8; 24] {
 ///    |
 ///    = each object ends with ';', and the next starts here
 /// ```
-fn show_hexicon(problem: &hexicon_compiler::pp::Diagnostic, kind: &str) -> String {
+pub(crate) fn show_hexicon(problem: &hexicon_compiler::pp::Diagnostic, kind: &str) -> String {
     let mut out = format!(
         "{kind}: {}\n  --> {}:{}\n",
         problem.message, problem.file, problem.line
