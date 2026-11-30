@@ -12,7 +12,10 @@
 //
 // The page address names the game to load:
 //   http://127.0.0.1:8765/web/index.html?game=/build/web-test/sample.hxg
-// The commands file has one command to a line.
+// The commands file has one command to a line. While a game of choices
+// only waits for a choice, with no command line, a command that is a
+// digit presses that number key, and any other clicks the choice (or the
+// link after the choices, as undo) whose words it is.
 //
 // With --player, the page checked is the one in Hexicon's player (built by
 // tools/build-app.sh), playing the game named, in the system's web view.
@@ -168,10 +171,46 @@ async function main() {
   if (!player) {
     await send("Page.navigate", { url: address });
   }
-  const ready = `!document.getElementById("entry").hidden || !document.getElementById("notice").hidden`;
+  // A game of choices only, waiting for a choice: its newest choices, and
+  // no command line.
+  const choicesWaiting = `document.getElementById("entry").hidden &&
+    document.querySelectorAll(".choices.only:not([data-used])").length > 0`;
+  // (Until the page has loaded, it has none of these.)
+  const ready = `(() => {
+    try {
+      return !document.getElementById("entry").hidden ||
+        !document.getElementById("notice").hidden || (${choicesWaiting});
+    } catch {
+      return false;
+    }
+  })()`;
   await until(ready, "the game to start");
 
   for (const command of commands) {
+    if (await evaluate(choicesWaiting)) {
+      const chosen = await evaluate(`(() => {
+        const lists = document.querySelectorAll(".choices.only:not([data-used])");
+        const list = lists[lists.length - 1];
+        const words = ${JSON.stringify(command)};
+        if (/^[1-9]$/.test(words)) {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: words, bubbles: true }));
+          return true;
+        }
+        const link = [...list.querySelectorAll("a")].find(
+          (a) => a.dataset.command.toLowerCase() === words.toLowerCase(),
+        );
+        if (!link) {
+          return false;
+        }
+        link.click();
+        return true;
+      })()`);
+      if (!chosen) {
+        problems.push(`there is no choice "${command}"`);
+        break;
+      }
+      continue;
+    }
     if (await evaluate(`document.getElementById("entry").hidden`)) {
       break;
     }

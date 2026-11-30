@@ -214,9 +214,17 @@ Once the lamp is taken, it is not offered again: TAKE LAMP is no longer allowed.
 - **The map, and coverage:** `choices.html` has a section of the things' choices, each with its thing and its command; `hexicon test` says which of them the scenarios did not play, by the thing's name. The conversation's moment is the library's, not the game's, and in neither.
 - **The guide:** *The Locked House* has the keeper, his topics, and the lamp's choice, and the Choices page a section, "Things' choices, and conversations".
 
+## The third part: choices only
+
+Made, 2026-11-30, as the user asked to go on to it; the choices below are the ones made in making it, for the user to change.
+
+- **`story.choicesOnly`:** the game is played by choosing alone, and is a choice game (`choiceGame` is `choicesOnly` by default). It changes only a display that shows HTML, with links on: there the choices are a block of their own, a `<.choicesonly>` style tag, `<div class="choices only">` (in any other choice moment, `<div class="choices">`), each a link with its number (`<span class="choice-n">`) and its words; after them, in a choices-only game, links for UNDO, SAVE, and RESTORE (`<div class="choices-system">`), which can no longer be typed; and the prompt is nothing. On a display of text, it is played as any choice game, numbered, at a prompt.
+- **The web player** (and so Hexicon's player, which shows the same page): its style sheet makes the choices buttons, in its base layer, so a game's own styles come first; while the newest `.choices.only` waits, it shows no command line, puts the focus on the first choice, and takes a number key as that choice; once anything is entered, every list before is marked done with (`data-used`), dimmed, and its links do nothing. With links turned off in its settings, the command line is back.
+- **Checked:** `tools/web-check.js` plays a game of choices only in a browser with no window: while choices wait, a command that is a digit presses that key, and any other clicks the choice (or the link after them) of those words; and it waits for the page to load before it asks it anything. The guide's example, *The Locked House* by choices alone (`examples/house-only`, its sources and one more), has a walkthrough on a rich display (`walk.doc`), which doc-check checks, and the Choices page a section, "Choices only".
+- **Not made:** a choice as a picture, or a choice on its own line between the paragraphs of a passage; and a way to choose with no mouse but the Tab key, besides the number keys, beyond what a browser does for links.
+
 ### Still later
 
-- **The third way, choices only:** the prompt replaced by the list, buttons on the web player, nothing typed.
 - **A lighter form for prose**, if writing passages as objects proves heavy (the language plan's to decide).
 - **Showing state**, ChoiceScript's stat charts: a page or a status line of what a game keeps.
 

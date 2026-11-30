@@ -1,0 +1,52 @@
+<pane id="1" create></pane>
+<title>The Locked House</title>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hall</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="up" title="Go up">up</a></font><br>
+</pane>
+<div class="roomname">Hall</div>
+<span class="roomdesc">A cold hall. A staircase goes up, and the front door is north. </span><br>
+<br>
+<span class="roomcontents">You can see a brass lamp here.<br>
+<br>
+The keeper is  here. <br>
+<br>
+</span><div class="choices only"><a href="Take the lamp"><span class="choice-n">1</span> Take the lamp</a><a href="Listen at the stairs"><span class="choice-n">2</span> Listen at the stairs</a><a href="Talk to the keeper"><span class="choice-n">3</span> Talk to the keeper</a><a href="Light the lamp"><span class="choice-n">4</span> Light the lamp</a><a href="Go north, through the front door"><span class="choice-n">5</span> Go north, through the front door</a><a href="Go up"><span class="choice-n">6</span> Go up</a><div class="choices-system"><a href="undo">Undo</a> <a href="save">Save</a> <a href="restore">Restore</a></div>
+</div>
+<br>
+<span class="inputline"><span class="inputline"><kbd>take the lamp</kbd>
+</span></span>Taken. <br>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hall</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/1</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="up" title="Go up">up</a></font><br>
+</pane>
+<div class="choices only"><a href="Listen at the stairs"><span class="choice-n">1</span> Listen at the stairs</a><a href="Light the lamp"><span class="choice-n">2</span> Light the lamp</a><a href="Talk to the keeper"><span class="choice-n">3</span> Talk to the keeper</a><a href="Go north, through the front door"><span class="choice-n">4</span> Go north, through the front door</a><a href="Go up"><span class="choice-n">5</span> Go up</a><div class="choices-system"><a href="undo">Undo</a> <a href="save">Save</a> <a href="restore">Restore</a></div>
+</div>
+<br>
+<span class="inputline"><span class="inputline"><kbd>undo</kbd>
+</span></span>One turn undone: take the lamp<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hall</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/0</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="up" title="Go up">up</a></font><br>
+</pane>
+<br>
+<br>
+<div class="choices only"><a href="Take the lamp"><span class="choice-n">1</span> Take the lamp</a><a href="Listen at the stairs"><span class="choice-n">2</span> Listen at the stairs</a><a href="Talk to the keeper"><span class="choice-n">3</span> Talk to the keeper</a><a href="Light the lamp"><span class="choice-n">4</span> Light the lamp</a><a href="Go north, through the front door"><span class="choice-n">5</span> Go north, through the front door</a><a href="Go up"><span class="choice-n">6</span> Go up</a><div class="choices-system"><a href="undo">Undo</a> <a href="save">Save</a> <a href="restore">Restore</a></div>
+</div>
+<br>
+<span class="inputline"><span class="inputline"><kbd>2</kbd>
+</span></span><span class="inputline">Listen at the stairs</span><br>
+Something creaks above. <br>
+<br>
+<div class="choices only"><a href="Take the lamp"><span class="choice-n">1</span> Take the lamp</a><a href="Talk to the keeper"><span class="choice-n">2</span> Talk to the keeper</a><a href="Light the lamp"><span class="choice-n">3</span> Light the lamp</a><a href="Go north, through the front door"><span class="choice-n">4</span> Go north, through the front door</a><a href="Go up"><span class="choice-n">5</span> Go up</a><div class="choices-system"><a href="undo">Undo</a> <a href="save">Save</a> <a href="restore">Restore</a></div>
+</div>
+<br>
+<pane id="1" clear></pane>
+<pane id="1"><body bgcolor="statusbg" text="statustext">
+<a plain href="look around"><span class="statusroom">Hall</span></a><tab align="right"><a plain href="full score"><span class="statusscore">0/1</span></a><br>
+<b>Exits:</b> <font color="green"><a plain href="north" title="Go north">north</a></font> &nbsp; <font color="green"><a plain href="up" title="Go up">up</a></font><br>
+</pane>
+<span class="inputline"><span class="inputline">

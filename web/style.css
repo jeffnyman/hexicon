@@ -397,6 +397,51 @@ body:not(.rich) #transcript .typed {
     font-style: italic;
   }
 
+  /* A game's choices (the choices extension's): each a button, its
+     number before its words; once something is entered, the list is
+     done with, and dimmed. In a game of choices only, UNDO, SAVE, and
+     RESTORE come after them, smaller. */
+  #game .choices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4em;
+    margin: 0.6em 0;
+  }
+
+  #game .choices > a {
+    display: inline-block;
+    padding: 0.35em 0.9em;
+    border: 1px solid var(--rule);
+    border-radius: 0.4em;
+    text-decoration: none;
+  }
+
+  #game .choices > a:hover,
+  #game .choices > a:focus-visible {
+    border-color: var(--accent);
+  }
+
+  #game .choices .choice-n {
+    opacity: 0.6;
+    margin-right: 0.35em;
+  }
+
+  #game .choices[data-used] {
+    opacity: 0.55;
+  }
+
+  #game .choices[data-used] a {
+    pointer-events: none;
+  }
+
+  #game .choices-system {
+    display: flex;
+    gap: 1em;
+    font-size: 0.85em;
+    margin-top: 0.3em;
+  }
+
   #game .hx-input,
   #game .inputline,
   #game kbd.typed {

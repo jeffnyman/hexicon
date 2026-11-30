@@ -1,0 +1,4 @@
+<eventscript>
+<line>take the lamp
+<line>undo
+<line>2

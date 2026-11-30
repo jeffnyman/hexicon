@@ -1329,14 +1329,19 @@ function update() {
   element("status-left").textContent = left;
   element("status-right").textContent = right;
 
-  entry.hidden = state !== "line";
+  // In a game of choices only, while its newest choices wait, there is
+  // no command line: the choices are chosen by a click or a number key.
+  const choices = waitingChoices();
+  entry.hidden = state !== "line" || choices !== null;
   if (state === "line" && rich) {
     // The command line goes where the game's text has got to: after its
-    // prompt.
+    // prompt (hidden there, while choices wait).
     mainBuilder.top.append(entry);
   }
   sizeCommandLine();
-  if (state === "line") {
+  if (choices !== null) {
+    choices.querySelector("a")?.focus({ preventScroll: true });
+  } else if (state === "line") {
     command.focus({ preventScroll: true });
   } else if (state === "file") {
     askForFile();
@@ -1357,10 +1362,26 @@ function advance() {
   update();
 }
 
+// The newest choices of a game of choices only (the choices extension's
+// <div class="choices only">), while the game waits for one of them: none
+// once something has been entered since, or with links turned off, or on
+// a display of text, where the game has a prompt instead.
+function waitingChoices() {
+  if (state !== "line" || !rich || !settings.links) {
+    return null;
+  }
+  const lists = screen.querySelectorAll(".choices.only:not([data-used])");
+  return lists.length > 0 ? lists[lists.length - 1] : null;
+}
+
 // ---- the player ----
 
 // Give the game a line, as the player typed it.
 function enterLine(line) {
+  // The choices shown so far are done with.
+  for (const list of screen.querySelectorAll(".choices:not([data-used])")) {
+    list.dataset.used = "";
+  }
   // The game does not display what the player types; a terminal would.
   if (rich) {
     entry.remove();
@@ -1391,7 +1412,7 @@ gameArea.addEventListener("click", (event) => {
   }
   event.preventDefault();
   event.stopPropagation();
-  if (state !== "line" || !settings.links) {
+  if (state !== "line" || !settings.links || link.closest(".choices[data-used]")) {
     return;
   }
   const words = link.dataset.command;
@@ -1450,6 +1471,23 @@ for (const kind of ["keydown", "pointerdown"]) {
   document.addEventListener(kind, () => sounds.resume(), { capture: true });
 }
 
+// While a game of choices only waits for a choice, a number key is the
+// choice of that number.
+document.addEventListener("keydown", (event) => {
+  const choices = waitingChoices();
+  if (choices === null || event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  if (event.target.closest?.("dialog") || !/^[1-9]$/.test(event.key)) {
+    return;
+  }
+  const link = choices.querySelectorAll(":scope > a")[Number(event.key) - 1];
+  if (link) {
+    event.preventDefault();
+    enterLine(link.dataset.command);
+  }
+});
+
 document.addEventListener("keydown", (event) => {
   if (state !== "key" || event.ctrlKey || event.metaKey || event.altKey) {
     return;
@@ -1484,7 +1522,7 @@ screen.addEventListener("click", () => {
   if (String(getSelection()) !== "") {
     return;
   }
-  if (state === "line") {
+  if (state === "line" && waitingChoices() === null) {
     command.focus({ preventScroll: true });
   } else if (state === "key" && !textBelow()) {
     // Where there is no keyboard, a tap is the key to press.

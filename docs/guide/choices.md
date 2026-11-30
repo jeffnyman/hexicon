@@ -303,6 +303,25 @@ Ask him about the house
 
 Until it ends, the room's choices wait: a choice game's conversation is the moment.
 
+## Choices only
+
+A game can be played by choosing alone, with nothing typed, as a Twine game is. Its story says so, and that makes it a choice game too; *The Locked House* is played that way in [examples/house-only](examples/house-only), which is its sources and one more:
+
+```hexicon
+modify story
+    choicesOnly = true
+;
+```
+
+On a display that shows HTML, as the web player's and Hexicon's player's are, the choices are a block of their own, each a link with its number and its words, which the player shows as buttons; after them come UNDO, SAVE, and RESTORE, which a player can no longer type, and there is no prompt:
+
+```document
+<div class="choices only"><a href="Take the lamp"><span class="choice-n">1</span> Take the lamp</a><a href="Listen at the stairs"><span class="choice-n">2</span> Listen at the stairs</a><a href="Talk to the keeper"><span class="choice-n">3</span> Talk to the keeper</a><a href="Light the lamp"><span class="choice-n">4</span> Light the lamp</a><a href="Go north, through the front door"><span class="choice-n">5</span> Go north, through the front door</a><a href="Go up"><span class="choice-n">6</span> Go up</a><div class="choices-system"><a href="undo">Undo</a> <a href="save">Save</a> <a href="restore">Restore</a></div>
+</div>
+```
+
+While the newest choices wait, the player shows no command line: a choice is a click, or the key of its number, and once one is made, the choices before it are dimmed and done with. On a display of text alone, where nothing can be clicked, the game is played as any choice game is, by number or by words, at a prompt. And a player who has turned links off in the web player's settings has the command line back.
+
 ## What may come
 
-Choices in a parser game, and games told in choices with a world under them, are the first parts of a plan for more: things and characters with choices of their own, and games of choices only. Hexicon's [choices plan](../choices-plan.md) says what may come of it.
+Choice moments in a parser game, games told in choices with a world under them, and games of choices alone are what the plan's three parts set out to make. Hexicon's [choices plan](../choices-plan.md) says what may come of it.

@@ -48,7 +48,7 @@ import hexad;
  *   docs/choices-plan.md says what this is for and what may come of it.
  */
 
-property leadsTo, roomMoment, choiceGame, thingChoices;
+property leadsTo, roomMoment, choiceGame, thingChoices, choicesOnly;
 
 /*
  *   A moment of choosing: its text, and the choices in it. [CHOICES
@@ -277,6 +277,24 @@ choiceManager: PreinitObject
         foreach (local c in lst)
             choiceCoverage.note(&listed, c);
         "<.p>";
+        /*
+         *   On a display that shows HTML, with links, each choice is a link
+         *   (its number and its words) in a block of choices, which a style
+         *   sheet shows as buttons; in a game of choices only, the block
+         *   says so, and the player shows no command line while it is the
+         *   newest, and the block ends with what is outside the story.
+         */
+        if (outputManager.htmlMode && suggestedTopicLister.linkSuggestions)
+        {
+            "<<if story.choicesOnly>><.choicesonly><<else>><.choices><<end>>";
+            for (local c in lst, local i = 1 ;; ++i)
+                "<<aHref(c.label, '<span class=\"choice-n\">' + i + '</span> ' + c.label)>>";
+            if (story.choicesOnly)
+                "<div class=\"choices-system\"><<aHref('undo', 'Undo')>>
+                <<aHref('save', 'Save')>> <<aHref('restore', 'Restore')>></div>";
+            "<<if story.choicesOnly>><./choicesonly><<else>><./choices><<end>>";
+            return;
+        }
         for (local c in lst, local i = 1 ;; ++i)
         {
             "<<i>>. ";
@@ -524,6 +542,9 @@ modify Parser
 modify showCommandPrompt()
 {
     local moment = choiceManager.current;
+    if (moment != nil && story.choicesOnly && outputManager.htmlMode
+        && suggestedTopicLister.linkSuggestions)
+        return;
     if (moment != nil && moment.choicePrompt != nil)
         say(moment.choicePrompt);
     else
@@ -635,9 +656,32 @@ modify ActorTopicEntry
 modify Story
     /*
      *   The game is played by choosing: every prompt is a moment's, and
-     *   commands are refused unless a moment takes them.
+     *   commands are refused unless a moment takes them. A game of
+     *   choices only is one.
      */
-    choiceGame = nil
+    choiceGame = (choicesOnly)
+
+    /*
+     *   The game is played only by choosing, with nothing typed: on a
+     *   display that shows HTML, the choices are buttons, and there is no
+     *   command line while they wait; UNDO, SAVE, and RESTORE are links
+     *   after them. On a display of text alone, it is played as any choice
+     *   game is, by number or words, at a prompt.
+     */
+    choicesOnly = nil
+;
+
+/* The blocks of choices, on a display that shows HTML. */
+choicesStyleTag: StyleTag
+    tagName = 'choices'
+    htmlClass = 'choices'
+    htmlElement = 'div'
+;
+
+choicesOnlyStyleTag: StyleTag
+    tagName = 'choicesonly'
+    htmlClass = 'choices only'
+    htmlElement = 'div'
 ;
 
 /*

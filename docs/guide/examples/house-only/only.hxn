@@ -1,0 +1,8 @@
+// The Locked House again, played by choices alone: on a display that shows
+// HTML, its choices are buttons, and there is no command line.
+
+import hexad;
+
+modify story
+    choicesOnly = true
+;
