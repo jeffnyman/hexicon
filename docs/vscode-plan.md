@@ -1,0 +1,195 @@
+# VS Code Extension Plan
+
+Status: draft for discussion, 2026-11-30
+
+## Goal
+
+Give Hexicon authors an editor that knows their game: highlighting for `.hxn` and `.hxe` sources, the compiler's messages where they belong, an outline, going to a definition, hovering for what a class or property is, building and playing from the editor, the game played in a tab beside its source, and its scenarios in VS Code's Testing view.
+
+The starting point is the TADS 3 extension, vscode-tads3tools (in `F:\Apostle\_tads\vscode-tads3tools-main`), which we have permission to take whatever we like from. The way it is built follows my own Inform extension, inform-ecosystem-vscode (`F:\Apostle\inform-ecosystem-vscode`). The extension lives in this repository, in `editors/vscode/`.
+
+## What the TADS 3 extension is
+
+It is a language client and a language server, about 42,000 lines of TypeScript, in two packages (`client/` and `server/`) with their own `package.json` files. It serves TADS 3 and TADS 2.
+
+- **The server parses TADS itself.** An ANTLR grammar (`Tads3v2.g4`) generates a parser of about 11,000 lines, and TADS 2 has another. Since the grammar cannot see through macros, the server first runs `t3make -P` to preprocess the whole project, maps `#line` markers back to the files, and parses the result in a pool of worker threads (six by default). From the trees it builds symbols, scopes, and a property map, and from those it answers the editor: outline, workspace symbols, definitions, references, implementations, call hierarchy, hover, completion, signature help, document links, code lenses, code actions, and formatting.
+- **Diagnostics come from the real compiler.** On save, after a debounce, the client runs `t3make` on the project's chosen makefile (`.t3m`) and parses its output into Problems. Only then does it parse for symbols.
+- **The client adds the rest:** a new project from templates; adding a file to the makefile; choosing among several makefiles; a "game scripts" tree for replaying command scripts in a terminal; restarting the interpreter when the image changes; a "tracker" source that remembers the player's room between runs; views of the preprocessed text, with code lenses where it differs from the source; a disassembler and an image-info view; extracting every string; downloading extensions from the IF Archive; an NLP pass that offers decoration objects for the nouns in a room's description; evaluating a selected expression with a TypeScript evaluator; a visual map editor, fed by crawling the parsed rooms; and a debugger that talks the Debug Adapter Protocol to `frobd`, a debugging build of FrobTADS.
+- **Its assets:** a TextMate grammar (28 KB), a language configuration that pairs `<<` with `>>` and `<q>` with `</q>`, snippets for adv3 and adv3Lite (about 84 KB each), file icons, and templates.
+
+What it teaches:
+
+- **A second parser is most of the code, and most of the risk.** The ANTLR grammar has to be kept in step with the compiler by hand, it needs the preprocessor to have run first, and where the two disagree the editor is wrong in ways the author cannot see. For Hexicon it would be worse: the grammar knows nothing of `import`, `action Take(dobj): TAction`, `dobj Take { ... }`, `verb Ring 'ring' singleDobj: ...`, or English sources, and would have to learn each as the language changes.
+- **Its best features lean on the real tools:** diagnostics from the compiler, scripts from the interpreter, the debugger from a real VM. Those carry over well.
+- **Breadth is not the same as use.** Many of its commands are experiments (NLP decorations, the selection evaluator, the AST views for developing the extension itself). A smaller set that works every time is worth more.
+
+## What Hexicon already has
+
+Much of what the TADS extension had to build, Hexicon's own tools already do, or nearly do:
+
+- **The compiler reads from any source of files.** `compile_program` takes a `SourceFiles` (a `read` and an `exists`), so it can be handed the editor's unsaved text as easily as the disk's.
+- **Its messages are structured.** A `Diagnostic` has its file, line, severity, message, a note, and the range of lines to show. Only the column is missing.
+- **`hexicon_compiler::document()` is a symbol table.** Written for `hexicon doc`, it reads a program as a build does and gives every class and object, named and anonymous, with its superclasses, where it is defined and modified, its comment, and its members, each with its declaring line and comment; the functions, actions and their grammar, messages, macros, templates, enumerations, and source files. It does that for Hexad alone in two and a half seconds, and for a large game with its libraries in three and a half.
+- **The command line covers the rest of the loop:** `hexicon new` (with `--choices`), `build`, `run` (with `--script`, `--no-random`, `--clock`), `test` (scenarios and walkthroughs, with exit statuses that mean passed, failed, and could not build), `doc` (the reference as HTML, for a game or for `--library hexad`), `english` (the Hexicon an English source becomes), `preprocess`, `tokens`, `dump`, and `disasm`.
+- **The game runs in a page.** `hexicon-wasm` and `web/` play a `.hxg` in a browser, which is all a webview is.
+- **The manifest is one file,** `hexicon.toml`, so finding a project is finding that file. There are no makefiles to choose among.
+
+## The stance
+
+1. **The compiler is the only parser.** The extension has no grammar of its own beyond the one for highlighting. Everything it knows about a program it asks Hexicon for, so the editor and the build can never disagree, and a change to the language reaches the editor with no work in the extension.
+2. **The language server is Rust, in the `hexicon` program.** A new crate, `hexicon-lsp`, speaks the Language Server Protocol over standard input and output, and `hexicon lsp` starts it. It uses the compiler as a library, as `doc` and `test` do. It is synchronous, built on the `lsp-server` and `lsp-types` crates (those rust-analyzer uses), with no async runtime. Any editor that speaks the protocol (Neovim, Helix, Zed, Emacs) gets the same features; VS Code is the first.
+3. **The extension is a thin client, built as inform-ecosystem-vscode is.** One TypeScript package, bundled by esbuild into `dist/extension.js`; prettier, eslint, and `tsc --noEmit`; tests with `@vscode/test-cli` and mocha; pure functions (parsing output, finding the manifest) kept apart so they can be tested with no VS Code. The `vscode-languageclient` package connects it to `hexicon lsp`.
+4. **Rebuilt, not forked.** Of the TADS extension we take its feature list as a checklist, and its assets where they help: the TextMate grammar as the starting point for Hexicon's, the language configuration, and the ideas behind its views. The code is not carried over: nearly all of it is the parser and what rests on it, or TADS 2, or `frobd`. Nothing shipped names where it came from, as with the rest of Hexicon.
+5. **Hexicon's names throughout.** The extension is "Hexicon", its settings are `hexicon.*`, its commands are under "Hexicon:", and its language ids are `hexicon` and `hexicon-english`.
+
+## Layout
+
+```
+editors/vscode/
+  package.json            the manifest: languages, grammars, commands, settings
+  esbuild.mjs
+  tsconfig.json
+  eslint.config.mjs
+  .vscode-test.mjs
+  .vscodeignore
+  README.md               what it does, for the Marketplace
+  CHANGELOG.md
+  icons/                  file icons for .hxn, .hxe, .hxg; the extension's icon
+  configs/                language configurations, one for each language
+  syntaxes/               hexicon.tmLanguage.json, hexicon-english.tmLanguage.json,
+                          and the injection for blocks of Hexicon in English
+  snippets/               hexicon.json, hexicon-english.json
+  schemas/                hexicon.toml's schema
+  player/                 the webview's page and the wasm build, copied in by a script
+  scripts/                copying the player in
+  src/
+    extension.ts          activation: wires the parts below together
+    common/               finding the hexicon program and the manifest
+    build/                commands, running hexicon, reading its messages
+    player/               the custom editor for .hxg
+    testing/              the test controller
+    views/                the English and preprocessed views, the reference
+    test/                 the extension's tests
+  samples/                a small game in each language, for trying it by hand
+```
+
+The extension is not part of the Cargo workspace. `hexicon-lsp` is, beside the other crates.
+
+## What it does, in stages
+
+Each stage is usable on its own, and is released before the next is begun.
+
+### Stage 1: the languages
+
+- **Languages:** `hexicon` for `.hxn`, and `hexicon-english` for `.hxe`. `.h` is not claimed, since C and C++ claim it (see the open questions).
+- **Highlighting for `.hxn`**, starting from the TADS grammar and made Hexicon's: `import`, the forms of change 2 (`action`, `dobj`, `iobj`, `aobj`, `verb`, with `for`, `as`, `modify verb`, `replace verb`), `is in` and `not in`, `??`, the built-in functions and classes by their Hexicon names (change 0), templates, `<<...>>` in double-quoted strings with `<<if>>`, `<<one of>>` and the rest, the tags (`<.p>`, `<.reveal key>`, `<q>`), `R'...'` patterns, the `+` that places an object, and the preprocessor's lines. Scopes end in `.hexicon`.
+- **Highlighting for `.hxe`:** sentences, with the words that make them (`is a`, `is in`, `north of`, `Instead of`, `After`, `Every turn when`, `scores a point`, `Asked about`, `Greeted`), quoted text with its substitutions, and `[comments]`. A block of Hexicon (after `In Hexicon:` or `In Hexicon, for the clock:`, indented) is highlighted as Hexicon, by an injection, as the Inform extension highlights Inform 6 inside Inform 7.
+- **Language configurations:** comments (`//` and `/* */` for Hexicon, `[ ]` for English), brackets, the pairs that close themselves (`<<` and `>>`, `<q>` and `</q>`, both kinds of quote), and indentation after `{`.
+- **Snippets, written for Hexad:** a room, a thing, a door, a container, an actor and its topics, a handler (`dobj Take { verify() ... }`), an action and its verb, a `ChoiceMoment` and its `Choice`s, a `Scenario` with `Step`s, a `Walkthrough`; and for English, the same in sentences. A short set, written new. The TADS ones are adv3's and adv3Lite's, with the macros Hexicon has replaced.
+- **`hexicon.toml`:** a JSON schema of the manifest (`[game]`, `[library]`, `[defines]`, `[build]`), contributed through `tomlValidation`, which the common TOML extension (Even Better TOML) reads, so a misspelled key is marked as the build would mark it.
+- **File icons** for `.hxn`, `.hxe`, and `.hxg`, on the languages, as the Inform extension has them, rather than a whole icon theme as the TADS extension has.
+
+### Stage 2: building and running
+
+- **Finding the program:** the `hexicon.path` setting; then the PATH, where the installers put it; then where the installers put it if the PATH does not have it. **Hexicon: Show Program Location** says which was found and its version.
+- **Finding the project:** the nearest `hexicon.toml` above the open file. With several in a workspace (the guide's examples, the tutorial's steps), the one above the file is used, so there is nothing to choose.
+- **Commands,** in the editor's title bar for a Hexicon file, in the palette, and on a manifest in the Explorer:
+  - **Hexicon: New Game...** runs `hexicon new`, asking for a folder and whether it is played by choosing (`--choices`), and opens `start.hxn`.
+  - **Hexicon: Build** runs `hexicon build` in the project's folder. Its messages go to the Problems panel and its output to a "Hexicon" output channel.
+  - **Hexicon: Build for Debugging** adds `-d`.
+  - **Hexicon: Play** builds if anything has changed, and opens the game in the player (stage 3) or, until then, in a terminal with `hexicon run`.
+  - **Hexicon: Play in Terminal** runs it in VS Code's terminal, as the TADS extension does.
+  - **Hexicon: Add Source to Game...** makes a source and adds it to the manifest's `sources`, as the TADS extension adds one to a makefile.
+- **Messages:** read from what `hexicon build` writes, both its forms: `file(line): error: ...`, and the form that shows the source (`error: ...`, `--> file:line`, the lines, and `= note`). The note goes into the message. The reading is a pure function, tested with captured output. The lines a message shows become its range. Stage 5 replaces this with the language server's messages as you type; the build still uses it.
+- **Views,** each a read-only document beside the source, refreshed when the source is saved:
+  - **Hexicon: Show the Hexicon This English Becomes** shows `hexicon english` of the current `.hxe` file, or of all the game's English read together. This is to English sources what the TADS extension's preprocessed view was to macros, and more useful.
+  - **Hexicon: Show Preprocessed Source** shows `hexicon preprocess`.
+  - **Hexicon: Describe Game File** and **Hexicon: Disassemble Game File** show `hexicon dump` and `hexicon disasm`, also from the Explorer on a `.hxg`.
+
+### Stage 3: the player
+
+A `.hxg` opens in a tab that plays it, as a story file does in the Inform extension:
+
+- A custom read-only editor for `*.hxg`, whose webview is `web/`'s page and `hexicon-wasm`'s build, copied into `player/` when the extension is packaged (the build needs `tools/build-web.sh` first, as the player app does).
+- **Reloads when the game changes on disk** (`hexicon.player.reloadOnChange`), which is the TADS extension's "restart when the image changes", without a terminal.
+- **Keeps the game's files,** its saves among them, in the extension's storage for that game, as the web page keeps them in the browser, so a save made in one session can be restored in the next.
+- **Plays as it is themed:** the page's light and dark styles follow VS Code's.
+- **Hexicon: Play Again from the Start** and **Hexicon: Replay Commands...**, which plays a file of commands, as `--script` does, in place of the TADS extension's "game scripts" view.
+- **Hexicon: Make a Scenario from This Session** (later in the stage): the commands played so far, written as a `Scenario` with a `Step` for each, for the author to give expectations. The Inform extension records tests from its player the same way.
+
+The tracker the TADS extension installs, to bring the player back to the same room after a rebuild, is left out. A scenario's `given()` does that, and does it in the game's own terms.
+
+### Stage 4: tests
+
+The game's scenarios and walkthroughs in VS Code's Testing view, as the Inform extension shows its tests:
+
+- **Found by the language server** once there is one (every object built on `Scenario` and `Walkthrough`, from `document()`), and until then by reading the manifest's `tests` sources for the declarations. Each has a place, so the Testing view can go to it.
+- **Run with `hexicon test`,** all at once or by name. **Run with walkthroughs** adds `--walkthroughs`.
+- **A failure says where:** the step, what was expected, and what the game said, from what `hexicon test` reports. For that, `hexicon test` gets a report meant for programs (`--report <file>`, below), since its text is for people and may change. The results file the game already writes, a line for each scenario, note, and failure, tab-separated, is most of it.
+- **The choices left unplayed** (moments never begun, choices never chosen), which `hexicon test` reports, are shown as warnings on their declarations.
+
+### Stage 5: the language server
+
+`hexicon lsp`, in order of what each is worth:
+
+1. **Messages as you type.** On each change, after a pause, the game is compiled with the editor's unsaved text in place of the disk's (through `SourceFiles`), and its messages are published. Nothing is written. A later change cancels a compile still running. Compiling for messages starts as compiling on save, and moves to compiling as you type once it is quick enough (below).
+2. **The outline** (`documentSymbol`): a file's classes, objects, functions, actions, verbs, macros, and each object's members, nested as the `+` places them; for `.hxe`, the objects its sentences make.
+3. **Go to definition,** of a class, object, property, function, action, or macro, in the game or in a library. A library's file, built into the program, opens as a read-only document the server gives (`hexicon:/hexad/thing.hxn`), so going into Hexad works with no copy of it on the disk. **Go to symbol in workspace** searches the same names.
+4. **Hover:** a name's declaration and its comment, what it is built on, and where it is defined and modified, as its page in `hexicon doc` has them, with a link to that page.
+5. **Completion:** the names the game and its libraries define, the language's keywords, and inside a definition the properties its classes have. Completion after `obj.` needs to know what `obj` is, which is known only for a name that is an object, and that is where it starts.
+6. **References** and **rename**, for a name that is an object, class, or property. Later, since they need every place a name is used, which `document()` does not keep yet.
+
+What it needs from the compiler is listed under [What the Rust side needs](#what-the-rust-side-needs).
+
+### Stage 6: the reference
+
+- **Hexicon: Open Reference** runs `hexicon doc` for the game, and shows its pages in a panel, with Back, Forward, and the search, as the Inform extension shows Inform's documentation. A link to a place in a source opens the source at that line.
+- **Hexicon: Open Hexad's Reference** does the same for `--library hexad`, written once into the extension's storage for each version of `hexicon`.
+- Hover's links (stage 5) open the page for the name.
+
+### Later, and only if wanted
+
+- **A debugger.** The TADS extension's is a front end for `frobd`; Hexicon has no debugger yet (the VM plan deferred the protocol), though `-d` builds already have its records: the line of each statement, the symbols, and the macros. The way to it is the Debug Adapter Protocol spoken by `hexicon debug`, with breakpoints, stepping, the stack, and locals from the VM. That is work in the VM first, and wants a plan of its own.
+- **A map:** the rooms and their exits, drawn from `document()`'s values (`north = hall`), as the TADS extension's map editor drew them from its parse. Showing is simple; editing exits by dragging, as the TADS one does, is not, and may not be worth it.
+- **Formatting,** once Hexicon has a formatter, which would be the compiler's (`hexicon fmt`), not the extension's.
+- **The program in the extension:** VS Code can package a different VSIX for each platform, each with its own `hexicon`. Until then, the extension finds the installed one and says how to get it if there is none.
+
+### Left out
+
+TADS 2; makefiles, and choosing among them; the IF Archive downloader (Hexad's extensions are built in, and named in the manifest); the NLP decorations; the selection evaluator; the AST and scope views; the call hierarchy; and the tracker.
+
+## What the Rust side needs
+
+In the order the stages need them:
+
+- **Stage 4: `hexicon test --report <file>`:** a report for programs, in JSON: each scenario and walkthrough, its outcome, its steps, and for a failure the step, what was expected, and what the game said; and the choices left unplayed. The text report is unchanged.
+- **Stage 5: the crate `hexicon-lsp`,** and `hexicon lsp` in the command line.
+- **Stage 5: columns.** A `Diagnostic` has a line and no column, and so does a `DocPlace`. Line-only works to begin with: a message marks its whole line (or the lines it shows), and a definition is found by looking for the name on its line. A column in each, from the token the compiler was at, makes both exact. That is real work: the parser's tokens know their file and line but not their column, and the lexer's offsets are into the preprocessed line, where a macro's expansion has moved things. Carrying the column through the preprocessor, as the line is carried, is the way.
+- **Stage 5: one reading for messages and symbols.** `document()` and `compile_program` each read the program. The server wants both from one reading, so `document()` should be able to return what it finds and the messages together.
+- **Stage 5: speed.** Hexad is most of every game's reading, and it does not change while an author works. Measure first: how long a build of the guide's games and of the tutorial's last chapter takes, with messages and with symbols. If it is too slow to run as you type, keep what Hexad's reading leaves (its exports and its symbols) and read only the game's own sources again. Until then, the server compiles on save and on opening a file.
+- **Stage 5: where names are used,** for references and rename: a list of every use of every name, which the compiler sees as it resolves them and does not keep.
+
+## Testing
+
+- **The extension:** unit tests for the pure parts (reading `hexicon build`'s two forms of message, the `test` report, finding the manifest and the program), with captured output; and tests in VS Code with `@vscode/test-cli`, which open `samples/`, build, and check the Problems, the outline, and the Testing view. As the Inform extension does.
+- **The grammars:** a sample of each language, with the scopes expected at chosen places, checked by `vscode-tmgrammar-test`. The guide's examples are the samples: every `.hxn` and `.hxe` in `docs/guide/examples` is highlighted with no part left unscoped where it should not be.
+- **The language server:** Rust tests in `hexicon-lsp` that send the protocol's messages and check the replies, over the guide's examples: the messages for a broken source, the outline of a known file, a definition in Hexad, a hover's comment.
+- **On GitHub:** `checks.yml` gets a job for `editors/vscode` (install, lint, check the format, build, test), and `release.yml` attaches the `.vsix` to a release.
+
+## Open questions
+
+1. **Publishing.** To the Marketplace and Open VSX as `jeffnyman.hexicon`, or only as a `.vsix` with each release, until Hexicon itself is released?
+2. **`.h` files.** Hexicon's headers (`hexicon.h`, `hexad.h`) are `.h`, which VS Code gives to C. Should a game's headers become `.hxh`, or should the extension claim `.h` only in a folder with a `hexicon.toml`, through a workspace's `files.associations`?
+3. **The player's styles.** Should the player tab follow VS Code's theme, or show the game as the player app does, in its own colors?
+4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
+5. **The reference.** Generate a game's reference into the game's folder (where `hexicon doc` writes it, and `.gitignore` already has it), or into the extension's storage, so the game's folder is left alone?
+
+## Milestones
+
+1. Stage 1, the languages, and the extension's skeleton, tests, and CI. Version 0.1.
+2. Stage 2, building and running, and the views. Version 0.2.
+3. Stage 3, the player. Version 0.3.
+4. `hexicon test --report`, and stage 4, tests. Version 0.4.
+5. `hexicon lsp`, its messages, outline, and definitions, with the measurements above. Version 0.5.
+6. Hover, completion, and stage 6, the reference. Version 0.6.
+7. References and rename; then whatever "Later" earns its place.
