@@ -1,6 +1,6 @@
 # Writing a Game in English
 
-Status: stages 1 and 2 done, 2026-11-30: the world and its rules in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse in English plays as the guide's does. Stage 3 is not begun.
+Status: stages 1, 2, and 3a done, 2026-11-30: the world, its rules, its characters' talk, and its hints in sentences, blocks of Hexicon, `hexicon english`, and its errors; The Lighthouse, written in English alone, plays as the guide's does. Stages 3b (tests) and 3c (choices) are not begun.
 
 ## Goal
 
@@ -128,7 +128,7 @@ A block "for" a thing adds to that thing's definition; its lines from the first 
 
 1. **The world, for The Lighthouse (done):** layer 1's patterns (kinds, places, exits and ways back, doors from one sentence, names and words, what things are like, descriptions, the player's place, the story's name and beginning), blocks of Hexicon, `hexicon english`, and the errors. The Lighthouse's rules as Hexicon blocks. Exit: it plays as the guide's example does.
 2. **Rules:** instead of, before, and after actions, with a bounded set of conditions ("when the lamp is lit", "when the player has the key", "when the keeper is here"), every turn, scores, the ending; The Lighthouse's blocks become sentences. (Done.)
-3. **Conversation, choices, hints, and tests:** what characters say, asked about what; choice moments and their choices; hints; scenarios ("Test getting in: …").
+3. **Conversation, choices, hints, and tests:** what characters say, asked about what; choice moments and their choices; hints; scenarios ("Test getting in: …"). In three parts: 3a conversation and hints (done), 3b tests, 3c choices.
 
 Each stage is a decision point: if the first does not read and write better than the language, the plan stops there, and what was learned is kept.
 
@@ -161,9 +161,21 @@ Decided by the user, 2026-11-30, as recommended: go ahead, and a rule's body is 
 - **The actions:** 41 phrasings ("taking", "switching on", "looking under") of Hexad's actions on one thing; "unlocking" and "locking" are both the action with a key and the one without.
 - **Conditions:** what a thing is (anything it can be made, and switched on or off, visited, seen, known), what the player has, what is here, and where something is, each with "not".
 - **What a rule does:** quoted text; a score, an `Achievement` named from what it is for and awarded once; an ending (victory, defeat, death, or simply ending); and changes with "now" (what a thing is, through Hexad's `make…` methods where it has one, and where it is, or nowhere).
-- **What each becomes:** "instead" is the thing's `check()`, which does the rule and ends the action with `exit`, with a `verify()` that lets the action be tried; "after" is its `action()`, which does the inherited action and then the rule (Hexad shows no report for an action whose `action()` showed something, so the rule's text replaces it, and the rule happens in an implicit action too); "before" is its `beforeAction()`, testing `now.action` and `now.dobj`. A door's rules are on both its sides. Of an action's rules, those with conditions come first, in order, and the first that applies happens; two that always apply are an error. Every turn is an `InitObject` that starts a `Daemon` at once, so it first runs at the end of the first turn.
+- **What each becomes:** "instead" and "after" are the thing's `action()`: the rules instead of the action, or else the inherited action and then the rules after it (Hexad shows no report for an action whose `action()` showed something, so a rule's text replaces it, and the rule happens in an implicit action too). An "instead" also has a `verify()` and a `check()` that let the action through when it applies, and has to show text. (It was first the `check()`, ending the action with `exit`; but Hexad captures what a `check()` shows, as the message that refuses the action, so a rule there that ended the story lost its text. Stage 3a's example found it.) "before" is its `beforeAction()`, testing `now.action` and `now.dobj`. A door's rules are on both its sides. Of an action's rules, those with conditions come first, in order, and the first that applies happens; two that always apply are an error. Every turn is an `InitObject` that starts a `Daemon` at once, so it first runs at the end of the first turn.
 - **Two gaps of stage 1 closed:** a thing's name in Hexicon can be chosen ("It is called lamp in Hexicon."), and a door's side its own description ("Seen from the Foot of the Lighthouse, the door is "…"").
 - **Errors** as before: an unknown action lists the actions, an unknown state the states; what a rule does, said where no rule is, says so; and what follows a rule that could not be read is not reported again.
 - **Known limit:** in an action with two objects (UNLOCK DOOR WITH KEY), Hexad acts on the direct object before the indirect, so an "after" rule on the door happens before the key unlocks it. Its text and scores are as they should be; a condition on the door's new state is not yet true.
 
 The Lighthouse in English now has its scoring and its ending as sentences; its blocks are the keeper's talk and the hints, which are stage 3's.
+
+## Stage 3a, as built
+
+Decided by the user, 2026-11-30, as recommended: stage 3 in three parts, each a point to stop at (3a conversation and hints, 3b tests, 3c choices); a hint's steps said as "It says "…", then "…"".
+
+- **The reader** is `crates/hexicon-compiler/src/english/talk.rs`.
+- **What characters say:** "Greeted, the keeper says: "…"" (a `HelloTopic`); "Asked about", "Told about", "Asked or told about", "Shown", "Given", and "Shown or given" a thing or a topic, or several (`AskTopic`, `TellTopic`, `AskTellTopic`, `ShowTopic`, `GiveTopic`, `GiveShowTopic`), and each about "anything else" (their `Default…Topic`); and "Otherwise" (`DefaultAnyTopic`). Each is a topic entry in the character, which has to be a man, a woman, or a person.
+- **Hints:** "The hint "…" opens when …, and closes when …. It says "…", "…", then "…"." Each is a `Goal` in one `TopHintMenu`, with `openWhenTrue` and `closeWhenTrue` from the conditions of rules; with no "opens when", it is open from the start.
+- **A sentence ends at a quotation's end:** quoted text whose last mark is a full stop, a question mark, or an exclamation mark ends its sentence even when a closing single quotation mark comes after it ("…tonight.'").
+- **Tests:** the reader's own; The Lighthouse in English, now with no Hexicon in it, plays as the guide's (and its hints, played by hand, as the guide's do); and a second example, *The Harbor* (`docs/guide/examples/harbor`), written to use what the Lighthouse does not: rules instead of and before actions, conditions, "for the first time", every turn, talk to a character about things, a hint, a name chosen in Hexicon, and blocks of Hexicon for a thing and on their own.
+
+What stage 3a showed: a small game is now written in English from end to end, and reads as the sketch did. The Harbor's blocks are what sentences don't yet say: how a character is shown in a room (`specialDesc`), and a new verb.

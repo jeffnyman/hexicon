@@ -2,9 +2,9 @@
 
 A game, or any part of one, can be written in sentences of English instead of in the language: "The Rocky Shore is a room." "The small brass key is a key in the tin box." Hexicon reads them as strictly as it reads the language. Each kind of sentence has one meaning, and one it cannot read is an error that says what it expected. What the sentences say becomes Hexicon source, built on Hexad, as if it had been written by hand.
 
-The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules: what happens instead of, before, or after an action, and every turn, what scores, and how the story ends. Anything more is written in the language, in a block of it in the same file. Conversation and hints are written in blocks for now; sentences for them are planned.
+The sentences describe the world: what things are, where they are, how rooms connect, what things are like, and their text. They also say its rules (what happens instead of, before, or after an action, and every turn, what scores, and how the story ends), what its characters say, and its hints. Anything more is written in the language, in a block of it in the same file.
 
-This page's example, *The Lighthouse* in English, is in [examples/lighthouse-english](examples/lighthouse-english). It is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word; each piece of code here is part of it.
+This page has two examples, each written in English alone. *The Lighthouse*, in [examples/lighthouse-english](examples/lighthouse-english), is the game [Getting Started](getting-started.md) writes, and plays as that one does, word for word. *The Harbor*, in [examples/harbor](examples/harbor), is a little larger, and has blocks of Hexicon. Each piece of code here is part of one of them.
 
 ## An English source
 
@@ -132,7 +132,11 @@ in victory.
 
 There are three kinds:
 
-- **Instead of** an action, the rule happens and the action does not: "Instead of taking the statue: "It is far too heavy."" The action is tried even where Hexad would say it makes no sense, as taking a fixture, so the rule is what the player sees (though the player must still be able to reach the thing, where the action needs that).
+- **Instead of** an action, the rule happens and the action does not. The action is let through even where Hexad would refuse it, as taking a fixture, so the rule is what the player sees (though the player must still be able to reach the thing, where the action needs that). It shows quoted text, which is what the player sees instead:
+
+```english
+Instead of taking the bollard: "It has been here longer than the harbor."
+```
 - **After** an action, the action is done, and then the rule happens. Text it shows replaces the action's usual report ("Done.", "Taken."); what an action shows as it acts, as opening a box shows what is in it, is still shown.
 - **Before** an action, the rule happens, and then the action is tried as it would be: "Before dropping the coin: "You hesitate.""
 
@@ -145,7 +149,22 @@ A rule can have conditions, after "when", joined by "and":
 - what is here: "when the keeper is here", where the player is;
 - where something is: "when the player is in the Lamp Room", "when the coin is in the box".
 
-"For the first time", at the end, makes a rule happen only once: "After taking the coin for the first time: "You pocket it, pleased."" Of an action's rules, those with conditions are tried first, in order, and the first that applies is the one that happens; then the one without, if there is one.
+"For the first time", at the end, makes a rule happen only once:
+
+```english
+After taking the small key for the first time: "It is cold from the
+night air."
+```
+
+Of an action's rules, those with conditions are tried first, in order, and the first that applies is the one that happens; then the one without, if there is one. Rules instead of the action are tried before those after it, so the boat refuses until the player has the oars:
+
+```english
+Instead of entering the rowing boat when the player does not have the
+oars: "Without oars, you would only drift."
+Instead of entering the rowing boat: "You cast off, and row out into the
+dark, toward the far shore." It scores a point: "crossing the water". The
+story ends in victory.
+```
 
 What a rule does is said after its colon, and in the sentences after it:
 
@@ -160,36 +179,85 @@ An action that scores and does nothing else can be said in one sentence:
 Unlocking the door scores a point: "unlocking the lighthouse".
 ```
 
-A rule can also happen at the end of every turn, as the player waits or acts: "Every turn when the player is in the Lamp Room: "The beam sweeps the sea."" It happens first at the end of the first turn.
+A rule can also happen at the end of every turn, as the player waits or acts. It happens first at the end of the first turn:
 
-A rule becomes the thing's handler for its action, which [Actions and Their Handlers](actions.md) is about: an "instead" its `check()`, an "after" its `action()`, and a "before" its `beforeAction()`. One thing differs in an action with two objects, as UNLOCK DOOR WITH KEY: the door's handler acts before the key's, so an "after" rule on the door happens just before the key unlocks it.
+```english
+Every turn when the player is in the Office: "The clock on the wall ticks."
+```
+
+A rule becomes the thing's handler for its action, which [Actions and Their Handlers](actions.md) is about. An "instead" or an "after" is its `action()`: the rules instead of the action, or else the action itself, as its class does it, and then the rules after it. An "instead" also has a `verify()` and a `check()` that let the action through when the rule applies, and a "before" is the thing's `beforeAction()`. One thing differs in an action with two objects, as UNLOCK DOOR WITH KEY: the door's handler acts before the key's, so an "after" rule on the door happens just before the key unlocks it.
+
+## What characters say
+
+A character is a man, a woman, or a person, and what it says is said in sentences of their own:
+
+```english
+Greeted, the keeper says: "'Thank goodness,' the keeper says. 'My legs
+won't take the stairs tonight.'"
+Asked about the lamp, the keeper says: "'It's at the top of the stair,'
+he says. 'Just switch it on.'"
+Asked about the storm, the keeper says: "'Worst I've seen,' he says.
+'There'll be ships out there.'"
+Otherwise, the keeper says: "The keeper only shakes his head."
+```
+
+"Greeted" is what it says when the player greets it or talks to it. "Asked about", "told about", "asked or told about", "shown", "given", and "shown or given" name a thing or a topic, or several ("Asked about the storm and the sea, ..."). Each of them can be about "anything else", for what it says to what it has no answer for, and "Otherwise" is what it says to anything at all it has no answer for. Each becomes one of Hexad's topic entries in the character, which [Characters and Conversation](characters.md) is about.
+
+Something to talk about that is not a thing in the world is a topic:
+
+```english
+The storm is a topic.
+```
+
+A thing can be asked about once the player knows of it: seen it, or been told of it. One the player is to ask about first is known from the start:
+
+```english
+The pair of oars is a thing in the locker. "A pair of long wooden oars."
+It is also called the oars. Everyone knows of it.
+```
+
+## Hints
+
+A hint is a question the player can look up with HINTS, and the answers it gives, one at a time:
+
+```english
+The hint "How do I get into the lighthouse?" opens when the door is seen,
+and closes when the door is unlocked. It says "The door is locked. Is
+there a key nearby?", then "Look in the tin box on the shore."
+```
+
+It is listed once its "opens when" conditions are true, and no longer once its "closes when" conditions are; with no "opens when", it is listed from the start. Its conditions are those of rules. All of a game's hints are in one menu.
 
 ## Blocks of Hexicon
 
-Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition: properties and methods, as `weight = 2` would be. Its lines go in the thing's definition until one that starts with `+`; from there, they are objects in it, such as a character's topic entries:
+Where the sentences end, the language begins. "In Hexicon, for" a thing, and indented lines after it, add to that thing's definition: here, how the harbor master is shown in the room's description, which no sentence says.
 
 ```english
-In Hexicon, for the keeper:
-    + HelloTopic
-        "<q>Thank goodness,</q> the keeper says. <q>My legs won't take the
-        stairs tonight.</q> "
-    ;
+In Hexicon, for the harbor master:
+    specialDesc = "The harbor master dozes at his desk. "
 ```
 
-"In Hexicon:" alone is source as it stands, where it is:
+Its lines go in the thing's definition until one that starts with `+`; from there, they are objects in it, such as a character's topic entries.
+
+"In Hexicon:" alone is source as it stands, where it is. Here, a word of the game's own, which [Actions and Their Handlers](actions.md#new-actions) is about:
 
 ```english
 In Hexicon:
-    TopHintMenu 'Hints';
+    action Row: IAction
+        execAction(cmd)
+        {
+            "You need to be in a boat, with oars, to row. ";
+        }
+    ;
 ```
 
 A block names things by their names in the language. Each is made from its name's words: the small brass key is `smallBrassKey`, the Rocky Shore `rockyShore`. A score's achievement is named from what it is for: "unlocking the lighthouse" is `unlockingTheLighthouse`. A thing can be given a name of the author's choosing:
 
 ```english
-Everyone knows of it. It is called lamp in Hexicon.
+He is called master in Hexicon.
 ```
 
-So the great lamp is `lamp`, as the keeper's `AskTopic @lamp` names it. A problem in a block is reported at its own line.
+So the harbor master is `master`. A problem in a block is reported at its own line.
 
 ## What it becomes
 

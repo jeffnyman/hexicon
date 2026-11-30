@@ -1,0 +1,91 @@
+The last ferry has gone. You have until morning to find a way across the water.
+
+Quay
+Fishing boats knock together in the dark water. A lane runs north, to the
+harbor office.
+
+>take bollard
+It has been here longer than the harbor.
+
+>enter boat
+Without oars, you would only drift.
+
+>row
+You need to be in a boat, with oars, to row.
+
+>north
+Office
+A cramped office, its walls papered with charts.
+
+You can see a locker and a small key here.
+
+The harbor master dozes at his desk.
+
+The clock on the wall ticks.
+
+>x master
+He is grey and sleepy, with his boots up on the desk.
+
+The clock on the wall ticks.
+
+>talk to master
+“Mm? The ferry’s gone,” he mumbles. “Till morning.”
+
+The clock on the wall ticks.
+
+>ask master about ferry
+“Gone,” he says. “Like I said.”
+
+The clock on the wall ticks.
+
+>ask master about oars
+“In the locker,” he says, and yawns. “Key’s by the door.”
+
+The clock on the wall ticks.
+
+>ask master about fish
+He is already asleep again.
+
+The clock on the wall ticks.
+
+>take key
+It is cold from the night air.
+
+The clock on the wall ticks.
+
+>unlock locker with key
+You unlock the locker with the small key.
+
+The clock on the wall ticks.
+
+>open locker
+Opening the locker reveals a pair of oars.
+
+The clock on the wall ticks.
+
+(Your score has just increased by one point.)
+
+If you’d prefer not to be notified about score changes in the future, type
+NOTIFY OFF.
+
+>take oars
+They are heavier than they look. Taken.
+
+The clock on the wall ticks.
+
+>south
+Quay
+Fishing boats knock together in the dark water. A lane runs north, to the
+harbor office.
+
+>enter boat
+You cast off, and row out into the dark, toward the far shore.
+
+(Your score has just increased by one point.)
+
+*** YOU HAVE WON ***
+
+Would you like to RESTART the story, UNDO the last move, RESTORE a saved
+position, or QUIT?
+
+>

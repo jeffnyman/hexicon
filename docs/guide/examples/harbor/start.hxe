@@ -1,0 +1,78 @@
+[The Harbor: a small game written in English, with its rules, its talk,
+its hint, and blocks of Hexicon.]
+
+The story is "The Harbor", by the Hexicon guide.
+The story's IFID is "85782609-BB01-4D5E-9710-279112AF6FED".
+It begins: "The last ferry has gone. You have until morning to find a way
+across the water."
+
+[The quay, where the boat is.]
+
+The Quay is a room. "Fishing boats knock together in the dark water. A
+lane runs north, to the harbor office."
+The player is on the Quay.
+
+The bollard is a fixture on the Quay. "An iron bollard, worn smooth by
+ropes."
+Instead of taking the bollard: "It has been here longer than the harbor."
+
+The rowing boat is an enterable fixture on the Quay. "A small rowing boat,
+tied to the bollard."
+Instead of entering the rowing boat when the player does not have the
+oars: "Without oars, you would only drift."
+Instead of entering the rowing boat: "You cast off, and row out into the
+dark, toward the far shore." It scores a point: "crossing the water". The
+story ends in victory.
+
+[The office, where the oars are.]
+
+The Office is a room north of the Quay. "A cramped office, its walls
+papered with charts."
+Every turn when the player is in the Office: "The clock on the wall ticks."
+
+The harbor master is a man in the Office. "He is grey and sleepy, with
+his boots up on the desk." He is also called the sleepy master.
+He is called master in Hexicon.
+
+In Hexicon, for the harbor master:
+    specialDesc = "The harbor master dozes at his desk. "
+
+Greeted, the harbor master says: "'Mm? The ferry's gone,' he mumbles.
+'Till morning.'"
+Asked about the ferry, the harbor master says: "'Gone,' he says. 'Like I
+said.'"
+Asked about the oars, the harbor master says: "'In the locker,' he says,
+and yawns. 'Key's by the door.'"
+Otherwise, the harbor master says: "He is already asleep again."
+
+The ferry is a topic.
+
+The locker is an openable container in the Office. "A tall wooden
+locker." It is closed and locked.
+The small key is a key in the Office. "A small key, hanging by the door."
+It unlocks the locker.
+After taking the small key for the first time: "It is cold from the
+night air."
+Opening the locker scores a point: "opening the locker".
+
+The pair of oars is a thing in the locker. "A pair of long wooden oars."
+It is also called the oars. Everyone knows of it.
+Before taking the oars: "They are heavier than they look."
+
+[A word of the game's own, which the sentences cannot make.]
+
+In Hexicon:
+    action Row: IAction
+        execAction(cmd)
+        {
+            "You need to be in a boat, with oars, to row. ";
+        }
+    ;
+
+    verb Row 'row':
+        verbPhrase = 'row/rowing'
+    ;
+
+The hint "How do I get across?" opens when the rowing boat is seen, and
+closes when the player has the oars. It says "A boat needs oars.", "The
+harbor master may know where they are.", then "Ask him about the oars."

@@ -1,6 +1,5 @@
 [The Lighthouse, written in English: the example game of Getting Started
-with Hexicon, as sentences, with blocks of Hexicon for the keeper's talk
-and the hints.]
+with Hexicon, as sentences.]
 
 The story is "The Lighthouse", by the Hexicon guide.
 The story's IFID is "5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64".
@@ -37,21 +36,13 @@ The old keeper is a man in the Foot of the Lighthouse. He is also called
 the grey-bearded keeper. "The keeper is old and grey-bearded, and he is
 shivering."
 
-In Hexicon, for the keeper:
-    + HelloTopic
-        "<q>Thank goodness,</q> the keeper says. <q>My legs won't take the
-        stairs tonight.</q> "
-    ;
-    + AskTopic @lamp
-        "<q>It's at the top of the stair,</q> he says. <q>Just switch it
-        on.</q> "
-    ;
-    + AskTopic @storm
-        "<q>Worst I've seen,</q> he says. <q>There'll be ships out there.</q> "
-    ;
-    + DefaultAnyTopic
-        "The keeper only shakes his head. "
-    ;
+Greeted, the keeper says: "'Thank goodness,' the keeper says. 'My legs
+won't take the stairs tonight.'"
+Asked about the lamp, the keeper says: "'It's at the top of the stair,'
+he says. 'Just switch it on.'"
+Asked about the storm, the keeper says: "'Worst I've seen,' he says.
+'There'll be ships out there.'"
+Otherwise, the keeper says: "The keeper only shakes his head."
 
 The storm is a topic.
 
@@ -62,7 +53,7 @@ The stair leads back down."
 
 The great lamp is a switchable fixture in the Lamp Room. It is also called
 the great brass lamp. "A great brass lamp, cold and dark."
-Everyone knows of it. It is called lamp in Hexicon.
+Everyone knows of it.
 
 After switching on the lamp: "The lamp flares, and its beam swings out
 over the water." It scores a point: "lighting the lamp". The story ends
@@ -70,13 +61,6 @@ in victory.
 
 [The hints.]
 
-In Hexicon:
-    TopHintMenu 'Hints';
-
-    + Goal ->unlockingTheLighthouse 'How do I get into the lighthouse?'
-        [
-            'The door is locked. Is there a key nearby?',
-            'Look in the tin box on the shore.'
-        ]
-        openWhenSeen = door
-    ;
+The hint "How do I get into the lighthouse?" opens when the door is seen,
+and closes when the door is unlocked. It says "The door is locked. Is
+there a key nearby?", then "Look in the tin box on the shore."

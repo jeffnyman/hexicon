@@ -1,0 +1,8 @@
+[game]
+name = "The Harbor"
+libraries = ["system", "hexad"]
+sources = ["start.hxe"]
+image = "harbor.hxg"
+
+[defines]
+LANGUAGE = "english"

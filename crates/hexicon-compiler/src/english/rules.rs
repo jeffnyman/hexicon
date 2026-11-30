@@ -338,6 +338,7 @@ impl Reader {
         };
         self.rules.push(rule);
         self.open_rule = Some(self.rules.len() - 1);
+        self.open_hint = None;
         let body = &t[colon + 1..];
         if !body.is_empty() {
             self.rule_effect(line, body);
@@ -481,7 +482,7 @@ impl Reader {
 
     /// One condition: "the lamp is lit", "the player has the key", "the
     /// keeper is here", "the player is in the Hall", and each with "not".
-    fn condition(&mut self, line: u32, tokens: &[Token]) -> Option<(bool, Cond)> {
+    pub(super) fn condition(&mut self, line: u32, tokens: &[Token]) -> Option<(bool, Cond)> {
         let words: Vec<String> = tokens.iter().filter_map(word_of).collect();
         let bad = |reader: &mut Self| {
             reader.problem(
@@ -762,7 +763,7 @@ impl Reader {
         }
     }
 
-    fn cond_code(&mut self, not: bool, cond: &Cond) -> Option<String> {
+    pub(super) fn cond_code(&mut self, not: bool, cond: &Cond) -> Option<String> {
         let code = match cond {
             Cond::Is { subject, state } => {
                 let o = self.rule_target(subject)?;
@@ -899,6 +900,19 @@ impl Reader {
                 self.problem(rule.line, format!("This rule does nothing. {EFFECT_FORM}"));
                 continue;
             }
+            if rule.when == When::Instead
+                && !rule
+                    .effects
+                    .iter()
+                    .any(|(_, e)| matches!(e, Effect::Say(_)))
+            {
+                self.problem(
+                    rule.line,
+                    "A rule instead of an action says what happens instead: give it quoted \
+                     text to show.",
+                );
+                continue;
+            }
             let mut tests = Vec::new();
             let mut ok = true;
             for (not, cond) in &rule.conds {
@@ -960,7 +974,34 @@ impl Reader {
         }
 
         // An action's rules of a kind: one that always applies comes last,
-        // and there can be only one of those.
+        // and there can be only one of those; and after one instead of the
+        // action that always applies, none after it can.
+        let always_instead: Vec<(usize, &str, u32)> = self
+            .written
+            .iter()
+            .filter(|r| r.when == When::Instead && r.test.is_none())
+            .filter_map(|r| r.object.map(|o| (o, r)))
+            .flat_map(|(o, r)| r.actions.iter().map(move |a| (o, *a, r.line)))
+            .collect();
+        let mut never = Vec::new();
+        for rule in self.written.iter().filter(|r| r.when == When::After) {
+            if let Some(object) = rule.object
+                && let Some((_, _, first)) = always_instead
+                    .iter()
+                    .find(|(o, a, _)| *o == object && rule.actions.contains(a))
+            {
+                never.push((rule.line, *first));
+            }
+        }
+        for (line, first) in never {
+            self.problem(
+                line,
+                format!(
+                    "The rule on line {first} happens instead of this action every time, so \
+                     this rule after it never would: give that one a condition."
+                ),
+            );
+        }
         for when in [When::Instead, When::After] {
             let mut seen: Vec<(usize, &str, u32)> = Vec::new();
             let mut twice = Vec::new();
@@ -1040,67 +1081,79 @@ impl Reader {
             out.push((line, format!("    dobj {action}")));
             out.push((line, "    {".to_owned()));
             if !insteads.is_empty() {
+                // The action is let through to action() when a rule applies,
+                // whatever the class would say of it.
                 let always = insteads.iter().any(|r| r.test.is_none());
                 if always {
                     out.push((line, "        verify() { }".to_owned()));
+                    out.push((line, "        check() { }".to_owned()));
                 } else {
                     let tests: Vec<String> = insteads
                         .iter()
                         .filter_map(|r| r.test.as_ref())
                         .map(|t| format!("({t})"))
                         .collect();
-                    out.push((
-                        line,
-                        format!(
-                            "        verify() {{ if (!({})) inherited(); }}",
-                            tests.join(" || ")
-                        ),
-                    ));
+                    let unless = format!("if (!({})) inherited();", tests.join(" || "));
+                    out.push((line, format!("        verify() {{ {unless} }}")));
+                    out.push((line, format!("        check() {{ {unless} }}")));
                 }
-                out.push((line, "        check()".to_owned()));
-                out.push((line, "        {".to_owned()));
-                for rule in &insteads {
-                    match &rule.test {
-                        Some(test) => {
-                            out.push((rule.line, format!("            if ({test})")));
-                            out.push((rule.line, "            {".to_owned()));
-                            body(&mut out, rule, 16);
-                            out.push((rule.line, "                exit;".to_owned()));
-                            out.push((rule.line, "            }".to_owned()));
-                        }
-                        None => {
-                            body(&mut out, rule, 12);
-                            out.push((rule.line, "            exit;".to_owned()));
-                        }
+            }
+            out.push((line, "        action()".to_owned()));
+            out.push((line, "        {".to_owned()));
+            // The rules instead of the action, then, if none applies, the
+            // action and the rules after it.
+            let mut chained = false;
+            let mut always = false;
+            for rule in &insteads {
+                match &rule.test {
+                    Some(test) => {
+                        let head = if chained { "else if" } else { "if" };
+                        out.push((rule.line, format!("            {head} ({test})")));
+                        chained = true;
+                    }
+                    None if chained => out.push((rule.line, "            else".to_owned())),
+                    None => {
+                        body(&mut out, rule, 12);
+                        always = true;
+                        continue;
                     }
                 }
-                if !always {
-                    out.push((line, "            inherited();".to_owned()));
-                }
-                out.push((line, "        }".to_owned()));
+                out.push((rule.line, "            {".to_owned()));
+                body(&mut out, rule, 16);
+                out.push((rule.line, "            }".to_owned()));
+                always |= rule.test.is_none();
             }
-            if !afters.is_empty() {
-                out.push((line, "        action()".to_owned()));
-                out.push((line, "        {".to_owned()));
-                out.push((line, "            inherited();".to_owned()));
+            if !always {
+                let indent = if chained {
+                    out.push((line, "            else".to_owned()));
+                    out.push((line, "            {".to_owned()));
+                    16
+                } else {
+                    12
+                };
+                let pad = " ".repeat(indent);
+                out.push((line, format!("{pad}inherited();")));
                 let alone = afters.len() == 1 && afters[0].test.is_none();
                 for (n, rule) in afters.iter().enumerate() {
                     if alone {
-                        body(&mut out, rule, 12);
+                        body(&mut out, rule, indent);
                         continue;
                     }
                     let head = match (&rule.test, n) {
-                        (Some(test), 0) => format!("            if ({test})"),
-                        (Some(test), _) => format!("            else if ({test})"),
-                        (None, _) => "            else".to_owned(),
+                        (Some(test), 0) => format!("{pad}if ({test})"),
+                        (Some(test), _) => format!("{pad}else if ({test})"),
+                        (None, _) => format!("{pad}else"),
                     };
                     out.push((rule.line, head));
-                    out.push((rule.line, "            {".to_owned()));
-                    body(&mut out, rule, 16);
-                    out.push((rule.line, "            }".to_owned()));
+                    out.push((rule.line, format!("{pad}{{")));
+                    body(&mut out, rule, indent + 4);
+                    out.push((rule.line, format!("{pad}}}")));
                 }
-                out.push((line, "        }".to_owned()));
+                if chained {
+                    out.push((line, "            }".to_owned()));
+                }
             }
+            out.push((line, "        }".to_owned()));
             out.push((line, "    }".to_owned()));
         }
         let befores: Vec<&&Written> = rules.iter().filter(|r| r.when == When::Before).collect();
@@ -1239,12 +1292,12 @@ mod tests {
     }
 
     #[test]
-    fn instead_lets_the_action_be_tried_and_ends_it() {
+    fn instead_lets_the_action_through_and_does_the_rule_in_its_place() {
         let text = hexicon("Instead of taking the lamp: \"Too hot.\"");
         has(
             &text,
-            "    dobj Take\n    {\n        verify() { }\n        check()\n        {\n            \
-             \"Too hot. \";\n            exit;\n        }\n    }\n",
+            "    dobj Take\n    {\n        verify() { }\n        check() { }\n        action()\n        \
+             {\n            \"Too hot. \";\n        }\n    }\n",
         );
     }
 
@@ -1258,8 +1311,9 @@ mod tests {
         );
         has(
             &text,
-            "        check()\n        {\n            if (lamp.isOn)\n            {\n                \
-             \"Hot. \";\n                exit;\n            }\n            \"No. \";\n            exit;\n",
+            "        action()\n        {\n            if (lamp.isOn)\n            {\n                \
+             \"Hot. \";\n            }\n            else\n            {\n                \"No. \";\n            \
+             }\n        }\n",
         );
         has(
             &text,
@@ -1275,7 +1329,28 @@ mod tests {
             &text,
             "verify() { if (!((now.player.isIn(yard)))) inherited(); }",
         );
-        has(&text, "            inherited();\n        }\n");
+        has(
+            &text,
+            "check() { if (!((now.player.isIn(yard)))) inherited(); }",
+        );
+        has(
+            &text,
+            "            if (now.player.isIn(yard))\n            {\n                \"No. \";\n            \
+             }\n            else\n            {\n                inherited();\n            }\n",
+        );
+    }
+
+    #[test]
+    fn an_action_with_rules_instead_and_after() {
+        let text = hexicon(
+            "Instead of taking the lamp when the lamp is switched on: \"Hot.\"\n\
+             After taking the lamp: \"Got it.\"",
+        );
+        has(
+            &text,
+            "            else\n            {\n                inherited();\n                \
+             \"Got it. \";\n            }\n",
+        );
     }
 
     #[test]
@@ -1384,6 +1459,14 @@ mod tests {
             "scores 1 on line",
         );
         problem("After taking the lamp:", "This rule does nothing");
+        problem(
+            "Instead of taking the lamp: now the box is open.",
+            "give it quoted text",
+        );
+        problem(
+            "Instead of taking the lamp: \"No.\"\nAfter taking the lamp: \"Yes.\"",
+            "this rule after it never would",
+        );
         problem(
             "Every turn: now the player is in the Yard.",
             "Moving the player is travel",

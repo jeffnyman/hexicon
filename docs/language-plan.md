@@ -418,7 +418,7 @@ The tutorial's car could not be called `car`: `"car" is already the name of a pr
 
 1. How far should the language go? This plan is conservative: TADS 3 plus checks and declarations. A bolder language is possible, at the cost of the converter round trip and of authors reading it on sight. With TADS 3 to be retired, reading it on sight matters less over time than it does now.
 2. Should handler syntax serve both libraries or only Hexad? With TADS 3 to be retired, Hexad alone is the likely answer. Decided (2026-11-24): the declarations lower as adv3Lite's macros do, which is Hexad's lowering.
-3. Should a game be writable in English sentences, as Inform 7's are? Yes, as a prototype first (decided 2026-11-30), in [english-plan.md](english-plan.md): a controlled language for describing the world and its common rules, translated into Hexicon source an author can read, with blocks of the language for the rest. Its first two stages, the world and its rules in sentences, are built: `.hxe` sources and `hexicon english`.
+3. Should a game be writable in English sentences, as Inform 7's are? Yes, as a prototype first (decided 2026-11-30), in [english-plan.md](english-plan.md): a controlled language for describing the world and its common rules, translated into Hexicon source an author can read, with blocks of the language for the rest. The world, its rules, its characters' talk, and its hints are built in sentences: `.hxe` sources and `hexicon english`.
 
 ## Milestones
 

@@ -1,0 +1,16 @@
+<eventscript>
+<line>take bollard
+<line>enter boat
+<line>row
+<line>north
+<line>x master
+<line>talk to master
+<line>ask master about ferry
+<line>ask master about oars
+<line>ask master about fish
+<line>take key
+<line>unlock locker with key
+<line>open locker
+<line>take oars
+<line>south
+<line>enter boat

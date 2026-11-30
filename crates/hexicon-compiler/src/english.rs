@@ -6,7 +6,7 @@
 //! how rooms connect, what things are like, and their text), and blocks
 //! of Hexicon's language, in the same file, do the rest. Rules, what
 //! happens instead of, before, or after an action, and every turn, are
-//! read by [`rules`]:
+//! read by [`rules`]; what characters say, and hints, by [`talk`]:
 //!
 //! ```text
 //! The Hall is a room. "A bare hall."
@@ -27,6 +27,7 @@
 use std::collections::HashMap;
 
 mod rules;
+mod talk;
 
 /// Whether a file is an English source, by its name.
 pub fn is_english(name: &str) -> bool {
@@ -254,8 +255,14 @@ impl Scanner<'_> {
                     let start = *start;
                     let lines = std::mem::take(lines);
                     self.quote = None;
+                    // It ends with a full stop, a question mark, or an
+                    // exclamation mark, though a quotation it ends with
+                    // closes after it: "'Thank you.'"
+                    let ends = lines
+                        .last()
+                        .map(|l| l.trim_end().trim_end_matches(['\'', '\u{2019}', ')']))
+                        .is_some_and(|l| l.ends_with(['.', '?', '!']));
                     let text = text_of(&lines);
-                    let ends = text.trim_end().ends_with(['.', '?', '!']);
                     self.push(Tok::Text(text), start);
                     self.may_end = ends;
                 } else if let Some(last) = lines.last_mut() {
@@ -653,6 +660,13 @@ enum Statement {
         door: Phrase,
         text: String,
     },
+    /// Asked about the lamp, the keeper says: "...".
+    Topic {
+        character: Phrase,
+        class: &'static str,
+        about: Vec<Phrase>,
+        text: String,
+    },
 }
 
 /// Something the file makes.
@@ -691,6 +705,9 @@ struct Obj {
     wanted_id: Option<(u32, String)>,
     /// For a door, each side's own description.
     side_desc: [Option<(u32, String)>; 2],
+    /// For a character, what it says: the line, the topic entry's class,
+    /// what it is about, and the text.
+    topics: Vec<(u32, &'static str, Option<String>, String)>,
 }
 
 impl Obj {
@@ -731,6 +748,11 @@ struct Reader {
     /// Where the score being written is said, for its achievement.
     scoring_line: u32,
     scoring_order: usize,
+    /// The hints, as read and ready to write, and the one "It says" adds
+    /// to.
+    hints: Vec<talk::Hint>,
+    written_hints: Vec<talk::WrittenHint>,
+    open_hint: Option<usize>,
 }
 
 fn word_of(token: &Token) -> Option<String> {
@@ -870,7 +892,10 @@ impl Reader {
         let line = sentence.line;
 
         // What the rule before does, or a rule.
-        if self.rule_continues(line, t) || self.rule_sentence(line, t) {
+        if self.rule_continues(line, t)
+            || self.rule_sentence(line, t)
+            || self.talk_sentence(line, t)
+        {
             return;
         }
 
@@ -1501,6 +1526,7 @@ impl Reader {
             after: Vec::new(),
             wanted_id: None,
             side_desc: [None, None],
+            topics: Vec::new(),
         });
         if let Some(place) = place {
             self.add(
@@ -1589,6 +1615,7 @@ impl Reader {
     fn block(&mut self, block: Block) {
         self.sentences += 1;
         self.open_rule = None;
+        self.open_hint = None;
         match block.target {
             Some(target) => {
                 let Some(target) = self.subject(target) else {
@@ -1949,6 +1976,12 @@ impl Reader {
                     Err(message) => self.problem(target.line, message),
                 },
                 Statement::HexName { .. } => {}
+                Statement::Topic {
+                    character,
+                    class,
+                    about,
+                    text,
+                } => self.topic(line, &character, class, &about, &text),
                 Statement::SideDesc { room, door, text } => {
                     let Some(d) = self.resolve_obj(&door) else {
                         continue;
@@ -2022,6 +2055,7 @@ impl Reader {
         }
 
         self.write_rules();
+        self.write_hints();
 
         if story.is_some() && player_at.is_none() && self.problems.is_empty() {
             let line = story.as_ref().map_or(1, |s| s.line);
@@ -2117,8 +2151,12 @@ impl Reader {
                 parts.push((rule.order, Part::EveryTurn(i)));
             }
         }
+        for (i, hint) in self.written_hints.iter().enumerate() {
+            parts.push((hint.order, Part::Hint(i)));
+        }
         parts.sort_by_key(|(order, _)| *order);
         let mut every_turn_ids = self.used_ids.clone();
+        let mut menu = String::new();
 
         for (_, part) in parts {
             out.push((0, String::new()));
@@ -2158,6 +2196,22 @@ impl Reader {
                     }
                     every_turn_ids.push(id.clone());
                     self.write_every_turn(&mut out, &self.written[i], &id);
+                }
+                Part::Hint(i) => {
+                    // The menu the hints are in, before the first.
+                    if menu.is_empty() {
+                        menu = "hintMenu".to_owned();
+                        let mut n = 2;
+                        while every_turn_ids.contains(&menu) {
+                            menu = format!("hintMenu{n}");
+                            n += 1;
+                        }
+                        every_turn_ids.push(menu.clone());
+                        let line = self.written_hints[i].line;
+                        out.push((line, format!("{menu}: TopHintMenu 'Hints';")));
+                        out.push((line, String::new()));
+                    }
+                    self.write_hint(&mut out, &self.written_hints[i], &menu);
                 }
             }
         }
@@ -2299,6 +2353,17 @@ impl Reader {
         }
         out.push((line, ";".to_owned()));
         if side == 0 {
+            // What a character says, in it.
+            for (l, class, about, text) in &obj.topics {
+                let head = match about {
+                    Some(about) => format!("{class} {about}"),
+                    None => (*class).to_owned(),
+                };
+                out.push((*l, head));
+                out.push((*l, format!("    \"{} \"", double(text))));
+                out.push((*l, format!("    location = {id}")));
+                out.push((*l, ";".to_owned()));
+            }
             out.extend(obj.after.iter().cloned());
         }
     }
@@ -2311,6 +2376,7 @@ enum Part {
     Block(usize),
     Achievement(usize),
     EveryTurn(usize),
+    Hint(usize),
 }
 
 #[derive(Default)]
