@@ -125,9 +125,87 @@ With that, the first part is whole.
 
 - **Checks** (2026-11-30). Read from the sources, by `hexicon test` (when a game has the extension) and at the top of the map: a choice that leads to what is no moment; a moment that nothing leads to and the game's code does not name (it is looked for in the sources' text, outside comments, its definition, and choices' `->`), which never begins; and a moment with no way out, which allows no commands and that no choices end: none leads to `nil` or to a moment with a way out, and they are not all chosen once and lead back, which would run out. Conditions are not read, so a way out a condition shuts is not seen. And played, by `hexicon test` after the scenarios: the moments never begun, and the choices never listed and listed but never chosen, in any scenario. The game keeps what was begun, listed, and chosen in a transient object, `choiceCoverage`, so restoring and undoing between scenarios keep it, and the scenarios extension writes it with its results (`choice-moment` and `choice` lines) when the game has the choices extension. Both are notes: a test passes or fails as before.
 
+## The second part: a choice game with a world under it
+
+Draft for discussion, 2026-11-30.
+
+In the first part, a parser game has moments of choosing. In the second, the balance turns over: a game is played mostly by choosing, and the world under it (rooms, things, characters, Hexad's rules for them) is as real as a parser game's. What a player chooses is done in that world, and so is checked by it: a choice to take the lamp is a TAKE LAMP, which the lamp can refuse; a choice to go north is travel, through a door that may be locked. That is what no choice system has: in Twine or ChoiceScript the world is what the author's variables say, and every rule of it is the author's to keep by hand.
+
+### What is new
+
+- **A choice game.** `story.choiceGame = true` says the parser is closed: every prompt is a moment's. When no moment is current, the moment of the place the player is in begins (below), so there is always one. A moment can still open the parser (`allowCommands`), for a game that wants a command now and then.
+- **A place's moment.** A room has a moment of its own, `RoomMoment`, begun when the player arrives, or when no other moment is current there. Its text is the room's description, unless it gives its own.
+- **Exits as choices.** A room's moment lists its exits as choices, made from them: "Go north, to the Rope Bridge". Choosing one is travel, as GO NORTH is: a locked door refuses it with its own message, and the moment of the room arrived in begins. (`listsExits`, true by default in a choice game.)
+- **Actions as choices.** An `ActionChoice` is a command the player could type, offered as a choice: its action and its objects (`'Take the lamp' action = Take, dobj = lamp`). It is in the list only while Hexad would allow it (found by trying it hypothetically, as the hypothetical extension does: `hypotheticalVerify`), so a lamp already held is not offered to take, and a locked box is not offered to open. Choosing it carries out the command, with everything a command does, and is echoed as one (`>take the lamp`).
+- **A thing's choices.** A thing can offer choices of its own, in whatever moment it is part of (`thingChoices`): the lamp, wherever it is, offers to light it. They join the list of the moment of the place, after its own.
+- **A character's choices.** A conversation is choices already, in Hexad's suggested topics; in a choice game, talking to someone lists them as choices (ASK, TELL, SAY), in a moment of the conversation, which ends with it.
+- **State.** What a choice game keeps (trust, wounds, money, what is known) is properties of objects, as in any Hexad game, and Hexad's facts and knowledge; a condition is an expression of them. Nothing new is needed, and nothing like ChoiceScript's `*stat_chart`, unless a game wants to show them (a status line, or a page, later).
+
+### A sketch
+
+```
+story: Story
+    choiceGame = true
+;
+
+hall: Room 'Hall'
+    "A cold hall. A staircase goes up, and the front door is north. "
+    north = frontDoor
+    up = landing
+;
+
++ lamp: Thing 'brass lamp'
+    "A brass lamp. "
+;
+
+// The hall's moment: its description, its exits, and what else it offers.
+hallMoment: RoomMoment @hall
+;
+
++ ActionChoice 'Take the lamp' action = Take dobj = lamp;
++ Choice 'Listen at the stairs'
+    "Something creaks above. "
+;
+```
+
+which a player sees as:
+
+```
+Hall
+A cold hall. A staircase goes up, and the front door is north.
+
+1. Take the lamp
+2. Listen at the stairs
+3. Go up, to the Landing
+4. Go north, through the front door
+```
+
+Once the lamp is taken, it is not offered again: TAKE LAMP is no longer allowed.
+
+### How it is made
+
+- **On the first part.** A `RoomMoment` is a `ChoiceMoment`; an `ActionChoice` and the exits' choices are `Choice`s whose `effect()` carries out a command, as `nestedAction` does, and whose `isAvailable` asks whether it would be allowed. The preparser, the action CHOOSE, undo, the map, the checks, and the coverage all work as they do now.
+- **The parser closed.** With `story.choiceGame`, a command is refused as a moment refuses one, and when a choice ends a moment with nothing after it, the place's moment begins, so the game is never at a bare prompt.
+- **Travel.** After travel, the moment of the room arrived in begins (as `afterTravel` begins one now, but by itself).
+- **The map, and the checks,** take in the rooms: a room's moment is reached by travel, and a choice game's map shows each room with its moment, its exits, and its choices. A place with no exit and no choice that leaves it is a moment with no way out.
+
+### Questions for the user
+
+1. **A story-wide mode, or a room at a time?** Recommended: both, as one machinery: a room can have a moment in a parser game (a hub, a crossroads), and `story.choiceGame` makes every room's moment what is played.
+2. **An action choice that would not be allowed:** left out of the list (recommended), or shown and refused with Hexad's reason when chosen? Left out is how choice games read; shown is how a player learns the world's rules.
+3. **Exits as choices by default** in a choice game? Recommended: yes, with a room or an exit able to leave itself out (`listsExits`, and an exit's `isListed`).
+4. **The parser, now and then:** a choice game where a moment allows commands works already. Should a choice game also offer, in every list, "Do something else…", which takes one typed command? Recommended: not by default; a game can add it to a moment.
+5. **An example:** recommended, a second guide example, a few rooms played wholly by choosing, with its scenarios; and the guide's Choices page grows a section for it.
+
+### Still later
+
+- **The third way, choices only:** the prompt replaced by the list, buttons on the web player, nothing typed.
+- **A lighter form for prose**, if writing passages as objects proves heavy (the language plan's to decide).
+- **Showing state**, ChoiceScript's stat charts: a page or a status line of what a game keeps.
+
 ## Later
 
-- **Choice games with a world under them (the second way):** moments that lead to moments for most of a game, choices that move the player between rooms, and the parser opened or closed by the story.
+- **Choice games with a world under them (the second way):** drafted above, "The second part".
 - **Choices only (the third way):** the prompt replaced by the list, on the web player buttons, not a typed number.
 - **Checks for those:** made for choice moments (above, 2026-11-30); a choice game will want more of them, and reading conditions, so that a way out a condition shuts is seen.
 - **Prose-heavy writing.** A choice game is mostly prose; if writing it as objects proves heavy, a lighter form for passages (a language change, and so decided in the language plan, not here).
