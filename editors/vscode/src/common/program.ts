@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -158,12 +159,118 @@ export function findProgram(): Program | undefined {
 export const RELEASES = "https://github.com/jeffnyman/hexicon/releases/latest";
 
 /**
+ * The oldest hexicon this extension works with: one of its own version,
+ * as a release of Hexicon and of the extension are built from one commit.
+ */
+export function oldestHexicon(): string {
+  return (
+    vscode.extensions.getExtension("jeffnyman.hexicon")?.packageJSON?.version ??
+    "0.1.0"
+  );
+}
+
+/** The version in what hexicon --version writes ("hexicon 0.1.0"). */
+export function parseVersion(output: string): string | undefined {
+  return /^hexicon (\d+\.\d+\.\d+\S*)/m.exec(output)?.[1];
+}
+
+/**
+ * Whether a version is older than another, by its numbers; a version
+ * before a release (0.2.0-rc1) counts as that release.
+ */
+export function isOlder(version: string, than: string): boolean {
+  const numbers = (v: string) =>
+    v
+      .split(/[-+]/)[0]
+      .split(".")
+      .map((n) => parseInt(n, 10) || 0);
+  const a = numbers(version);
+  const b = numbers(than);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) {
+      return (a[i] ?? 0) < (b[i] ?? 0);
+    }
+  }
+  return false;
+}
+
+const versions = new Map<string, string | undefined>();
+
+/**
+ * The program's version, from hexicon --version, or undefined when it
+ * does not say (a hexicon from before it could). Asked once for each
+ * build of the program: again when the file changes.
+ */
+export async function programVersion(
+  program: Program,
+): Promise<string | undefined> {
+  let key: string;
+  try {
+    key = `${program.path}|${fs.statSync(program.path).mtimeMs}`;
+  } catch {
+    return undefined;
+  }
+  if (versions.has(key)) {
+    return versions.get(key);
+  }
+  const version = await new Promise<string | undefined>((resolve) => {
+    execFile(
+      program.path,
+      ["--version"],
+      { timeout: 10_000, windowsHide: true },
+      (_error, stdout) => resolve(parseVersion(String(stdout ?? ""))),
+    );
+  });
+  versions.set(key, version);
+  return version;
+}
+
+const warned = new Set<string>();
+
+/**
+ * Say, once for each program, when it is older than this extension
+ * works with, or does not say its version, with where to get a newer
+ * one. Whether it is new enough.
+ */
+export async function checkProgramVersion(program: Program): Promise<boolean> {
+  const version = await programVersion(program);
+  const oldest = oldestHexicon();
+  if (version && !isOlder(version, oldest)) {
+    return true;
+  }
+  if (!warned.has(program.path)) {
+    warned.add(program.path);
+    const found = version
+      ? `hexicon ${version}`
+      : "a hexicon from before 0.1.0, which does not say its version,";
+    void vscode.window
+      .showWarningMessage(
+        `This extension works with hexicon ${oldest} or later, and found ` +
+          `${found} at ${program.path}. Some of what it does may fail ` +
+          "until a newer one is installed.",
+        "Get Hexicon",
+        "Show Program Location",
+      )
+      .then(async (choice) => {
+        if (choice === "Get Hexicon") {
+          await vscode.env.openExternal(vscode.Uri.parse(RELEASES));
+        } else if (choice === "Show Program Location") {
+          await vscode.commands.executeCommand("hexicon.showProgram");
+        }
+      });
+  }
+  return false;
+}
+
+/**
  * The program, or undefined after telling the person it was not found,
  * with where to get it, and a way to say where it is.
  */
 export async function requireProgram(): Promise<Program | undefined> {
   const program = findProgram();
   if (program) {
+    // Said, not refused: an older one may still do what is asked.
+    void checkProgramVersion(program);
     return program;
   }
   const choice = await vscode.window.showErrorMessage(

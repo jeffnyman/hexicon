@@ -86,6 +86,8 @@ The extension does not bring the `hexicon` program with it; it finds it. It look
 
 If it finds none, it says so, with **Get Hexicon**, which opens the page of Hexicon's latest release, where its installers for Windows, macOS, and Linux are; **Choose the Program...**, to say where one is; and **Open Settings**.
 
+It needs a `hexicon` of its own version or later, as a release of Hexicon and of the extension are built together. It asks the one it finds (`hexicon --version`) when the language server starts and when it builds, and if that one is older, or too old to say, it says so once, with **Get Hexicon**, and carries on with it. **Hexicon: Show Program Location** says which version it found.
+
 ## What is coming
 
 Whatever the plan's "Later" earns: editing the world from the map, a map for players drawn as they explore, and a debugger, once Hexicon's virtual machine has one. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).

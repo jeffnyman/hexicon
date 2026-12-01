@@ -6,7 +6,7 @@ import {
   ServerOptions,
 } from "vscode-languageclient/node";
 
-import { findProgram } from "../common/program";
+import { checkProgramVersion, findProgram } from "../common/program";
 
 /**
  * The language server, `hexicon lsp`, in the hexicon program: problems as
@@ -73,6 +73,8 @@ async function start(): Promise<void> {
     // without it keeps the languages working.
     return;
   }
+  // Started all the same: an older one may still do much of what is asked.
+  void checkProgramVersion(program);
   // Standard input and output, with no transport named: naming it makes
   // the client add --stdio to the arguments, which hexicon lsp does not
   // take.

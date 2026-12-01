@@ -5,7 +5,11 @@ import * as vscode from "vscode";
 import {
   candidates,
   findProgram,
+  isOlder,
+  oldestHexicon,
   Program,
+  programVersion,
+  RELEASES,
   requireProgram,
 } from "../common/program";
 import {
@@ -420,10 +424,28 @@ async function showProgram(): Promise<void> {
     await requireProgram();
     return;
   }
+  const version = await programVersion(program);
+  const which = version
+    ? `hexicon ${version}`
+    : "hexicon, of a version from before 0.1.0 (it does not say which),";
+  out.appendLine(`${which} is ${program.path}, from ${program.origin}.`);
+  const oldest = oldestHexicon();
+  const old = !version || isOlder(version, oldest);
+  if (old) {
+    out.appendLine(
+      `This extension works with hexicon ${oldest} or later: ${RELEASES}`,
+    );
+  }
   const choice = await vscode.window.showInformationMessage(
-    `hexicon is ${program.path}, from ${program.origin}.`,
+    `${which} is ${program.path}, from ${program.origin}.` +
+      (old ? ` This extension works with hexicon ${oldest} or later.` : ""),
+    ...(old ? ["Get Hexicon"] : []),
     "Show Where It Looked",
   );
+  if (choice === "Get Hexicon") {
+    await vscode.env.openExternal(vscode.Uri.parse(RELEASES));
+    return;
+  }
   if (choice) {
     out.show(true);
   }

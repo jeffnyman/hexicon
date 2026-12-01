@@ -1,4 +1,5 @@
 import * as assert from "assert";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, it } from "mocha";
 
@@ -6,9 +7,14 @@ import {
   RELEASES,
   firstThere,
   installed,
+  isOlder,
+  oldestHexicon,
   onPath,
+  parseVersion,
+  programVersion,
   repositoryBuilds,
 } from "../common/program";
+import { repoDir } from "./paths";
 
 const EXE = process.platform === "win32" ? ".exe" : "";
 
@@ -93,5 +99,42 @@ describe("Getting the hexicon program", () => {
     };
     const repository = manifest.repository.url.replace(/\.git$/, "");
     assert.strictEqual(RELEASES, `${repository}/releases/latest`);
+  });
+});
+
+describe("The hexicon program's version", () => {
+  it("is read from what hexicon --version writes", () => {
+    assert.strictEqual(parseVersion("hexicon 0.1.0\n"), "0.1.0");
+    assert.strictEqual(parseVersion("hexicon 0.2.0-rc1\n"), "0.2.0-rc1");
+    assert.strictEqual(parseVersion("unknown option --version\n"), undefined);
+    assert.strictEqual(parseVersion(""), undefined);
+  });
+
+  it("is older by its numbers, a version before a release counting as it", () => {
+    assert.ok(isOlder("0.0.9", "0.1.0"));
+    assert.ok(isOlder("0.1.0", "0.1.1"));
+    assert.ok(isOlder("0.9.0", "0.10.0"));
+    assert.ok(!isOlder("0.1.0", "0.1.0"));
+    assert.ok(!isOlder("0.2.0", "0.1.9"));
+    assert.ok(!isOlder("1.0.0", "0.9.9"));
+    assert.ok(!isOlder("0.1.0-test2", "0.1.0"));
+  });
+
+  it("must be the extension's own, at least", () => {
+    const manifest = require("../../package.json") as { version: string };
+    assert.strictEqual(oldestHexicon(), manifest.version);
+  });
+
+  it("is asked of the program, which says the extension's", async function () {
+    const file = path.join(repoDir, "target", "release", "hexicon" + EXE);
+    if (!fs.existsSync(file)) {
+      this.skip();
+    }
+    const version = await programVersion({ path: file, origin: "the build" });
+    assert.ok(version, "hexicon --version said no version");
+    assert.ok(
+      !isOlder(version, oldestHexicon()),
+      `hexicon ${version} is older`,
+    );
   });
 });
