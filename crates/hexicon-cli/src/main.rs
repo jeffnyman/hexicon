@@ -164,17 +164,25 @@ commands:
   preprocess [options] <source>
                                write a source file's preprocessed text;
                                the options are:
+      -f <manifest>            read the source as the game's build reads
+                               it: with the macros, include paths, and
+                               libraries the manifest (or a folder with
+                               one) gives, and the options below as
+                               build takes them
       -I <dir>                 a folder to look for included files in
-      -D <name>[=<text>]       define a macro (as 1, without a text)
+      -D <name>[=<text>]       define a macro (as 1, without a text;
+                               with -f, as build does)
       -U <name>                undefine a macro
       --charset <name>         the character set of source files that do
                                not say what they are in (default: UTF-8)
+      -d                       with -f, as a build for debugging
       --test                   name files without their folders
   tokens [options] <source>    list a source file's tokens, as the compiler
                                reads them; the options are the same
   dump <game>                  describe the contents of a game file
   disasm <game>                list the byte code of every function found
   disasm --summary <game>      report how much of the code was accounted for
+  --version                    say which version of hexicon this is
 ";
 
 fn main() -> ExitCode {
@@ -294,6 +302,10 @@ fn main() -> ExitCode {
         ["dump", path] => (path, dump(path)),
         ["disasm", "--summary", path] => (path, disasm(path, true)),
         ["disasm", path] => (path, disasm(path, false)),
+        ["--version"] => {
+            println!("hexicon {}", env!("CARGO_PKG_VERSION"));
+            return ExitCode::SUCCESS;
+        }
         ["help" | "--help" | "-h"] => {
             emit(USAGE);
             return ExitCode::SUCCESS;

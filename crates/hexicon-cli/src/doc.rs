@@ -124,7 +124,7 @@ fn read(
 }
 
 /// What was wrong with a project, said, and the exit it comes to.
-fn said(error: ProjectError, usage: &str) -> ExitCode {
+pub(crate) fn said(error: ProjectError, usage: &str) -> ExitCode {
     match error {
         ProjectError::Usage(problem) => {
             if !problem.is_empty() {

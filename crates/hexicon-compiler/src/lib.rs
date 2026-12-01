@@ -33,6 +33,7 @@ mod wording;
 
 pub use compile::{
     CompileOptions, Compiled, RuntimeSymbol, RuntimeValue, Shown, compile, compile_program, shown,
+    with_preprocessor,
 };
 pub use docs::{
     DocEnum, DocFile, DocFunction, DocMacro, DocMember, DocMessage, DocObject, DocPlace,

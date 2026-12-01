@@ -5287,3 +5287,69 @@ _main(args) { return twice(1); }
         assert_eq!(rock.comment, "A rock, the game's own.");
     }
 }
+
+/// A game's source preprocessed as its build reads it, by
+/// [`crate::with_preprocessor`]: the files its lines come from, and its
+/// lines' text.
+fn preprocess_in_game(files: &mut Files, args: &[&str], source: &str) -> (Vec<String>, String) {
+    let project = read(files, args).unwrap_or_else(|e| panic!("{e:?}"));
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let source = sources
+        .iter()
+        .find(|s| s.replace('\\', "/") == source)
+        .copied()
+        .unwrap_or(source);
+    crate::with_preprocessor(files, &sources, source, &project.options, |pp| {
+        let mut read_from = Vec::new();
+        let mut text = String::new();
+        while let Some(line) = pp.next_line() {
+            let name = pp.file_name(line.file).replace('\\', "/");
+            if !read_from.contains(&name) {
+                read_from.push(name);
+            }
+            text += &String::from_utf8_lossy(&line.text);
+            text.push('\n');
+        }
+        let problems = pp.take_diagnostics();
+        assert!(
+            problems.iter().all(|p| p.severity == Severity::Warning),
+            "{problems:?}"
+        );
+        (read_from, text)
+    })
+    .unwrap_or_else(|e| panic!("{e:?}"))
+}
+
+#[test]
+fn a_source_is_preprocessed_as_its_game_s_build_reads_it() {
+    let mut files = Files::default()
+        .with(
+            "game/hexicon.toml",
+            "[game]\nname = \"A game\"\nlibraries = [\"system\", \"hexad\"]\n\
+             sources = [\"start\", \"more.hxe\"]\n\n[defines]\nLANGUAGE = \"english\"\n",
+        )
+        .with(
+            "game/start.hxn",
+            "import hexad;\n#ifdef __DEBUG\nbuiltForDebugging\n#endif\nLANGUAGE\n",
+        )
+        .with("game/more.hxe", "The Hall is a room.\n");
+    let (read_from, text) =
+        preprocess_in_game(&mut files, &["-f", "game/hexicon.toml"], "game/start.hxn");
+    // Hexad is imported, and the manifest's macros are defined.
+    assert!(
+        read_from.iter().any(|f| f == "<hexicon>/hexad/hexad.hxh"),
+        "{read_from:?}"
+    );
+    assert!(text.contains("english"), "{text}");
+    assert!(!text.contains("builtForDebugging"));
+    // As for debugging, with -d.
+    let (_, text) = preprocess_in_game(
+        &mut files,
+        &["-d", "-f", "game/hexicon.toml"],
+        "game/start.hxn",
+    );
+    assert!(text.contains("builtForDebugging"), "{text}");
+    // An English source is the Hexicon it means.
+    let (_, text) = preprocess_in_game(&mut files, &["-f", "game/hexicon.toml"], "game/more.hxe");
+    assert!(text.contains("hall: Room"), "{text}");
+}

@@ -336,6 +336,38 @@ pub(crate) fn start<'a>(
     source: &str,
     options: &CompileOptions,
 ) -> Result<Preprocessor<'a>, Diagnostic> {
+    let mut pp = set_up(files, source, options)?;
+    pp.set_compile_mode();
+    Ok(pp)
+}
+
+/// Do something with a source's preprocessor, set up as a build of the
+/// program `sources` sets it up: its macros, include paths, character
+/// set, and imports, with the libraries built into the compiler, and an
+/// English source read as the Hexicon it means. It gives preprocessed
+/// text; `set_compile_mode` makes it give tokens.
+pub fn with_preprocessor<R>(
+    files: &mut dyn SourceFiles,
+    sources: &[&str],
+    source: &str,
+    options: &CompileOptions,
+    then: impl FnOnce(&mut Preprocessor<'_>) -> R,
+) -> Result<R, Diagnostic> {
+    let mut with_sources: Vec<&str> = sources.to_vec();
+    if !with_sources.contains(&source) {
+        with_sources.push(source);
+    }
+    let mut files = crate::builtin::WithBuiltIns::for_sources(files, &with_sources);
+    let mut pp = set_up(&mut files, source, options)?;
+    Ok(then(&mut pp))
+}
+
+/// A source's preprocessor, set up as a build sets it up.
+fn set_up<'a>(
+    files: &'a mut dyn SourceFiles,
+    source: &str,
+    options: &CompileOptions,
+) -> Result<Preprocessor<'a>, Diagnostic> {
     let mut pp = Preprocessor::new(files);
     if let Some(charset) = &options.default_charset {
         pp.set_default_charset(charset);
@@ -360,7 +392,6 @@ pub(crate) fn start<'a>(
             ..Default::default()
         });
     }
-    pp.set_compile_mode();
     pp.set_imports(options.imports.clone());
     Ok(pp)
 }

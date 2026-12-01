@@ -11,8 +11,8 @@
 use std::io::Write as _;
 use std::process::ExitCode;
 
-use hexicon_compiler::Tok;
 use hexicon_compiler::pp::{Preprocessor, Severity, SourceFiles};
+use hexicon_compiler::{Tok, read_project, with_preprocessor};
 
 /// Source files on disk.
 pub(crate) struct DiskFiles;
@@ -89,32 +89,32 @@ fn report(pp: &mut Preprocessor<'_>, out: &mut impl std::io::Write) -> bool {
 }
 
 pub(crate) fn run(args: &[&str], usage: &str, output: Output) -> ExitCode {
-    let mut files = DiskFiles;
-    let mut pp = Preprocessor::new(&mut files);
+    let mut manifest: Option<&str> = None;
+    let mut debug = false;
+    let mut test = false;
+    // The options, as `hexicon build` takes them too.
+    let mut options: Vec<(&str, &str)> = Vec::new();
     let mut rest = args;
     let source = loop {
         match rest {
-            ["-I", dir, tail @ ..] => {
-                pp.add_include_path(dir);
+            ["-f", path, tail @ ..] if manifest.is_none() => {
+                manifest = Some(path);
                 rest = tail;
             }
-            ["-D", definition, tail @ ..] => {
-                match definition.split_once('=') {
-                    Some((name, text)) => pp.define(name, text),
-                    None => pp.define(definition, "1"),
-                }
+            [
+                option @ ("-I" | "-D" | "-U" | "--charset"),
+                value,
+                tail @ ..,
+            ] => {
+                options.push((option, value));
                 rest = tail;
             }
-            ["-U", name, tail @ ..] => {
-                pp.undefine(name);
-                rest = tail;
-            }
-            ["--charset", name, tail @ ..] => {
-                pp.set_default_charset(name);
+            ["-d", tail @ ..] => {
+                debug = true;
                 rest = tail;
             }
             ["--test", tail @ ..] => {
-                pp.set_test_report_mode(true);
+                test = true;
                 rest = tail;
             }
             [source] if !source.starts_with('-') => break *source,
@@ -124,11 +124,82 @@ pub(crate) fn run(args: &[&str], usage: &str, output: Output) -> ExitCode {
             }
         }
     };
+    if let Some(manifest) = manifest {
+        return run_in_game(manifest, debug, &options, test, source, usage, output);
+    }
+    // `-d` is for a game's build.
+    if debug {
+        eprint!("{usage}");
+        return ExitCode::from(2);
+    }
+    let mut files = DiskFiles;
+    let mut pp = Preprocessor::new(&mut files);
+    for (option, value) in options {
+        match option {
+            "-I" => pp.add_include_path(value),
+            "-D" => match value.split_once('=') {
+                Some((name, text)) => pp.define(name, text),
+                None => pp.define(value, "1"),
+            },
+            "-U" => pp.undefine(value),
+            _ => pp.set_default_charset(value),
+        }
+    }
+    pp.set_test_report_mode(test);
     if !pp.set_source(source) {
         eprintln!("hexicon: {source}: unable to open source file");
         return ExitCode::FAILURE;
     }
+    write(&mut pp, output)
+}
 
+/// Preprocess a source as a game's build reads it: with the macros,
+/// include paths, character set, and libraries its manifest gives, and
+/// the options as `hexicon build` takes them.
+fn run_in_game(
+    manifest: &str,
+    debug: bool,
+    options: &[(&str, &str)],
+    test: bool,
+    source: &str,
+    usage: &str,
+    output: Output,
+) -> ExitCode {
+    let mut args: Vec<String> = Vec::new();
+    if debug {
+        args.push("-d".to_owned());
+    }
+    for (option, value) in options {
+        args.push((*option).to_owned());
+        args.push((*value).to_owned());
+    }
+    args.push("-f".to_owned());
+    args.push(manifest.to_owned());
+    let project = match read_project(&mut DiskFiles, &args, &crate::build::default_paths()) {
+        Ok(project) => project,
+        Err(error) => return crate::doc::said(error, usage),
+    };
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    // The source as the build names it, if it is one of the game's, so
+    // that it is not read twice (as an English source would be).
+    let canonical = |path: &str| std::fs::canonicalize(path).ok();
+    let source = sources
+        .iter()
+        .find(|s| canonical(s).is_some() && canonical(s) == canonical(source))
+        .copied()
+        .unwrap_or(source);
+    let written = with_preprocessor(&mut DiskFiles, &sources, source, &project.options, |pp| {
+        pp.set_test_report_mode(test);
+        write(pp, output)
+    });
+    written.unwrap_or_else(|problem| {
+        eprintln!("hexicon: {source}: {}", problem.message);
+        ExitCode::FAILURE
+    })
+}
+
+/// Write what the preprocessor reads, as text or as tokens.
+fn write(pp: &mut Preprocessor<'_>, output: Output) -> ExitCode {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     let mut failed = false;
     match output {
@@ -136,7 +207,7 @@ pub(crate) fn run(args: &[&str], usage: &str, output: Output) -> ExitCode {
             let mut last: Option<(usize, u32)> = None;
             loop {
                 let line = pp.next_line();
-                failed |= report(&mut pp, &mut out);
+                failed |= report(pp, &mut out);
                 let Some(line) = line else {
                     break;
                 };
@@ -159,7 +230,7 @@ pub(crate) fn run(args: &[&str], usage: &str, output: Output) -> ExitCode {
             pp.set_compile_mode();
             loop {
                 let typ = pp.next_token();
-                failed |= report(&mut pp, &mut out);
+                failed |= report(pp, &mut out);
                 if typ == Tok::Eof {
                     break;
                 }
