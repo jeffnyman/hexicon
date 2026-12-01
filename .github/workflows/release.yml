@@ -8,6 +8,8 @@
 #            Hexicon-<version>.dmg
 #   linux    tools/build-linux-package.sh: hexicon_<version>_amd64.deb and
 #            hexicon-<version>-linux-x86_64.tar.gz
+#   vscode   the VS Code extension, in editors/vscode: hexicon-<version>.vsix,
+#            whose version must be the tag's
 #
 # None is signed yet: Windows warns before the installer runs, and a Mac
 # refuses the app until it is signed with a Developer ID and notarized.
@@ -118,9 +120,59 @@ jobs:
             build/linux/*.tar.gz
           if-no-files-found: error
 
+  # The extension carries the player's page and its WebAssembly build, so
+  # it is packaged from the same commit, at the same version, as the rest.
+  vscode:
+    name: The VS Code extension
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tag and the extension agree
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./editors/vscode/package.json').version")
+          echo "extension $version, tag $TAG"
+          case "${TAG#v}" in
+            "$version"|"$version"-*) ;;
+            *) echo "The extension's version is not the tag's"; exit 1 ;;
+          esac
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+
+      - name: wasm-bindgen
+        run: |
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p' | tr -d '\r')
+          cargo install wasm-bindgen-cli --version "$version" --locked
+
+      - name: The web page
+        run: tools/build-web.sh
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+
+      - name: Package
+        working-directory: editors/vscode
+        run: |
+          npm ci
+          npm run package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscode
+          path: editors/vscode/*.vsix
+          if-no-files-found: error
+
   release:
     name: The release
-    needs: [windows, mac, linux]
+    needs: [windows, mac, linux, vscode]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

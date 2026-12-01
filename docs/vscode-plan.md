@@ -267,7 +267,7 @@ In the order the stages need them:
 - **The grammars:** the extension's mocha tests read text with `vscode-textmate`, as VS Code does, and check the scopes of each form at chosen places; and they read every source under `lib` and `docs`, each of which must end with nothing left open, which is how a string, comment, or block that never closes shows itself. (Done, stage 1.)
 - **The manifest's schema:** every `hexicon.toml` in the repository must pass it, and manifests with a key the compiler does not know, a game on Hexad without `LANGUAGE`, or `modules` beside `sources` must not. (Done, stage 1.)
 - **The language server:** Rust tests in `hexicon-lsp` that send the protocol's messages and check the replies, over the guide's examples: the messages for a broken source, the outline of a known file, a definition in Hexad, a hover's comment.
-- **On GitHub:** `checks.yml` has a job for `editors/vscode` (install, types, format, lint, the tests under `xvfb-run`, and packaging; done, stage 1), and `release.yml` will attach the `.vsix` to a release.
+- **On GitHub:** `checks.yml` has a job for `editors/vscode` (install, types, format, lint, the tests under `xvfb-run`, and packaging; done, stage 1), and `release.yml` attaches the `.vsix` to a release, packaged from the tag's commit, and refuses a tag whose version is not the extension's (done, 2026-12-01).
 
 ## Findings
 
