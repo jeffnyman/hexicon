@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stages 1 to 4 done, 2026-11-30
+Status: draft for discussion, 2026-11-30; stages 1 to 6 done, 2026-12-01
 
 ## Goal
 
@@ -201,11 +201,14 @@ So: about 0.6 s for problems and symbols together (0.64 s for the Well House, 0.
 - **As built:** renaming the Well House's `ironKey` and the Belfry's action `Toll` (its declaration, its verb rules, `verb Peal for Toll`, its handlers, and `replaceAction(Toll, bell)`), with the files written as renamed, leaves games with no problems; what is not the game's, and new names that cannot be, are refused, each saying why.
 - **What it does not do:** rename a local or a parameter, nor find their uses (the compiler keeps neither); find a name written in a string, or in a comment.
 
-### Stage 6: the reference
+### Stage 6: the reference (done, 2026-12-01)
 
-- **Hexicon: Open Reference** runs `hexicon doc` for the game, and shows its pages in a panel, with Back, Forward, and the search, as the Inform extension shows Inform's documentation. A link to a place in a source opens the source at that line.
-- **Hexicon: Open Hexad's Reference** does the same for `--library hexad`, written once into the extension's storage for each version of `hexicon`.
-- Hover's links (stage 5) open the page for the name.
+- **Hexicon: Open Reference** (a book in the title bar of a Hexicon source, and on a manifest in the Explorer) runs `hexicon doc -f` for the game, and shows its pages in a panel, with Back, Forward (in its title bar, Alt+Left and Alt+Right, and the mouse's buttons), and the search, as the Inform extension shows Inform's documentation. The pages are shown as `hexicon doc` writes them, one at a time: a small script of the extension's (`webview/reference.js`) hands their links and the search to the extension, which follows them, and gives the search page its words in its address (`?q=`), as a browser would. A link to a line of a source (`files/start.hxn.html#L23`) opens the source at that line in the editor: the game's own, or one built into hexicon (`hexicon:/hexad/thing.hxn`), which the language server opens; the file's page says which source it shows. A link outside the reference opens in the browser. The pages' own light and dark styles follow VS Code's theme.
+- **Hexicon: Open Hexad's Reference** does the same for `--library hexad`, written once into the extension's storage for each build of `hexicon` (a build is the program's path and when it was written, so a new build of Hexicon's own gets a new reference), an older build's removed.
+- **Where:** in the extension's storage, not the game's folder (open question 5, settled 2026-12-01): a game's reference is some 45 MB in 1,100 files (*The Lighthouse*'s, measured), nearly all its libraries', and `hexicon new` writes no `.gitignore`, so in the game's folder it would be committed, synced, and zipped with the game. A game's is written when first opened, and again when the program has changed or a source or manifest of the game has been written since (about 2 seconds, with a notice); the five most recently opened are kept. An author who wants it in the game's folder runs `hexicon doc` there.
+- **Possible later, in `hexicon doc`:** a game's reference that links to its libraries' reference, written once, rather than holding a copy of their pages, would be a few megabytes rather than 45.
+- **Hover's links** to a name's page are not done: the server's hover would have to give them, as a command the extension follows.
+- **As built:** the tests read links, a file's page's source, and when a reference is out of date; and open *The Lighthouse*'s reference, written outside its folder, follow its links, go back and forward, search, open its source and one of Hexad's at a line, write it again only for a change, and open Hexad's, written once.
 
 ### Later, and only if wanted
 
@@ -250,7 +253,7 @@ In the order the stages need them:
 2. **`.h` files.** Settled, 2026-11-30: Hexicon's headers are `.hxh` (`hexicon.hxh`, `hexad.hxh`), so the extension claims `.hxh` and leaves `.h` to C.
 3. **The player's styles.** Settled, 2026-11-30: the page's own look follows the color scheme, which a webview gives as VS Code's theme, so the tab follows VS Code's theme as the player app follows the system's, and the page's settings can say otherwise.
 4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
-5. **The reference.** Generate a game's reference into the game's folder (where `hexicon doc` writes it, and `.gitignore` already has it), or into the extension's storage, so the game's folder is left alone?
+5. **The reference.** Settled, 2026-12-01: into the extension's storage, so the game's folder is left alone (stage 6 says why).
 
 ## Milestones
 

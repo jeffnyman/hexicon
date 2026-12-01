@@ -130,6 +130,31 @@
         "command": "hexicon.restartLanguageServer",
         "title": "Restart Language Server",
         "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.openReference",
+        "title": "Open Reference",
+        "category": "Hexicon",
+        "icon": "$(book)"
+      },
+      {
+        "command": "hexicon.openLibraryReference",
+        "title": "Open Hexad's Reference",
+        "category": "Hexicon"
+      },
+      {
+        "command": "hexicon.referenceBack",
+        "title": "Back",
+        "category": "Hexicon",
+        "icon": "$(arrow-left)",
+        "enablement": "hexicon.referenceCanGoBack"
+      },
+      {
+        "command": "hexicon.referenceForward",
+        "title": "Forward",
+        "category": "Hexicon",
+        "icon": "$(arrow-right)",
+        "enablement": "hexicon.referenceCanGoForward"
       }
     ],
     "menus": {
@@ -165,6 +190,21 @@
           "command": "hexicon.makeScenario",
           "when": "activeCustomEditorId == 'hexicon.player'",
           "group": "navigation@3"
+        },
+        {
+          "command": "hexicon.openReference",
+          "when": "resourceLangId == hexicon || resourceLangId == hexicon-english",
+          "group": "navigation@91"
+        },
+        {
+          "command": "hexicon.referenceBack",
+          "when": "activeWebviewPanelId == 'hexicon.reference'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hexicon.referenceForward",
+          "when": "activeWebviewPanelId == 'hexicon.reference'",
+          "group": "navigation@2"
         }
       ],
       "explorer/context": [
@@ -202,6 +242,11 @@
           "command": "hexicon.disassembleGame",
           "when": "resourceExtname == .hxg",
           "group": "1_hexicon@6"
+        },
+        {
+          "command": "hexicon.openReference",
+          "when": "resourceFilename == hexicon.toml",
+          "group": "1_hexicon@7"
         }
       ],
       "commandPalette": [
@@ -220,6 +265,14 @@
         {
           "command": "hexicon.makeScenario",
           "when": "activeCustomEditorId == 'hexicon.player'"
+        },
+        {
+          "command": "hexicon.referenceBack",
+          "when": "activeWebviewPanelId == 'hexicon.reference'"
+        },
+        {
+          "command": "hexicon.referenceForward",
+          "when": "activeWebviewPanelId == 'hexicon.reference'"
         }
       ]
     },
@@ -317,6 +370,20 @@
       {
         "fileMatch": "hexicon.toml",
         "url": "./schemas/hexicon-toml.schema.json"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "hexicon.referenceBack",
+        "key": "alt+left",
+        "mac": "cmd+[",
+        "when": "activeWebviewPanelId == 'hexicon.reference'"
+      },
+      {
+        "command": "hexicon.referenceForward",
+        "key": "alt+right",
+        "mac": "cmd+]",
+        "when": "activeWebviewPanelId == 'hexicon.reference'"
       }
     ]
   },

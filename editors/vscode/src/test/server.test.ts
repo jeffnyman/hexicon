@@ -120,11 +120,8 @@ describe("The language server", function () {
       doc.lineAt(problem.range.start.line).text.trim(),
       "north = lighthouseDor",
     );
-    assert.strictEqual(
-      problem.range.start.character,
-      4,
-      "from the first character not a space",
-    );
+    // The server says where on the line it is: the name misspelled.
+    assert.strictEqual(doc.getText(problem.range), "lighthouseDor");
 
     const edit = new vscode.WorkspaceEdit();
     const line = problem.range.start.line;

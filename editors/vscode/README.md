@@ -51,11 +51,19 @@ A game file (`.hxg`) opens in a tab that plays it, as **Hexicon: Play** opens it
 
 The `hexicon` program is also a language server, `hexicon lsp`, which the extension starts. For the Hexicon and English sources open in the editor, it gives:
 
-- **Problems** as the build gives them, in all of a game's sources, open or not, when one of them is opened and each time one is saved, with the editor's unsaved text of the game's other open sources; and again when its manifest changes. A problem in Hexad, or in the manifest, is shown on the game's manifest.
-- **The outline** (the Outline view, breadcrumbs, and Go to Symbol in Editor): a source's classes, objects (nested as `+` places them), their properties, methods, and handlers, functions, verbs, macros, templates, and enumerations; and of an English source, the objects its sentences make.
-- **Hexad's own files**, which are built into `hexicon`, opened read-only from a problem that is in them (`hexicon:/hexad/thing.hxn`).
+- **Problems** as the build gives them, as you type, in all of a game's sources, open or not, each where on its line it is; and again when the game's manifest changes. A problem in Hexad, or in the manifest, is shown on the game's manifest.
+- **The outline** (the Outline view, breadcrumbs, and Go to Symbol in Editor): a source's classes, objects (nested as `+` places them), their properties, methods, and handlers, functions, verbs, macros, templates, and enumerations; and of an English source, the objects its sentences make. **Go to Symbol in Workspace** finds the same names in the game and its libraries.
+- **Go to Definition** of a class, object, property, function, action, verb, or macro, in the game or in Hexad, and **Find All References**; **Rename Symbol**, for a name of the game's own.
+- **Hover**, with a name's declaration, its comment, and what it is built on; and **completion**, of the names the game and its libraries define, and of an object's members after a `.`.
+- **Hexad's own files**, which are built into `hexicon`, opened read-only where a definition, a reference, or a problem is in them (`hexicon:/hexad/thing.hxn`).
 
 A build shows a problem only if the server does not (as `hexicon build`): what only a build does, such as preinitialization, and the problems of a game none of whose sources is open, which the server has not read. `hexicon.languageServer.enabled` turns it off, when a build shows them all; **Hexicon: Restart Language Server** starts it again, as changing `hexicon.path` does. What it does is in the "Hexicon Language Server" output, and `hexicon.trace.server` shows the messages between it and VS Code.
+
+## The reference
+
+**Hexicon: Open Reference** (the book in the title bar of a Hexicon source) shows the game's reference, as `hexicon doc` writes it, in a panel beside the source: every class and object the game and its libraries define, with what each is built on, its properties, methods, and handlers, and the comments above them; its files, functions, actions, messages, macros, and a search. Links stay in the panel, with Back and Forward in its title bar, Alt+Left and Alt+Right, and the mouse's back and forward buttons; a link to a line of a source opens the source there, the game's own or one of Hexad's. **Hexicon: Open Hexad's Reference** shows Hexad's, with its extensions and the system library.
+
+A reference is written when it is first opened, and again when the game has changed since (a few seconds), into the extension's storage rather than the game's folder: a game's is some 45 MB, mostly its libraries', which would otherwise be committed and synced with the game. The five games' references most recently opened are kept. Hexad's is written once for each build of `hexicon`. To have a game's reference in its folder, run `hexicon doc` there.
 
 ## Tests
 
@@ -69,7 +77,7 @@ The extension does not bring the `hexicon` program with it; it finds it. It look
 
 ## What is coming
 
-From the language server: problems as you type, going to a definition, hovering, and completion. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
+Whatever the plan's "Later" earns: a debugger, once Hexicon's virtual machine has one, and a map of a game's rooms. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).
 
 ## Working on the extension
 
@@ -83,4 +91,4 @@ npm run package   # makes hexicon-<version>.vsix
 
 `F5` in VS Code, with this folder open, starts a window with the extension, opened on the guide's examples.
 
-The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games, the player among them: a game played, saved, and restored, a scenario made from a session and played by `hexicon test`, a walkthrough replayed, and a game of choices alone; the Testing view, on copies of *The Gorge* and *The Harbor*, with a failure and a game that does not build; and the language server, on a copy of *The Lighthouse*: its problems, cleared when mended, its outline, a file of Hexad's opened, and each problem shown once when a build shows it too, in a source open or not.
+The tests check the grammars over every source in the repository (Hexad, the system library, the guide's examples, and the tutorial's steps), that nothing is left open at the end of any, and the scopes of each form; the schema against every manifest in the repository, and against manifests it must refuse; that VS Code gives each kind of source its language; how the build's messages and a manifest are read; and, with the `hexicon` this repository builds (`cargo build --release`), each command, on copies of the guide's games, the player among them: a game played, saved, and restored, a scenario made from a session and played by `hexicon test`, a walkthrough replayed, and a game of choices alone; the Testing view, on copies of *The Gorge* and *The Harbor*, with a failure and a game that does not build; and the language server, on a copy of *The Lighthouse*: its problems, cleared when mended, its outline, a file of Hexad's opened, and each problem shown once when a build shows it too, in a source open or not; and the reference, on a copy of *The Lighthouse*: written outside the game's folder, its links, Back and Forward, the search, a game's source and one of Hexad's opened at a line, written again only for a change; and Hexad's, written once.
