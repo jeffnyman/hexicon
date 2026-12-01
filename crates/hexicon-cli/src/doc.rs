@@ -865,9 +865,11 @@ impl<'a> Site<'a> {
             .iter()
             .filter(|o| !o.is_class && !o.from_library && self.is_a(o, "Room"))
         {
+            // A string, single-quoted or double, is what the player is
+            // told: no way out.
             let exits = EXITS.iter().any(|d| {
                 room.value(d)
-                    .is_some_and(|v| v != "nil" && !v.starts_with('\''))
+                    .is_some_and(|v| v != "nil" && !v.starts_with(['\'', '"']))
             });
             let moment = self.moments.iter().any(|(m, choices)| {
                 !choices.is_empty() && m.value("location") == Some(room.name.as_str())

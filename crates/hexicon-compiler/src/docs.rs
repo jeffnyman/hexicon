@@ -810,6 +810,23 @@ fn collect(
                 } else {
                     lines_of(prop.file)
                 };
+                // An English source's lines here are those of the Hexicon
+                // it becomes, which its places are not in: its sentence
+                // is where the property is, and there is no line of it
+                // to quote, so its name stands for it.
+                if crate::english::is_english(prop_file) {
+                    return Some(DocMember {
+                        declaration: prop_name.clone(),
+                        comment: String::new(),
+                        place: DocPlace {
+                            file: prop_file.to_owned(),
+                            line: prop.line,
+                        },
+                        is_method: matches!(prop.value, PropValue::Method(_)),
+                        name: prop_name,
+                        stages: Vec::new(),
+                    });
+                }
                 // The line the compiler notes is where the value ends; the
                 // property is defined where its name starts it.
                 let start = start_of(prop_lines, prop.line, &prop_name);
@@ -848,7 +865,7 @@ fn collect(
                     .iter()
                     .map(|s| String::from_utf8_lossy(s).into_owned())
                     .collect(),
-                comment: comment_above(lines, def.line),
+                comment: written_comment(file, lines, def.line),
                 place,
                 modified_in: Vec::new(),
                 members,
@@ -888,7 +905,7 @@ fn collect(
                         .iter()
                         .map(|s| String::from_utf8_lossy(s).into_owned())
                         .collect(),
-                    comment: comment_above(lines, def.line),
+                    comment: written_comment(file, lines, def.line),
                     place,
                     modified_in: Vec::new(),
                     members,
@@ -907,6 +924,16 @@ fn collect(
     }
 }
 
+/// The comment above a line of a file: none in an English source, whose
+/// lines `collect` has are those of the Hexicon it becomes, not its own.
+fn written_comment(file: &str, lines: &[String], line: u32) -> String {
+    if crate::english::is_english(file) {
+        String::new()
+    } else {
+        comment_above(lines, line)
+    }
+}
+
 /// A file's lines, as `collect` reads them; none if it cannot be read.
 fn split_lines(files: &mut dyn SourceFiles, name: &str) -> Vec<String> {
     files
@@ -922,20 +949,45 @@ fn split_lines(files: &mut dyn SourceFiles, name: &str) -> Vec<String> {
 }
 
 /// A property's value as the source would write it, if it is written out
-/// whole: a string, an object (by its name, or its number's), `nil`,
-/// `true`, or a whole number.
+/// whole: a string, single-quoted or double-quoted (which is what a
+/// property that prints says), an object (by its name, or its number's),
+/// `nil`, `true`, a whole number, or a list of those (`[a, b]`).
 fn written_value(expr: &crate::ast::Expr, names_by_id: &HashMap<u32, String>) -> Option<String> {
-    use crate::ast::{Expr, Value};
+    use crate::ast::Expr;
     match expr {
         Expr::Sym(name) => Some(String::from_utf8_lossy(name).into_owned()),
-        Expr::Const(c) => match &c.value {
-            Value::Nil => Some("nil".to_owned()),
-            Value::True => Some("true".to_owned()),
-            Value::Int(n) => Some(n.to_string()),
-            Value::SStr(bytes) => Some(format!("'{}'", String::from_utf8_lossy(bytes))),
-            Value::Obj(id) => names_by_id.get(id).filter(|n| !n.is_empty()).cloned(),
-            _ => None,
-        },
+        Expr::DStr(bytes) => Some(format!("\"{}\"", String::from_utf8_lossy(bytes))),
+        Expr::Const(c) => written_constant(&c.value, names_by_id),
+        Expr::List(items) => {
+            let items: Option<Vec<String>> = items
+                .iter()
+                .map(|item| written_value(item, names_by_id))
+                .collect();
+            Some(format!("[{}]", items?.join(", ")))
+        }
+        _ => None,
+    }
+}
+
+/// A constant as the source would write it, as [`written_value`] says.
+fn written_constant(
+    value: &crate::ast::Value,
+    names_by_id: &HashMap<u32, String>,
+) -> Option<String> {
+    use crate::ast::Value;
+    match value {
+        Value::Nil => Some("nil".to_owned()),
+        Value::True => Some("true".to_owned()),
+        Value::Int(n) => Some(n.to_string()),
+        Value::SStr(bytes) => Some(format!("'{}'", String::from_utf8_lossy(bytes))),
+        Value::Obj(id) => names_by_id.get(id).filter(|n| !n.is_empty()).cloned(),
+        Value::List(items) => {
+            let items: Option<Vec<String>> = items
+                .iter()
+                .map(|item| written_constant(&item.value, names_by_id))
+                .collect();
+            Some(format!("[{}]", items?.join(", ")))
+        }
         _ => None,
     }
 }
@@ -992,7 +1044,12 @@ fn handlers(members: Vec<DocMember>, texts: &HashMap<String, Vec<String>>) -> Ve
     // Each handler is declared where its first line is: the line, at or
     // above its first stage, that names it.
     for member in out.iter_mut().filter(|m| !m.stages.is_empty()) {
-        let Some(lines) = texts.get(&member.place.file) else {
+        // (An English source's lines here are not its own: see `collect`.)
+        let english = crate::english::is_english(&member.place.file);
+        let Some(lines) = texts.get(&member.place.file).filter(|_| !english) else {
+            if member.declaration.is_empty() {
+                member.declaration = member.name.clone();
+            }
             continue;
         };
         let (role, action) = member.name.split_once(' ').unwrap_or_default();

@@ -5482,3 +5482,62 @@ fn the_names_a_source_uses_are_kept_with_where_they_are() {
         assert!(at(name).is_empty(), "{name}: {:?}", at(name));
     }
 }
+
+#[test]
+fn a_value_written_out_is_kept_as_the_source_writes_it() {
+    let source = "hall: object\n    north = \"The way is blocked. \"\n    regions = [yard, cellar]\n    south = yard\n    up = 'No. '\n;\nyard: object;\ncellar: object;\n";
+    let mut files = Files::default().with("main.hxn", source);
+    let documented = crate::document(&mut files, &["main.hxn"], &crate::CompileOptions::default());
+    let hall = documented
+        .objects
+        .iter()
+        .find(|o| o.name == "hall")
+        .expect("the hall");
+    assert_eq!(hall.value("north"), Some("\"The way is blocked. \""));
+    assert_eq!(hall.value("regions"), Some("[yard, cellar]"));
+    assert_eq!(hall.value("south"), Some("yard"));
+    assert_eq!(hall.value("up"), Some("'No. '"));
+}
+
+#[test]
+fn an_english_source_s_members_say_no_line_of_another_text() {
+    let examples =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/guide/examples");
+    let manifest = examples.join("harbor").join("hexicon.toml");
+    let args = [
+        "-d".to_owned(),
+        "-f".to_owned(),
+        manifest.to_string_lossy().into_owned(),
+    ];
+    let project = crate::read_project(&mut Disk, &args, &project_paths()).expect("the Harbor");
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let documented = crate::document(&mut Disk, &sources, &project.options);
+    let english: Vec<_> = documented
+        .objects
+        .iter()
+        .filter(|o| crate::english::is_english(&o.place.file))
+        .collect();
+    assert!(!english.is_empty());
+    for object in english {
+        assert!(
+            !object.comment.contains("#line"),
+            "{}: {}",
+            object.name,
+            object.comment
+        );
+        for member in &object.members {
+            assert!(
+                !member.declaration.contains("#line"),
+                "{}.{}",
+                object.name,
+                member.name
+            );
+            assert!(
+                !member.declaration.is_empty(),
+                "{}.{}",
+                object.name,
+                member.name
+            );
+        }
+    }
+}

@@ -257,14 +257,15 @@ fn item_at_mut<'a>(tops: &'a mut [Item], path: &[usize]) -> &'a mut Item {
 }
 
 /// An object with no name, as the outline calls it: its class and what
-/// it is first given in quotes (`Choice 'Grab the root'`).
+/// it is first given in single quotes (`Choice 'Grab the root'`), which
+/// names it; not in double quotes, which is what it prints.
 pub(crate) fn anonymous_name(object: &DocObject) -> String {
     let class = object.superclasses.join(", ");
     let quoted = object
         .values
         .iter()
         .map(|(_, value)| value)
-        .find(|value| value.starts_with('\'') || value.starts_with('"'));
+        .find(|value| value.starts_with('\''));
     match quoted {
         Some(value) if class.is_empty() => value.clone(),
         Some(value) => format!("{class} {value}"),
