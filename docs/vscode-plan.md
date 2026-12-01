@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stages 1 to 7 done, 2026-12-01
+Status: draft for discussion, 2026-11-30; stages 1 to 7 done, 2026-12-01; released with Hexicon 0.1.0, 2026-12-01
 
 ## Goal
 
@@ -276,7 +276,7 @@ In the order the stages need them:
 
 ## Open questions
 
-1. **Publishing.** Settled, 2026-12-01: to the Marketplace as `jeffnyman.hexicon`, with Hexicon 0.1.0 (milestone 3). Open VSX too is still to say.
+1. **Publishing.** Settled, 2026-12-01: to the Marketplace as `jeffnyman.hexicon`, with Hexicon 0.1.0 (milestone 3); published, 2026-12-01. Open VSX too is still to say.
 2. **`.h` files.** Settled, 2026-11-30: Hexicon's headers are `.hxh` (`hexicon.hxh`, `hexad.hxh`), so the extension claims `.hxh` and leaves `.h` to C.
 3. **The player's styles.** Settled, 2026-11-30: the page's own look follows the color scheme, which a webview gives as VS Code's theme, so the tab follows VS Code's theme as the player app follows the system's, and the page's settings can say otherwise.
 4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
@@ -286,5 +286,5 @@ In the order the stages need them:
 
 1. Stages 1 to 6: the languages; building and running; the player; tests; the language server; the reference. Done (2026-11-30 to 2026-12-01).
 2. Stage 7, the map: `hexicon/map` in the language server, then the panel. Done (2026-12-01).
-3. Release, with Hexicon 0.1.0: CI green on GitHub, Hexicon tagged and its installers released, then the extension at the same version, its `.vsix` attached to that release (`release.yml`), and published to the Marketplace as `jeffnyman.hexicon`. Before it, all done (2026-12-01): **Get Hexicon** where the program is not found, a check that the installed `hexicon` is the extension's version or later (`--version`), and the README saying the extension finds Hexicon and does not bring it. The extension carries the player's WebAssembly build, so each release of it is built from the same commit as a release of Hexicon.
+3. Release, with Hexicon 0.1.0. Done (2026-12-01): Hexicon 0.1.0 released on GitHub from the tag `v0.1.0`, with its installers and the extension's `.vsix`, after a pre-release (`v0.1.0-test2`) to try them; and that `.vsix` uploaded to the Marketplace by hand. As planned: CI green on GitHub, Hexicon tagged and its installers released, then the extension at the same version, its `.vsix` attached to that release (`release.yml`), and published to the Marketplace as `jeffnyman.hexicon`. Before it, all done (2026-12-01): **Get Hexicon** where the program is not found, a check that the installed `hexicon` is the extension's version or later (`--version`), and the README saying the extension finds Hexicon and does not bring it. The extension carries the player's WebAssembly build, so each release of it is built from the same commit as a release of Hexicon.
 4. Then whatever "Later" earns its place: the map further (editing, and a map for players), a debugger, formatting.

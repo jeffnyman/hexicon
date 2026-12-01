@@ -4,6 +4,8 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - When the `hexicon` program is not found, **Get Hexicon** opens the page of Hexicon's latest release, where its installers are.
