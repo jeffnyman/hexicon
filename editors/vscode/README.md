@@ -4,6 +4,8 @@ _Write, build, and play [Hexicon](https://github.com/jeffnyman/hexicon) games in
 
 ![Hexicon](icons/hexicon.png)
 
+**Install Hexicon first.** The extension uses the `hexicon` program, which it does not bring with it: get it from [Hexicon's releases](https://github.com/jeffnyman/hexicon/releases/latest), with installers for Windows, macOS, and Linux. If the extension finds none, it says so, with **Get Hexicon** (see [Where the program comes from](#where-the-program-comes-from)).
+
 Hexicon is a system for writing interactive fiction, parser games and choice games both, in its own language or in sentences of English, on its library, Hexad. This extension knows both ways of writing a game:
 
 | Language | File extensions | What you get |
