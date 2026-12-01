@@ -32,6 +32,9 @@
 //! - **Completion** (`textDocument/completion`, after `.` too, and
 //!   `completionItem/resolve` for an item's documentation; see
 //!   [`complete`]).
+//! - **References** (`textDocument/references`) of a name in the game's
+//!   own sources, and **rename** (`textDocument/prepareRename`,
+//!   `textDocument/rename`) of a name the game defines (see [`refs`]).
 //! - **The text of a built-in file** (`hexicon/source`, with `{ "uri":
 //!   "hexicon:/hexad/thing.hxn" }`, gives `{ "text": ... }`), whose places
 //!   are `hexicon:` URIs, for the editor to show it.
@@ -48,6 +51,7 @@ mod files;
 mod games;
 mod hover;
 mod outline;
+mod refs;
 mod uri;
 
 use std::collections::{HashMap, HashSet};
@@ -62,8 +66,8 @@ use lsp_types::notification::{
     DidSaveTextDocument, Notification as _, PublishDiagnostics,
 };
 use lsp_types::request::{
-    Completion, DocumentSymbolRequest, GotoDefinition, HoverRequest, Request as _,
-    ResolveCompletionItem, WorkspaceSymbolRequest,
+    Completion, DocumentSymbolRequest, GotoDefinition, HoverRequest, PrepareRenameRequest,
+    References, Rename, Request as _, ResolveCompletionItem, WorkspaceSymbolRequest,
 };
 use lsp_types::{
     Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, InitializeResult, Location,
@@ -149,6 +153,11 @@ fn capabilities() -> ServerCapabilities {
         document_symbol_provider: Some(lsp_types::OneOf::Left(true)),
         definition_provider: Some(lsp_types::OneOf::Left(true)),
         hover_provider: Some(lsp_types::HoverProviderCapability::Simple(true)),
+        references_provider: Some(lsp_types::OneOf::Left(true)),
+        rename_provider: Some(lsp_types::OneOf::Right(lsp_types::RenameOptions {
+            prepare_provider: Some(true),
+            work_done_progress_options: lsp_types::WorkDoneProgressOptions::default(),
+        })),
         completion_provider: Some(lsp_types::CompletionOptions {
             trigger_characters: Some(vec![".".to_owned()]),
             resolve_provider: Some(true),
@@ -187,7 +196,7 @@ struct GameState {
 }
 
 /// What is asked of a file, which its game's reading answers.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum Asked {
     /// Its outline.
     Outline,
@@ -198,6 +207,13 @@ enum Asked {
     Hover(u32, u32),
     /// What may be written there.
     Complete(u32, u32),
+    /// Where the name there is used; with `true`, where it is defined
+    /// in a library too.
+    References(u32, u32, bool),
+    /// Whether the name there can be renamed.
+    PrepareRename(u32, u32),
+    /// What renaming the name there to this changes.
+    Rename(u32, u32, String),
 }
 
 impl Asked {
@@ -205,7 +221,7 @@ impl Asked {
     /// editor does not ask for again once a file is saved. The others are
     /// answered from the last reading, as they are asked as the author
     /// works.
-    fn waits(self) -> bool {
+    fn waits(&self) -> bool {
         matches!(self, Asked::Outline)
     }
 }
@@ -299,7 +315,12 @@ impl Server {
     fn request(&mut self, request: Request) {
         match request.method.as_str() {
             DocumentSymbolRequest::METHOD => self.about_file(request, Asked::Outline),
-            GotoDefinition::METHOD | HoverRequest::METHOD | Completion::METHOD => {
+            GotoDefinition::METHOD
+            | HoverRequest::METHOD
+            | Completion::METHOD
+            | References::METHOD
+            | PrepareRenameRequest::METHOD
+            | Rename::METHOD => {
                 let at = |field: &str| {
                     request
                         .params
@@ -318,6 +339,24 @@ impl Server {
                 let asked = match request.method.as_str() {
                     GotoDefinition::METHOD => Asked::Definition(line, character),
                     HoverRequest::METHOD => Asked::Hover(line, character),
+                    References::METHOD => {
+                        let declaration = request
+                            .params
+                            .pointer("/context/includeDeclaration")
+                            .and_then(Value::as_bool)
+                            .unwrap_or(true);
+                        Asked::References(line, character, declaration)
+                    }
+                    PrepareRenameRequest::METHOD => Asked::PrepareRename(line, character),
+                    Rename::METHOD => {
+                        let name = request
+                            .params
+                            .get("newName")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned();
+                        Asked::Rename(line, character, name)
+                    }
                     _ => Asked::Complete(line, character),
                 };
                 self.about_file(request, asked);
@@ -734,7 +773,83 @@ impl Server {
     fn answer(&self, id: RequestId, documented: Option<&Documented>, path: &str, asked: Asked) {
         let text = self.text_of(path);
         let shown = |file: &str| self.shown(path, file);
+        let text_of = |file: &str| self.text_of(file);
         match asked {
+            Asked::References(line, character, declaration) => {
+                let found = documented.and_then(|d| {
+                    refs::references(d, path, &text, (line, character), declaration, &text_of)
+                });
+                let mut texts: HashMap<String, String> = HashMap::new();
+                let locations: Option<Vec<Location>> = found.map(|(spots, elsewhere)| {
+                    let mut locations = Vec::new();
+                    for spot in &spots {
+                        locations.push(self.spot_location(spot, &mut texts));
+                    }
+                    for place in &elsewhere {
+                        locations.push(self.location(place, &mut texts));
+                    }
+                    locations
+                });
+                self.reply(id, json!(locations));
+            }
+            Asked::PrepareRename(line, character) => {
+                let Some(documented) = documented else {
+                    self.fail(
+                        id,
+                        ErrorCode::RequestFailed,
+                        "the game is not read yet".to_owned(),
+                    );
+                    return;
+                };
+                match refs::renamable(documented, path, &text, (line, character)) {
+                    Ok(name) => {
+                        let range = defs::context(path, &text, line, character).map(|c| {
+                            Range::new(
+                                Position::new(line, games::utf16_len(&c.line_text[..c.start])),
+                                Position::new(line, games::utf16_len(&c.line_text[..c.end])),
+                            )
+                        });
+                        self.reply(id, json!({ "range": range, "placeholder": name }));
+                    }
+                    Err(why) => self.fail(id, ErrorCode::RequestFailed, why),
+                }
+            }
+            Asked::Rename(line, character, new_name) => {
+                let Some(documented) = documented else {
+                    self.fail(
+                        id,
+                        ErrorCode::RequestFailed,
+                        "the game is not read yet".to_owned(),
+                    );
+                    return;
+                };
+                match refs::rename(
+                    documented,
+                    path,
+                    &text,
+                    (line, character),
+                    &new_name,
+                    &text_of,
+                ) {
+                    Ok(spots) => {
+                        // Each file's edits, by its URI.
+                        let mut texts: HashMap<String, String> = HashMap::new();
+                        let mut changes = serde_json::Map::new();
+                        for spot in &spots {
+                            let location = self.spot_location(spot, &mut texts);
+                            let edit = lsp_types::TextEdit::new(location.range, new_name.clone());
+                            let edits = changes
+                                .entry(location.uri.as_str().to_owned())
+                                .or_insert_with(|| json!([]));
+                            if let Some(edits) = edits.as_array_mut() {
+                                edits.push(json!(edit));
+                            }
+                        }
+                        self.reply(id, json!({ "changes": changes }));
+                    }
+                    Err(why) => self.fail(id, ErrorCode::RequestFailed, why),
+                }
+            }
             Asked::Hover(line, character) => {
                 let hovered = documented
                     .and_then(|d| hover::hover(d, path, &text, (line, character), &shown));
@@ -778,6 +893,27 @@ impl Server {
                 self.reply(id, json!(locations));
             }
         }
+    }
+
+    /// Where a place a name is written is, for the editor: its bytes of
+    /// its line, as UTF-16 columns of the file's text.
+    fn spot_location(&self, spot: &refs::Spot, texts: &mut HashMap<String, String>) -> Location {
+        let text = texts
+            .entry(key(&spot.file))
+            .or_insert_with(|| self.text_of(&spot.file));
+        let line = spot.line.saturating_sub(1);
+        let line_text = text.lines().nth(line as usize).unwrap_or("");
+        let column = |byte: u32| {
+            let byte = (byte as usize).min(line_text.len());
+            line_text.get(..byte).map_or(0, games::utf16_len)
+        };
+        Location::new(
+            self.uri_for(&spot.file),
+            Range::new(
+                Position::new(line, column(spot.columns.0)),
+                Position::new(line, column(spot.columns.1)),
+            ),
+        )
     }
 
     /// Where a place is, for the editor: the name on its line, or the

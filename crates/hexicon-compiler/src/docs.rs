@@ -170,9 +170,26 @@ pub struct DocFile {
     pub from_library: bool,
 }
 
+/// A name used in code, in a source of the game's own: a class's, an
+/// object's, a property's, a function's, or anything else that is not a
+/// local's. Each place a name is written is one, its definition's too.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DocUse {
+    /// The name.
+    pub name: String,
+    /// Where it is.
+    pub place: DocPlace,
+    /// The bytes of its line it is, from the first to past the last.
+    pub columns: (u32, u32),
+}
+
 /// What [`document`] found.
 #[derive(Debug, Default)]
 pub struct Documented {
+    /// Where the names are used in the game's own sources, in the order
+    /// they are read; not in an English source, whose places are not in
+    /// its own words.
+    pub uses: Vec<DocUse>,
     /// The classes and named objects, in the order they are defined.
     pub objects: Vec<DocObject>,
     /// The objects with no name (`+ Choice 'Grab the root' ->ledge;`),
@@ -241,7 +258,9 @@ pub fn document(
                 return reading.stopped(vec![diagnostic]);
             }
         };
-        let prog = Parser::with_program(&mut pp, false, known.clone()).parse_top();
+        let mut parser = Parser::with_program(&mut pp, false, known.clone());
+        parser.set_record_uses(!from_library);
+        let prog = parser.parse_top();
         let errors: Vec<Diagnostic> = pp
             .take_diagnostics()
             .into_iter()
@@ -285,6 +304,28 @@ impl Reading {
             if !self.order.iter().any(|(seen, _)| seen == name) {
                 self.order.push((name.clone(), from_library));
             }
+        }
+        // A name read twice (the parser read it, put it back, and read
+        // it again) is used once.
+        let mut seen: std::collections::HashSet<(usize, u32, (u32, u32))> =
+            std::collections::HashSet::new();
+        for used in &prog.uses {
+            let Some(file) = names.get(used.file) else {
+                continue;
+            };
+            let built_in = file.starts_with(crate::builtin::ROOT);
+            let english = crate::english::is_english(file);
+            if built_in || english || !seen.insert((used.file, used.line, used.columns)) {
+                continue;
+            }
+            self.documented.uses.push(DocUse {
+                name: String::from_utf8_lossy(&used.name).into_owned(),
+                place: DocPlace {
+                    file: file.clone(),
+                    line: used.line,
+                },
+                columns: used.columns,
+            });
         }
         collect_functions(
             prog,

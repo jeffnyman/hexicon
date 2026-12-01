@@ -887,9 +887,22 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
     merged
 }
 
+/// A name read, as the parser keeps it: where it is, its file a number
+/// for [`Preprocessor::file_name`], and the bytes of its line it is.
+#[derive(Debug, Clone)]
+pub(crate) struct NameUse {
+    pub name: Vec<u8>,
+    pub file: usize,
+    pub line: u32,
+    pub columns: (u32, u32),
+}
+
 /// A program as the parser leaves it.
 #[derive(Debug, Default, Clone)]
 pub(crate) struct Program {
+    /// The names read in code that are not locals', with where each is,
+    /// when the parser was told to keep them.
+    pub uses: Vec<NameUse>,
     /// The definitions of the objects the compiler made to stand for
     /// source files, with source text groups on (by their indexes in
     /// `objdefs`): no author wrote them.
@@ -1439,6 +1452,9 @@ pub(crate) struct Parser<'p, 'a> {
     /// The body being read, as a number in `Program::body_refs`; or
     /// the last one read, at the outermost level.
     cur_code_body: Option<usize>,
+    /// The names this reading reads are kept, with where they are, in
+    /// the program's `uses`.
+    record_uses: bool,
 }
 
 /// The kinds of code body.
@@ -1678,6 +1694,7 @@ impl<'p, 'a> Parser<'p, 'a> {
             local_ctx_needs_self: false,
             local_ctx_needs_full: false,
             cur_code_body: None,
+            record_uses: false,
         }
     }
 
@@ -1688,12 +1705,44 @@ impl<'p, 'a> Parser<'p, 'a> {
     }
 
     fn next(&mut self) -> Tok {
+        // A name read is kept, if names are, with where it is: unless it
+        // is a local's or a parameter's, which is declared before it is
+        // read past.
+        if self.record_uses && !self.syntax_only {
+            let tok = self.tok.cur_token();
+            // Not in a built-in library's file, such as its header,
+            // which a game's sources read too.
+            if tok.typ == Tok::Sym
+                && !tok.lowered
+                && let Some(columns) = tok.columns
+                && !self
+                    .tok
+                    .file_name(tok.file)
+                    .starts_with(crate::builtin::ROOT)
+                && self.find_local(&tok.text).is_none()
+            {
+                let used = NameUse {
+                    name: tok.text.clone(),
+                    file: tok.file,
+                    line: tok.line,
+                    columns,
+                };
+                self.prog.uses.push(used);
+            }
+        }
         self.prev_line = self.tok.cur_token().line;
         let tok = self.tok.next_token();
         if let Some(on) = self.tok.take_source_text_group() {
             self.set_source_text_group(on);
         }
         tok
+    }
+
+    /// Keep the names read, with where they are, in the program's `uses`:
+    /// for a source of the game's own, whose names the editor finds the
+    /// uses of.
+    pub(crate) fn set_record_uses(&mut self, on: bool) {
+        self.record_uses = on;
     }
 
     /// Say which module this is: its name and its place in the build,
@@ -1918,6 +1967,18 @@ impl<'p, 'a> Parser<'p, 'a> {
     }
 
     fn add_local_entry(&mut self, name: &[u8], is_param: bool, var_num: usize) -> Option<LocalId> {
+        // A parameter's name is read past before it is declared, and was
+        // kept as a name used: it is not, and is taken back.
+        if self.record_uses {
+            let line = self.tok.cur_token().line;
+            let recent = self.prog.uses.len().saturating_sub(3);
+            if let Some(at) = self.prog.uses[recent..]
+                .iter()
+                .rposition(|u| u.name == name && (u.line == line || u.line == self.prev_line))
+            {
+                self.prog.uses.remove(recent + at);
+            }
+        }
         let tab = self.local_symtab.expect("a scope's own table");
         if self.find_direct(tab, name).is_some() {
             let what = if is_param {

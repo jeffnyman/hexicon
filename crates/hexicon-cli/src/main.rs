@@ -158,7 +158,8 @@ commands:
                                of a game's sources as they are typed,
                                their outlines, where a name
                                is defined and what it is, completion,
-                               and a search of the names
+                               where it is used, renaming it, and a
+                               search of the names
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it

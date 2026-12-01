@@ -793,6 +793,208 @@ fn completion_offers_names_and_an_object_s_properties_first() {
     assert!(items.is_empty());
 }
 
+impl Editor {
+    /// Where the name at a place is used: each place's file name and line
+    /// (from 1), and the text it marks.
+    fn references(&mut self, path: &str, at: (u32, u32)) -> Vec<(String, u64, String)> {
+        let result = self.ask(
+            "textDocument/references",
+            json!({
+                "textDocument": { "uri": uri_of(path) },
+                "position": { "line": at.0, "character": at.1 },
+                "context": { "includeDeclaration": true },
+            }),
+        );
+        result
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|location| {
+                let uri = location["uri"].as_str().unwrap();
+                let file = uri.rsplit('/').next().unwrap().to_owned();
+                let line = location["range"]["start"]["line"].as_u64().unwrap();
+                let text = if uri.starts_with("hexicon:") {
+                    let path = crate::uri::path_of(uri).unwrap();
+                    String::from_utf8_lossy(hexicon_compiler::builtin::file(&path).unwrap())
+                        .into_owned()
+                } else {
+                    std::fs::read_to_string(crate::uri::path_of(uri).unwrap()).unwrap()
+                };
+                let problem = json!({ "range": location["range"] });
+                (file, line + 1, marked(&text, &problem))
+            })
+            .collect()
+    }
+
+    /// Rename the name at a place: the files' texts with the edits made,
+    /// by path; or the error.
+    fn rename(
+        &mut self,
+        path: &str,
+        at: (u32, u32),
+        new_name: &str,
+    ) -> Result<Vec<(String, String)>, String> {
+        let edit = self.answer(
+            "textDocument/rename",
+            json!({
+                "textDocument": { "uri": uri_of(path) },
+                "position": { "line": at.0, "character": at.1 },
+                "newName": new_name,
+            }),
+        )?;
+        let changes = edit["changes"].as_object().cloned().unwrap_or_default();
+        let mut renamed = Vec::new();
+        for (uri, edits) in changes {
+            let file = crate::uri::path_of(&uri).unwrap();
+            let text = std::fs::read_to_string(&file).unwrap();
+            let mut lines: Vec<String> = text.split('\n').map(str::to_owned).collect();
+            let mut edits = edits.as_array().cloned().unwrap();
+            // From the last, so that each edit's columns still hold.
+            edits.sort_by_key(|e| {
+                let start = &e["range"]["start"];
+                (start["line"].as_u64(), start["character"].as_u64())
+            });
+            for edit in edits.iter().rev() {
+                let range = &edit["range"];
+                let line = range["start"]["line"].as_u64().unwrap() as usize;
+                let units: Vec<u16> = lines[line].encode_utf16().collect();
+                let from = range["start"]["character"].as_u64().unwrap() as usize;
+                let to = range["end"]["character"].as_u64().unwrap() as usize;
+                let mut changed: Vec<u16> = units[..from].to_vec();
+                changed.extend(edit["newText"].as_str().unwrap().encode_utf16());
+                changed.extend(&units[to..]);
+                lines[line] = String::from_utf16(&changed).unwrap();
+            }
+            renamed.push((file, lines.join("\n")));
+        }
+        renamed.sort();
+        Ok(renamed)
+    }
+
+    /// Whether the name at a place can be renamed: what the editor shows
+    /// to be renamed, or why not.
+    fn prepare_rename(&mut self, path: &str, at: (u32, u32)) -> Result<String, String> {
+        let result = self.answer(
+            "textDocument/prepareRename",
+            json!({
+                "textDocument": { "uri": uri_of(path) },
+                "position": { "line": at.0, "character": at.1 },
+            }),
+        )?;
+        Ok(result["placeholder"].as_str().unwrap_or("").to_owned())
+    }
+}
+
+#[test]
+fn the_uses_of_a_name_are_found() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let _ = editor.outline(&start);
+    let found = editor.references(&start, find(&text, "keyList = [ironKey]", "ironKey"));
+    for expected in [("start.hxn", 42), ("start.hxn", 49)] {
+        assert!(
+            found
+                .iter()
+                .any(|(f, l, t)| f == expected.0 && *l == expected.1 && t == "ironKey"),
+            "{expected:?} in {found:?}"
+        );
+    }
+    assert!(found.iter().all(|(_, _, t)| t == "ironKey"), "{found:?}");
+    // A property of Hexad's: its uses in the game, and where Hexad
+    // defines it.
+    let found = editor.references(&start, find(&text, "keyList = [ironKey]", "keyList"));
+    assert!(found.iter().any(|(f, _, _)| f == "start.hxn"), "{found:?}");
+    assert!(found.iter().any(|(f, _, _)| f == "thing.hxn"), "{found:?}");
+}
+
+#[test]
+fn renaming_an_object_renames_every_use_and_the_game_still_builds() {
+    let game = Copy::of("wellhouse");
+    let mut editor = Editor::start();
+    let start = game.file("start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let _ = editor.outline(&start);
+    let at = find(&text, "keyList = [ironKey]", "ironKey");
+    assert_eq!(editor.prepare_rename(&start, at), Ok("ironKey".to_owned()));
+    let renamed = editor.rename(&start, at, "rustyKey").expect("renamed");
+    for (file, changed) in &renamed {
+        assert!(!changed.contains("ironKey"), "{file}");
+        std::fs::write(file, changed).unwrap();
+    }
+    assert!(renamed.iter().any(|(_, t)| t.contains("+++ rustyKey: Key")));
+    // As the editor saves the files it changed.
+    editor.change(&start, 2, &std::fs::read_to_string(&start).unwrap());
+    editor.save(&start);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+}
+
+#[test]
+fn renaming_an_action_renames_its_rules_and_handlers() {
+    let game = Copy::of("belfry");
+    let mut editor = Editor::start();
+    let start = game.file("start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let _ = editor.outline(&start);
+    let renamed = editor
+        .rename(
+            &start,
+            find(&text, "replaceAction(Toll, bell)", "Toll"),
+            "Ring2",
+        )
+        .expect("renamed");
+    let (_, changed) = renamed
+        .iter()
+        .find(|(f, _)| f.ends_with("start.hxn"))
+        .unwrap();
+    for expected in [
+        "action Ring2(dobj): TAction;",
+        "verb Ring2 'toll' singleDobj",
+        "verb Peal for Ring2",
+        "replaceAction(Ring2, bell)",
+    ] {
+        assert!(changed.contains(expected), "{expected}");
+    }
+    for (file, changed) in &renamed {
+        std::fs::write(file, changed).unwrap();
+    }
+    editor.change(&start, 2, &std::fs::read_to_string(&start).unwrap());
+    editor.save(&start);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+}
+
+#[test]
+fn what_is_not_the_game_s_is_not_renamed() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let _ = editor.outline(&start);
+    // A class of Hexad's, and a property Hexad defines.
+    let why = editor
+        .prepare_rename(&start, find(&text, "+ me: Player", "Player"))
+        .unwrap_err();
+    assert!(why.contains("library's"), "{why}");
+    let why = editor
+        .prepare_rename(&start, find(&text, "keyList = [ironKey]", "keyList"))
+        .unwrap_err();
+    assert!(why.contains("property a library defines"), "{why}");
+    // Not a name, a word of the language, a name the program has.
+    let at = find(&text, "keyList = [ironKey]", "ironKey");
+    for (new_name, said) in [
+        ("2key", "is not a name"),
+        ("local", "a word of the language"),
+        ("lamp", "already a name"),
+    ] {
+        let why = editor.rename(&start, at, new_name).unwrap_err();
+        assert!(why.contains(said), "{new_name}: {why}");
+    }
+}
+
 /// How long compiling takes, for problems and for symbols, of the
 /// guide's games and the tutorial's last chapter (as
 /// `tools/doc-check.py` builds it): `cargo test --release -p hexicon-lsp

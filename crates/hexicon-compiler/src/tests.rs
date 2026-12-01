@@ -5453,3 +5453,32 @@ fn a_problem_at_a_token_says_where_on_its_line_it_is() {
     // At what a macro made, nowhere on the line.
     assert_eq!(at(8), None);
 }
+
+#[test]
+fn the_names_a_source_uses_are_kept_with_where_they_are() {
+    let source = "class Lamp: object\n    lit = nil\n    light(level) { local glow = level; lit = glow; }\n;\nlamp: Lamp\n    lit = true\n;\nfunction f(x) { return lamp.lit && x; }\n";
+    let mut files = Files::default().with("main.hxn", source);
+    let documented = crate::document(&mut files, &["main.hxn"], &crate::CompileOptions::default());
+    assert!(
+        documented.diagnostics.is_empty(),
+        "{:?}",
+        documented.diagnostics
+    );
+    let at = |name: &str| -> Vec<(u32, u32)> {
+        documented
+            .uses
+            .iter()
+            .filter(|u| u.name == name)
+            .map(|u| (u.place.line, u.columns.0))
+            .collect()
+    };
+    assert_eq!(at("Lamp"), [(1, 6), (5, 6)]);
+    assert_eq!(at("lamp"), [(5, 0), (8, 23)]);
+    assert_eq!(at("lit"), [(2, 4), (3, 39), (6, 4), (8, 28)]);
+    assert_eq!(at("light"), [(3, 4)]);
+    assert_eq!(at("f"), [(8, 9)]);
+    // A parameter's and a local's are not kept.
+    for name in ["level", "glow", "x"] {
+        assert!(at(name).is_empty(), "{name}: {:?}", at(name));
+    }
+}

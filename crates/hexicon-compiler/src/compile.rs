@@ -541,6 +541,8 @@ fn compile_reading(
         };
         let mut parser = Parser::with_program(&mut pp, false, known.clone());
         parser.set_module(module, options.source_text_group);
+        // Where a game's own names are used, for the editor.
+        parser.set_record_uses(documenting.is_some() && !from_library(index));
         if !from_library(index) {
             let mut before = std::collections::HashMap::new();
             for (earlier, names) in defined.iter().enumerate().take(index) {

@@ -304,7 +304,7 @@ fn byte_of(line: &str, character: u32) -> usize {
 
 /// Whether text that comes before a place leaves it in code: not in a
 /// string (unless in its `<< >>`), and not in a comment.
-fn in_code(before: &str) -> bool {
+pub(crate) fn in_code(before: &str) -> bool {
     #[derive(Clone, Copy, PartialEq)]
     enum In {
         Code,
