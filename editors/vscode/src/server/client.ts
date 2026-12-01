@@ -21,6 +21,43 @@ const SOURCE_REQUEST = "hexicon/source";
 
 let client: LanguageClient | undefined;
 
+/** Those who hear a notification of the server's, by its method: heard by each server started. */
+const listeners: { method: string; handler: (params: unknown) => void }[] = [];
+
+/** Whether the server is running, to be asked. */
+export function serverIsRunning(): boolean {
+  return client?.isRunning() ?? false;
+}
+
+/** Ask the server something; undefined if it is not running. */
+export async function serverRequest<T>(
+  method: string,
+  params: unknown,
+): Promise<T | undefined> {
+  if (!client?.isRunning()) {
+    return undefined;
+  }
+  return client.sendRequest<T>(method, params);
+}
+
+/** Hear a notification of the server's, from this server and any started later. */
+export function onServerNotification(
+  method: string,
+  handler: (params: unknown) => void,
+): vscode.Disposable {
+  const listener = { method, handler };
+  listeners.push(listener);
+  const now = client?.isRunning()
+    ? client.onNotification(method, handler)
+    : undefined;
+  return {
+    dispose: () => {
+      listeners.splice(listeners.indexOf(listener), 1);
+      now?.dispose();
+    },
+  };
+}
+
 function config() {
   return vscode.workspace.getConfiguration("hexicon");
 }
@@ -62,6 +99,9 @@ async function start(): Promise<void> {
     clientOptions,
   );
   await client.start();
+  for (const { method, handler } of listeners) {
+    client.onNotification(method, handler);
+  }
 }
 
 async function stop(): Promise<void> {

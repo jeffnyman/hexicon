@@ -155,6 +155,12 @@
         "category": "Hexicon",
         "icon": "$(arrow-right)",
         "enablement": "hexicon.referenceCanGoForward"
+      },
+      {
+        "command": "hexicon.showMap",
+        "title": "Show Map",
+        "category": "Hexicon",
+        "icon": "$(map)"
       }
     ],
     "menus": {
@@ -205,6 +211,11 @@
           "command": "hexicon.referenceForward",
           "when": "activeWebviewPanelId == 'hexicon.reference'",
           "group": "navigation@2"
+        },
+        {
+          "command": "hexicon.showMap",
+          "when": "resourceLangId == hexicon || resourceLangId == hexicon-english",
+          "group": "navigation@92"
         }
       ],
       "explorer/context": [
@@ -247,6 +258,11 @@
           "command": "hexicon.openReference",
           "when": "resourceFilename == hexicon.toml",
           "group": "1_hexicon@7"
+        },
+        {
+          "command": "hexicon.showMap",
+          "when": "resourceFilename == hexicon.toml",
+          "group": "1_hexicon@8"
         }
       ],
       "commandPalette": [
