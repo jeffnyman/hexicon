@@ -258,7 +258,7 @@ fn item_at_mut<'a>(tops: &'a mut [Item], path: &[usize]) -> &'a mut Item {
 
 /// An object with no name, as the outline calls it: its class and what
 /// it is first given in quotes (`Choice 'Grab the root'`).
-fn anonymous_name(object: &DocObject) -> String {
+pub(crate) fn anonymous_name(object: &DocObject) -> String {
     let class = object.superclasses.join(", ");
     let quoted = object
         .values

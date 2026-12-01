@@ -15,7 +15,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use hexicon_compiler::{DocObject, DocPlace, Documented};
+use hexicon_compiler::{
+    DocEnum, DocFunction, DocMacro, DocMember, DocObject, DocPlace, Documented,
+};
 use lsp_types::SymbolKind;
 
 use crate::uri::key;
@@ -40,7 +42,7 @@ impl Place {
 }
 
 /// The words of the language that name nothing a program defines.
-const KEYWORDS: &[&str] = &[
+pub(crate) const KEYWORDS: &[&str] = &[
     "argcount",
     "break",
     "case",
@@ -96,19 +98,66 @@ const KEYWORDS: &[&str] = &[
 /// The most places given for a name that could be any of many.
 const MOST: usize = 100;
 
-/// Where the name at a position of a file is defined: the line, from 0,
-/// and the column, in UTF-16 units, of `text`, the file as the editor has
-/// it.
-pub(crate) fn definitions(
-    documented: &Documented,
+/// What a name is.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Found<'a> {
+    /// A class or an object.
+    Object(&'a DocObject),
+    /// A property or method, and the class or object it is of.
+    Member(&'a DocObject, &'a DocMember),
+    Function(&'a DocFunction),
+    Macro(&'a DocMacro),
+    /// A value of an enumeration.
+    Value(&'a DocEnum),
+}
+
+impl Found<'_> {
+    /// Where it is defined, as a name.
+    pub(crate) fn place(&self, name: &str) -> Place {
+        let place = match self {
+            Found::Object(object) => &object.place,
+            Found::Member(_, member) => &member.place,
+            Found::Function(function) => &function.place,
+            Found::Macro(mac) => &mac.place,
+            Found::Value(values) => &values.place,
+        };
+        Place::at(place, name)
+    }
+}
+
+/// Where the cursor is in a file, as what it is written in.
+pub(crate) struct Context<'t> {
+    /// Its line, without its end.
+    pub(crate) line_text: &'t str,
+    /// Where the word it is in, or just after, starts and ends, in bytes
+    /// of the line; the same if it is in none.
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+    /// The bytes of the line before it.
+    pub(crate) at: usize,
+    /// Its line, from 1.
+    pub(crate) line: u32,
+    /// The name a `.` before the word follows: `lamp` of `lamp.isLit`.
+    pub(crate) receiver: Option<&'t str>,
+}
+
+impl<'t> Context<'t> {
+    /// The word, whole.
+    pub(crate) fn word(&self) -> &'t str {
+        &self.line_text[self.start..self.end]
+    }
+}
+
+/// Where the cursor is, at a line (from 0) and column (UTF-16 units) of
+/// `text`, the file as the editor has it; none if it is not in code
+/// (but in a string, or a comment), or not in the file.
+pub(crate) fn context<'t>(
     path: &str,
-    text: &str,
+    text: &'t str,
     line: u32,
     character: u32,
-) -> Vec<Place> {
-    let Some(line_text) = text.split('\n').nth(line as usize) else {
-        return Vec::new();
-    };
+) -> Option<Context<'t>> {
+    let line_text = text.split('\n').nth(line as usize)?;
     let line_text = line_text.strip_suffix('\r').unwrap_or(line_text);
     let at = byte_of(line_text, character);
     let english = key(path).ends_with(".hxe");
@@ -119,81 +168,126 @@ pub(crate) fn definitions(
             .map(|l| l.len() + 1)
             .sum();
         if !in_code(&text[..(line_start + at).min(text.len())]) {
-            return Vec::new();
+            return None;
         }
     }
-    let Some((start, word)) = word_at(line_text, at) else {
-        return Vec::new();
+    let (start, end) = match word_at(line_text, at) {
+        Some((start, word)) => (start, start + word.len()),
+        None => (at, at),
     };
-    if KEYWORDS.contains(&word) || word.starts_with(|c: char| c.is_ascii_digit()) {
-        return Vec::new();
-    }
-    let objects: HashMap<&str, &DocObject> = documented
+    Some(Context {
+        line_text,
+        start,
+        end,
+        at,
+        line: line + 1,
+        receiver: receiver_of(&line_text[..start]),
+    })
+}
+
+/// The classes and named objects, by name.
+pub(crate) fn objects_of(documented: &Documented) -> HashMap<&str, &DocObject> {
+    documented
         .objects
         .iter()
         .map(|o| (o.name.as_str(), o))
-        .collect();
-    let here = (line + 1, path);
+        .collect()
+}
+
+/// What the name at a place is, as far as the text shows: none, one, or
+/// (for a property of what cannot be known) any of many.
+pub(crate) fn resolve<'a>(
+    documented: &'a Documented,
+    path: &str,
+    context: &Context<'_>,
+) -> Vec<Found<'a>> {
+    let word = context.word();
+    if word.is_empty() || KEYWORDS.contains(&word) || word.starts_with(|c: char| c.is_ascii_digit())
+    {
+        return Vec::new();
+    }
+    let objects = objects_of(documented);
 
     // `obj.prop`: what `obj` is, if the text says.
-    if let Some(receiver) = receiver_of(&line_text[..start]) {
+    if let Some(receiver) = context.receiver {
         let of = if receiver == "self" {
-            enclosing(documented, path, here.0)
+            enclosing(documented, path, context.line)
         } else {
             objects.get(receiver).copied()
         };
         if let Some(object) = of
-            && let Some(place) = member_in(&objects, object, word, false)
+            && let Some(found) = member_in(&objects, object, word, false)
         {
-            return vec![place];
+            return vec![found];
         }
         return members_named(documented, word);
     }
 
     // A name of its own.
     if let Some(object) = objects.get(word) {
-        return vec![Place::at(&object.place, word)];
+        return vec![Found::Object(object)];
     }
-    let mut places: Vec<Place> = documented
+    let found: Vec<Found<'a>> = documented
         .functions
         .iter()
         .filter(|f| f.name == word)
-        .map(|f| Place::at(&f.place, word))
+        .map(Found::Function)
         .chain(
             documented
                 .macros
                 .iter()
                 .filter(|m| m.name == word)
-                .map(|m| Place::at(&m.place, word)),
+                .map(Found::Macro),
         )
         .chain(
             documented
                 .enums
                 .iter()
                 .filter(|e| e.names.iter().any(|n| n == word))
-                .map(|e| Place::at(&e.place, word)),
+                .map(Found::Value),
         )
         .collect();
-    if !places.is_empty() {
-        places.dedup();
-        return places;
+    if !found.is_empty() {
+        return found;
     }
 
     // A property of the object it is written in: the one it overrides,
     // on its own line of definition.
-    if let Some(object) = enclosing(documented, path, here.0) {
-        let own_line = object
-            .members
-            .iter()
-            .any(|m| m.name == word && key(&m.place.file) == key(path) && m.place.line == here.0);
-        if let Some(place) = member_in(&objects, object, word, own_line) {
-            return vec![place];
+    if let Some(object) = enclosing(documented, path, context.line) {
+        let own_line = object.members.iter().any(|m| {
+            m.name == word && key(&m.place.file) == key(path) && m.place.line == context.line
+        });
+        if let Some(found) = member_in(&objects, object, word, own_line) {
+            return vec![found];
         }
         if own_line {
             return Vec::new();
         }
     }
     members_named(documented, word)
+}
+
+/// Where the name at a position of a file is defined: the line, from 0,
+/// and the column, in UTF-16 units, of `text`, the file as the editor has
+/// it.
+pub(crate) fn definitions(
+    documented: &Documented,
+    path: &str,
+    text: &str,
+    line: u32,
+    character: u32,
+) -> Vec<Place> {
+    let Some(context) = context(path, text, line, character) else {
+        return Vec::new();
+    };
+    let mut places: Vec<Place> = Vec::new();
+    for found in resolve(documented, path, &context) {
+        let place = found.place(context.word());
+        if !places.contains(&place) {
+            places.push(place);
+        }
+    }
+    places
 }
 
 /// The byte of a line at a column in UTF-16 units.
@@ -316,7 +410,11 @@ fn receiver_of(before: &str) -> Option<&str> {
 
 /// The object a line of a file is written in: the last whose definition,
 /// or `modify`, starts at or above it, with nothing else defined between.
-fn enclosing<'a>(documented: &'a Documented, path: &str, line: u32) -> Option<&'a DocObject> {
+pub(crate) fn enclosing<'a>(
+    documented: &'a Documented,
+    path: &str,
+    line: u32,
+) -> Option<&'a DocObject> {
     let file = key(path);
     let here = |place: &DocPlace| key(&place.file) == file && place.line <= line;
     let object = documented
@@ -344,34 +442,45 @@ fn enclosing<'a>(documented: &'a Documented, path: &str, line: u32) -> Option<&'
 /// Where an object, or what it is built on, defines a property: the
 /// object first, then its classes, each before what it is built on. With
 /// `skip_own`, the object's own is passed by, for the one it overrides.
-fn member_in(
-    objects: &HashMap<&str, &DocObject>,
-    object: &DocObject,
+fn member_in<'a>(
+    objects: &HashMap<&str, &'a DocObject>,
+    object: &'a DocObject,
     name: &str,
     skip_own: bool,
-) -> Option<Place> {
+) -> Option<Found<'a>> {
+    chain_of(objects, object).into_iter().find_map(|next| {
+        let skipped = skip_own && std::ptr::eq(next, object);
+        let member = next.members.iter().find(|m| m.name == name);
+        member.filter(|_| !skipped).map(|m| Found::Member(next, m))
+    })
+}
+
+/// An object, and what it is built on, in the order a property is looked
+/// for in them: each before its classes, the first class first.
+pub(crate) fn chain_of<'a>(
+    objects: &HashMap<&str, &'a DocObject>,
+    object: &'a DocObject,
+) -> Vec<&'a DocObject> {
+    let mut chain = Vec::new();
     let mut seen: HashSet<&str> = HashSet::new();
     let mut stack: Vec<&DocObject> = vec![object];
     while let Some(next) = stack.pop() {
         if !next.name.is_empty() && !seen.insert(next.name.as_str()) {
             continue;
         }
-        let skipped = skip_own && std::ptr::eq(next, object);
-        if !skipped && let Some(member) = next.members.iter().find(|m| m.name == name) {
-            return Some(Place::at(&member.place, name));
-        }
+        chain.push(next);
         for class in next.superclasses.iter().rev() {
             if let Some(class) = objects.get(class.as_str()) {
                 stack.push(class);
             }
         }
     }
-    None
+    chain
 }
 
 /// Every definition of a property of a name: the classes' first.
-fn members_named(documented: &Documented, name: &str) -> Vec<Place> {
-    let mut found: Vec<(bool, Place)> = documented
+fn members_named<'a>(documented: &'a Documented, name: &str) -> Vec<Found<'a>> {
+    let mut found: Vec<(bool, Found<'a>)> = documented
         .objects
         .iter()
         .chain(&documented.anonymous)
@@ -379,20 +488,12 @@ fn members_named(documented: &Documented, name: &str) -> Vec<Place> {
             o.members
                 .iter()
                 .filter(|m| m.name == name)
-                .map(move |m| (!o.is_class, Place::at(&m.place, name)))
+                .map(move |m| (!o.is_class, Found::Member(o, m)))
         })
         .collect();
     found.sort_by_key(|(not_class, _)| *not_class);
-    let mut places: Vec<Place> = Vec::new();
-    for (_, place) in found {
-        if !places.contains(&place) {
-            places.push(place);
-        }
-        if places.len() == MOST {
-            break;
-        }
-    }
-    places
+    found.truncate(MOST);
+    found.into_iter().map(|(_, found)| found).collect()
 }
 
 /// A name a workspace's games define, for `workspace/symbol`.
@@ -522,7 +623,7 @@ pub(crate) fn workspace_symbols(games: &[&Documented], query: &str) -> Vec<Symbo
 
 /// How well a name matches a search, best first: the same, starting with
 /// it, having it in it, having its letters in order; or not at all.
-fn rank(name: &str, query: &str) -> Option<u8> {
+pub(crate) fn rank(name: &str, query: &str) -> Option<u8> {
     let name = name.to_lowercase();
     if query.is_empty() {
         return Some(0);

@@ -612,6 +612,123 @@ fn a_search_of_the_workspace_finds_the_game_s_names_first() {
     assert_eq!(found[0]["containerName"], "Achievement", "{found:#}");
 }
 
+impl Editor {
+    fn at(&mut self, method: &str, path: &str, (line, character): (u32, u32)) -> Value {
+        self.ask(
+            method,
+            json!({
+                "textDocument": { "uri": uri_of(path) },
+                "position": { "line": line, "character": character },
+            }),
+        )
+    }
+
+    /// What hovering says, in Markdown.
+    fn hover(&mut self, path: &str, at: (u32, u32)) -> Option<String> {
+        let result = self.at("textDocument/hover", path, at);
+        result["contents"]["value"].as_str().map(str::to_owned)
+    }
+
+    /// The items offered, and whether there are more.
+    fn complete(&mut self, path: &str, at: (u32, u32)) -> (Vec<Value>, bool) {
+        let result = self.at("textDocument/completion", path, at);
+        let items = result["items"].as_array().cloned().unwrap_or_default();
+        (items, result["isIncomplete"] == true)
+    }
+}
+
+#[test]
+fn hovering_says_what_a_name_is() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let said = editor
+        .hover(&start, find(&text, "keyList = [ironKey]", "ironKey"))
+        .expect("something said");
+    assert!(said.starts_with("```hexicon\nironKey: Key\n```"), "{said}");
+    assert!(
+        said.contains("An object, defined in start.hxn, line 42."),
+        "{said}"
+    );
+    // A class of Hexad's, with its comment.
+    let said = editor
+        .hover(&start, find(&text, "+ me: Player", "Player"))
+        .expect("something said");
+    assert!(said.contains("class Player"), "{said}");
+    assert!(said.contains("defined in hexad/"), "{said}");
+    // A method, of the class that defines it.
+    let said = editor
+        .hover(
+            &start,
+            find(&text, "gotIn.awardPointsOnce", "awardPointsOnce"),
+        )
+        .expect("something said");
+    assert!(said.contains("of `Achievement`"), "{said}");
+    assert!(said.contains("awardPointsOnce("), "{said}");
+    // Nothing for a word in a string.
+    assert_eq!(
+        editor.hover(&start, find(&text, "An old oil lamp", "lamp")),
+        None
+    );
+}
+
+#[test]
+fn completion_offers_what_an_object_has_after_its_dot() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let (items, more) = editor.complete(
+        &start,
+        find(&text, "gotIn.awardPointsOnce", "awardPointsOnce"),
+    );
+    assert!(!more);
+    let item = items
+        .iter()
+        .find(|i| i["label"] == "awardPointsOnce")
+        .unwrap_or_else(|| panic!("awardPointsOnce in {items:#?}"));
+    assert_eq!(item["detail"], "Achievement");
+    // Its documentation, when the editor asks for it.
+    let resolved = editor.ask("completionItem/resolve", item.clone());
+    let documentation = resolved["documentation"]["value"].as_str().unwrap();
+    assert!(
+        documentation.contains("of `Achievement`"),
+        "{documentation}"
+    );
+}
+
+#[test]
+fn completion_offers_names_and_an_object_s_properties_first() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    // Opened as saved, and read; then, being written, unsaved: a property
+    // of the lamp, and the name of an object.
+    editor.open(&start, &saved);
+    let _ = editor.outline(&start);
+    let text = saved.replacen(
+        "    isLightable = true\n",
+        "    isLightable = true\n    isLi // here\n    otherKey = iro\n",
+        1,
+    );
+    editor.change(&start, 2, &text);
+    // Just after what is typed.
+    let after = |(line, character): (u32, u32), typed: &str| (line, character + typed.len() as u32);
+    let (items, _) = editor.complete(&start, after(find(&text, "isLi // here", "isLi"), "isLi"));
+    let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
+    // The lamp's classes' properties that start so come first, and no
+    // handler, which is no name to write.
+    assert!(labels[..3].contains(&"isLit"), "{labels:?}");
+    assert!(labels.iter().all(|l| !l.contains(' ')), "{labels:?}");
+    let (items, _) = editor.complete(&start, after(find(&text, "otherKey = iro", "iro"), "iro"));
+    let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
+    assert!(labels.contains(&"ironKey"), "{labels:?}");
+    // Nothing in a string.
+    let (items, _) = editor.complete(&start, find(&text, "An old oil lamp", "lamp"));
+    assert!(items.is_empty());
+}
+
 /// How long compiling takes, for problems and for symbols, of the
 /// guide's games and the tutorial's last chapter (as
 /// `tools/doc-check.py` builds it): `cargo test --release -p hexicon-lsp

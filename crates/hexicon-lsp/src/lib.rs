@@ -25,6 +25,11 @@
 //!   the cursor, in the game or a library, and **go to symbol in
 //!   workspace** (`workspace/symbol`) over the names the games define (see
 //!   [`defs`]).
+//! - **Hover** (`textDocument/hover`): what the name under the cursor is,
+//!   its declaration, comment, and places (see [`hover`]).
+//! - **Completion** (`textDocument/completion`, after `.` too, and
+//!   `completionItem/resolve` for an item's documentation; see
+//!   [`complete`]).
 //! - **The text of a built-in file** (`hexicon/source`, with `{ "uri":
 //!   "hexicon:/hexad/thing.hxn" }`, gives `{ "text": ... }`), whose places
 //!   are `hexicon:` URIs, for the editor to show it.
@@ -33,9 +38,11 @@
 //! keeps lines and not columns, so a problem's range runs from the first
 //! character of its first line that is not a space to the end of its last.
 
+mod complete;
 mod defs;
 mod files;
 mod games;
+mod hover;
 mod outline;
 mod uri;
 
@@ -50,7 +57,8 @@ use lsp_types::notification::{
     DidSaveTextDocument, Notification as _, PublishDiagnostics,
 };
 use lsp_types::request::{
-    DocumentSymbolRequest, GotoDefinition, Request as _, WorkspaceSymbolRequest,
+    Completion, DocumentSymbolRequest, GotoDefinition, HoverRequest, Request as _,
+    ResolveCompletionItem, WorkspaceSymbolRequest,
 };
 use lsp_types::{
     Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, InitializeResult, Location,
@@ -134,6 +142,12 @@ fn capabilities() -> ServerCapabilities {
         )),
         document_symbol_provider: Some(lsp_types::OneOf::Left(true)),
         definition_provider: Some(lsp_types::OneOf::Left(true)),
+        hover_provider: Some(lsp_types::HoverProviderCapability::Simple(true)),
+        completion_provider: Some(lsp_types::CompletionOptions {
+            trigger_characters: Some(vec![".".to_owned()]),
+            resolve_provider: Some(true),
+            ..lsp_types::CompletionOptions::default()
+        }),
         workspace_symbol_provider: Some(lsp_types::OneOf::Left(true)),
         ..ServerCapabilities::default()
     }
@@ -174,6 +188,20 @@ enum Asked {
     /// Where the name at a line and column (from 0, in UTF-16 units) is
     /// defined.
     Definition(u32, u32),
+    /// What the name there is.
+    Hover(u32, u32),
+    /// What may be written there.
+    Complete(u32, u32),
+}
+
+impl Asked {
+    /// It waits for a compile that is running: an outline, which the
+    /// editor does not ask for again once a file is saved. The others are
+    /// answered from the last reading, as they are asked as the author
+    /// works.
+    fn waits(self) -> bool {
+        matches!(self, Asked::Outline)
+    }
 }
 
 struct Server {
@@ -239,7 +267,7 @@ impl Server {
     fn request(&mut self, request: Request) {
         match request.method.as_str() {
             DocumentSymbolRequest::METHOD => self.about_file(request, Asked::Outline),
-            GotoDefinition::METHOD => {
+            GotoDefinition::METHOD | HoverRequest::METHOD | Completion::METHOD => {
                 let at = |field: &str| {
                     request
                         .params
@@ -247,17 +275,22 @@ impl Server {
                         .and_then(Value::as_u64)
                         .and_then(|n| u32::try_from(n).ok())
                 };
-                match (at("line"), at("character")) {
-                    (Some(line), Some(character)) => {
-                        self.about_file(request, Asked::Definition(line, character));
-                    }
-                    _ => self.fail(
+                let (Some(line), Some(character)) = (at("line"), at("character")) else {
+                    self.fail(
                         request.id,
                         ErrorCode::InvalidParams,
                         "no position".to_owned(),
-                    ),
-                }
+                    );
+                    return;
+                };
+                let asked = match request.method.as_str() {
+                    GotoDefinition::METHOD => Asked::Definition(line, character),
+                    HoverRequest::METHOD => Asked::Hover(line, character),
+                    _ => Asked::Complete(line, character),
+                };
+                self.about_file(request, asked);
             }
+            ResolveCompletionItem::METHOD => self.resolve_item(request),
             WorkspaceSymbolRequest::METHOD => self.workspace_symbols(request),
             SOURCE_REQUEST => self.source(request),
             _ => self.fail(
@@ -636,10 +669,9 @@ impl Server {
             return;
         };
         let id = game.id();
-        let ready = self
-            .games
-            .get(&id)
-            .is_some_and(|(_, s)| s.running.is_none() && s.documented.is_some());
+        let ready = self.games.get(&id).is_some_and(|(_, s)| {
+            s.documented.is_some() && (s.running.is_none() || !asked.waits())
+        });
         if ready {
             let documented = self.games.get(&id).and_then(|(_, s)| s.documented.clone());
             self.answer(request.id, documented.as_deref(), &path, asked);
@@ -662,7 +694,33 @@ impl Server {
     /// (nowhere known).
     fn answer(&self, id: RequestId, documented: Option<&Documented>, path: &str, asked: Asked) {
         let text = self.text_of(path);
+        let shown = |file: &str| self.shown(path, file);
         match asked {
+            Asked::Hover(line, character) => {
+                let hovered = documented
+                    .and_then(|d| hover::hover(d, path, &text, (line, character), &shown));
+                let result = hovered.map(|(line, (start, end), said)| lsp_types::Hover {
+                    contents: lsp_types::HoverContents::Markup(lsp_types::MarkupContent {
+                        kind: lsp_types::MarkupKind::Markdown,
+                        value: said,
+                    }),
+                    range: Some(Range::new(
+                        Position::new(line, start),
+                        Position::new(line, end),
+                    )),
+                });
+                self.reply(id, json!(result));
+            }
+            Asked::Complete(line, character) => {
+                let (items, more) = documented
+                    .map(|d| complete::complete(d, path, &text, (line, character)))
+                    .unwrap_or_default();
+                let list = lsp_types::CompletionList {
+                    is_incomplete: more || documented.is_none(),
+                    items,
+                };
+                self.reply(id, json!(list));
+            }
             Asked::Outline => {
                 let symbols = documented
                     .map(|d| outline::outline(d, path, &text))
@@ -696,6 +754,72 @@ impl Server {
             self.uri_for(&place.file),
             outline::name_range(line_text, line, &place.name),
         )
+    }
+
+    /// A completion's item, with its documentation, from the reading of
+    /// the game of the file it was asked in.
+    fn resolve_item(&self, request: Request) {
+        let Ok(item) = serde_json::from_value::<lsp_types::CompletionItem>(request.params.clone())
+        else {
+            self.fail(request.id, ErrorCode::InvalidParams, "no item".to_owned());
+            return;
+        };
+        let path = item
+            .data
+            .as_ref()
+            .and_then(|d| d.get("path"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let documented = path.as_deref().and_then(|path| self.documented_for(path));
+        let item = match (documented, path) {
+            (Some(documented), Some(path)) => {
+                let shown = |file: &str| self.shown(&path, file);
+                complete::resolve_item(&documented, item, &shown)
+            }
+            _ => item,
+        };
+        self.reply(request.id, json!(item));
+    }
+
+    /// The last reading of the game a file is in, or for a built-in file,
+    /// of any game that reads it.
+    fn documented_for(&self, path: &str) -> Option<Arc<Documented>> {
+        if path.starts_with(hexicon_compiler::builtin::ROOT) {
+            let file_key = key(path);
+            return self.games.values().find_map(|(_, state)| {
+                state
+                    .documented
+                    .as_ref()
+                    .filter(|d| d.files.iter().any(|f| key(&f.name) == file_key))
+                    .cloned()
+            });
+        }
+        let game = self.game_of(path)?;
+        self.games
+            .get(&game.id())
+            .and_then(|(_, state)| state.documented.clone())
+    }
+
+    /// A file as a reader of `from`, a file of a game, knows it: a
+    /// built-in one as its library names it (`hexad/thing.hxn`), one in
+    /// the game's folder from there on, and any other whole.
+    fn shown(&self, from: &str, file: &str) -> String {
+        let file = file.replace('\\', "/");
+        if let Some(rest) = file.strip_prefix(&format!("{}/", hexicon_compiler::builtin::ROOT)) {
+            return rest.to_owned();
+        }
+        let folder = self.game_of(from).and_then(|game| {
+            std::path::Path::new(game.home())
+                .parent()
+                .map(|p| p.to_string_lossy().replace('\\', "/"))
+        });
+        if let Some(folder) = folder {
+            let folder = format!("{}/", folder.trim_end_matches('/'));
+            if key(&file).starts_with(&key(&folder)) {
+                return file[folder.len()..].to_owned();
+            }
+        }
+        file.strip_prefix("./").unwrap_or(&file).to_owned()
     }
 
     /// The names the games read so far define that a search matches.

@@ -157,7 +157,8 @@ commands:
                                standard input and output: the problems
                                of a game's sources as they are opened
                                and saved, their outlines, where a name
-                               is defined, and a search of the names
+                               is defined and what it is, completion,
+                               and a search of the names
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
