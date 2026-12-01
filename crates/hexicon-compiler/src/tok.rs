@@ -32,6 +32,9 @@ pub struct SrcToken {
     /// the current token, the parser is at the form's place, as it is at
     /// a macro's while it reads the macro's expansion.
     pub lowered: bool,
+    /// Where on its line it is, when that is known for sure: the bytes of
+    /// the line as the file has it, from the first to past the last.
+    pub columns: Option<(u32, u32)>,
 }
 
 impl SrcToken {
@@ -43,6 +46,7 @@ impl SrcToken {
             file: 0,
             line: 0,
             lowered: false,
+            columns: None,
         }
     }
 }
@@ -173,6 +177,40 @@ impl Preprocessor<'_> {
             file: self.last_desc.unwrap_or(0),
             line: self.last_line,
             lowered: false,
+            columns: None,
+        }
+    }
+
+    /// Where on its line, as the file has it, the text from `start` to
+    /// `end` of `buf` is, if that is sure: the same text at the same
+    /// place (no comment or macro before it has moved it), or else the
+    /// one place on the line it is as a whole token. Text a macro made,
+    /// or that is more than once on the line, has none.
+    fn columns_of(&self, buf: &[u8], start: usize, end: usize) -> Option<(u32, u32)> {
+        let text = buf.get(start..end)?;
+        if text.is_empty() || text.contains(&b'\n') {
+            return None;
+        }
+        let line = &self.raw_line;
+        let span = |at: usize| {
+            Some((
+                u32::try_from(at).ok()?,
+                u32::try_from(at + text.len()).ok()?,
+            ))
+        };
+        if line.get(start..end) == Some(text) {
+            return span(start);
+        }
+        let is_word = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c >= 0x80;
+        let words = text.first().is_some_and(|&c| is_word(c));
+        let mut found = (0..line.len().saturating_sub(text.len() - 1)).filter(|&at| {
+            line[at..].starts_with(text)
+                && !(words && at > 0 && is_word(line[at - 1]))
+                && !(words && line.get(at + text.len()).is_some_and(|&c| is_word(c)))
+        });
+        match (found.next(), found.next()) {
+            (Some(at), None) => span(at),
+            _ => None,
         }
     }
 
@@ -192,7 +230,9 @@ impl Preprocessor<'_> {
                     && next == b'>')
                 || (c == b'R' && (next == b'"' || next == b'\''));
             if is_string {
+                let start = self.p;
                 let typ = self.xlat_string_to(&buf, true);
+                self.cur.columns = self.columns_of(&buf, start, self.p);
                 self.restore_token_buf(buf);
                 return typ;
             }
@@ -205,6 +245,9 @@ impl Preprocessor<'_> {
             };
             let tok = lex::next_on_line(&buf, &mut self.p, &mut cx);
             let text = tok.text(&buf).to_vec();
+            // Read from the line as its macros expanded it: where nothing
+            // before it was expanded, where the file has it.
+            let columns = self.columns_of(&buf, tok.pos, tok.pos + text.len());
             let mut typ = tok.typ;
             if typ == Tok::Invalid {
                 // The character after one that is not valid is skipped
@@ -235,6 +278,7 @@ impl Preprocessor<'_> {
                 self.last_int_val = tok.int_val;
             }
             self.cur = self.make_token(typ, text);
+            self.cur.columns = columns;
             return typ;
         }
     }

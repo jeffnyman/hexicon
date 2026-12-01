@@ -109,6 +109,10 @@ pub struct Diagnostic {
     /// It is in a Hexicon source, and said in Hexicon's words (see
     /// [`crate::wording`]), and shown with the source.
     pub hexicon: bool,
+    /// Where on its line it is, when that is known for sure: the bytes of
+    /// the line as the file has it, from the first to past the last. A
+    /// problem found at a token has the token's.
+    pub columns: Option<(u32, u32)>,
 }
 
 impl Default for Diagnostic {
@@ -121,6 +125,7 @@ impl Default for Diagnostic {
             note: None,
             lines: None,
             hexicon: false,
+            columns: None,
         }
     }
 }
@@ -321,6 +326,10 @@ pub struct Preprocessor<'a> {
     /// The line being worked on. See the note at the top of the file on
     /// zero bytes.
     linebuf: Vec<u8>,
+    /// The first line of what is in `linebuf`, as the file has it,
+    /// before its comments are taken out and its macros expanded: where
+    /// a token's columns are found.
+    raw_line: Vec<u8>,
     /// Where reading has got to in the line.
     p: usize,
     /// The macro-expanded line.
@@ -412,6 +421,7 @@ impl<'a> Preprocessor<'a> {
             undefs: std::collections::HashSet::new(),
             defines: HashMap::new(),
             linebuf: Vec::new(),
+            raw_line: Vec::new(),
             p: 0,
             expbuf: Vec::new(),
             macro_as_name: None,
@@ -585,9 +595,18 @@ impl<'a> Preprocessor<'a> {
     }
 
     /// Record a problem. One error too many is the last thing recorded.
-    pub(crate) fn push_diagnostic(&mut self, diagnostic: Diagnostic) {
+    pub(crate) fn push_diagnostic(&mut self, mut diagnostic: Diagnostic) {
         if self.gave_up {
             return;
+        }
+        // Found at the current token, it is where the token is.
+        if diagnostic.columns.is_none()
+            && diagnostic.lines.is_none()
+            && diagnostic.line == self.cur.line
+            && diagnostic.line != 0
+            && diagnostic.file == self.file_name(self.cur.file)
+        {
+            diagnostic.columns = self.cur.columns;
         }
         let is_error = diagnostic.severity == Severity::Error;
         self.diagnostics.push(diagnostic);
@@ -870,6 +889,9 @@ impl<'a> Preprocessor<'a> {
         // been through all of this already.
         if !self.unsplicebuf.is_empty() {
             let text = std::mem::take(&mut self.unsplicebuf);
+            if !append {
+                self.raw_line.clone_from(&text);
+            }
             self.linebuf.extend_from_slice(&text);
             self.last_desc = self.appended_desc;
             self.last_line = self.appended_line;
@@ -910,6 +932,13 @@ impl<'a> Preprocessor<'a> {
                 self.newline_spacing = stream.newline_spacing;
                 continue;
             };
+            if !append && self.linebuf.len() == start_len {
+                let end = text
+                    .iter()
+                    .rposition(|&c| c != b'\n' && c != b'\r')
+                    .map_or(0, |at| at + 1);
+                self.raw_line = text[..end].to_vec();
+            }
             self.linebuf.extend_from_slice(&text);
             let len = self.linebuf.len();
             if len != 0 && self.linebuf[len - 1] != b'\n' {

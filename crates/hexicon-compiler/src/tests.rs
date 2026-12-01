@@ -5421,3 +5421,35 @@ fn a_build_that_documents_says_what_document_says() {
         assert_eq!(built.diagnostics, compiled.diagnostics, "{game}");
     }
 }
+
+#[test]
+fn a_problem_at_a_token_says_where_on_its_line_it_is() {
+    let source = "function main(args)
+{
+    local x = 1 + ;
+    /* a */ local y = 2 * ;
+#define PLUS +
+    local z = 3 PLUS ;
+#define CLOSE )
+    local w = CLOSE;
+}
+";
+    let mut files = Files::default().with("main.hxn", source);
+    let compiled = crate::compile(&mut files, "main.hxn", &crate::CompileOptions::default());
+    let at = |line: u32| {
+        compiled
+            .diagnostics
+            .iter()
+            .find(|d| d.line == line)
+            .unwrap_or_else(|| panic!("a problem on line {line}: {:?}", compiled.diagnostics))
+            .columns
+    };
+    // Where the token is: as the file has it, where nothing moved it;
+    // after a comment that is taken out; and after a macro that is
+    // expanded, the one place on the line it is.
+    assert_eq!(at(3), Some((18, 19)));
+    assert_eq!(at(4), Some((26, 27)));
+    assert_eq!(at(6), Some((21, 22)));
+    // At what a macro made, nowhere on the line.
+    assert_eq!(at(8), None);
+}

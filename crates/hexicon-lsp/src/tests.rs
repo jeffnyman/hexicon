@@ -230,9 +230,51 @@ fn problems_come_as_the_text_is_typed_unsaved() {
             .any(|p| p["message"].as_str().unwrap().contains("ironKye")),
         "{problems:#?}"
     );
+    // Marked where the name is written.
+    let problem = problems
+        .iter()
+        .find(|p| p["message"].as_str().unwrap().contains("ironKye"))
+        .unwrap();
+    assert_eq!(marked(&typed, problem), "ironKye", "{problem:#}");
     // Mended, not saved: gone.
     editor.change(&start, 3, &saved);
     assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+}
+
+/// The text a problem's range marks.
+fn marked(text: &str, problem: &Value) -> String {
+    let range = &problem["range"];
+    let line = range["start"]["line"].as_u64().unwrap();
+    assert_eq!(range["end"]["line"].as_u64().unwrap(), line, "{problem:#}");
+    let units: Vec<u16> = text
+        .lines()
+        .nth(line as usize)
+        .unwrap()
+        .encode_utf16()
+        .collect();
+    let from = range["start"]["character"].as_u64().unwrap() as usize;
+    let to = range["end"]["character"].as_u64().unwrap() as usize;
+    String::from_utf16_lossy(&units[from..to])
+}
+
+#[test]
+fn a_problem_at_a_token_marks_the_token() {
+    let editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    // A value with an operator and nothing after it, in the lamp.
+    let typed = saved.replacen(
+        "    isLightable = true\n",
+        "    isLightable = true && ;\n",
+        1,
+    );
+    editor.open(&start, &typed);
+    let problems = editor.problems_of(&start);
+    let error = problems
+        .iter()
+        .find(|p| p["severity"] == 1)
+        .unwrap_or_else(|| panic!("an error in {problems:#?}"));
+    assert_eq!(marked(&typed, error), ";", "{error:#}");
 }
 
 #[test]

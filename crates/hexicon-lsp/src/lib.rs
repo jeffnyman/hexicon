@@ -36,9 +36,11 @@
 //!   "hexicon:/hexad/thing.hxn" }`, gives `{ "text": ... }`), whose places
 //!   are `hexicon:` URIs, for the editor to show it.
 //!
-//! Positions are in UTF-16 units, as VS Code counts them. The compiler
-//! keeps lines and not columns, so a problem's range runs from the first
-//! character of its first line that is not a space to the end of its last.
+//! Positions are in UTF-16 units, as VS Code counts them. A problem found
+//! at a token is marked where the token is, as the compiler says; one that
+//! quotes a name written once on its line, at the name; and any other, from
+//! the first character of its first line that is not a space to the end of
+//! its last.
 
 mod complete;
 mod defs;

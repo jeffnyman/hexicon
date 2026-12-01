@@ -252,7 +252,27 @@ fn placed(
         .lines
         .unwrap_or((diagnostic.line, diagnostic.line));
     let text = text_of(open, file).unwrap_or_default();
-    let (start, end) = lines_range(&text, first.max(1) - 1, last.max(first).max(1) - 1);
+    let (mut start, mut end) = lines_range(&text, first.max(1) - 1, last.max(first).max(1) - 1);
+    // On one line, where on it, if that is known: an English source's
+    // columns are those of the Hexicon it becomes, and are not its own.
+    if diagnostic.lines.is_none() && !key(file).ends_with(".hxe") {
+        let line = first.max(1) - 1;
+        let line_text = text.lines().nth(line as usize).unwrap_or("");
+        let found = diagnostic
+            .columns
+            .and_then(|(from, to)| {
+                let (from, to) = (from as usize, to as usize);
+                (to <= line_text.len()
+                    && line_text.is_char_boundary(from)
+                    && line_text.is_char_boundary(to))
+                .then_some((from, to))
+            })
+            .or_else(|| named_on(line_text, &diagnostic.message));
+        if let Some((from, to)) = found {
+            start = (line, utf16_len(&line_text[..from]));
+            end = (line, utf16_len(&line_text[..to]));
+        }
+    }
     Problem {
         file: file.clone(),
         start,
@@ -261,6 +281,28 @@ fn placed(
         message,
         really: None,
     }
+}
+
+/// Where on a line the name a message quotes is (`undefined symbol
+/// "lampp"`): the first name in double quotes that is written on the line
+/// once, as a whole word.
+fn named_on(line: &str, message: &str) -> Option<(usize, usize)> {
+    let is_word = |c: char| c.is_alphanumeric() || c == '_';
+    message
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .filter(|name| !name.is_empty() && name.chars().all(is_word))
+        .find_map(|name| {
+            let mut places = line.match_indices(name).filter(|(at, _)| {
+                !line[..*at].chars().next_back().is_some_and(is_word)
+                    && !line[at + name.len()..].chars().next().is_some_and(is_word)
+            });
+            match (places.next(), places.next()) {
+                (Some((at, _)), None) => Some((at, at + name.len())),
+                _ => None,
+            }
+        })
 }
 
 /// Whether a file is one the editor has open, or is on disk.
