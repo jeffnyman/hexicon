@@ -32,6 +32,10 @@
 //! - **Completion** (`textDocument/completion`, after `.` too, and
 //!   `completionItem/resolve` for an item's documentation; see
 //!   [`complete`]).
+//! - **The map** (`hexicon/map`, with `{ "uri": <a source of the game,
+//!   or its manifest> }`): its rooms and their exits (see [`map`]); and
+//!   `hexicon/mapChanged`, with the manifest's `uri`, after a compile that
+//!   changes them.
 //! - **References** (`textDocument/references`) of a name in the game's
 //!   own sources, and **rename** (`textDocument/prepareRename`,
 //!   `textDocument/rename`) of a name the game defines (see [`refs`]).
@@ -50,6 +54,7 @@ mod defs;
 mod files;
 mod games;
 mod hover;
+mod map;
 mod outline;
 mod refs;
 mod uri;
@@ -59,7 +64,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, Sender, select};
-use hexicon_compiler::{Documented, ProjectPaths};
+use hexicon_compiler::{DocPlace, Documented, ProjectPaths};
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, RequestId, Response};
 use lsp_types::notification::{
     DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
@@ -82,6 +87,12 @@ use crate::uri::{key, path_of, uri_of};
 
 /// The request for a built-in file's text.
 pub const SOURCE_REQUEST: &str = "hexicon/source";
+
+/// The request for a game's map.
+pub const MAP_REQUEST: &str = "hexicon/map";
+
+/// The notification that a game's map has changed.
+pub const MAP_CHANGED: &str = "hexicon/mapChanged";
 
 /// Serve over standard input and output until the editor says to stop.
 /// `paths` are the library paths, as `hexicon build` has them.
@@ -190,6 +201,8 @@ struct GameState {
     published: HashSet<String>,
     /// What its sources define, as last read.
     documented: Option<Arc<Documented>>,
+    /// Its map, as last read, to tell when it changes.
+    map: Option<map::Map>,
     /// What was asked of its files before it could be answered: each
     /// question, of a file.
     waiting: Vec<(RequestId, String, Asked)>,
@@ -214,6 +227,8 @@ enum Asked {
     PrepareRename(u32, u32),
     /// What renaming the name there to this changes.
     Rename(u32, u32, String),
+    /// The map of its game.
+    Map,
 }
 
 impl Asked {
@@ -222,7 +237,7 @@ impl Asked {
     /// answered from the last reading, as they are asked as the author
     /// works.
     fn waits(&self) -> bool {
-        matches!(self, Asked::Outline)
+        matches!(self, Asked::Outline | Asked::Map)
     }
 }
 
@@ -364,6 +379,23 @@ impl Server {
             ResolveCompletionItem::METHOD => self.resolve_item(request),
             WorkspaceSymbolRequest::METHOD => self.workspace_symbols(request),
             SOURCE_REQUEST => self.source(request),
+            MAP_REQUEST => {
+                let path = request
+                    .params
+                    .get("uri")
+                    .and_then(Value::as_str)
+                    .and_then(path_of);
+                match path {
+                    Some(path) if self.game_of(&path).is_some() => {
+                        self.ask_about(request.id, path, Asked::Map);
+                    }
+                    _ => self.fail(
+                        request.id,
+                        ErrorCode::InvalidParams,
+                        "that file is in no game".to_owned(),
+                    ),
+                }
+            }
             _ => self.fail(
                 request.id,
                 ErrorCode::MethodNotFound,
@@ -616,11 +648,24 @@ impl Server {
                 if documented.is_some() && !(stopped && state.documented.is_some()) {
                     state.documented = documented;
                 }
+                // The map, if it changed, is said to have.
+                let drawn = state.documented.as_deref().map(map::map);
+                let changed = drawn.is_some() && drawn != state.map;
+                if changed {
+                    state.map = drawn;
+                }
                 let again = std::mem::take(&mut state.again);
                 let waiting = std::mem::take(&mut state.waiting);
                 let documented = state.documented.clone();
                 for (id, path, asked) in waiting {
                     self.answer(id, documented.as_deref(), &path, asked);
+                }
+                if changed {
+                    let uri = self.uri_for(game.home());
+                    self.send(Notification::new(
+                        MAP_CHANGED.to_owned(),
+                        json!({ "uri": uri.as_str() }),
+                    ));
                 }
                 if again {
                     self.compile(&game);
@@ -729,6 +774,11 @@ impl Server {
             );
             return;
         };
+        self.ask_about(request.id, path, asked);
+    }
+
+    /// Answer a question about a file, as [`Server::about_file`] does.
+    fn ask_about(&mut self, request_id: RequestId, path: String, asked: Asked) {
         // A built-in file's is any game's that reads it.
         if path.starts_with(hexicon_compiler::builtin::ROOT) {
             let file_key = key(&path);
@@ -739,11 +789,11 @@ impl Server {
                     .filter(|d| d.files.iter().any(|f| key(&f.name) == file_key))
                     .cloned()
             });
-            self.answer(request.id, found.as_deref(), &path, asked);
+            self.answer(request_id, found.as_deref(), &path, asked);
             return;
         }
         let Some(game) = self.game_of(&path) else {
-            self.answer(request.id, None, &path, asked);
+            self.answer(request_id, None, &path, asked);
             return;
         };
         let id = game.id();
@@ -752,7 +802,7 @@ impl Server {
         });
         if ready {
             let documented = self.games.get(&id).and_then(|(_, s)| s.documented.clone());
-            self.answer(request.id, documented.as_deref(), &path, asked);
+            self.answer(request_id, documented.as_deref(), &path, asked);
             return;
         }
         let idle = self.games.get(&id).is_none_or(|(_, s)| s.running.is_none());
@@ -761,7 +811,7 @@ impl Server {
             .or_insert_with(|| (game.clone(), GameState::default()))
             .1
             .waiting
-            .push((request.id, path, asked));
+            .push((request_id, path, asked));
         if idle {
             self.compile(&game);
         }
@@ -775,6 +825,10 @@ impl Server {
         let shown = |file: &str| self.shown(path, file);
         let text_of = |file: &str| self.text_of(file);
         match asked {
+            Asked::Map => {
+                let drawn = documented.map(|d| self.map_json(&map::map(d)));
+                self.reply(id, json!(drawn));
+            }
             Asked::References(line, character, declaration) => {
                 let found = documented.and_then(|d| {
                     refs::references(d, path, &text, (line, character), declaration, &text_of)
@@ -893,6 +947,60 @@ impl Server {
                 self.reply(id, json!(locations));
             }
         }
+    }
+
+    /// A map as the editor takes it: each room and exit with where it is
+    /// written, as a URI and a position from 0 (in UTF-16 units).
+    fn map_json(&self, map: &map::Map) -> Value {
+        let mut texts: HashMap<String, String> = HashMap::new();
+        let mut at = |place: &DocPlace, written: &str| {
+            let place = defs::Place {
+                file: place.file.clone(),
+                line: place.line,
+                name: written.to_owned(),
+            };
+            let location = self.location(&place, &mut texts);
+            (
+                location.uri.as_str().to_owned(),
+                location.range.start.line,
+                location.range.start.character,
+            )
+        };
+        let rooms: Vec<Value> = map
+            .rooms
+            .iter()
+            .map(|room| {
+                let (uri, line, character) = at(&room.place, &room.written);
+                json!({
+                    "name": room.name,
+                    "title": room.title,
+                    "uri": uri,
+                    "line": line,
+                    "character": character,
+                    "regions": room.regions,
+                    "library": room.library,
+                })
+            })
+            .collect();
+        let exits: Vec<Value> = map
+            .exits
+            .iter()
+            .map(|exit| {
+                let (uri, line, character) = at(&exit.place, &exit.written);
+                json!({
+                    "from": exit.from,
+                    "direction": exit.direction,
+                    "to": exit.to,
+                    "via": exit.via,
+                    "kind": exit.kind,
+                    "text": exit.text,
+                    "uri": uri,
+                    "line": line,
+                    "character": character,
+                })
+            })
+            .collect();
+        json!({ "rooms": rooms, "exits": exits, "start": map.start })
     }
 
     /// Where a place a name is written is, for the editor: its bytes of

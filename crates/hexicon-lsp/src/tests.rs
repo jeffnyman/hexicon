@@ -1040,3 +1040,242 @@ fn measure() {
         println!("{manifest}: {}", said.join(", "));
     }
 }
+
+impl Editor {
+    /// A game's map, asked of one of its files.
+    fn map(&mut self, path: &str) -> Value {
+        self.ask("hexicon/map", json!({ "uri": uri_of(path) }))
+    }
+}
+
+/// A map's exits, each as `from direction kind to (via)`.
+fn exits(map: &Value) -> Vec<String> {
+    map["exits"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| {
+            let via = e["via"]
+                .as_str()
+                .map(|v| format!(" ({v})"))
+                .unwrap_or_default();
+            format!(
+                "{} {} {} {}{via}",
+                e["from"].as_str().unwrap(),
+                e["direction"].as_str().unwrap(),
+                e["kind"].as_str().unwrap(),
+                e["to"].as_str().unwrap_or("-"),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn the_map_has_the_rooms_doors_and_stairs_and_where_the_player_starts() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/lighthouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let map = editor.map(&start);
+    let titles: Vec<&str> = map["rooms"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        titles,
+        ["Rocky Shore", "Foot of the Lighthouse", "Lamp Room"]
+    );
+    assert_eq!(
+        exits(&map),
+        [
+            "shore north door lighthouseBase (lighthouseDoor)",
+            "lighthouseBase south door shore (insideDoor)",
+            "lighthouseBase up room lampRoom",
+            "lampRoom down room lighthouseBase",
+        ]
+    );
+    assert_eq!(map["start"], "shore");
+    // Where each is written: the room's name, and the exit's direction.
+    let shore = &map["rooms"][0];
+    assert_eq!(shore["line"], find(&text, "shore: Room", "shore").0);
+    assert_eq!(shore["character"], 0);
+    let north = &map["exits"][0];
+    let at = find(&text, "north = lighthouseDoor", "north");
+    assert_eq!(
+        (north["line"].as_u64(), north["character"].as_u64()),
+        (Some(at.0.into()), Some(at.1.into()))
+    );
+    // Asked of the manifest, the same.
+    let manifest = repo("docs/guide/examples/lighthouse/hexicon.toml");
+    assert_eq!(editor.map(&manifest), map);
+}
+
+#[test]
+fn the_map_has_a_door_s_other_side_a_refusal_and_code() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/lighthouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    // Unsaved: the inside door's other side left to the outside door's;
+    // a way the player is refused; and one the game decides.
+    let text = saved
+        .replacen("    otherSide = lighthouseDoor\n", "", 1)
+        .replacen(
+            "    north = lighthouseDoor\n",
+            "    north = lighthouseDoor\n    west = \"The cliffs are too steep. \"\n    east()\n    {\n        return nil;\n    }\n",
+            1,
+        );
+    assert_ne!(text, saved);
+    editor.open(&start, &text);
+    let map = editor.map(&start);
+    let exits = exits(&map);
+    for expected in [
+        "lighthouseBase south door shore (insideDoor)",
+        "shore west refused -",
+        "shore east decided -",
+    ] {
+        assert!(
+            exits.iter().any(|e| e == expected),
+            "{expected} in {exits:#?}"
+        );
+    }
+    let west = map["exits"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["direction"] == "west")
+        .unwrap();
+    assert_eq!(west["text"], "The cliffs are too steep. ");
+}
+
+#[test]
+fn the_map_of_an_english_game_is_of_its_sentences() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/harbor/start.hxe");
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    let map = editor.map(&start);
+    assert_eq!(
+        exits(&map),
+        ["quay north room office", "office south room quay"]
+    );
+    assert_eq!(map["start"], "quay");
+    assert!(
+        map["rooms"][0]["uri"]
+            .as_str()
+            .unwrap()
+            .ends_with("start.hxe")
+    );
+    // And a game played by choosing.
+    let gorge = repo("docs/guide/examples/gorge/start.hxn");
+    editor.open(&gorge, &std::fs::read_to_string(&gorge).unwrap());
+    let map = editor.map(&gorge);
+    assert_eq!(
+        exits(&map),
+        [
+            "gorgeTop north room ropeBridge",
+            "ropeBridge north room farSide",
+            "ropeBridge south room gorgeTop",
+            "farSide south room ropeBridge",
+        ]
+    );
+}
+
+#[test]
+fn the_map_stays_while_a_syntax_error_stops_the_reading_and_says_when_it_changes() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/lighthouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &saved);
+    let whole = editor.map(&start);
+    // Broken: the last whole map.
+    let broken = saved.replacen("    up = lampRoom\n", "    up = lampRoom +\n", 1);
+    editor.change(&start, 2, &broken);
+    editor.save(&start);
+    assert!(!editor.problems_of(&start).is_empty());
+    assert_eq!(editor.map(&start), whole);
+    // Changed: a new way, and the editor is told.
+    let changed = saved.replacen(
+        "    up = lampRoom\n",
+        "    up = lampRoom\n    west = shore\n",
+        1,
+    );
+    editor.change(&start, 3, &changed);
+    loop {
+        if let Message::Notification(n) = editor.next_message()
+            && n.method == "hexicon/mapChanged"
+        {
+            assert!(n.params["uri"].as_str().unwrap().ends_with("hexicon.toml"));
+            break;
+        }
+    }
+    assert!(
+        exits(&editor.map(&start))
+            .iter()
+            .any(|e| e == "lighthouseBase west room shore")
+    );
+}
+
+#[test]
+fn a_file_in_no_game_has_no_map() {
+    let mut editor = Editor::start();
+    let thing = repo("lib/hexad/thing.hxn");
+    let answer = editor.answer("hexicon/map", json!({ "uri": uri_of(&thing) }));
+    assert!(answer.unwrap_err().contains("in no game"));
+}
+
+#[test]
+fn the_map_has_regions_and_the_way_back_a_symmetric_connector_gives() {
+    let game = Copy::of("lighthouse");
+    let manifest = game.file("hexicon.toml");
+    let saved = std::fs::read_to_string(&manifest).unwrap();
+    std::fs::write(
+        &manifest,
+        saved.replace(
+            "libraries = [\"system\", \"hexad\"]",
+            "libraries = [\"system\", { name = \"hexad\", include = [\"extensions/symconn\"] }]",
+        ),
+    )
+    .unwrap();
+    let start = game.file("start.hxn");
+    let source = std::fs::read_to_string(&start)
+        .unwrap()
+        .replacen(
+            "    north = lighthouseDoor\n",
+            "    north = lighthouseDoor\n    northwest = cliffPath\n",
+            1,
+        )
+        .replacen(
+            "    down = lighthouseBase\n",
+            "    down = lighthouseBase\n    regions = [coast]\n",
+            1,
+        )
+        + "\ncoast: Region\n    rooms = [shore]\n;\n\ncliffPath: SymConnector\n    destination = lampRoom\n;\n";
+    std::fs::write(&start, &source).unwrap();
+    let mut editor = Editor::start();
+    editor.open(&start, &source);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+    let map = editor.map(&start);
+    let exits = exits(&map);
+    for expected in [
+        "shore northwest connector lampRoom (cliffPath)",
+        "lampRoom southeast connector shore (cliffPath)",
+    ] {
+        assert!(
+            exits.iter().any(|e| e == expected),
+            "{expected} in {exits:#?}"
+        );
+    }
+    let regions = |name: &str| {
+        map["rooms"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["name"] == name)
+            .unwrap()["regions"]
+            .clone()
+    };
+    assert_eq!(regions("shore"), json!(["coast"]));
+    assert_eq!(regions("lampRoom"), json!(["coast"]));
+    assert_eq!(regions("lighthouseBase"), json!([]));
+}
