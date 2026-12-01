@@ -1,6 +1,6 @@
 # VS Code Extension Plan
 
-Status: draft for discussion, 2026-11-30; stages 1 to 6 done, 2026-12-01
+Status: draft for discussion, 2026-11-30; stages 1 to 6 done, 2026-12-01; stage 7, the map, planned for 0.1.0
 
 ## Goal
 
@@ -210,10 +210,21 @@ So: about 0.6 s for problems and symbols together (0.64 s for the Well House, 0.
 - **Hover's links** to a name's page are not done: the server's hover would have to give them, as a command the extension follows.
 - **As built:** the tests read links, a file's page's source, and when a reference is out of date; and open *The Lighthouse*'s reference, written outside its folder, follow its links, go back and forward, search, open its source and one of Hexad's at a line, write it again only for a change, and open Hexad's, written once.
 
+### Stage 7: the map (for 0.1.0)
+
+A game's world, drawn: its rooms and the ways between them, in a panel beside the source, as the TADS extension's visual editor draws them. Decided (the user, 2026-12-01): it is in 0.1.0, since people will judge the whole of Hexicon by it, and a map is among what authors and players most like to see; and it is the author's map, the whole world from the source, which is what the TADS extension has. The TADS extension draws its map from its own parse, from a room the author picks, and edits it: adding a room, or an exit between two, writes the source. It has no map for players; its "tracker" only brings a restarted game back to the room it was in.
+
+- **What is drawn:** every room of the game and its libraries' that the game uses (a `Room`, in Hexicon or in English), named by its title; and each of its exits, by its direction: the eight of the compass, up and down, in and out, and the shipboard ones. An exit leads to a room, or through a door or another connector to a room; or it is refused (a string, which is what the player is told), or decided as the game runs (a method), and drawn so. A way both rooms give is one line; a way one room gives is an arrow. The room the player starts in is marked. Regions, where a game has them, are named.
+- **From the language server:** a request, `hexicon/map`, gives a game's rooms and exits, worked out from the compiler's reading as the outline is, so the map is the game the editor has, unsaved text and all, and is drawn again as it changes (see "What the Rust side needs" for the request). The extension lays it out and draws it; the server says what the world is, and nothing of where things go on the page.
+- **Laid out by the compass:** from the starting room, each room is put where its exits say (north above, east to the right, the diagonals between), as a hand-drawn map would be, a room put where one already is being moved to the nearest free place, and the line between them bent to reach it. Up and down, in and out, and the shipboard directions are lines labeled with their direction, the room they lead to put beside if it has no place yet. Rooms no exit reaches are laid out apart, after the rest. The layout is a pure function, tested without VS Code.
+- **In the panel:** the rooms and their lines, drawn in VS Code's colors, light or dark; moved by dragging and zoomed by the wheel, and fitted to the panel by a button. A click on a room opens its source at its declaration, and on a line, the source of that exit; the room whose source the cursor is in is marked. **Hexicon: Show Map** opens it, from the title bar of a Hexicon or English source, and from a manifest in the Explorer.
+- **Not in 0.1.0:** editing the world from the map (adding a room or an exit by drawing it), which the TADS extension does; a map for players, drawn as they explore, in the player (VS Code's, the player app's, and a browser's), which needs the running game to say where the player is and what they have found, and so is work in Hexad and the web page; and laying out the levels of a building (up and down) as floors.
+- **Tests:** the layout's, of worlds made by hand (a ring of rooms, rooms that would land on each other, rooms no exit reaches); the request's, in `hexicon-lsp`, over the guide's games; and the panel's, in VS Code, on *The Lighthouse* (a door, up and down), *The Harbor* (in English), and *The Gorge*.
+
 ### Later, and only if wanted
 
 - **A debugger.** The TADS extension's is a front end for `frobd`; Hexicon has no debugger yet (the VM plan deferred the protocol), though `-d` builds already have its records: the line of each statement, the symbols, and the macros. The way to it is the Debug Adapter Protocol spoken by `hexicon debug`, with breakpoints, stepping, the stack, and locals from the VM. That is work in the VM first, and wants a plan of its own.
-- **A map:** the rooms and their exits, drawn from `document()`'s values (`north = hall`), as the TADS extension's map editor drew them from its parse. Showing is simple; editing exits by dragging, as the TADS one does, is not, and may not be worth it.
+- **The map, further:** editing the world from the map, as the TADS extension does; and a map for players, drawn as they explore, in every player (stage 7 says what each needs).
 - **Formatting,** once Hexicon has a formatter, which would be the compiler's (`hexicon fmt`), not the extension's.
 - **The program in the extension:** VS Code can package a different VSIX for each platform, each with its own `hexicon`. Until then, the extension finds the installed one and says how to get it if there is none.
 
@@ -233,6 +244,20 @@ In the order the stages need them:
 - **Stage 5: one reading for messages and symbols.** `document()` and `compile_program` each read the program. The server wants both from one reading, so `document()` should be able to return what it finds and the messages together. Done (2026-12-01): `compile_and_document` gathers what `document()` finds as the compile's second reading parses each source, and a test holds the two to saying the same of five of the guide's games, and the compile to the build's.
 - **Stage 5: speed.** Hexad is most of every game's reading, and it does not change while an author works. Measure first: how long a build of the guide's games and of the tutorial's last chapter takes, with messages and with symbols (measured: about 1.0 s and 1.9 s for each, nearly all Hexad; see milestone 1). If it is too slow to run as you type, keep what Hexad's reading leaves (its exports and its symbols) and read only the game's own sources again. Until then, the server compiles on save and on opening a file. Done another way (2026-12-01): measured more closely, most of the time was not reading Hexad but three costs in the compiler that grew with the number of names, which are gone (milestone 4); a compile for problems and symbols together is now about 0.65 s, and the server compiles as you type. Keeping Hexad's first reading would save about 0.2 s more; its second reading depends on what the game defines, so keeping it is not safe without more.
 - **Stage 5: where names are used,** for references and rename: a list of every use of every name, which the compiler sees as it resolves them and does not keep. Done (2026-12-01): the parser keeps the names it reads in a game's own sources, with their columns (`Documented::uses`); see milestone 5.
+- **Stage 7: `hexicon/map`,** a request of the language server's: a game's rooms and their exits, worked out from the compiler's reading. Its contract:
+  - **Asked** with `{ "uri": <any source of the game, or its hexicon.toml> }`; answered with `{ "rooms": [...], "exits": [...], "start": <a room's name> | null }`, or an error (`InvalidParams`) for a file in no game. It answers for the game as the editor has it, unsaved text and all, as the outline does; asked while the game compiles, it answers when it is done; while a syntax error stops the reading, it gives the last whole map.
+  - **A room:** `{ "name": <its object's name, or for one with none its class and first quoted value, as the outline names it>, "title": <its title, its first quoted value ('Rocky Shore'), or its name>, "uri", "line", "character" (where its declaration is: in Hexad's files, a hexicon: URI), "regions": [<the names of the regions it is in>], "library": <true for a room of a library's> }`. Every object that is a `Room` (built on it, however far down), the game's own and those of its libraries a game's exit leads to.
+  - **An exit:** `{ "from": <a room's name>, "direction": "north" | "northeast" | "east" | "southeast" | "south" | "southwest" | "west" | "northwest" | "up" | "down" | "in" | "out" | "port" | "starboard" | "fore" | "aft", "to": <a room's name> | null, "via": <the door's or connector's name> | null, "kind": ..., "text": <the refusal> | null, "uri", "line", "character" (where the exit is written) }`. Its `kind`:
+    - `"room"`: the property names a room (`north = hall`); `via` is null.
+    - `"door"`: it names a `Door` (or a `Passage`, or another connector with an other side): `to` is the room its other side is in, its location followed outward to a room. A door's other side may be written on either door (Hexad pairs them, as `Door.preinit` does), so a door with no `otherSide` of its own is the other side of the door whose `otherSide` names it. A door with no other side either way leads nowhere: `to` is null.
+    - `"connector"`: it names another `TravelConnector`: a two-sided one (`room1` and `room2`, as `DSDoor` and `DSTravelConnector` have) leads to whichever of its rooms the exit is not from; one with `destination` written as a room (a `StairwayUp`, say) leads there; otherwise `to` is null.
+    - `"refused"`: the property is a string, which is what the player is told; `text` is the string, and `to` null.
+    - `"decided"`: the property is a method, or an expression, which the game works out as it runs; `to` is null. (Where its every return is one room, giving it would be welcome, but not needed.)
+    - A direction property that is `nil` is no exit, and not given.
+  - **Connectors that give their rooms exits** (the symconn extension's `SymConnector` and `SymDoor`, with `room1Dir` and `room2Dir`): an exit for each of the two rooms, if it is practical; otherwise they can wait.
+  - **`start`:** the room the player starts in: the location of the story's `protagonist` (`me: Player ... location = shore`, or placed by `+`), or of the object an English source says the player is in.
+  - **Telling the client it changed** (optional, and welcome): a notification `hexicon/mapChanged` with `{ "uri": <the game's hexicon.toml> }`, after a compile whose rooms or exits differ from the last; without it, the client asks again a moment after each change it sends.
+  - **Tests,** over the guide's games: *The Lighthouse* (a door, its other side written on one door, up and down, the start); *The Harbor* (rooms made by English sentences); *The Gorge*; a refusal and a method, written for the test; and the map of a game with a syntax error, which is the last whole one.
 
 ## Testing
 
@@ -249,7 +274,7 @@ In the order the stages need them:
 
 ## Open questions
 
-1. **Publishing.** To the Marketplace and Open VSX as `jeffnyman.hexicon`, or only as a `.vsix` with each release, until Hexicon itself is released?
+1. **Publishing.** Settled, 2026-12-01: to the Marketplace as `jeffnyman.hexicon`, with Hexicon 0.1.0 (milestone 3). Open VSX too is still to say.
 2. **`.h` files.** Settled, 2026-11-30: Hexicon's headers are `.hxh` (`hexicon.hxh`, `hexad.hxh`), so the extension claims `.hxh` and leaves `.h` to C.
 3. **The player's styles.** Settled, 2026-11-30: the page's own look follows the color scheme, which a webview gives as VS Code's theme, so the tab follows VS Code's theme as the player app follows the system's, and the page's settings can say otherwise.
 4. **Bundling the program.** Leave `hexicon` to the installers, or ship it in the extension from the start?
@@ -257,10 +282,7 @@ In the order the stages need them:
 
 ## Milestones
 
-1. Stage 1, the languages, and the extension's skeleton, tests, and CI. Version 0.1.
-2. Stage 2, building and running, and the views. Version 0.2.
-3. Stage 3, the player. Version 0.3.
-4. `hexicon test --report`, and stage 4, tests. Version 0.4.
-5. `hexicon lsp`, its messages, outline, and definitions, with the measurements above. Version 0.5.
-6. Hover, completion, and stage 6, the reference. Version 0.6.
-7. References and rename; then whatever "Later" earns its place.
+1. Stages 1 to 6: the languages; building and running; the player; tests; the language server; the reference. Done (2026-11-30 to 2026-12-01).
+2. Stage 7, the map: `hexicon/map` in the language server, then the panel.
+3. Release, with Hexicon 0.1.0: CI green on GitHub, Hexicon tagged and its installers released, then the extension at the same version, its `.vsix` attached to that release (`release.yml`), and published to the Marketplace as `jeffnyman.hexicon`. Before it: a "Download Hexicon" button where the program is not found, a check that the installed `hexicon` is new enough (`--version`), and the README saying to install Hexicon first. The extension carries the player's WebAssembly build, so each release of it is built from the same commit as a release of Hexicon.
+4. Then whatever "Later" earns its place: the map further (editing, and a map for players), a debugger, formatting.
