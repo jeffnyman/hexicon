@@ -75,6 +75,8 @@ A game's scenarios and walkthroughs are in VS Code's Testing view, each game wit
 
 The extension does not bring the `hexicon` program with it; it finds it. It looks, in order, at the `hexicon.path` setting; at the build of a Hexicon repository the workspace is in (`target/release`), for those working on Hexicon itself; at the PATH, where the installers put it; and where the installers put it, if the PATH does not have it yet, and where `cargo install` puts it.
 
+If it finds none, it says so, with **Get Hexicon**, which opens the page of Hexicon's latest release, where its installers for Windows, macOS, and Linux are; **Choose the Program...**, to say where one is; and **Open Settings**.
+
 ## What is coming
 
 Whatever the plan's "Later" earns: a debugger, once Hexicon's virtual machine has one, and a map of a game's rooms. The plan is in [docs/vscode-plan.md](../../docs/vscode-plan.md).

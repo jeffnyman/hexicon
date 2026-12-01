@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { describe, it } from "mocha";
 
 import {
+  RELEASES,
   firstThere,
   installed,
   onPath,
@@ -82,5 +83,15 @@ describe("Finding the hexicon program", () => {
     assert.ok(
       linux.includes(path.join("/home/me", ".cargo", "bin", "hexicon")),
     );
+  });
+});
+
+describe("Getting the hexicon program", () => {
+  it("is from the releases of the repository the extension is from", () => {
+    const manifest = require("../../package.json") as {
+      repository: { url: string };
+    };
+    const repository = manifest.repository.url.replace(/\.git$/, "");
+    assert.strictEqual(RELEASES, `${repository}/releases/latest`);
   });
 });

@@ -153,8 +153,13 @@ export function findProgram(): Program | undefined {
 }
 
 /**
+ * Where Hexicon's installers are: the page of its latest release.
+ */
+export const RELEASES = "https://github.com/jeffnyman/hexicon/releases/latest";
+
+/**
  * The program, or undefined after telling the person it was not found,
- * with a way to say where it is.
+ * with where to get it, and a way to say where it is.
  */
 export async function requireProgram(): Promise<Program | undefined> {
   const program = findProgram();
@@ -163,11 +168,15 @@ export async function requireProgram(): Promise<Program | undefined> {
   }
   const choice = await vscode.window.showErrorMessage(
     "The hexicon program was not found: not in the hexicon.path setting, " +
-      "on the PATH, or where the installers put it.",
+      "on the PATH, or where the installers put it. Hexicon's installers " +
+      "are on its releases page.",
+    "Get Hexicon",
     "Choose the Program...",
     "Open Settings",
   );
-  if (choice === "Choose the Program...") {
+  if (choice === "Get Hexicon") {
+    await vscode.env.openExternal(vscode.Uri.parse(RELEASES));
+  } else if (choice === "Choose the Program...") {
     const picked = await vscode.window.showOpenDialog({
       canSelectMany: false,
       openLabel: "Use This Program",

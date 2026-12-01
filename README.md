@@ -30,6 +30,28 @@ hexicon build
 hexicon run my-game.hxg
 ```
 
+## Writing in VS Code
+
+The VS Code extension, **Hexicon** (`jeffnyman.hexicon`), is for writing games in VS Code. Install it from the Extensions view, searching for Hexicon, or with:
+
+```
+code --install-extension jeffnyman.hexicon
+```
+
+It gives the language its colors, in Hexicon sources (`.hxn`, `.hxh`) and in English ones (`.hxe`), and through a language server that is the `hexicon` program itself (`hexicon lsp`) it gives:
+- each game's problems as you type, where on their lines they are;
+- the outline;
+- Go to Definition, into Hexad's own files too;
+- Find All References, and Rename;
+- hover and completion.
+
+It also:
+- builds a game, and plays it in a tab, which is Hexicon's player;
+- runs a game's scenarios in the Testing view;
+- shows a game's reference, and Hexad's.
+
+The extension does not bring the `hexicon` program with it: it finds the one you have installed, or built, and says where to get it if there is none. [Its README](editors/vscode/README.md) says what it does in full, and how to work on it.
+
 ## Playing in a window, or in a browser
 
 The player, `hexicon-player`, shows a game in the system's web view (WebView2 on Windows, WebKit on macOS and Linux), and `web/` is the same page for a browser. Both need the WebAssembly build (see the top of `tools/build-web.sh` for what that takes):
