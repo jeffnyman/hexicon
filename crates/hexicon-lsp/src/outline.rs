@@ -319,7 +319,7 @@ fn symbol(it: Item, lines: &[String]) -> DocumentSymbol {
 
 /// Where a name is on its line: its first word, as a whole word; or, if
 /// it is not there, what is written on the line.
-fn name_range(text: &str, line: u32, name: &str) -> Range {
+pub(crate) fn name_range(text: &str, line: u32, name: &str) -> Range {
     let word = first_word(name);
     match find_word(text, word) {
         Some(at) => Range::new(

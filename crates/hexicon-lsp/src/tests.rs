@@ -460,6 +460,158 @@ fn a_manifest_made_above_a_source_on_its_own_takes_it_in() {
     }
 }
 
+/// Where a word is in a text: the line (from 0) of the first line with
+/// `line_has` in it, and the column of `word` in that line, after `skip`
+/// bytes of it.
+fn find(text: &str, line_has: &str, word: &str) -> (u32, u32) {
+    let (line, line_text) = text
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.contains(line_has))
+        .unwrap_or_else(|| panic!("a line with {line_has}"));
+    let at = line_text.find(word).expect("the word on its line");
+    (line as u32, line_text[..at].encode_utf16().count() as u32)
+}
+
+impl Editor {
+    /// Where the name at a place is defined: each place's URI, with what
+    /// it ends with kept, and its line (from 1), and the word there.
+    fn definition(
+        &mut self,
+        path: &str,
+        (line, character): (u32, u32),
+    ) -> Vec<(String, u64, String)> {
+        let result = self.ask(
+            "textDocument/definition",
+            json!({
+                "textDocument": { "uri": uri_of(path) },
+                "position": { "line": line, "character": character },
+            }),
+        );
+        result
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|location| {
+                let uri = location["uri"].as_str().unwrap().to_owned();
+                let line = location["range"]["start"]["line"].as_u64().unwrap();
+                let file = uri.rsplit('/').next().unwrap().to_owned();
+                let shown = if uri.starts_with("hexicon:") {
+                    uri.clone()
+                } else {
+                    file
+                };
+                let start = location["range"]["start"]["character"].as_u64().unwrap();
+                let end = location["range"]["end"]["character"].as_u64().unwrap();
+                let text = if uri.starts_with("hexicon:") {
+                    let path = crate::uri::path_of(&uri).unwrap();
+                    String::from_utf8_lossy(hexicon_compiler::builtin::file(&path).unwrap())
+                        .into_owned()
+                } else {
+                    std::fs::read_to_string(crate::uri::path_of(&uri).unwrap()).unwrap()
+                };
+                let line_text: Vec<u16> = text
+                    .lines()
+                    .nth(line as usize)
+                    .unwrap()
+                    .encode_utf16()
+                    .collect();
+                let word = String::from_utf16_lossy(&line_text[start as usize..end as usize]);
+                (shown, line + 1, word)
+            })
+            .collect()
+    }
+}
+
+#[test]
+fn a_name_is_taken_to_where_it_is_defined() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    // An object of the game's.
+    let found = editor.definition(&start, find(&text, "keyList = [ironKey]", "ironKey"));
+    assert_eq!(found, [("start.hxn".to_owned(), 42, "ironKey".to_owned())]);
+    // A class of Hexad's, in its built-in file.
+    let found = editor.definition(&start, find(&text, "+ me: Player", "Player"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].0.starts_with("hexicon:/hexad/"), "{found:?}");
+    assert_eq!(found[0].2, "Player");
+    // A method of a class of Hexad's, by what the text before its `.`
+    // names.
+    let found = editor.definition(
+        &start,
+        find(&text, "gotIn.awardPointsOnce", "awardPointsOnce"),
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].0.starts_with("hexicon:/hexad/"), "{found:?}");
+    assert_eq!(found[0].2, "awardPointsOnce");
+    // A method on its own line of definition: the one it overrides.
+    let found = editor.definition(&start, find(&text, "makeLocked(stat)", "makeLocked"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].0.starts_with("hexicon:/hexad/"), "{found:?}");
+    assert_eq!(found[0].2, "makeLocked");
+    // A word in a string, and a keyword, are no names.
+    assert!(
+        editor
+            .definition(&start, find(&text, "An old oil lamp", "lamp"))
+            .is_empty()
+    );
+    assert!(
+        editor
+            .definition(&start, find(&text, "inherited(stat)", "inherited"))
+            .is_empty()
+    );
+}
+
+#[test]
+fn an_action_and_a_property_of_the_object_it_is_in_are_found() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/belfry/start.hxn");
+    let text = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &text);
+    let found = editor.definition(&start, find(&text, "replaceAction(Toll, bell)", "Toll"));
+    assert_eq!(found, [("start.hxn".to_owned(), 15, "Toll".to_owned())]);
+    let found = editor.definition(
+        &start,
+        find(&text, "illogical(cannotTollMsg)", "cannotTollMsg"),
+    );
+    assert_eq!(
+        found,
+        [("start.hxn".to_owned(), 29, "cannotTollMsg".to_owned())]
+    );
+}
+
+#[test]
+fn a_search_of_the_workspace_finds_the_game_s_names_first() {
+    let mut editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    editor.open(&start, &std::fs::read_to_string(&start).unwrap());
+    // Asked of a file, so that the game is read first.
+    let _ = editor.outline(&start);
+    let found = editor.ask("workspace/symbol", json!({ "query": "ironkey" }));
+    let first = &found[0];
+    assert_eq!(first["name"], "ironKey", "{found:#}");
+    assert!(
+        first["location"]["uri"]
+            .as_str()
+            .unwrap()
+            .ends_with("start.hxn")
+    );
+    let found = editor.ask("workspace/symbol", json!({ "query": "Achievement" }));
+    assert_eq!(found[0]["name"], "Achievement", "{found:#}");
+    assert!(
+        found[0]["location"]["uri"]
+            .as_str()
+            .unwrap()
+            .starts_with("hexicon:/hexad/")
+    );
+    // A property, with its object.
+    let found = editor.ask("workspace/symbol", json!({ "query": "awardPointsOnce" }));
+    assert_eq!(found[0]["containerName"], "Achievement", "{found:#}");
+}
+
 /// How long compiling takes, for problems and for symbols, of the
 /// guide's games and the tutorial's last chapter (as
 /// `tools/doc-check.py` builds it): `cargo test --release -p hexicon-lsp

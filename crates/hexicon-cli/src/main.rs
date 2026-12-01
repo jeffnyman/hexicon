@@ -156,7 +156,8 @@ commands:
   lsp [--stdio]                be a language server for an editor, over
                                standard input and output: the problems
                                of a game's sources as they are opened
-                               and saved, and their outlines
+                               and saved, their outlines, where a name
+                               is defined, and a search of the names
   preinit [--unspecified <file>] <game> <new-game> [args...]
                                run a program as it is run before its
                                image is written, and write the image it
