@@ -9,7 +9,7 @@ use std::time::Instant;
 
 use hexicon_compiler::pp::{Diagnostic, Severity};
 use hexicon_compiler::{
-    Documented, Project, ProjectError, ProjectPaths, compile_program, document, read_project,
+    Compiled, Documented, Project, ProjectError, ProjectPaths, compile_and_document, read_project,
 };
 
 use crate::files::{Overlay, text_of};
@@ -165,33 +165,31 @@ pub(crate) fn run(job: Job, paths: &ProjectPaths, mut tell: impl FnMut(Done)) {
     for line in &project.messages {
         problems.push(on_home(&job.open, &home, Level::Note, line, None));
     }
-    problems.extend(compile(&mut files, &project, &job.open, &home));
+    // The problems and what the sources define, from one reading.
+    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+    let (compiled, documented) = compile_and_document(&mut files, &sources, &project.options);
+    problems.extend(problems_of(&compiled, &project, &job.open, &home));
+    let millis = started.elapsed().as_millis();
     tell(Done::Problems {
         game: game.clone(),
         problems,
-        millis: started.elapsed().as_millis(),
+        millis,
     });
-
-    let started = Instant::now();
-    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
-    let documented = document(&mut files, &sources, &project.options);
     tell(Done::Symbols {
         game,
         generation: job.generation,
         documented: Some(Arc::new(documented)),
-        millis: started.elapsed().as_millis(),
+        millis,
     });
 }
 
 /// The problems of compiling a project, those `hexicon build` shows.
-fn compile(
-    files: &mut Overlay,
+fn problems_of(
+    compiled: &Compiled,
     project: &Project,
     open: &HashMap<String, String>,
     home: &str,
 ) -> Vec<Problem> {
-    let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
-    let compiled = compile_program(files, &sources, &project.options);
     let shown = hexicon_compiler::shown(&compiled.diagnostics);
     let mut problems = Vec::new();
     for diagnostic in shown.problems {

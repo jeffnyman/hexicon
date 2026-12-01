@@ -259,7 +259,7 @@ pub(crate) enum GramTokKind {
 /// A grammar production: the object that stands for it, whether a
 /// statement declared it without saying how it is made up, and the
 /// ways it can be, from the statements with no tag.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct GrammarRule {
     pub sym: usize,
     pub declared: bool,
@@ -338,7 +338,7 @@ pub(crate) struct PropSym {
 }
 
 /// The value an object definition gives a property.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) enum PropValue {
     Expr(Expr),
     /// The words the object has for a dictionary property, which are
@@ -349,7 +349,7 @@ pub(crate) enum PropValue {
 }
 
 /// A property in an object definition.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct ObjProp {
     /// An index into [`Program::props`].
     pub prop: usize,
@@ -369,7 +369,7 @@ pub(crate) struct ObjProp {
 }
 
 /// An object definition.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct ObjDef {
     /// The object defined: an index into [`Program::objs`]. There is
     /// none if the name could not be an object's.
@@ -566,7 +566,7 @@ pub(crate) fn global_hash(name: &[u8]) -> usize {
 /// several source files together, a name that one file knows of from
 /// another counts for that file only if the file used it, which for
 /// the reference is whether it ever looked the name up.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct Globals {
     map: HashMap<Vec<u8>, Global>,
     seqs: HashMap<Vec<u8>, u32>,
@@ -673,12 +673,24 @@ impl Globals {
 
     /// The names, in the order of the table.
     pub(crate) fn in_table_order(&self) -> Vec<(&[u8], Global)> {
+        self.in_table_order_where(|_, _| true)
+    }
+
+    /// The names `keep` keeps, in the order of the table. Each name has a
+    /// place of its own, so the order of those kept is theirs among all.
+    pub(crate) fn in_table_order_where(
+        &self,
+        keep: impl Fn(&[u8], Global) -> bool,
+    ) -> Vec<(&[u8], Global)> {
         let mut names: Vec<(&[u8], Global)> = self
             .map
             .iter()
             .map(|(name, global)| (name.as_slice(), *global))
+            .filter(|(name, global)| keep(name, *global))
             .collect();
-        names.sort_unstable_by_key(|(name, _)| self.place(name));
+        // A place is worked out once for each name, not at each
+        // comparison: a module knows every name of the program's.
+        names.sort_by_cached_key(|(name, _)| self.place(name));
         names
     }
 }
@@ -876,8 +888,12 @@ pub(crate) fn merge_exports(all: Vec<Exports>) -> Exports {
 }
 
 /// A program as the parser leaves it.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct Program {
+    /// The definitions of the objects the compiler made to stand for
+    /// source files, with source text groups on (by their indexes in
+    /// `objdefs`): no author wrote them.
+    pub src_group_defs: Vec<usize>,
     /// The templates any object can use (`object template ...;`).
     pub templates: Vec<Vec<TemplateItem>>,
     pub enums: Vec<EnumSym>,
@@ -1516,8 +1532,10 @@ type Parsed<T> = Result<T, Stop>;
 #[derive(Debug)]
 pub(crate) struct Stop;
 
-impl<'p, 'a> Parser<'p, 'a> {
-    pub(crate) fn new(tok: &'p mut Preprocessor<'a>, syntax_only: bool, known: Exports) -> Self {
+impl Program {
+    /// A program that knows what the sources of a build make known, as
+    /// each is to see it on its second reading, before it is read.
+    pub(crate) fn knowing(known: Exports) -> Program {
         let mut prog = Program {
             next_obj_id: 1,
             next_prop_id: 1,
@@ -1593,6 +1611,23 @@ impl<'p, 'a> Parser<'p, 'a> {
         for name in &known.used {
             prog.globals.mark_used(name);
         }
+        prog
+    }
+}
+
+impl<'p, 'a> Parser<'p, 'a> {
+    pub(crate) fn new(tok: &'p mut Preprocessor<'a>, syntax_only: bool, known: Exports) -> Self {
+        Self::with_program(tok, syntax_only, Program::knowing(known))
+    }
+
+    /// A parser that starts from a program as [`Program::knowing`] makes
+    /// one: the same for every source of a build's second reading, so it
+    /// is made once, and each source given a copy.
+    pub(crate) fn with_program(
+        tok: &'p mut Preprocessor<'a>,
+        syntax_only: bool,
+        prog: Program,
+    ) -> Self {
         Self {
             tok,
             pp_expr: false,
@@ -1743,6 +1778,7 @@ impl<'p, 'a> Parser<'p, 'a> {
         }
         self.prog.objs[obj].def = Some(self.prog.objdefs.len());
         self.prog.nested.push(Top::Obj(self.prog.objdefs.len()));
+        self.prog.src_group_defs.push(self.prog.objdefs.len());
         self.prog.objdefs.push(ObjDef {
             sym: Some(obj),
             is_class: false,

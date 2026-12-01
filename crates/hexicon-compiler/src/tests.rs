@@ -5353,3 +5353,71 @@ fn a_source_is_preprocessed_as_its_game_s_build_reads_it() {
     let (_, text) = preprocess_in_game(&mut files, &["-f", "game/hexicon.toml"], "game/more.hxe");
     assert!(text.contains("hall: Room"), "{text}");
 }
+
+/// The files on disk, for the guide's games.
+struct Disk;
+
+impl SourceFiles for Disk {
+    fn read(&mut self, name: &str) -> Option<Vec<u8>> {
+        std::fs::read(name).ok()
+    }
+
+    fn exists(&mut self, name: &str) -> bool {
+        std::path::Path::new(name).is_file()
+    }
+
+    fn decode(&mut self, _charset: &str, _bytes: &[u8]) -> Option<Vec<u8>> {
+        None
+    }
+}
+
+#[test]
+fn a_build_that_documents_says_what_document_says() {
+    let examples =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/guide/examples");
+    for game in [
+        "wellhouse",
+        "belfry",
+        "harbor",
+        "house-english",
+        "gorge-english",
+    ] {
+        let manifest = examples.join(game).join("hexicon.toml");
+        let args = [
+            "-d".to_owned(),
+            "-f".to_owned(),
+            manifest.to_string_lossy().into_owned(),
+        ];
+        let project = crate::read_project(&mut Disk, &args, &project_paths())
+            .unwrap_or_else(|e| panic!("{game}: {e:?}"));
+        let sources: Vec<&str> = project.sources.iter().map(String::as_str).collect();
+        let alone = crate::document(&mut Disk, &sources, &project.options);
+        let (compiled, together) =
+            crate::compile_and_document(&mut Disk, &sources, &project.options);
+        assert!(
+            compiled.image.is_some(),
+            "{game}: {:?}",
+            compiled.diagnostics
+        );
+        assert!(!alone.objects.is_empty(), "{game}");
+        let (alone, together) = (format!("{alone:?}"), format!("{together:?}"));
+        if let Some(at) = alone
+            .bytes()
+            .zip(together.bytes())
+            .position(|(a, b)| a != b)
+        {
+            let from = at.saturating_sub(400);
+            panic!(
+                "{game}: they differ at {at}:
+  document: {}
+  together: {}",
+                &alone[from..(at + 200).min(alone.len())],
+                &together[from..(at + 200).min(together.len())]
+            );
+        }
+        assert_eq!(alone.len(), together.len(), "{game}");
+        // And the compile is the build's.
+        let built = crate::compile_program(&mut Disk, &sources, &project.options);
+        assert_eq!(built.diagnostics, compiled.diagnostics, "{game}");
+    }
+}

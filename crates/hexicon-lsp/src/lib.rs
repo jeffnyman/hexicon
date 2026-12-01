@@ -7,8 +7,10 @@
 //!
 //! A source is in the game of the nearest manifest (`hexicon.toml`) above
 //! it, as `hexicon build` finds one; a library's manifest is not a game.
-//! A game is compiled when one of its sources is opened or saved, or
-//! its manifest is changed (`workspace/didChangeWatchedFiles`), with
+//! A game is compiled when one of its sources is opened, changed (a
+//! moment after the last change, so that typing is not held up), or
+//! saved, or its manifest is changed (`workspace/didChangeWatchedFiles`),
+//! with
 //! the editor's text of the files it has open in place of the disk's,
 //! and nothing is written. Compiling is done on a thread of its own, one
 //! game at a time, so the editor's questions are answered meanwhile.
@@ -48,6 +50,7 @@ mod uri;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, Sender, select};
 use hexicon_compiler::{Documented, ProjectPaths};
@@ -119,6 +122,7 @@ pub fn serve(connection: &Connection, paths: ProjectPaths) -> Result<(), String>
         jobs,
         docs: HashMap::new(),
         games: HashMap::new(),
+        typed: HashMap::new(),
     };
     let outcome = server.serve(&connection.receiver, &done, connection);
     drop(server);
@@ -211,7 +215,13 @@ struct Server {
     docs: HashMap<String, Doc>,
     /// The games, by their ids.
     games: HashMap<String, (Game, GameState)>,
+    /// The games whose sources were changed, by their ids, with when
+    /// they are to be compiled: a moment after the last change.
+    typed: HashMap<String, (Game, Instant)>,
 }
+
+/// How long after the last change to a game's source it is compiled.
+const AFTER_TYPING: Duration = Duration::from_millis(400);
 
 impl Server {
     fn serve(
@@ -221,6 +231,25 @@ impl Server {
         connection: &Connection,
     ) -> Result<(), String> {
         loop {
+            // The games whose moment after typing has come are compiled.
+            let now = Instant::now();
+            let due: Vec<String> = self
+                .typed
+                .iter()
+                .filter(|(_, (_, at))| *at <= now)
+                .map(|(id, _)| id.clone())
+                .collect();
+            for id in due {
+                if let Some((game, _)) = self.typed.remove(&id) {
+                    self.compile(&game);
+                }
+            }
+            let wait = self
+                .typed
+                .values()
+                .map(|(_, at)| at.saturating_duration_since(now))
+                .min()
+                .unwrap_or(Duration::from_secs(3600));
             select! {
                 recv(messages) -> message => {
                     let Ok(message) = message else { return Ok(()) };
@@ -240,6 +269,7 @@ impl Server {
                         self.done(result);
                     }
                 }
+                default(wait) => {}
             }
         }
     }
@@ -352,6 +382,11 @@ impl Server {
                     params.content_changes.into_iter().last(),
                 ) {
                     doc.text = change.text;
+                }
+                // Its game is compiled a moment after the last change.
+                if let Some(game) = self.game_of(&path) {
+                    let at = Instant::now() + AFTER_TYPING;
+                    self.typed.insert(game.id(), (game, at));
                 }
             }
             DidSaveTextDocument::METHOD => {
@@ -476,6 +511,8 @@ impl Server {
 
     /// Compile a game: now, or when the compile running is done.
     fn compile(&mut self, game: &Game) {
+        // Typed into or not, it is compiled now.
+        self.typed.remove(&game.id());
         let (_, state) = self
             .games
             .entry(game.id())

@@ -214,6 +214,28 @@ fn unsaved_text_is_compiled_and_its_problems_shown_until_mended() {
 }
 
 #[test]
+fn problems_come_as_the_text_is_typed_unsaved() {
+    let editor = Editor::start();
+    let start = repo("docs/guide/examples/wellhouse/start.hxn");
+    let saved = std::fs::read_to_string(&start).unwrap();
+    editor.open(&start, &saved);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+    // Typed, not saved: a name the game does not have.
+    let typed = saved.replacen("keyList = [ironKey]", "keyList = [ironKye]", 1);
+    editor.change(&start, 2, &typed);
+    let problems = editor.problems_of(&start);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p["message"].as_str().unwrap().contains("ironKye")),
+        "{problems:#?}"
+    );
+    // Mended, not saved: gone.
+    editor.change(&start, 3, &saved);
+    assert_eq!(editor.problems_of(&start), Vec::<Value>::new());
+}
+
+#[test]
 fn a_problem_of_the_manifest_is_shown_on_it() {
     let editor = Editor::start();
     let manifest = repo("docs/guide/examples/wellhouse/hexicon.toml");

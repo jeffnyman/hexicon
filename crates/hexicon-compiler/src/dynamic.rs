@@ -466,7 +466,7 @@ pub(crate) fn gen_obj_id(index: usize) -> u32 {
 }
 
 /// What the parser and code generator keep for dynamic code.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct DynProgram {
     /// The functions of the running program, by their index in the
     /// program's functions: their addresses.

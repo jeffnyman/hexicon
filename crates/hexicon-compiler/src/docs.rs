@@ -228,79 +228,121 @@ pub fn document(
         }
         exports.push(prog.exports());
     }
-    let known = merge_exports(exports);
+    // What every source knows on its second reading, made once.
+    let known = crate::parse::Program::knowing(merge_exports(exports));
 
     // The second reading, knowing what all of them define.
-    let mut texts: HashMap<String, Vec<String>> = HashMap::new();
-    let mut by_name: HashMap<String, usize> = HashMap::new();
-    // The files, in the order they were first read, each with whether it
-    // is a library's.
-    let mut order: Vec<(String, bool)> = Vec::new();
+    let mut reading = Reading::default();
     for (index, source) in sources.iter().enumerate() {
         let from_library = options.from_library.get(index) == Some(&true);
         let mut pp = match start(files, source, options) {
             Ok(pp) => pp,
             Err(diagnostic) => {
-                documented.diagnostics.push(diagnostic);
-                return documented;
+                return reading.stopped(vec![diagnostic]);
             }
         };
-        let prog = Parser::new(&mut pp, false, known.clone()).parse_top();
+        let prog = Parser::with_program(&mut pp, false, known.clone()).parse_top();
         let errors: Vec<Diagnostic> = pp
             .take_diagnostics()
             .into_iter()
             .filter(|d| d.severity != Severity::Warning)
             .collect();
         if !errors.is_empty() {
-            documented.diagnostics.extend(errors);
-            return documented;
+            return reading.stopped(errors);
         }
         let names: Vec<String> = pp.file_names();
-        for name in &names {
-            if !order.iter().any(|(seen, _)| seen == name) {
-                order.push((name.clone(), from_library));
+        reading.add(&prog, &names, from_library, files);
+    }
+    reading.finish(files)
+}
+
+/// What a second reading of a program's sources finds, gathered as each
+/// source is read: by [`document`], and by a build that documents the
+/// program as it compiles it ([`crate::compile_and_document`]).
+#[derive(Default)]
+pub(crate) struct Reading {
+    /// The files' lines, as they are read.
+    texts: HashMap<String, Vec<String>>,
+    /// Where each named class and object is among those found.
+    by_name: HashMap<String, usize>,
+    /// The files, in the order they were first read, each with whether
+    /// it is a library's.
+    order: Vec<(String, bool)>,
+    documented: Documented,
+}
+
+impl Reading {
+    /// Gather what a source defines, from its program as its second
+    /// reading parsed it, and the names of the files it read.
+    pub(crate) fn add(
+        &mut self,
+        prog: &Program,
+        names: &[String],
+        from_library: bool,
+        files: &mut dyn SourceFiles,
+    ) {
+        for name in names {
+            if !self.order.iter().any(|(seen, _)| seen == name) {
+                self.order.push((name.clone(), from_library));
             }
         }
         collect_functions(
-            &prog,
-            &names,
+            prog,
+            names,
             from_library,
             files,
-            &mut texts,
-            &mut documented.functions,
+            &mut self.texts,
+            &mut self.documented.functions,
         );
         collect(
-            &prog,
-            &names,
+            prog,
+            names,
             from_library,
             files,
-            &mut texts,
-            &mut by_name,
-            &mut documented,
+            &mut self.texts,
+            &mut self.by_name,
+            &mut self.documented,
         );
     }
-    for (name, from_library) in order {
-        let lines = match texts.remove(&name) {
-            Some(lines) => lines,
-            None => read_lines(files, &name),
-        };
-        // Files that are only part of the build, with nothing in them
-        // the game or a library wrote, are left out.
-        if lines.is_empty() {
-            continue;
-        }
-        scan_verbs(&name, &lines, &mut documented.verbs);
-        scan_messages(&name, &lines, &mut documented.messages);
-        scan_macros(&name, &lines, &mut documented.macros);
-        scan_templates(&name, &lines, &mut documented.templates);
-        scan_enums(&name, &lines, &mut documented.enums);
-        documented.files.push(DocFile {
-            name,
-            lines,
-            from_library,
-        });
+
+    /// What was found before these problems stopped the reading.
+    pub(crate) fn stopped(mut self, problems: Vec<Diagnostic>) -> Documented {
+        self.documented.diagnostics.extend(problems);
+        self.documented
     }
-    documented
+
+    /// What was found, all the sources read: with what is found in their
+    /// files' text, and the files.
+    pub(crate) fn finish(self, files: &mut dyn SourceFiles) -> Documented {
+        let Reading {
+            mut texts,
+            order,
+            mut documented,
+            ..
+        } = self;
+        for (name, from_library) in order {
+            let lines = match texts.remove(&name) {
+                Some(lines) => lines,
+                None => read_lines(files, &name),
+            };
+            // Files that are only part of the build, with nothing in them
+            // the game or a library wrote, are left out.
+            if lines.is_empty() {
+                continue;
+            }
+            scan_verbs(&name, &lines, &mut documented.verbs);
+            scan_messages(&name, &lines, &mut documented.messages);
+            scan_macros(&name, &lines, &mut documented.macros);
+            scan_templates(&name, &lines, &mut documented.templates);
+            scan_enums(&name, &lines, &mut documented.enums);
+            documented.files.push(DocFile {
+                name,
+                lines,
+                from_library,
+            });
+        }
+        documented
+    }
 }
 
 /// A file's lines, or none if it cannot be read.
@@ -676,30 +718,27 @@ fn collect(
         .iter()
         .map(|o| (o.id, String::from_utf8_lossy(&o.name).into_owned()))
         .collect();
-    let mut lines_of = |file: usize, files: &mut dyn SourceFiles| -> (String, Vec<String>) {
-        let name = file_names.get(file).cloned().unwrap_or_default();
-        let lines = texts
-            .entry(name.clone())
-            .or_insert_with(|| {
-                files
-                    .read(&name)
-                    .map(|bytes| {
-                        String::from_utf8_lossy(&bytes)
-                            .replace("\r\n", "\n")
-                            .split('\n')
-                            .map(str::to_owned)
-                            .collect()
-                    })
-                    .unwrap_or_default()
-            })
-            .clone();
-        (name, lines)
+    // Each file's lines are read once, and lent to what needs them.
+    for name in file_names {
+        if !texts.contains_key(name) {
+            texts.insert(name.clone(), split_lines(files, name));
+        }
+    }
+    let texts: &HashMap<String, Vec<String>> = texts;
+    let none: Vec<String> = Vec::new();
+    let lines_of = |file: usize| -> (&str, &Vec<String>) {
+        let name = file_names.get(file).map_or("", String::as_str);
+        (name, texts.get(name).unwrap_or(&none))
     };
 
-    for def in &prog.objdefs {
+    for (index, def) in prog.objdefs.iter().enumerate() {
         let Some(sym) = def.sym else {
             continue;
         };
+        // An object the compiler made for a source file is no author's.
+        if prog.src_group_defs.contains(&index) {
+            continue;
+        }
         let name = String::from_utf8_lossy(&prog.objs[sym].name).into_owned();
         // An anonymous object (the compiler calls each `.anon`), kept
         // apart; and, left out, those the compiler made, and the
@@ -713,9 +752,9 @@ fn collect(
         {
             continue;
         }
-        let (file, lines) = lines_of(def.file, files);
+        let (file, lines) = lines_of(def.file);
         let place = DocPlace {
-            file: file.clone(),
+            file: file.to_owned(),
             line: def.line,
         };
         let members: Vec<DocMember> = def
@@ -726,18 +765,18 @@ fn collect(
                 let prop_name =
                     String::from_utf8_lossy(&prog.props.get(prop.prop)?.name).into_owned();
                 let (prop_file, prop_lines) = if prop.file == def.file {
-                    (file.clone(), lines.clone())
+                    (file, lines)
                 } else {
-                    lines_of(prop.file, files)
+                    lines_of(prop.file)
                 };
                 // The line the compiler notes is where the value ends; the
                 // property is defined where its name starts it.
-                let start = start_of(&prop_lines, prop.line, &prop_name);
+                let start = start_of(prop_lines, prop.line, &prop_name);
                 Some(DocMember {
-                    declaration: declaration(&prop_lines, start, prop.line),
-                    comment: comment_above(&prop_lines, start),
+                    declaration: declaration(prop_lines, start, prop.line),
+                    comment: comment_above(prop_lines, start),
                     place: DocPlace {
-                        file: prop_file,
+                        file: prop_file.to_owned(),
                         line: start,
                     },
                     is_method: matches!(prop.value, PropValue::Method(_)),
@@ -746,7 +785,7 @@ fn collect(
                 })
             })
             .collect();
-        let members = handlers(members, files);
+        let members = handlers(members, texts);
         let values: Vec<(String, String)> = def
             .props
             .iter()
@@ -768,7 +807,7 @@ fn collect(
                     .iter()
                     .map(|s| String::from_utf8_lossy(s).into_owned())
                     .collect(),
-                comment: comment_above(&lines, def.line),
+                comment: comment_above(lines, def.line),
                 place,
                 modified_in: Vec::new(),
                 members,
@@ -808,7 +847,7 @@ fn collect(
                         .iter()
                         .map(|s| String::from_utf8_lossy(s).into_owned())
                         .collect(),
-                    comment: comment_above(&lines, def.line),
+                    comment: comment_above(lines, def.line),
                     place,
                     modified_in: Vec::new(),
                     members,
@@ -825,6 +864,20 @@ fn collect(
             }
         }
     }
+}
+
+/// A file's lines, as `collect` reads them; none if it cannot be read.
+fn split_lines(files: &mut dyn SourceFiles, name: &str) -> Vec<String> {
+    files
+        .read(name)
+        .map(|bytes| {
+            String::from_utf8_lossy(&bytes)
+                .replace("\r\n", "\n")
+                .split('\n')
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// A property's value as the source would write it, if it is written out
@@ -870,10 +923,9 @@ fn handler_stage(name: &str) -> Option<(&'static str, &'static str, &str)> {
 
 /// The members, with the stages of each handler gathered into one,
 /// named for the handler (`dobj Take`), declared and commented where
-/// the handler is written.
-fn handlers(members: Vec<DocMember>, files: &mut dyn SourceFiles) -> Vec<DocMember> {
+/// the handler is written, as `texts` has the files' lines.
+fn handlers(members: Vec<DocMember>, texts: &HashMap<String, Vec<String>>) -> Vec<DocMember> {
     let mut out: Vec<DocMember> = Vec::new();
-    let mut texts: HashMap<String, Vec<String>> = HashMap::new();
     for member in members {
         let Some((stage, role, action)) = handler_stage(&member.name) else {
             out.push(member);
@@ -887,18 +939,6 @@ fn handlers(members: Vec<DocMember>, files: &mut dyn SourceFiles) -> Vec<DocMemb
             }
             continue;
         }
-        texts.entry(member.place.file.clone()).or_insert_with(|| {
-            files
-                .read(&member.place.file)
-                .map(|bytes| {
-                    String::from_utf8_lossy(&bytes)
-                        .replace("\r\n", "\n")
-                        .split('\n')
-                        .map(str::to_owned)
-                        .collect()
-                })
-                .unwrap_or_default()
-        });
         out.push(DocMember {
             name,
             declaration: String::new(),

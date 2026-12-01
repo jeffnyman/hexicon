@@ -3,7 +3,7 @@
 use crate::emit;
 use crate::image;
 use crate::link::{self, Linked, Module};
-use crate::parse::{Exports, Global, Parser, merge_exports};
+use crate::parse::{Exports, Global, Parser, Program, merge_exports};
 use crate::pp::{Diagnostic, LinkMacro, Preprocessor, Severity, SourceFiles};
 
 /// What to compile, and how.
@@ -413,6 +413,60 @@ pub fn compile_program(
     sources: &[&str],
     options: &CompileOptions,
 ) -> Compiled {
+    compile_reading(files, sources, options, None)
+}
+
+/// Compile a program, as [`compile_program`] does, and say what its
+/// sources define, as [`crate::document`] does, from the same reading:
+/// the second reading of each source, which both need, is done once. If
+/// the compile stops before every source is read, what was found is said
+/// with the problems that stopped it (its `diagnostics`), as
+/// [`crate::document`] says what stopped it.
+pub fn compile_and_document(
+    files: &mut dyn SourceFiles,
+    sources: &[&str],
+    options: &CompileOptions,
+) -> (Compiled, crate::Documented) {
+    let mut reading = Some(crate::docs::Reading::default());
+    let mut documented = None;
+    let compiled = compile_reading(
+        files,
+        sources,
+        options,
+        Some((&mut reading, &mut documented)),
+    );
+    let documented = documented.unwrap_or_else(|| {
+        let mut problems: Vec<Diagnostic> = compiled
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity != Severity::Warning)
+            .cloned()
+            .collect();
+        if problems.is_empty() {
+            problems.push(Diagnostic {
+                severity: Severity::Error,
+                message: "the sources were not all read".to_owned(),
+                ..Diagnostic::default()
+            });
+        }
+        reading.take().unwrap_or_default().stopped(problems)
+    });
+    (compiled, documented)
+}
+
+/// Where a build that documents the program keeps what it finds: the
+/// reading as it goes, and what it found when every source is read.
+type Documenting<'r> = (
+    &'r mut Option<crate::docs::Reading>,
+    &'r mut Option<crate::Documented>,
+);
+
+fn compile_reading(
+    files: &mut dyn SourceFiles,
+    sources: &[&str],
+    options: &CompileOptions,
+    mut documenting: Option<Documenting<'_>>,
+) -> Compiled {
     // The built-in libraries' files are part of the compiler.
     let mut files = crate::builtin::WithBuiltIns::for_sources(files, sources);
     let files: &mut dyn SourceFiles = &mut files;
@@ -459,7 +513,8 @@ pub fn compile_program(
                 .collect()
         })
         .collect();
-    let known = merge_exports(exports);
+    // What every source knows on its second reading, made once.
+    let known = Program::knowing(merge_exports(exports));
 
     let mut modules = Vec::new();
     let mut module_macros = Vec::new();
@@ -484,7 +539,7 @@ pub fn compile_program(
                 return compiled;
             }
         };
-        let mut parser = Parser::new(&mut pp, false, known.clone());
+        let mut parser = Parser::with_program(&mut pp, false, known.clone());
         parser.set_module(module, options.source_text_group);
         if !from_library(index) {
             let mut before = std::collections::HashMap::new();
@@ -512,6 +567,12 @@ pub fn compile_program(
         module_macros.push(pp.link_macros());
         if has_errors(&compiled.diagnostics) {
             return compiled;
+        }
+        // What it defines, from the program as it was read, before the
+        // code is generated from it.
+        if let Some((Some(reading), _)) = documenting.as_mut().map(|(r, d)| (&mut **r, d)) {
+            let names = pp.file_names();
+            reading.add(&prog, &names, from_library(index), pp.files());
         }
 
         if checks_names {
@@ -573,6 +634,12 @@ pub fn compile_program(
         });
     }
 
+    // Every source read, what they define is all found.
+    if let Some((reading, documented)) = documenting.take()
+        && let Some(reading) = reading.take()
+    {
+        *documented = Some(reading.finish(files));
+    }
     compiled.diagnostics.extend(names.warnings());
     // The tags in the text of a game's own sources, where a library says
     // which it reads.

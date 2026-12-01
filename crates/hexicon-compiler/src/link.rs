@@ -348,10 +348,22 @@ impl Linker {
             *slot = Some(index);
         }
 
-        // The names, in the order of the file's table.
+        // The names, in the order of the file's table: those it defines
+        // or uses. A file knows every name the program's files define,
+        // and those it neither defines nor uses are passed by below; so
+        // they are left out first, as the most of them.
+        let passed_by = |name: &[u8], global: Global| match global {
+            Global::Func(func) => m.funcs[func].is_extern && !func_refs.contains(&func),
+            Global::Obj(obj) => m.objs[obj].is_extern && !m.globals.is_used(name),
+            Global::Prop(prop) => prop < SPECIAL_PROPS.len() || !m.globals.is_used(name),
+            Global::DynLocal(_) => true,
+            Global::Enum(_) => !m.globals.is_used(name),
+            Global::Meta(meta) => m.metas[meta].is_ext && !m.globals.is_used(name),
+            Global::Bif(_) => false,
+        };
         let names: Vec<(Vec<u8>, Global)> = m
             .globals
-            .in_table_order()
+            .in_table_order_where(|name, global| !passed_by(name, global))
             .into_iter()
             .map(|(name, global)| (name.to_vec(), global))
             .collect();

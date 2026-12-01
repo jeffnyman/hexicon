@@ -155,8 +155,8 @@ commands:
                                not be read
   lsp [--stdio]                be a language server for an editor, over
                                standard input and output: the problems
-                               of a game's sources as they are opened
-                               and saved, their outlines, where a name
+                               of a game's sources as they are typed,
+                               their outlines, where a name
                                is defined and what it is, completion,
                                and a search of the names
   preinit [--unspecified <file>] <game> <new-game> [args...]

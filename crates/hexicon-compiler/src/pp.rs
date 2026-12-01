@@ -637,6 +637,12 @@ impl<'a> Preprocessor<'a> {
 
     // ---- files ----
 
+    /// The files it reads through, lent: to read what else is wanted of
+    /// them while it is in use.
+    pub fn files(&mut self) -> &mut dyn SourceFiles {
+        &mut *self.files
+    }
+
     /// The names of the files read, by their numbers.
     pub fn file_names(&self) -> Vec<String> {
         self.descs.iter().map(|desc| desc.name.clone()).collect()
