@@ -13,6 +13,17 @@ and of the two together: moments of choosing inside a parser game, or a game pla
 
 Hexicon owes much of its design to TADS 3 and the libraries written for it: the shape of its language, its model of a game's world, and the way that world answers what a player does. But it is its own system, not a version of TADS. It is not bound to be compatible with TADS 3: its games, files, and libraries are Hexicon's own, and it changes as and when I come up with more and (hopefully!) interesting ideas.
 
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/player-lighthouse.png" alt="The player, playing The Lighthouse: commands typed at a prompt, the score going up as a door is unlocked, and a status line with the room and its exits"></td>
+    <td width="50%" valign="top"><img src="docs/images/web-locked-house.png" alt="A browser, playing The Locked House by choosing alone: the hall, its choices dimmed once one is made, and the keeper's conversation as new choices"></td>
+  </tr>
+  <tr>
+    <td>A parser game, <em>The Lighthouse</em>, in the player</td>
+    <td>A game told in choices, <em>The Locked House</em>, in a browser</td>
+  </tr>
+</table>
+
 ## Getting started
 
 Hexicon is written in Rust, and builds with Rust 1.98 or later, which rustup keeps current. With Rust installed ([rustup.rs](https://rustup.rs)), build it from this folder:

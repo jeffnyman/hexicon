@@ -26,6 +26,9 @@
 //   HEXICON_CHECK_SIZE=390x800   the size of the window, for trying a
 //                                narrow one
 //   HEXICON_CHECK_PICTURE=a.png  save a picture of the page at the end
+//   HEXICON_CHECK_SCALE=2        draw the page at this many pixels to a
+//                                CSS pixel, for a sharp picture (not with
+//                                --player, which follows the screen's)
 //   HEXICON_CHECK_EVAL=js        print what this gives in the page, such
 //                                as the sizes of its panes
 //   HEXICON_CHECK_BEFORE_PICTURE=js  run this in the page first, such as
@@ -76,6 +79,9 @@ const browser = player
     "--disable-gpu",
     "--no-first-run",
     `--window-size=${(process.env.HEXICON_CHECK_SIZE ?? "1200x900").replace("x", ",")}`,
+    ...(process.env.HEXICON_CHECK_SCALE
+      ? [`--force-device-scale-factor=${process.env.HEXICON_CHECK_SCALE}`]
+      : []),
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profile}`,
     "--autoplay-policy=no-user-gesture-required",
