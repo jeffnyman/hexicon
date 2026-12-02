@@ -21,10 +21,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# What is published is what is committed. Cargo would count the copy below
+# as a change not committed, so the tree is checked here, before it, and
+# cargo told to allow it.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "The working tree has changes not committed; commit them first:" >&2
+  git status --short >&2
+  exit 1
+fi
+
 copy=crates/hexicon-compiler/lib
 rm -rf "$copy"
 trap 'rm -rf "$copy"' EXIT
 mkdir -p "$copy"
 cp -R lib/system lib/hexad "$copy"/
 
-cargo publish --workspace "$@"
+cargo publish --workspace --allow-dirty "$@"
