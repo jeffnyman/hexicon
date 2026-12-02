@@ -29,7 +29,7 @@ if [ -z "$iscc" ]; then
 fi
 
 tools/build-app.sh
-cargo build --release -p hexicon-cli
+cargo build --release -p hexicon
 
 # (A Windows checkout's Cargo.toml has a carriage return at each line's end.)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1 | tr -d '\r')

@@ -12,13 +12,13 @@ license.workspace = true
 profile = []
 
 [dependencies]
-hexicon-decimal = { path = "../hexicon-decimal" }
-hexicon-bytecode = { path = "../hexicon-bytecode" }
+hexicon-decimal.workspace = true
+hexicon-bytecode.workspace = true
 # The compiler, for code compiled while a program runs: no libraries
 # built in, which only building a game needs.
-hexicon-compiler = { path = "../hexicon-compiler", default-features = false }
-hexicon-host = { path = "../hexicon-host" }
-hexicon-image = { path = "../hexicon-image" }
+hexicon-compiler.workspace = true
+hexicon-host.workspace = true
+hexicon-image.workspace = true
 
 [lints]
 workspace = true

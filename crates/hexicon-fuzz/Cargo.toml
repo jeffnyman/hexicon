@@ -9,9 +9,9 @@ license.workspace = true
 publish = false
 
 [dependencies]
-hexicon-host = { path = "../hexicon-host" }
-hexicon-image = { path = "../hexicon-image" }
-hexicon-vm = { path = "../hexicon-vm" }
+hexicon-host.workspace = true
+hexicon-image.workspace = true
+hexicon-vm.workspace = true
 
 [lints]
 workspace = true

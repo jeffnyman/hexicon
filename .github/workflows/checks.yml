@@ -137,7 +137,7 @@ jobs:
 
       - name: Build hexicon
         working-directory: .
-        run: cargo build --release -p hexicon-cli
+        run: cargo build --release -p hexicon
 
       # The command-line tool must be the version of the wasm-bindgen crate
       # in Cargo.lock.

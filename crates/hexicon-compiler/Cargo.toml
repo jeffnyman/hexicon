@@ -6,6 +6,12 @@ edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
+keywords = ["interactive-fiction", "compiler", "text-adventure"]
+categories = ["compilers", "games"]
+# The libraries built in (see build.rs) go with the crate as `lib`, which
+# tools/publish-crates.sh copies from the repository's `lib` before it is
+# packaged, and git ignores.
+include = ["/src", "/build.rs", "/lib"]
 
 [features]
 default = ["built-in-libraries"]
@@ -14,8 +20,8 @@ default = ["built-in-libraries"]
 built-in-libraries = []
 
 [dependencies]
-hexicon-decimal = { path = "../hexicon-decimal" }
-hexicon-bytecode = { path = "../hexicon-bytecode" }
+hexicon-decimal.workspace = true
+hexicon-bytecode.workspace = true
 toml = { version = "1.2.2", default-features = false, features = ["parse", "preserve_order", "serde", "std"] }
 
 [lints]

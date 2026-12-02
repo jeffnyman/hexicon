@@ -6,6 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
+# Built with the web page it shows (tools/build-app.sh), which it carries
+# from outside its folder, so not published.
+publish = false
 
 [[bin]]
 name = "hexicon-player"

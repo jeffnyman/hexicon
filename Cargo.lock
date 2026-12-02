@@ -941,6 +941,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hexicon"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "hexicon-bytecode",
+ "hexicon-compiler",
+ "hexicon-host",
+ "hexicon-image",
+ "hexicon-lsp",
+ "hexicon-vm",
+]
+
+[[package]]
 name = "hexicon-app"
 version = "0.1.0"
 dependencies = [
@@ -958,19 +971,6 @@ name = "hexicon-bytecode"
 version = "0.1.0"
 dependencies = [
  "hexicon-image",
-]
-
-[[package]]
-name = "hexicon-cli"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "hexicon-bytecode",
- "hexicon-compiler",
- "hexicon-host",
- "hexicon-image",
- "hexicon-lsp",
- "hexicon-vm",
 ]
 
 [[package]]

@@ -1,11 +1,14 @@
 [package]
-name = "hexicon-cli"
-description = "Command-line tools for Hexicon"
+name = "hexicon"
+description = "Hexicon, for writing interactive fiction: builds a game, plays it in a terminal, tests it, documents it, and serves editors"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
+readme = "../../README.md"
+keywords = ["interactive-fiction", "text-adventure", "compiler", "game", "language"]
+categories = ["games", "compilers", "command-line-utilities"]
 
 [[bin]]
 name = "hexicon"
@@ -17,12 +20,12 @@ profile = ["hexicon-vm/profile"]
 
 [dependencies]
 crossterm = { version = "0.29.0", default-features = false, features = ["events", "windows"] }
-hexicon-bytecode = { path = "../hexicon-bytecode" }
-hexicon-compiler = { path = "../hexicon-compiler" }
-hexicon-host = { path = "../hexicon-host" }
-hexicon-image = { path = "../hexicon-image" }
-hexicon-lsp = { path = "../hexicon-lsp" }
-hexicon-vm = { path = "../hexicon-vm" }
+hexicon-bytecode.workspace = true
+hexicon-compiler = { workspace = true, features = ["built-in-libraries"] }
+hexicon-host.workspace = true
+hexicon-image.workspace = true
+hexicon-lsp.workspace = true
+hexicon-vm.workspace = true
 
 [lints]
 workspace = true

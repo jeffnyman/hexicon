@@ -1,6 +1,7 @@
 //! Make the table of the libraries built into the compiler: the files of
 //! `lib/system` and `lib/hexad`, when the `built-in-libraries` feature is
-//! on, and none otherwise.
+//! on, and none otherwise. They are the repository's `lib`, or, in the
+//! crate as crates.io has it, the copy packaged with it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -35,8 +36,15 @@ fn collect(dir: &Path, prefix: &str, out: &mut Vec<(String, String)>) {
 }
 
 fn main() {
-    let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap();
-    let lib = Path::new(&manifest).join("../../lib");
+    // The repository's `lib`, in the repository; otherwise, as in the
+    // crate crates.io has, the copy that goes with it (see Cargo.toml).
+    let manifest = Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).to_path_buf();
+    let repository = manifest.join("../../lib");
+    let lib = if repository.join("hexad").is_dir() {
+        repository
+    } else {
+        manifest.join("lib")
+    };
     let mut files = Vec::new();
     if std::env::var_os("CARGO_FEATURE_BUILT_IN_LIBRARIES").is_some() {
         for library in LIBRARIES {

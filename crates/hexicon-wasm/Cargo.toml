@@ -6,14 +6,16 @@ edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
+# Built for the web page (tools/build-web.sh), not published.
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-hexicon-host = { path = "../hexicon-host" }
-hexicon-image = { path = "../hexicon-image" }
-hexicon-vm = { path = "../hexicon-vm" }
+hexicon-host.workspace = true
+hexicon-image.workspace = true
+hexicon-vm.workspace = true
 js-sys = "=0.3.104"
 # The version has to be the same as the wasm-bindgen command-line tool that
 # tools/build-web.sh runs.

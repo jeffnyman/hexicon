@@ -8,7 +8,7 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-hexicon-image = { path = "../hexicon-image" }
+hexicon-image.workspace = true
 
 [lints]
 workspace = true

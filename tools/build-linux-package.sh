@@ -31,7 +31,7 @@ if [ "$(uname)" != Linux ]; then
 fi
 
 tools/build-app.sh
-cargo build --release -p hexicon-cli
+cargo build --release -p hexicon
 target=${CARGO_TARGET_DIR:-target}
 
 # (A Windows checkout's Cargo.toml has a carriage return at each line's end.)

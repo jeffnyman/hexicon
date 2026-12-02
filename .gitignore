@@ -7,3 +7,6 @@
 /docs/tutorial/steps/*/GameInfo.txt
 # What hexicon doc writes, in a game's folder.
 reference/
+# The libraries, copied into the compiler while its crate is packaged
+# (tools/publish-crates.sh).
+/crates/hexicon-compiler/lib
