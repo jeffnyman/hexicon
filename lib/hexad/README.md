@@ -2,8 +2,6 @@
 
 Hexad is the library for Hexicon games: the world model, the parser, and the messages a game is built on.
 
-What Hexad is to become, and how, is in [docs/hexad-plan.md](../../docs/hexad-plan.md).
-
 ## What is here
 
 - `hexicon.toml`: the library's manifest. Its sources are in the order adv3Lite's `adv3Lite.tl` gives them.

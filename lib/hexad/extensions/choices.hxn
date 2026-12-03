@@ -45,7 +45,7 @@ import hexad;
  *.  ChoiceMoment template "desc"?;
  *.  Choice template 'label' ->leadsTo? "response"?;
  *
- *   docs/choices-plan.md says what this is for and what may come of it.
+ *   The guide's page, Choices, says how to use it, with an example.
  */
 
 property leadsTo, roomMoment, choiceGame, thingChoices, choicesOnly;

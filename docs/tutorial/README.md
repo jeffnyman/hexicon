@@ -17,8 +17,6 @@ One game, *Calder Ridge*, written a chapter at a time, from an empty folder to a
 13. [Points and Help](13-points-and-help.md): achievements, one that scores many times, the best score worked out, scoring a fact the moment it is revealed, and hints: goals that open when their problem is met and close when it is solved.
 14. [Finishing](14-finishing.md): a look of its own, a class for paper, ABOUT and CREDITS, the walkthrough for the author and for players, and the whole game checked.
 
-[The plan](../tutorial-plan.md) records how the game was designed, and what writing it found.
-
 ## For the tutorial's writers
 
 The game as it stands at the end of each chapter is in [steps](steps), one folder for each, named by the chapter's number. `python tools/doc-check.py` builds and plays each one, as it does the guide's examples, from its `walk.txt`, against the transcript in its `walk.out`, and plays its scenarios. A chapter's code blocks and transcripts have to be part of its own chapter's game, word for word: those in `03-what-you-see.md`, of `steps/03`.

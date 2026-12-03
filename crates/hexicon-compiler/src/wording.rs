@@ -1,7 +1,7 @@
 //! Messages in Hexicon's own words.
 //!
 //! The parts of the compiler that find a problem say what it is, briefly,
-//! in the words of docs/vocabulary.md. The common ones are said again
+//! in Hexicon's own words, not TADS's. The common ones are said again
 //! here, more fully, often with a note on what to look at. A message not
 //! in this table is shown as the part that found it says it.
 

@@ -121,7 +121,7 @@ builtin class HTTPRequest 'http-request/030001': Object
      *   Get the cookies sent with the request by the client.  This returns a
      *   Map of the cookies, with each key set to a cookie name and
      *   the corresponding value set to the cookie's text.  Cookies are
-     *   assumed to contain only plan ASCII characters; any 8-bit characters
+     *   assumed to contain only plain ASCII characters; any 8-bit characters
      *   in a cookie's name or value will be replaced by '?' characters.  
      */
     getCookies();

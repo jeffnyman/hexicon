@@ -19,7 +19,7 @@ takes shows as a game that does not build for debugging.
 
 A game with scenarios (a source that defines one, `name: Scenario`) has
 them played by `hexicon test`, with its walkthroughs, and they must all
-pass; its report is shown if they do not. See docs/story-testing.md.
+pass; its report is shown if they do not. See docs/guide/testing.md.
 
 A script with a .doc beside its .out (walk.doc) is played a second time
 with --rich, as on a rich display, and the document the game's markup

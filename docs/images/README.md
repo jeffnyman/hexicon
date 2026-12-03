@@ -18,4 +18,6 @@ node tools/web-check.js <chrome.exe> "http://127.0.0.1:8765/web/index.html?game=
 
 with `HEXICON_CHECK_SCALE=2`, `HEXICON_CHECK_SIZE=900x1080`, and `HEXICON_CHECK_PICTURE=docs/images/web-locked-house.png`.
 
-Both are in the page's dark colors, which it takes from a system set to dark, as this one was; on one set to light, they come out light.
+`web-gallery.png`: *The Gallery* ([examples/gallery](../guide/examples/gallery)), the guide's example of pictures, sounds, and a game's look, in the web page in Chrome, after `x painting`, `read plaque`, and `x bell`, one to a line in `gallery.txt`, as `web-locked-house.png` is made, with the game's address in place of the Locked House's (`?game=/docs/guide/examples/gallery/gallery.hxg`).
+
+The first two are in the page's dark colors, which it takes from a system set to dark, as this one was; on one set to light, they come out light. The Gallery's are its own, from its style sheet, either way.

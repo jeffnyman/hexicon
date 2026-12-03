@@ -6,8 +6,8 @@ import hexad;
  *   which its manifest names among its tests (tests = ["scenarios"]), so
  *   that a build for debugging has them and one for release does not, and
  *   plays them with `hexicon test`. The guide's page, Testing a Story,
- *   says how; Hexicon's docs/story-testing.md says why it is made as it
- *   is.
+ *   says how, with an example of each part, and how a failure is
+ *   reported.
  *
  *   A Scenario is a name, what it is for, and its steps, the objects inside
  *   it (+), played in order. It starts at the start of the game, or where

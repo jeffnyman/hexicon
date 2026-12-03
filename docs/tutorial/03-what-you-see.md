@@ -173,7 +173,7 @@ These two have no `+`: they are in no one place, so their `locationList` says wh
 
 ## The guard post
 
-The yard's fourth room is the guard's hut. The guard himself is out on his rounds, and comes in [chapter 8](../tutorial-plan.md#the-chapters):
+The yard's fourth room is the guard's hut. The guard himself is out on his rounds, and comes in [chapter 8](08-the-guard.md):
 
 ```hexicon
 guardPost: Room 'Guard Post'

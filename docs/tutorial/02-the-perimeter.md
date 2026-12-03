@@ -14,7 +14,7 @@ Three rooms, by the end of this chapter:
 Service Road --- Fence Line
 ```
 
-The fence runs along the top of the two outside rooms. The gate is in it at the road, and the culvert at the fence line. Drawing the map first, even this roughly, settles which way each exit goes before any of it is written. Each new chapter adds to this map, and [the plan for the game](../tutorial-plan.md#the-map) has all of it.
+The fence runs along the top of the two outside rooms. The gate is in it at the road, and the culvert at the fence line. Drawing the map first, even this roughly, settles which way each exit goes before any of it is written. Each new chapter adds to this map.
 
 ## Exits
 
@@ -123,7 +123,7 @@ The way back is a passage of its own. A passage, like an exit, goes one way: the
 ;
 ```
 
-A door is different, since opening or locking one side opens or locks the other. Its two sides are still two objects, one in each room, and each names the other. [Chapter 5](../tutorial-plan.md#the-chapters) has the first doors.
+A door is different, since opening or locking one side opens or locks the other. Its two sides are still two objects, one in each room, and each names the other. [Chapter 5](05-getting-in.md) has the first doors.
 
 ## Writing the text
 

@@ -325,7 +325,3 @@ On a display that shows HTML, as the web player's and Hexicon's player's are, th
 ```
 
 While the newest choices wait, the player shows no command line: a choice is a click, or the key of its number, and once one is made, the choices before it are dimmed and done with. On a display of text alone, where nothing can be clicked, the game is played as any choice game is, by number or by words, at a prompt. And a player who has turned links off in the web player's settings has the command line back.
-
-## What may come
-
-Choice moments in a parser game, games told in choices with a world under them, and games of choices alone are what the plan's three parts set out to make. Hexicon's [choices plan](../choices-plan.md) says what may come of it.
