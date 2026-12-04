@@ -145,6 +145,8 @@ Two of the guide's pages cover the other ways of writing:
 - [Choices](docs/guide/choices.md) is about choice games, from a single moment of choosing in a parser game to a game played only by choosing. `hexicon new --choices` starts a new choice game.
 - [Writing in English](docs/guide/english.md) is about writing a game in sentences ("The Rocky Shore is a room."), in `.hxe` sources, with blocks of the language for everything else.
 
+To read the guide and the tutorial as a website, build them as HTML pages, with Node 22 or later: run `npm ci` and then `npm run build` in `tools/docs-site`. The pages are written to `build/site`; open `build/site/index.html`, or put the folder on any web server.
+
 ## Testing
 
 ```

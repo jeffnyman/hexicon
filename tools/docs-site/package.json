@@ -1,0 +1,14 @@
+{
+  "name": "hexicon-docs-site",
+  "private": true,
+  "description": "Builds the Hexicon Guide and the Hexicon Tutorial as a site of static pages, in build/site.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "shiki": "4.6.0"
+  }
+}

@@ -6,7 +6,9 @@ use crate::pp::{Diagnostic, Severity};
 
 /// A new IFID: a random UUID (version 4), in capitals, as IFIDs are
 /// written.
+#[must_use]
 pub fn new() -> String {
+    use std::fmt::Write;
     use std::hash::{BuildHasher, Hasher};
     // Each `RandomState` has its own keys, seeded from the system's
     // randomness, so what each hashes is as random as they are.
@@ -19,7 +21,10 @@ pub fn new() -> String {
     // Version 4 (random), variant 1.
     bytes[6] = (bytes[6] & 0x0F) | 0x40;
     bytes[8] = (bytes[8] & 0x3F) | 0x80;
-    let hex: String = bytes.iter().map(|b| format!("{b:02X}")).collect();
+    let mut hex = String::with_capacity(32);
+    for b in bytes {
+        let _ = write!(hex, "{b:02X}");
+    }
     format!(
         "{}-{}-{}-{}-{}",
         &hex[..8],
@@ -32,6 +37,7 @@ pub fn new() -> String {
 
 /// Whether `ifid` is one, as the Treaty of Babel has them: 8 to 63
 /// characters, each a digit, a capital letter, or a hyphen.
+#[must_use]
 pub fn is_ifid(ifid: &str) -> bool {
     (8..=63).contains(&ifid.len())
         && ifid

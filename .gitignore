@@ -10,3 +10,5 @@ reference/
 # The libraries, copied into the compiler while its crate is packaged
 # (tools/publish-crates.sh).
 /crates/hexicon-compiler/lib
+# What the docs site builder installs (npm ci, in tools/docs-site).
+/tools/docs-site/node_modules

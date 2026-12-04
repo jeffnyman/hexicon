@@ -1,0 +1,530 @@
+// Build the Hexicon Guide and the Hexicon Tutorial as a site of static
+// pages, from their Markdown in docs/, into build/site. The site needs no
+// server of its own: put the folder anywhere that serves files.
+//
+// usage (from this folder, once `npm ci` has installed what it needs):
+//   npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>]
+//
+//   --out    where to write the site (default: build/site, in the
+//            repository)
+//   --repo   the repository on GitHub, which the pages link to for the
+//            examples' and the chapters' games (default: the address of
+//            the repository's origin)
+//   --ref    the branch or tag those links are to (default: main)
+//
+// The code in the pages is highlighted as VS Code highlights it, by the
+// extension's own grammars. Every link between the pages, and to a place
+// on one, is checked: the build fails if one leads nowhere.
+
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import MarkdownIt from "markdown-it";
+import { createHighlighter } from "shiki";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..", "..");
+
+// What the command line says.
+const options = { out: path.join(root, "build", "site"), repo: null, ref: "main" };
+{
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const name = args[i].replace(/^--/, "");
+    if (!(name in options) || i + 1 >= args.length) {
+      console.error(
+        "usage: npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>]",
+      );
+      process.exit(2);
+    }
+    options[name] = args[++i];
+  }
+  options.out = path.resolve(options.out);
+  options.repo ??= originAddress();
+  options.repo = options.repo.replace(/\.git$/, "").replace(/\/$/, "");
+}
+
+/** The address of the repository's origin on the web. */
+function originAddress() {
+  let address;
+  try {
+    address = execFileSync("git", ["remote", "get-url", "origin"], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    console.error("There is no origin to link to: give the repository with --repo.");
+    process.exit(2);
+  }
+  // git@github.com:owner/name.git is https://github.com/owner/name.
+  const ssh = address.match(/^git@([^:]+):(.+)$/);
+  return ssh ? `https://${ssh[1]}/${ssh[2]}` : address;
+}
+
+// The two parts of the site, each a folder of Markdown.
+const sections = [
+  {
+    key: "guide",
+    title: "The Hexicon Guide",
+    short: "Guide",
+    folder: path.join(root, "docs", "guide"),
+    blurb:
+      "Where to look things up: getting started, Hexad, the library every game is built on, the language, choices, testing a story, and writing in English.",
+  },
+  {
+    key: "tutorial",
+    title: "The Hexicon Tutorial",
+    short: "Tutorial",
+    folder: path.join(root, "docs", "tutorial"),
+    blurb:
+      "One game, Calder Ridge, written a chapter at a time, from an empty folder to a finished game.",
+  },
+];
+
+// What each kind of code block is called, and the grammar it is
+// highlighted by, if any.
+const blocks = {
+  hexicon: { label: "Hexicon", lang: "hexicon" },
+  english: { label: "English", lang: "hexicon-english" },
+  toml: { label: "TOML", lang: "toml" },
+  css: { label: "CSS", lang: "css" },
+  transcript: { label: "Transcript" },
+  document: { label: "Document" },
+  report: { label: "Report" },
+  walkthrough: { label: "Walkthrough" },
+};
+
+// The grammars: the extension's own, and those Shiki has.
+const grammar = (name) =>
+  JSON.parse(
+    fs.readFileSync(path.join(root, "editors", "vscode", "syntaxes", name), "utf8"),
+  );
+const highlighter = await createHighlighter({
+  themes: ["github-light", "github-dark"],
+  langs: [
+    { ...grammar("hexicon.tmLanguage.json"), name: "hexicon" },
+    {
+      ...grammar("hexicon-english.tmLanguage.json"),
+      name: "hexicon-english",
+      embeddedLangs: ["hexicon"],
+    },
+    "toml",
+    "css",
+  ],
+});
+
+const escape = (text) =>
+  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** A heading's id, as GitHub makes it, so that links written for GitHub
+ * work here too. */
+function slug(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+/** The text of an inline token, without its markup. */
+function plain(token) {
+  return (token.children ?? [])
+    .filter((t) => t.type === "text" || t.type === "code_inline")
+    .map((t) => t.content)
+    .join("");
+}
+
+// Every page, found first so that each can list the others.
+for (const section of sections) {
+  const readme = fs.readFileSync(path.join(section.folder, "README.md"), "utf8");
+  // In the order the README lists them, and any it doesn't after.
+  const listed = [...readme.matchAll(/\]\(([\w-]+\.md)\)/g)].map((m) => m[1]);
+  const all = fs
+    .readdirSync(section.folder)
+    .filter((name) => name.endsWith(".md") && name !== "README.md")
+    .sort();
+  const order = ["README.md", ...new Set([...listed.filter((n) => all.includes(n)), ...all])];
+  section.pages = order.map((name) => {
+    const source = path.join(section.folder, name);
+    const markdown = fs.readFileSync(source, "utf8");
+    const title = (markdown.match(/^#\s+(.+)$/m)?.[1] ?? name).replace(/[*_`]/g, "");
+    return {
+      section,
+      name,
+      source,
+      markdown,
+      title,
+      file: name === "README.md" ? "index.html" : name.replace(/\.md$/, ".html"),
+    };
+  });
+}
+const pageOf = new Map(
+  sections.flatMap((s) => s.pages.map((page) => [path.resolve(page.source), page])),
+);
+
+/** Where a page is written, relative to the site's folder. */
+const sitePath = (page) => `${page.section.key}/${page.file}`;
+
+/** A link from one page of the site to a file of it. */
+function relative(fromPage, to) {
+  const from = path.posix.dirname(sitePath(fromPage));
+  return path.posix.relative(from, to) || path.posix.basename(to);
+}
+
+/** Where a link in a page's Markdown leads, on the site: a page of the
+ * site, or the file or folder in the repository on GitHub. */
+function linkTarget(page, href, links) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) {
+    return href;
+  }
+  if (href.startsWith("#")) {
+    links.push({ page, to: sitePath(page), hash: href.slice(1), href });
+    return href;
+  }
+  const [file, hash] = href.split("#");
+  const target = path.resolve(path.dirname(page.source), decodeURIComponent(file));
+  const other = pageOf.get(target);
+  if (other) {
+    links.push({ page, to: sitePath(other), hash, href });
+    return relative(page, sitePath(other)) + (hash ? `#${hash}` : "");
+  }
+  const inRepo = path.relative(root, target);
+  if (inRepo.startsWith("..") || path.isAbsolute(inRepo) || !fs.existsSync(target)) {
+    throw new Error(`${path.relative(root, page.source)}: "${href}" leads nowhere`);
+  }
+  const kind = fs.statSync(target).isDirectory() ? "tree" : "blob";
+  const repoPath = inRepo.split(path.sep).map(encodeURIComponent).join("/");
+  return `${options.repo}/${kind}/${options.ref}/${repoPath}${hash ? `#${hash}` : ""}`;
+}
+
+/** A code block: highlighted, if its kind has a grammar, and labeled. */
+function codeBlock(code, info) {
+  const kind = info.trim().split(/\s+/)[0];
+  const block = blocks[kind];
+  const label = block?.label;
+  const name = label ? `${label} code` : "Code";
+  let pre;
+  if (block?.lang) {
+    pre = highlighter
+      .codeToHtml(code.replace(/\n$/, ""), {
+        lang: block.lang,
+        themes: { light: "github-light", dark: "github-dark" },
+        defaultColor: false,
+      })
+      // The page gives the colors of the block itself.
+      .replace(/^<pre class="([^"]*)" style="[^"]*"/, `<pre class="$1" aria-label="${name}"`);
+  } else {
+    const lines = code.replace(/\n$/, "").split("\n");
+    const body = lines
+      .map((line) =>
+        // In a transcript, what the player typed.
+        kind === "transcript" && line.startsWith(">")
+          ? `<span class="line command">${escape(line)}</span>`
+          : `<span class="line">${escape(line)}</span>`,
+      )
+      .join("\n");
+    pre = `<pre class="plain" tabindex="0" aria-label="${name}"><code>${body}</code></pre>`;
+  }
+  const head = label ? `<div class="code-head"><span class="code-label">${label}</span></div>` : "";
+  return `<div class="code code-${kind || "plain"}">${head}${pre}</div>\n`;
+}
+
+/** A page's Markdown as HTML: its body, its headings for the contents,
+ * and the links in it to check. */
+function render(page, links) {
+  const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
+  const headings = [];
+  md.core.ruler.push("headings", (state) => {
+    const used = new Map();
+    const tokens = state.tokens;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type !== "heading_open") {
+        continue;
+      }
+      const text = plain(tokens[i + 1]);
+      let id = slug(text);
+      const seen = used.get(id) ?? 0;
+      used.set(id, seen + 1);
+      if (seen) {
+        id = `${id}-${seen}`;
+      }
+      tokens[i].attrSet("id", id);
+      const level = Number(tokens[i].tag.slice(1));
+      if (level === 2 || level === 3) {
+        headings.push({ level, id, text });
+      }
+    }
+  });
+  md.renderer.rules.fence = (tokens, i) => codeBlock(tokens[i].content, tokens[i].info);
+  md.renderer.rules.code_block = (tokens, i) => codeBlock(tokens[i].content, "");
+  const renderToken = md.renderer.renderToken.bind(md.renderer);
+  md.renderer.rules.link_open = (tokens, i, opts) => {
+    const href = tokens[i].attrGet("href");
+    tokens[i].attrSet("href", linkTarget(page, href, links));
+    return renderToken(tokens, i, opts);
+  };
+  // A heading has a link to itself, after it, which says what it is.
+  md.renderer.rules.heading_open = (tokens, i, opts) => {
+    const level = Number(tokens[i].tag.slice(1));
+    return level === 1 ? renderToken(tokens, i, opts) : `<div class="heading">${renderToken(tokens, i, opts)}`;
+  };
+  md.renderer.rules.heading_close = (tokens, i, opts) => {
+    const open = tokens[i - 2];
+    const level = Number(open.tag.slice(1));
+    if (level === 1) {
+      return renderToken(tokens, i, opts);
+    }
+    const id = open.attrGet("id");
+    const text = escape(plain(tokens[i - 1]));
+    return (
+      `${renderToken(tokens, i, opts)}<a class="anchor" href="#${id}">` +
+      `<span class="visually-hidden">Link to the section “${text}”</span>` +
+      `<span aria-hidden="true">#</span></a></div>\n`
+    );
+  };
+  // A table that is wider than the page scrolls by itself.
+  md.renderer.rules.table_open = () =>
+    `<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>\n`;
+  md.renderer.rules.table_close = () => `</table></div>\n`;
+
+  const html = md.render(page.markdown);
+  page.ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  // What the page is about, for search engines and link previews: its
+  // first paragraph, as text.
+  const first = html.match(/<p>([\s\S]*?)<\/p>/)?.[1] ?? "";
+  page.description = first.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+  page.headings = headings;
+  return html;
+}
+
+// The hexagon of Hexicon's icon, drawn as the icon draws it.
+function hexagon(radius) {
+  return Array.from({ length: 6 }, (_, k) => {
+    const angle = (Math.PI / 3) * k - Math.PI / 2;
+    return `${(50 + radius * 50 * Math.cos(angle)).toFixed(2)},${(50 + radius * 50 * Math.sin(angle)).toFixed(2)}`;
+  }).join(" ");
+}
+const logo =
+  `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">` +
+  `<polygon points="${hexagon(0.98)}" fill="#2f3e7a"/>` +
+  `<polygon points="${hexagon(0.8)}" fill="#f2e6c9"/>` +
+  `<polygon points="${hexagon(0.66)}" fill="#2f3e7a"/>` +
+  `<polygon points="${hexagon(0.38)}" fill="#e09a3a"/></svg>`;
+
+const icons = {
+  contents:
+    `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10" ` +
+    `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  up:
+    `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" ` +
+    `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+
+/** The whole HTML document of a page of the site. */
+function documentFor({ page, title, description, body, rel, current }) {
+  const sectionLinks = sections
+    .map((s) => {
+      const here = current === s ? ' aria-current="true"' : "";
+      return `<a href="${rel}${s.key}/index.html"${here}>${s.short}</a>`;
+    })
+    .join("");
+  const toc = page ? contents(page) : "";
+  const tocButton = page
+    ? `<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc">` +
+      `${icons.contents}<span>Contents</span></button>`
+    : "";
+  const tab = page
+    ? `<button class="toc-tab" type="button" aria-expanded="false" aria-controls="toc">` +
+      `<span>Contents</span></button>`
+    : "";
+  const source = page
+    ? ` · <a href="${options.repo}/blob/${options.ref}/${path.relative(root, page.source).split(path.sep).join("/")}">This page’s source</a>`
+    : "";
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}</title>
+<meta name="description" content="${escape(description)}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="${rel}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${rel}site.css">
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("hexicon-docs-contents")==="closed")document.documentElement.classList.add("toc-collapsed")}catch(e){}</script>
+<script src="${rel}site.js" defer></script>
+</head>
+<body class="${page ? "has-toc" : "home"}">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="site-header">
+  ${tocButton}
+  <a class="brand" href="${rel}index.html">${logo}<span>Hexicon</span></a>
+  <nav class="sections" aria-label="Sections">${sectionLinks}</nav>
+</header>
+<div class="layout">
+${toc}${tab}
+<div class="backdrop" hidden></div>
+<main id="content" tabindex="-1">
+${body}
+</main>
+</div>
+<footer class="site-footer">
+  <p><a href="${options.repo}">Hexicon on GitHub</a>${source}</p>
+</footer>
+<button class="to-top" type="button" data-shown="false">${icons.up}<span>Back to the top</span></button>
+</body>
+</html>
+`;
+}
+
+/** The contents of a page's section: its pages, with this page's
+ * headings under it. */
+function contents(page) {
+  const section = page.section;
+  const items = section.pages
+    .map((other) => {
+      const href = relative(page, sitePath(other));
+      const label = other.name === "README.md" ? "Introduction" : escape(other.title);
+      if (other !== page) {
+        return `<li><a href="${href}">${label}</a></li>`;
+      }
+      let sub = "";
+      if (page.headings.length) {
+        let list = "";
+        let open = false;
+        for (const h of page.headings) {
+          const link = `<a href="#${h.id}">${escape(h.text)}</a>`;
+          if (h.level === 3 && open) {
+            list += `<li>${link}</li>`;
+            continue;
+          }
+          if (open) {
+            list += `</ol></li>`;
+            open = false;
+          }
+          if (h.level === 2) {
+            list += `<li>${link}<ol>`;
+            open = true;
+          } else {
+            list += `<li>${link}</li>`;
+          }
+        }
+        if (open) {
+          list += `</ol></li>`;
+        }
+        // An <ol> left empty is dropped.
+        list = list.replace(/<ol><\/ol>/g, "");
+        sub = `<ol class="toc-headings" aria-label="On this page">${list}</ol>`;
+      }
+      return `<li class="current"><a href="${href}" aria-current="page">${label}</a>${sub}</li>`;
+    })
+    .join("\n");
+  return `<nav id="toc" class="toc" aria-label="Contents">
+<p class="toc-title"><a href="${relative(page, `${section.key}/index.html`)}">${escape(section.title)}</a></p>
+<ol class="toc-pages">
+${items}
+</ol>
+</nav>
+`;
+}
+
+/** The links to the pages before and after one, in its section. */
+function pager(page) {
+  const pages = page.section.pages;
+  const at = pages.indexOf(page);
+  const link = (other, rel, word) =>
+    other
+      ? `<a class="pager-${rel}" href="${relative(page, sitePath(other))}" rel="${rel}">` +
+        `<span class="pager-word">${word}</span>` +
+        `<span class="pager-title">${escape(other.name === "README.md" ? page.section.title : other.title)}</span></a>`
+      : "";
+  const before = link(pages[at - 1], "prev", "Previous");
+  const after = link(pages[at + 1], "next", "Next");
+  return before || after
+    ? `<nav class="pager" aria-label="Previous and next pages">${before}${after}</nav>`
+    : "";
+}
+
+// Write the site.
+fs.rmSync(options.out, { recursive: true, force: true });
+fs.mkdirSync(options.out, { recursive: true });
+const links = [];
+const written = new Map();
+for (const section of sections) {
+  fs.mkdirSync(path.join(options.out, section.key), { recursive: true });
+  for (const page of section.pages) {
+    page.html = render(page, links);
+  }
+}
+for (const section of sections) {
+  for (const page of section.pages) {
+    const title = page.name === "README.md" ? section.title : `${page.title} · ${section.title}`;
+    const body = `<article class="prose">\n${page.html}</article>\n${pager(page)}`;
+    const html = documentFor({
+      page,
+      title,
+      description: page.description,
+      body,
+      rel: "../",
+      current: section,
+    });
+    written.set(sitePath(page), page.ids);
+    fs.writeFileSync(path.join(options.out, sitePath(page)), html);
+  }
+}
+
+// The home page: the two parts, and what each is for.
+{
+  const cards = sections
+    .map(
+      (s) => `<li class="card"><h2><a href="${s.key}/index.html">${escape(s.title)}</a></h2>
+<p>${escape(s.blurb)}</p></li>`,
+    )
+    .join("\n");
+  const body = `<div class="home-intro">
+<h1>${logo}<span>Hexicon</span></h1>
+<p class="lede">Hexicon is a system for writing interactive fiction: parser games, played by typing commands; choice games, played by choosing; and games that mix the two.</p>
+</div>
+<ul class="cards">
+${cards}
+</ul>`;
+  fs.writeFileSync(
+    path.join(options.out, "index.html"),
+    documentFor({
+      page: null,
+      title: "Hexicon: the Guide and the Tutorial",
+      description: "How to write interactive fiction with Hexicon: the Hexicon Guide and the Hexicon Tutorial.",
+      body,
+      rel: "",
+      current: null,
+    }),
+  );
+}
+
+fs.copyFileSync(path.join(here, "site.css"), path.join(options.out, "site.css"));
+fs.copyFileSync(path.join(here, "site.js"), path.join(options.out, "site.js"));
+fs.writeFileSync(
+  path.join(options.out, "icon.svg"),
+  logo.replace('class="logo" ', 'xmlns="http://www.w3.org/2000/svg" ').replace(/ aria-hidden="true" focusable="false"/, ""),
+);
+
+// Every link between the pages, and to a place on one, leads somewhere.
+const problems = [];
+for (const { page, to, hash, href } of links) {
+  const ids = written.get(to);
+  if (!ids) {
+    problems.push(`${path.relative(root, page.source)}: "${href}" is to no page`);
+  } else if (hash && !ids.has(hash)) {
+    problems.push(`${path.relative(root, page.source)}: "${href}" is to no place on its page`);
+  }
+}
+if (problems.length) {
+  console.error(problems.join("\n"));
+  process.exit(1);
+}
+const count = sections.reduce((n, s) => n + s.pages.length, 0);
+console.log(
+  `Wrote ${count} pages, and the home page, to ${path.relative(process.cwd(), options.out) || "."}; ${links.length} links checked.`,
+);

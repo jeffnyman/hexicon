@@ -1,0 +1,1025 @@
+/* The Hexicon Guide and Tutorial, as pages. */
+
+/* Colors: the paper and ink of Hexicon's web page, the indigo, cream, and
+   amber of its icon. Each pair of text and ground passes WCAG AA. */
+:root {
+  color-scheme: light dark;
+
+  --paper: #f6f4ee;
+  --paper-raised: #fbfaf6;
+  --paper-sunk: #ebe7dc;
+  --ink: #1f1d1a;
+  --ink-soft: #4a463f;
+  --muted: #5f5a51;
+  --rule: #dcd7cb;
+  --link: #2f3e7a;
+  --link-hover: #1d2858;
+  --accent: #9a5a12;
+  --accent-soft: #f3e3c6;
+  --focus: #2f3e7a;
+  --code-ground: #fbfaf6;
+  --transcript-ground: #f1ede3;
+  --command: #2f3e7a;
+  --header-ground: rgb(246 244 238 / 0.85);
+  --shadow: 0 1px 2px rgb(31 29 26 / 0.06), 0 8px 24px rgb(31 29 26 / 0.08);
+
+  /* Fluid type: each step grows with the window, between a least and a
+     most, in rems, so that the reader's own text size still counts. */
+  --step--1: clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.34vw, 1.35rem);
+  --step-2: clamp(1.35rem, 1.22rem + 0.62vw, 1.75rem);
+  --step-3: clamp(1.65rem, 1.44rem + 1.05vw, 2.3rem);
+  --step-4: clamp(2rem, 1.66rem + 1.7vw, 3.1rem);
+
+  --space-2xs: clamp(0.25rem, 0.23rem + 0.1vw, 0.31rem);
+  --space-xs: clamp(0.5rem, 0.46rem + 0.2vw, 0.62rem);
+  --space-s: clamp(0.75rem, 0.7rem + 0.26vw, 0.94rem);
+  --space-m: clamp(1rem, 0.93rem + 0.36vw, 1.25rem);
+  --space-l: clamp(1.5rem, 1.39rem + 0.54vw, 1.88rem);
+  --space-xl: clamp(2rem, 1.85rem + 0.72vw, 2.5rem);
+  --space-2xl: clamp(3rem, 2.78rem + 1.09vw, 3.75rem);
+
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --header-height: 3.5rem;
+  --toc-width: clamp(16rem, 14rem + 6vw, 20rem);
+  --measure: 72ch;
+  --radius: 0.5rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16161a;
+    --paper-raised: #1d1d22;
+    --paper-sunk: #27272e;
+    --ink: #e7e3da;
+    --ink-soft: #cdc8bd;
+    --muted: #a39e93;
+    --rule: #34333a;
+    --link: #a9b7f0;
+    --link-hover: #c9d2f7;
+    --accent: #e0a85a;
+    --accent-soft: #3a2e1d;
+    --focus: #e0a85a;
+    --code-ground: #1b1b20;
+    --transcript-ground: #202026;
+    --command: #e0a85a;
+    --header-ground: rgb(22 22 26 / 0.85);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* The page. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* No bounce, or glimpse past the page, when scrolling beyond its top or
+     its end. */
+  overscroll-behavior: none;
+  background: var(--paper);
+  scroll-padding-top: calc(var(--header-height) + var(--space-m));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Code is shown as it is written: no font joins >> or != into one
+   sign. */
+code,
+pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 0.14em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The link past everything to the content, shown when it has the focus. */
+.skip {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline-start: var(--space-xs);
+  z-index: 100;
+  padding: var(--space-xs) var(--space-s);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* The header, which stays at the top. */
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  block-size: var(--header-height);
+  padding-inline: var(--space-m);
+  background: var(--header-ground);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-block-end: 1px solid var(--rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.logo {
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  flex: none;
+}
+
+.sections {
+  display: flex;
+  gap: var(--space-2xs);
+  margin-inline-start: auto;
+}
+
+.sections a {
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sections a:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.sections a[aria-current="true"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.toc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toc-toggle svg {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+
+.toc-toggle:hover {
+  background: var(--paper-sunk);
+}
+
+/* The page beside its contents. */
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main {
+  min-inline-size: 0;
+  padding: var(--space-xl) var(--space-m) var(--space-2xl);
+}
+
+.prose,
+.pager,
+.home-intro,
+.cards {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+
+/* The contents: on a wide window, a column that can be closed to a tab at
+   the left; on a narrow one, a panel that slides out over the page. */
+
+.toc {
+  position: fixed;
+  inset-block: var(--header-height) 0;
+  inset-inline-start: 0;
+  z-index: 25;
+  inline-size: min(var(--toc-width), 85vw);
+  padding: var(--space-l) var(--space-m) var(--space-2xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper-raised);
+  border-inline-end: 1px solid var(--rule);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s var(--ease),
+    visibility 0s linear 0.25s;
+}
+
+.toc-open .toc {
+  transform: none;
+  visibility: visible;
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.25s var(--ease),
+    visibility 0s;
+}
+
+.backdrop {
+  position: fixed;
+  inset: var(--header-height) 0 0;
+  z-index: 20;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.toc-title {
+  margin: 0 0 var(--space-s);
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+
+.toc-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc a {
+  display: block;
+  padding: 0.3em 0.6em;
+  border-radius: 0.35rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.toc a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.toc-headings {
+  margin: var(--space-2xs) 0 var(--space-xs) 0.6em !important;
+  padding-inline-start: 0.4em !important;
+  border-inline-start: 2px solid var(--rule);
+}
+
+.toc-headings ol a {
+  padding-inline-start: 1.4em;
+  font-size: 0.95em;
+}
+
+.toc-headings a[aria-current="location"] {
+  color: var(--ink);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* The tab at the left edge that pulls the contents out, on a wide window
+   where they have been closed. */
+.toc-tab {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .has-toc .layout {
+    grid-template-columns: var(--toc-width) minmax(0, 1fr);
+    transition: grid-template-columns 0.25s var(--ease);
+  }
+
+  .toc-collapsed .has-toc .layout {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .has-toc main {
+    grid-column: 2;
+  }
+
+  .toc {
+    position: sticky;
+    inset-block-start: var(--header-height);
+    align-self: start;
+    block-size: calc(100dvh - var(--header-height));
+    inline-size: auto;
+    transform: none;
+    visibility: visible;
+    background: transparent;
+    transition: visibility 0s;
+  }
+
+  .toc-open .toc {
+    box-shadow: none;
+  }
+
+  .toc-collapsed .toc {
+    visibility: hidden;
+    overflow: hidden;
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .backdrop {
+    display: none;
+  }
+
+  .toc-collapsed .toc-tab {
+    /* Placed by the window's sides, not the tab's own: its text runs
+       down. */
+    position: fixed;
+    left: 0;
+    top: 50%;
+    z-index: 25;
+    display: block;
+    padding: var(--space-s) var(--space-2xs);
+    border: 1px solid var(--rule);
+    border-top: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow);
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .toc-tab:hover {
+    color: var(--ink);
+    background: var(--paper-sunk);
+  }
+}
+
+/* The text. */
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.prose h1 {
+  font-size: var(--step-4);
+  margin-block-end: var(--space-l);
+  letter-spacing: -0.025em;
+}
+
+.prose h2 {
+  font-size: var(--step-3);
+}
+
+.prose h3 {
+  font-size: var(--step-2);
+}
+
+.prose h4 {
+  font-size: var(--step-1);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-block: var(--space-2xl) var(--space-s);
+}
+
+.heading:has(h3),
+.heading:has(h4) {
+  margin-block-start: var(--space-xl);
+}
+
+.heading h2 {
+  padding-block-start: var(--space-s);
+}
+
+.heading:has(h2) {
+  border-block-start: 1px solid var(--rule);
+}
+
+.anchor {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--step-1);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.heading:hover .anchor,
+.anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .anchor {
+    opacity: 0.5;
+  }
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose .code,
+.prose .table-wrap,
+.prose blockquote,
+.prose details {
+  margin-block: 0 var(--space-m);
+}
+
+.prose p {
+  text-wrap: pretty;
+  hyphens: auto;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.4em;
+}
+
+.prose li {
+  margin-block: 0.3em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-block: 0.3em 0;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: var(--space-xs) var(--space-m);
+  border-inline-start: 4px solid var(--accent);
+  background: var(--paper-raised);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--ink-soft);
+}
+
+.prose hr {
+  border: 0;
+  border-block-start: 1px solid var(--rule);
+  margin-block: var(--space-xl);
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  background: var(--paper-sunk);
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  overflow-wrap: break-word;
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+.prose a code {
+  color: inherit;
+}
+
+/* Code, and what games print. */
+
+.code {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--code-ground);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 0.2rem 0.4rem 0.2rem var(--space-s);
+  border-block-end: 1px solid var(--rule);
+  background: var(--paper-sunk);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.code-label {
+  padding-block: 0.15rem;
+}
+
+.copy {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--rule);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.code:not(:has(.code-head)) .copy {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  background: var(--paper-raised);
+  border-color: var(--rule);
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 4;
+  background: transparent;
+}
+
+.code pre code {
+  font-family: inherit;
+}
+
+.code:not(:has(.code-head)) pre {
+  padding-inline-end: 4.5rem;
+}
+
+/* Highlighted code takes its colors from the theme for the light or the
+   dark. */
+.shiki span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+@media (prefers-color-scheme: dark) {
+  .shiki span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+}
+
+/* A transcript is what a game prints, with what the player typed. */
+.code-transcript,
+.code-walkthrough,
+.code-report,
+.code-document {
+  background: var(--transcript-ground);
+}
+
+.code-transcript pre {
+  font-family: var(--font-code);
+}
+
+.code-transcript .command {
+  color: var(--command);
+  font-weight: 700;
+}
+
+/* Tables. */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.prose table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.prose th,
+.prose td {
+  padding: 0.55em 0.8em;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--rule);
+  /* On a narrow window, the table scrolls rather than squeeze a column
+     to a word a line. */
+  min-inline-size: 8rem;
+}
+
+.prose td:has(> code:only-child) {
+  min-inline-size: 0;
+}
+
+.prose th {
+  background: var(--paper-sunk);
+  font-weight: 700;
+}
+
+.prose tr:last-child td {
+  border-block-end: 0;
+}
+
+.prose tbody tr:nth-child(even) {
+  background: var(--paper-raised);
+}
+
+/* The pages before and after. */
+
+.pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-s);
+  margin-block-start: var(--space-2xl);
+  padding-block-start: var(--space-l);
+  border-block-start: 1px solid var(--rule);
+}
+
+.pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s var(--ease);
+}
+
+.pager a:hover {
+  border-color: var(--link);
+}
+
+.pager-next {
+  grid-column: -2;
+  text-align: end;
+}
+
+.pager-word {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.pager-prev .pager-word::before {
+  content: "← ";
+}
+
+.pager-next .pager-word::after {
+  content: " →";
+}
+
+.pager-title {
+  font-weight: 700;
+}
+
+/* The home page. */
+
+.home main {
+  padding-block-start: var(--space-2xl);
+}
+
+.home-intro h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin: 0 0 var(--space-m);
+  font-size: var(--step-4);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.home-intro h1 .logo {
+  inline-size: 1.2em;
+  block-size: 1.2em;
+}
+
+.lede {
+  margin: 0 0 var(--space-xl);
+  color: var(--ink-soft);
+  font-size: var(--step-1);
+  text-wrap: pretty;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-m);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  padding: var(--space-l);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--paper-raised);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: var(--link);
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--step-2);
+  line-height: 1.2;
+}
+
+.card h2 a {
+  text-decoration: none;
+}
+
+/* The whole card is the link. */
+.card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.card:has(a:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.card a:focus-visible {
+  outline: none;
+}
+
+/* The footer. */
+
+.site-footer {
+  padding: var(--space-l) var(--space-m);
+  border-block-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--step--1);
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* Back to the top. */
+
+.to-top {
+  position: fixed;
+  inset-block-end: var(--space-m);
+  inset-inline-end: var(--space-m);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease),
+    visibility 0s;
+}
+
+.to-top svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.to-top span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.to-top:hover {
+  background: var(--paper-sunk);
+}
+
+.to-top[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease),
+    visibility 0s linear 0.2s;
+}
+
+/* Without the script, nothing here needs it. */
+html:not(.js) .to-top,
+html:not(.js) .toc-toggle,
+html:not(.js) .toc-tab {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  html:not(.js) .toc {
+    position: static;
+    transform: none;
+    visibility: visible;
+    inline-size: auto;
+    border: 0;
+    border-block-end: 1px solid var(--rule);
+  }
+}
+
+/* Less motion, for those who ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* More contrast, for those who ask for it. */
+@media (prefers-contrast: more) {
+  :root {
+    --rule: var(--muted);
+    --ink-soft: var(--ink);
+  }
+}
+
+/* On paper: the text alone. */
+@media print {
+  .site-header,
+  .toc,
+  .toc-tab,
+  .to-top,
+  .pager,
+  .anchor,
+  .copy,
+  .skip,
+  .backdrop {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .code pre {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  .heading,
+  .code,
+  .table-wrap {
+    break-inside: avoid;
+  }
+}
