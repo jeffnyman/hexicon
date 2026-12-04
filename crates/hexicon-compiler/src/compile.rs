@@ -49,6 +49,10 @@ pub struct CompileOptions {
     /// Where a key is an object, as the libraries' manifests list them:
     /// a string there is an error in a game's own source.
     pub object_keys: Vec<String>,
+    /// The property a game gives its IFID in, as a library's manifest
+    /// names it: with one, a game whose own sources give no IFID there,
+    /// or one that is not an IFID, is warned of (see [`crate::ifid`]).
+    pub ifid: Option<String>,
     /// Compile for debugging (`-d`): `__DEBUG` is defined, and the image
     /// has what a debugger needs: the global symbols, the macros, and
     /// the address of each line's code.
@@ -76,6 +80,7 @@ impl Default for CompileOptions {
             text_tags: Vec::new(),
             object_tags: Vec::new(),
             object_keys: Vec::new(),
+            ifid: None,
             debug: false,
             line_records: true,
         }
@@ -648,6 +653,7 @@ fn compile_reading(
     let texts: Vec<String> = if options.text_tags.is_empty()
         && options.object_tags.is_empty()
         && options.object_keys.is_empty()
+        && options.ifid.is_none()
     {
         Vec::new()
     } else {
@@ -674,6 +680,18 @@ fn compile_reading(
                     .extend(crate::tags::check(source, &texts[index], &known));
             }
         }
+    }
+    // The game's IFID, where a library says where a game gives it.
+    if let Some(property) = &options.ifid {
+        let own: Vec<(&str, &str)> = sources
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| !from_library(*index))
+            .map(|(index, source)| (*source, texts[index].as_str()))
+            .collect();
+        compiled
+            .diagnostics
+            .extend(crate::ifid::check(&own, property));
     }
     // Putting the program together: everything it refers to has to be
     // in it.

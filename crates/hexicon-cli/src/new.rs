@@ -24,29 +24,6 @@ fn title_of(name: &str) -> String {
     }
 }
 
-/// A new IFID: a random UUID, as the IFID standard has them.
-fn new_ifid() -> String {
-    use std::hash::{BuildHasher, Hasher};
-    let mut bytes = [0u8; 16];
-    for chunk in bytes.chunks_mut(8) {
-        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
-        hasher.write_u64(0);
-        chunk.copy_from_slice(&hasher.finish().to_le_bytes());
-    }
-    // Version 4 (random), variant 1.
-    bytes[6] = (bytes[6] & 0x0F) | 0x40;
-    bytes[8] = (bytes[8] & 0x3F) | 0x80;
-    let hex: String = bytes.iter().map(|b| format!("{b:02X}")).collect();
-    format!(
-        "{}-{}-{}-{}-{}",
-        &hex[..8],
-        &hex[8..12],
-        &hex[12..16],
-        &hex[16..20],
-        &hex[20..]
-    )
-}
-
 /// A string as TOML writes one, in double quotes.
 fn toml_string(text: &str) -> String {
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
@@ -186,7 +163,10 @@ pub(crate) fn create(folder: &Path, choices: bool) -> Result<(String, String), S
     std::fs::create_dir_all(folder).map_err(|e| format!("{shown}: {e}"))?;
     for (file, text) in [
         ("hexicon.toml", manifest(&title, &image, choices)),
-        ("start.hxn", start(&title, &new_ifid(), choices)),
+        (
+            "start.hxn",
+            start(&title, &hexicon_compiler::ifid::new(), choices),
+        ),
     ] {
         let path = folder.join(file);
         std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -232,15 +212,6 @@ mod tests {
         assert_eq!(title_of("the_lost_key"), "The Lost Key");
         assert_eq!(title_of("Cave"), "Cave");
         assert_eq!(title_of(""), "My Game");
-    }
-
-    #[test]
-    fn an_ifid_is_a_random_uuid() {
-        let ifid = new_ifid();
-        assert_eq!(ifid.len(), 36);
-        assert_eq!(&ifid[14..15], "4");
-        assert!(matches!(&ifid[19..20], "8" | "9" | "A" | "B"));
-        assert_ne!(ifid, new_ifid());
     }
 
     #[test]

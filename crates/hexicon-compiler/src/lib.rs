@@ -20,6 +20,7 @@ mod emit;
 pub mod english;
 mod flow;
 mod fold;
+pub mod ifid;
 mod image;
 mod lex;
 mod link;

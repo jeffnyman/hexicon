@@ -81,6 +81,9 @@ pub(crate) struct Library {
     /// `openWhenRevealed = 'x'`), and the classes an object of which is
     /// not named by a string (`ConvNode 'troubles'`).
     pub object_keys: Vec<String>,
+    /// The property a game gives its IFID in (`IFID`): the build warns of
+    /// a game that gives none, or one that is not an IFID.
+    pub ifid: Option<String>,
 }
 
 /// A table of the manifest, and its name for messages.
@@ -388,6 +391,7 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         "text-tags",
         "object-tags",
         "object-keys",
+        "ifid",
     ])?;
     let _ = lib.string("name")?;
     let mut needs = Vec::new();
@@ -416,5 +420,6 @@ pub(crate) fn library(text: &[u8]) -> Result<Library, String> {
         text_tags: lib.strings("text-tags")?,
         object_tags: lib.strings("object-tags")?,
         object_keys: lib.strings("object-keys")?,
+        ifid: lib.string("ifid")?,
     })
 }

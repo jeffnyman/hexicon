@@ -29,6 +29,9 @@ commands:
                                (start.hxn) on Hexad, ready to build;
                                with --choices, a game played by
                                choosing, on Hexad's choices extension
+  ifid                         print a new IFID, the identifier that tells
+                               a game from every other: give it to a
+                               game's story, and keep it in every version
   run [options] <game> [args...]
                                play a game (a .hxg file); the options
                                are:
@@ -305,6 +308,10 @@ fn main() -> ExitCode {
         ["dump", path] => (path, dump(path)),
         ["disasm", "--summary", path] => (path, disasm(path, true)),
         ["disasm", path] => (path, disasm(path, false)),
+        ["ifid"] => {
+            println!("{}", hexicon_compiler::ifid::new());
+            return ExitCode::SUCCESS;
+        }
         ["--version"] => {
             println!("hexicon {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;

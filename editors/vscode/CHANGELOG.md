@@ -4,6 +4,10 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+### Changed
+
+- The `story` snippets, in Hexicon and in English, give the story a new IFID of its own, not a placeholder.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

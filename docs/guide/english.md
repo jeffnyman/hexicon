@@ -34,6 +34,8 @@ has not been lit. Somebody has to do it."
 
 These name the story and its author and say how it begins. "It begins" can also be "The story begins". The story's details are its IFID, byline (for one that is not "by" someone: "The story's byline is "An example for the Hexicon guide"."), version, headline, genre, description, and author's email, each as quoted text.
 
+The IFID identifies this game and no other, in every version of it. Don't copy the one above: run `hexicon ifid`, which prints a new one, and give the story that. Keep it from then on. The build warns of a game with no IFID, or with one that is not an IFID.
+
 Where the player starts is said once:
 
 ```english

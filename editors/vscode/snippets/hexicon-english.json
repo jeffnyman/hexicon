@@ -4,6 +4,7 @@
     "description": "The story: its name, who wrote it, and how it begins",
     "body": [
       "The story is \"${1:Title}\", by ${2:Author}.",
+      "The story's IFID is \"${UUID/(.*)/${1:/upcase}/}\".",
       "It begins: \"${3:How the story begins.}\"",
       "",
       "The ${4:Hall} is a room. \"${5:What the player sees there.}\"",

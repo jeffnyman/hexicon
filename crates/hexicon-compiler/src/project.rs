@@ -308,6 +308,9 @@ struct Reader<'f, 'a> {
     /// the libraries' manifests list.
     object_tags: Vec<String>,
     object_keys: Vec<String>,
+    /// The property a game gives its IFID in, as a library's manifest
+    /// names it.
+    ifid: Option<String>,
     preinit: Option<bool>,
     debug: bool,
     warnings: bool,
@@ -360,6 +363,7 @@ pub fn read_project(
         text_tags: Vec::new(),
         object_tags: Vec::new(),
         object_keys: Vec::new(),
+        ifid: None,
         preinit: None,
         debug: false,
         warnings: true,
@@ -886,6 +890,9 @@ impl Reader<'_, '_> {
         self.object_tags
             .extend(lib.object_tags.iter().map(|tag| tag.to_ascii_lowercase()));
         self.object_keys.extend(lib.object_keys.iter().cloned());
+        if lib.ifid.is_some() {
+            self.ifid.clone_from(&lib.ifid);
+        }
         self.imports.push((import_name, header));
         for module in &lib.modules {
             match module {
@@ -1015,6 +1022,7 @@ impl Reader<'_, '_> {
                 text_tags: std::mem::take(&mut self.text_tags),
                 object_tags: std::mem::take(&mut self.object_tags),
                 object_keys: std::mem::take(&mut self.object_keys),
+                ifid: self.ifid.take(),
                 debug: self.debug,
                 ..CompileOptions::default()
             },

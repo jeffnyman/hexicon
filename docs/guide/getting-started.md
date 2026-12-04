@@ -84,7 +84,7 @@ story: Story
 
 `import hexad;` makes Hexad's classes and templates available to this file. Every source of a game starts with it.
 
-`story` is the game, described once. Its `IFID` is a number that identifies this game and no other, in every version of it: `hexicon new` makes a new one for each game, so keep the one you are given. Its `name`, `byline`, and `version` are what the game is called, who wrote it, and which version it is; VERSION shows the name and the version.
+`story` is the game, described once. Its `IFID` identifies this game and no other, in every version of it. `hexicon new` makes a new one for each game, so keep the one you are given, not the one above. For a game you start some other way, `hexicon ifid` prints a new one. The build warns of a game with no IFID, or with one that is not an IFID. Its `name`, `byline`, and `version` are what the game is called, who wrote it, and which version it is; VERSION shows the name and the version.
 
 The rest says how the story begins: its `protagonist`, the character the player plays (`me`, below), what the best score is, and what to show before the first room. `showIntro()` is a **method**: a property whose value is code, run when the game asks for it. `\b` leaves a blank line.
 

@@ -35,6 +35,9 @@ object-keys = [
     "setRevealed", "getRevealed", "setUnrevealed", "setConvNode", "addPendingKey",
     "openWhenRevealed", "closeWhenRevealed", "aTag", "tTag", "ConvNode",
 ]
+# The property a game gives its IFID in: the build warns of a game that
+# gives none, or one that is not an IFID.
+ifid = "IFID"
 sources = [
     "actions",
     "action",
