@@ -405,7 +405,7 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run build",
-    "package": "npx @vscode/vsce package",
+    "package": "npx @vscode/vsce package --baseContentUrl https://github.com/jeffnyman/hexicon/blob/HEAD/editors/vscode --baseImagesUrl https://github.com/jeffnyman/hexicon/raw/HEAD/editors/vscode",
     "build": "npm run copy-player && npm run clean && npm run compile && npm run check && npm run lint && node esbuild.mjs --production",
     "test": "npm run copy-player && npm run compile-tests && node esbuild.mjs && npx vscode-test",
     "compile-tests": "npx tsc -p . --outDir out",

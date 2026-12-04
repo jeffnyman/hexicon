@@ -261,6 +261,10 @@
         "object-keys": {
           "$ref": "#/definitions/names",
           "description": "Where a key is an object: a string given there is an error."
+        },
+        "ifid": {
+          "type": "string",
+          "description": "The property a game gives its IFID in: the build warns of a game that gives none, or one that is not an IFID."
         }
       },
       "additionalProperties": false,
