@@ -2,11 +2,21 @@
 
 The game can be played from the road to the truth. This chapter adds two things a player expects of it: a **score**, which says how much of the story they found, and **hints**, for a player who is stuck and would rather be helped than give up. The game at the end of it is in [steps/13](steps/13).
 
-Both go in a seventh source file, `hints.hxn`:
+Both go in a seventh source file, `hints.hxn`. Create it in the game's folder, and start it as every source starts:
+
+```hexicon
+// Calder Ridge: the score, and hints for a player who is stuck.
+
+import hexad;
+```
+
+Then add it to the end of `sources` in the manifest:
 
 ```toml
 sources = ["start", "guard", "phone", "evidence", "terminal", "ending", "hints"]
 ```
+
+The score and the hints go in `hints.hxn`, in the order they are shown here.
 
 ## What scores
 
@@ -35,7 +45,27 @@ The truth's points are awarded where the truth is told, in the time machine's an
         endStory(endTruth, [endOptionUndo, endOptionFullScore]);
 ```
 
-`awardPointsOnce()` awards it the first time only. Every ending now offers FULL SCORE too, so the player can see what they found, and what they missed.
+`awardPointsOnce()` awards it the first time only. Every ending now offers FULL SCORE too, so the player can see what they found, and what they missed. In each of the five, `[endOptionUndo]` becomes `[endOptionUndo, endOptionFullScore]`. The other four are in the other answers to Sam's question, in `ending.hxn` too:
+
+```hexicon
+        the whole way about what he’ll put on the website. ";
+        endStory(endFooled, [endOptionUndo, endOptionFullScore]);
+```
+
+```hexicon
+        Behind you, the annex goes on being dark, and keeps what it keeps. ";
+        endStory(endMissed, [endOptionUndo, endOptionFullScore]);
+```
+
+```hexicon
+        sounds sure, and the plate on the hull says what it says. ";
+        endStory(endHalf, [endOptionUndo, endOptionFullScore]);
+```
+
+```hexicon
+            laughs, not kindly. <q>Come home. You’re tired.</q> ";
+            endStory(endLucky, [endOptionUndo, endOptionFullScore]);
+```
 
 ## Scoring what is learned
 
@@ -109,7 +139,31 @@ A goal is in the menu from when its `openWhen...` holds until its `closeWhen...`
 | `openWhenAchieved`, `closeWhenAchieved` | an achievement has been scored |
 | `openWhenTrue`, `closeWhenTrue` | anything at all holds |
 
-The fence's goal is open from the start (`openWhenTrue = true`), and closes when the player has seen the flatbed, which is inside the fence. The others open when the player meets their problem:
+The fence's goal is open from the start (`openWhenTrue = true`), and closes when the player has seen the flatbed, which is inside the fence. The others open when the player meets their problem, and close when it is solved. Each is a `+ Goal` after the one before, so the menu lists them in the order the game meets them. The admin building and the director's office come first:
+
+```hexicon
++ Goal 'How do I get into the admin building?'
+    [
+        'The guard has a keycard. Guards lose things, and keep spares.',
+        'Read the logbook in the guard’s desk.',
+        'LOOK UNDER DESK.'
+    ]
+    openWhenSeen = adminDoor
+    closeWhenTrue = (keycard.isIn(me))
+;
+
++ Goal 'How do I get into the director’s office?'
+    [
+        'Somebody cleans these offices.',
+        'The cleaner’s cart is in the locker room.',
+        'Take the keyring from the cart, and UNLOCK DIRECTOR’S DOOR.'
+    ]
+    openWhenSeen = directorsDoor
+    closeWhenTrue = (!directorsDoor.isLocked)
+;
+```
+
+Each closes on what solving it changes: the card in hand, the door unlocked. The hangar is next:
 
 ```hexicon
 + Goal 'How do I open the hangar?'
@@ -123,9 +177,66 @@ The fence's goal is open from the start (`openWhenTrue = true`), and closes when
 ;
 ```
 
+Then the way below, and what is down there:
+
+```hexicon
++ Goal 'How do I get through the steel door?'
+    [
+        'The guard’s card isn’t enough. Whose card would be?',
+        'An engineer’s badge would say LEVEL B. The engineers work in the
+        hangar.',
+        'Take the badge from the hangar’s workbench.'
+    ]
+    openWhenSeen = stairDoor
+    closeWhenTrue = (badge.isIn(me))
+;
+
++ Goal 'It’s dark down here.'
+    [
+        'What do you have with you?',
+        'Your phone has a flashlight. TURN ON FLASHLIGHT.'
+    ]
+    openWhenTrue = (stairDoor.isOpen)
+    closeWhenTrue = (phoneLight.isOn)
+;
+
++ Goal 'How do I keep away from the guard?'
+    [
+        'The rota on the guard post’s wall says when he goes round.',
+        'He comes in on the hour, and walks the yard, the admin building, the
+        hangar, and the corridor below. He doesn’t go into the lab or the
+        cold room.',
+        'In the guard post, HIDE in his locker. Below, wait in the lab.'
+    ]
+    openWhenTrue = (guard.location != nil)
+;
+
++ Goal 'How do I use the computers?'
+    [
+        'LOG IN TO TERMINAL, and LOOK UP what you want ON it.',
+        'The lab’s terminal takes an engineer’s badge.',
+        'The director’s password is under his keyboard.'
+    ]
+    openWhenSeen = labTerminal
+    closeWhenTrue = (labTerminal.loggedIn && directorsComputer.loggedIn)
+;
+
++ Goal 'How do I open the safe?'
+    [
+        'It needs its combination. Who would know it?',
+        'The director keeps his own files on his computer.',
+        'LOOK UP SAFE ON COMPUTER, and then UNLOCK SAFE.'
+    ]
+    openWhenSeen = safe
+    closeWhenTrue = (!safe.isLocked)
+;
+```
+
+The dark has nothing to see before it, so its goal opens when the steel door has been opened. The guard's opens the first time he is in the annex, when his `location` is no longer nil, and never closes: he goes round all night. The computers' goal closes only when both are logged in to.
+
 A goal that is never open spoils nothing. One about the safe is no use to a player who hasn't seen it, and gives away that there is a safe. Goals that open on what the player has met only ever answer questions the player has.
 
-The last goal is the game's question itself, and it closes with the truth's achievement, written `->truthPoints` before its title:
+The last goal, after the safe's, is the game's question itself, and it closes with the truth's achievement, written `->truthPoints` before its title:
 
 ```hexicon
 + Goal ->truthPoints 'So what is it?'
@@ -182,7 +293,9 @@ The score of a full play is a check on the way through: everything learned, and 
 ;
 ```
 
-That is a `Check` added to *the truth*, the scenario that ends the way through. `now.score` is the player's score, and `story.maxScore()` the best there is. Both are checked, so that a fact added without a point, or a point without a fact, fails it.
+That is a `Check` added to *the truth*, the scenario that ends the way through, after its last step. `now.score` is the player's score, and `story.maxScore()` the best there is. Both are checked, so that a fact added without a point, or a point without a fact, fails it.
+
+A new scenario checks the points themselves. It goes at the end of `tests.hxn`:
 
 ```hexicon
 // A point for each thing learned, and only once each.

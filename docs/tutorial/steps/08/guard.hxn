@@ -19,7 +19,7 @@ clock: object
 
 // The guard. Between rounds he is out at the gate, so he starts nowhere: an
 // object with no location is in no room at all.
-guard: Actor 'guard; night security; man him'
+guard: Actor 'guard; night security; man; him'
     "A heavyset man in a navy jacket, with a flashlight in his hand. "
 ;
 

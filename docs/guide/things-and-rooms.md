@@ -65,7 +65,7 @@ You can see a sprig of lavender, an apple, a scarf, and a candle here.
 ```
 
 - **Things that can be taken are listed**, together, in the last paragraph, in the order they are defined in the source; a thing with a lower `listOrder` (100 by default) comes first.
-- **Fixtures, and the classes built on them, are not**, since a room's own description is the place to mention them, as the landing's mentions the portrait and the window. `isListed` decides it: `true` for a thing that can be taken, `nil` for one that cannot, and either can be given to any thing.
+- **Fixtures, and the classes built on them, are not**, since a room's own description is the place to mention them, as the landing's mentions the portrait and the window. `isListed` decides it: `true` for a thing that is not fixed in place, `nil` for one that is (a thing whose `isFixed` is `true`, as every fixture's is), and either can be given to any thing. A thing that is not fixed is listed even if it cannot be taken, such as a `Thing` with `isTakeable = nil`.
 - **A `specialDesc` is a paragraph of its own**, shown whenever the thing is there, whether or not it is listed:
 
 ```hexicon

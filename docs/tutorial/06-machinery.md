@@ -53,7 +53,39 @@ The tag is one of the handle's nouns, so READ TAG reads the handle. [Actions and
 
 ## A door that won't open
 
-The great door is a `Door`, the motor pool's `north`, with the hangar's side as its other side. The player can't open it, though:
+The great door is a `Door`, the motor pool's `north`, with the hangar's side as its other side. The motor pool's `north` was a message, that the door is shut. Remove it: the exit is now the door itself.
+
+```hexicon
+motorPool: Room 'Motor Pool'
+    "A gravel yard inside the fence, under floodlights that are off. The
+    annex keeps its vehicles here, though only one is left: a flatbed truck,
+    backed up to the hangar to the north. The guard post is to the east, and
+    the culvert comes out in a ditch to the south. "
+
+    north = hangarDoor
+    east = guardPost
+    south = yardCulvert
+;
+```
+
+The yard's scenery changes too. The hangar's line loses `great` and `door` from its words, and the sentence that the door is shut. The door is a thing of its own now, and if the hangar still answered to DOOR, X DOOR in the yard would have to ask which was meant. A new line is the box for the door's motor, with a label to read:
+
+```hexicon
++ scenery
+    'chains; tie-down; chain; them': "Heavy chains, slack now, hooked to the
+        bed of the flatbed. "
+    'mud; red': "The red mud of the ridge road. "
+    'floodlights; flood; lights lamps; them': "Floodlights on poles, all
+        off. "
+    'hangar; corrugated steel': "A hangar of corrugated steel, bigger than
+        the rest of the annex together. "
+    'control box; motor; padlock label': "A gray box for the door’s motor,
+        padlocked shut, with a label on it." read "MOTOR LOCKED OUT 2200 TO
+        0600. "
+;
+```
+
+The door goes after the scenery, so that its `+` puts it in the motor pool. The player can't open it, though:
 
 ```hexicon
 // The hangar’s great door, which only a crank opens at night. It goes up a
@@ -122,7 +154,7 @@ crank socket is set in the frame at its foot.
 
 ## The socket
 
-The crank goes in a socket, and nothing else does:
+The crank goes in a socket, and nothing else does. The socket is in the motor pool too, after the door:
 
 ```hexicon
 // A socket the crank handle goes in, and nothing else does.
@@ -166,7 +198,7 @@ The crank won’t turn any further. That is as high as the door goes by hand.
 
 ## Under the cover
 
-The hangar holds something under a plastic cover, and it is the cover that the player meets first:
+The hangar holds something under a plastic cover, and it is the cover that the player meets first. The cover is in the hangar, a new room, shown below:
 
 ```hexicon
 // A cover over what came down: pulled off, it shows the craft.
@@ -200,7 +232,7 @@ The hangar holds something under a plastic cover, and it is the cover that the p
 
 PULL COVER is the handler, and the player might say it several ways. `dobj Take as Pull` has TAKE COVER do what PULL does, and so do LOOK UNDER COVER and TAKE OFF COVER, which is the action for clothing, Doff. `illogicalAlready(...)` is for what is done already.
 
-What is under the cover is hidden: the craft has `isHidden = true`, and can't be seen or referred to until `craft.discover()` is called. Then the room's description changes with it. It said "something the size of a small truck", and now says what it is:
+What is under the cover is hidden: the craft has `isHidden = true`, and can't be seen or referred to until `craft.discover()` is called. Then the room's description changes with it. It said "something the size of a small truck", and now says what it is. The hangar goes after the director's office and its crank handle:
 
 ```hexicon
 hangar: Room 'Hangar'
@@ -212,6 +244,23 @@ hangar: Room 'Hangar'
     south = hangarDoorInside
 ;
 ```
+
+Right after the room come the great door's inside and the work lamps, and then the cover:
+
+```hexicon
++ hangarDoorInside: Door 'great door; hangar roller steel'
+    "The great door, raised waist high. "
+    otherSide = hangarDoor
+    isOpenable = nil
+;
+
++ scenery
+    'lamps; work; lamp stands; them': "Work lamps on stands, all pointed at
+        the middle of the floor. "
+;
+```
+
+The inside of the door can't be opened or closed either. The player is only ever in the hangar once the door is up, so its description can say it is waist high.
 
 ```transcript
 >pull cover
@@ -274,9 +323,14 @@ The craft's description says it looks like something people built, and for now t
 
 ## The badge
 
-The engineers left one thing the player will want, on the workbench:
+The engineers left one thing the player will want, on the workbench. It is a `Surface`, like the cleaner's cart, and a `Fixture`. It goes last in the hangar, after the craft's parts, with the badge on it:
 
 ```hexicon
+// The workbench, and what the engineers left on it.
++ workbench: Surface, Fixture 'workbench; work; bench'
+    "A long workbench, covered in tools. "
+;
+
 ++ badge: Thing 'badge; engineer’s engineer\'s id; lanyard'
     "An engineer’s badge on a lanyard, with a photograph worn too faint to
     make out, and a stripe of red: LEVEL B. "

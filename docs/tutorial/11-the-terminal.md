@@ -4,7 +4,16 @@ Two pieces of evidence are on computers. The craft's log is on the lab's termina
 
 ## A command of the game's own
 
-The computers and the command go in a fifth source file, `terminal.hxn`:
+The computers and the command go in a fifth source file. Create `terminal.hxn`, next to the other four, and start it as every source starts:
+
+```hexicon
+// Calder Ridge: LOG IN, a command of the game's own, and the two computers
+// it logs in to.
+
+import hexad;
+```
+
+Then add it to the sources in `hexicon.toml`:
 
 ```toml
 sources = ["start", "guard", "phone", "evidence", "terminal"]
@@ -106,6 +115,15 @@ labTerminal: Computer 'terminal; lab computer; screen reader'
 ;
 ```
 
+The lab has had a terminal since chapter 7, as a line of its scenery. That one only had a description, and two things called TERMINAL in one room would make the player say which. In `start.hxn`, remove the terminal's line from the lab's scenery, so that only the benches are left:
+
+```hexicon
++ scenery
+    'benches; lab; bench; them': "Lab benches, cleared of everything but
+        their sinks. "
+;
+```
+
 The terminal's `dobj LogIn` gives only a `check()`, for the badge. Its `verify()` and `action()` are the class's. A handler's stages come from wherever they are last given: the object, then its class, then that class's.
 
 The class was written once the second computer was. One computer would have needed no class; two that differ in a line each, with a dozen lines the same, make one worth having.
@@ -128,9 +146,14 @@ passwordNote: Thing 'note; sticky yellow; paper'
 ;
 ```
 
-The computer's `check()` asks whether it is known:
+The keyboard and the note go after the director's computer and its topics, which come below. The computer itself goes after the lab terminal's topics. Its `check()` asks whether the password is known:
 
 ```hexicon
+directorsComputer: Computer 'computer; director’s director\'s; screen monitor'
+    "A computer on the director’s desk. <<if loggedIn>>Its screen shows his
+        mail and his files.<<else>>It asks for a password.<<end>> "
+    location = directorsOffice
+
     dobj LogIn
     {
         check()
@@ -139,6 +162,34 @@ The computer's `check()` asks whether it is known:
                 "It asks for a password, and you don’t know it. ";
         }
     }
+    logInMsg()
+    {
+        "You type the password from the note, LANTERN, and the director’s
+        screen opens: his mail, and his files. ";
+    }
+;
+```
+
+The password, and what the computers' files tell the player, are facts, as the evidence's were in chapter 10. They go at the end of `terminal.hxn`:
+
+```hexicon
+// What the player learns from them.
+craftLog: Fact 'the craft’s log runs from 2066 to last Thursday';
+staffEmail: Fact 'the engineers believe it came from the future';
+safeCombination: Fact 'the director’s safe opens to 7 8 47';
+directorsPassword: Fact 'the director’s password is LANTERN';
+```
+
+The office's description in `start.hxn` changes, to say the computer is on the desk:
+
+```hexicon
+directorsOffice: Room 'Director’s Office'
+    "A corner office, carpeted and quiet, with a broad desk and a computer on
+    it, a glass case on a stand, a squat safe in the corner, and a window over
+    the yard. The door to the lobby is south. "
+
+    south = officeDoor
+;
 ```
 
 ```transcript
@@ -175,7 +226,7 @@ A `Consultable` is something looked things up in: LOOK UP EMAIL ON COMPUTER, CON
 ;
 ```
 
-The `+` puts it in the director's computer, the object before it. Its `isActive` is a rule: it answers only while its computer, its `location`, is logged in to. What a computer is consulted about is a `Topic`, so the player can look up what isn't a thing in the game:
+The `+` puts it in the director's computer, the object before it. Its `isActive` is a rule: it answers only while its computer, its `location`, is logged in to. The computer's topics follow it directly. If the keyboard came between, the topics would go in the keyboard. What a computer is consulted about is a `Topic`, so the player can look up what isn't a thing in the game:
 
 ```hexicon
 // What the computers' files are about: topics, which can be looked up.
@@ -200,6 +251,8 @@ class ComputerDefault: DefaultConsultTopic
 ;
 ```
 
+The class goes after `class Computer`. Each computer then gets one, as the last of its topics: in the lab terminal after its topic for the craft's log, below, and in the director's computer after its topic for the safe:
+
 ```hexicon
 + ComputerDefault;
 ```
@@ -207,6 +260,8 @@ class ComputerDefault: DefaultConsultTopic
 A `DefaultConsultTopic` answers whatever no other topic does, so before logging in it answers everything. Its `topicResponse()` is a method, which says the right thing for each case.
 
 ## The craft's log
+
+The lab terminal's one topic goes straight after the terminal:
 
 ```hexicon
 + ConsultTopic @tCraftLog
@@ -230,7 +285,18 @@ The log is the plainest statement in the game of what the craft is. The time of 
 
 ## The safe
 
-The director's files have the safe's combination, and the safe in `evidence.hxn` now opens to it. Its `dobj Unlock` replaces what an `indirectLockable` thing does, which is to refuse:
+The director's files have the safe's combination. Its topic goes in the director's computer, after the email's:
+
+```hexicon
++ ConsultTopic @tSafe
+    "A file called PERSONAL holds a few lines: his doctor’s number, his
+    daughter’s birthday, and <q>SAFE 7 8 47. The date the Bureau began, and
+    why.</q><.reveal safeCombination> "
+    isActive = (location.loggedIn)
+;
+```
+
+The safe in `evidence.hxn` now opens to the combination. Its `dobj Unlock` replaces what an `indirectLockable` thing does, which is to refuse:
 
 ```hexicon
     // UNLOCK SAFE, and TURN DIAL, once the combination is known.
@@ -261,7 +327,7 @@ The director's files have the safe's combination, and the safe in `evidence.hxn`
 
 ## The deepest layer
 
-In the safe is the Bureau's oldest file:
+In the safe is the Bureau's oldest file. It goes in `evidence.hxn` after the safe, with the fact it reveals:
 
 ```hexicon
 // The deepest layer: it has happened before.
@@ -276,6 +342,9 @@ roswellFile: Thing 'file; bureau old buff; folder 1947'
         happens again, give them their aliens.</q><.reveal roswell> "
     location = safe
 ;
+
+roswell: Fact 'it happened before, at Roswell, in 1947'
+;
 ```
 
 It is the one piece of evidence not needed for the game's best ending. It is there for the player who opens everything. Sam's answer to it is the game's nod to the history it borrows from:
@@ -288,6 +357,40 @@ could not be made to operate. The account given to the press: a weather
 balloon.” And clipped to it, in a newer hand: “The Bureau exists for this. If
 it ever happens again, give them their aliens.”
 ```
+
+## Telling Sam
+
+Sam has an answer for each of the new facts, as he has for chapter 10's. They go at the end of `evidence.hxn`, after his topic for the radar log:
+
+```hexicon
+// What the computers say, and the safe.
+AskTellTopic @tCraftLog
+    "You read Sam the craft’s log, from 2066 to last Thursday.<.inform
+    craftLog><.p>
+    <q>Forty-one years,</q> Sam says. <q>Calibration to forty-one years.</q>
+    He laughs, and it isn’t a laugh. <q>It’s not a typo, is it.</q> "
+    location = sam
+    isActive = (now.revealed(craftLog))
+;
+
+AskTellTopic @tEmail
+    "You read Sam the email.<.inform staffEmail><.p>
+    <q>From out then,</q> Sam says, very quietly. "
+    location = sam
+    isActive = (now.revealed(staffEmail))
+;
+
+AskTellTopic @roswellFile
+    "You read Sam the file from the safe.<.inform roswell><.p>
+    Sam is silent so long that you think the call has dropped. Then:
+    <q>Roswell. Roswell was a weather balloon. That was the whole joke. That
+    was always the whole joke.</q> "
+    location = sam
+    isActive = (now.revealed(roswell))
+;
+```
+
+The log and the email are topics, not things, so the player asks Sam about them by the topics' words: TELL SAM ABOUT LOG, TELL SAM ABOUT EMAIL.
 
 ## The scenarios
 
@@ -338,6 +441,22 @@ directorsFiles: Scenario 'the director’s files'
 ;
 + Step 'unlock safe. open safe. read file' 'The safe, and the file in it.'
     expect = (now.revealed(roswell))
+;
+```
+
+The last scenario checks the other way: without the note, the director's computer stays shut, and so does the safe. Its `startAt` puts the player straight in the office, so it needs no `after`:
+
+```hexicon
+// Without the password, the director's computer stays shut.
+noPassword: Scenario 'the computer without the password'
+    'Logging in takes the password from under the keyboard.'
+    startAt = directorsOffice
+;
++ Step 'log in to computer' 'The password isn’t known.'
+    expect = (!directorsComputer.loggedIn)
+;
++ Step 'unlock safe' 'Nor is the combination.'
+    expect = (safe.isLocked)
 ;
 ```
 

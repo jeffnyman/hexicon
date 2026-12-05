@@ -8,14 +8,14 @@ This chapter starts the game: the story, its first room, and the player in it.
 
 ## Starting the game
 
-If you don't have Hexicon yet, [Getting Started](../guide/getting-started.md#getting-hexicon) says how to build it. Then start a game:
+If you don't have Hexicon yet, [Getting Started](../guide/getting-started.md#getting-hexicon) says how to get it: from an installer, from crates.io, or by building it. Then start a game:
 
 ```
 hexicon new calder-ridge
 cd calder-ridge
 ```
 
-The folder's name gives the game its title, *Calder Ridge*. It has two files. The first is its **manifest**, `hexicon.toml`, which says what the game is called, what it is built from, and what file to build:
+The folder's name gives the game its title, *Calder Ridge*. It has two files. The first is its **manifest**, `hexicon.toml`, which says what the game is built from, and what file to build:
 
 ```toml
 # Calder Ridge, a game for Hexicon.
@@ -29,6 +29,8 @@ image = "calder-ridge.hxg"
 [defines]
 LANGUAGE = "english"
 ```
+
+The manifest's `name` is the project's: `hexicon doc` puts it on the pages of the game's reference. The title players see is the story's `name`, below, in `start.hxn`. `hexicon new` gives both the same, and a change to one does not change the other.
 
 The game is built on two **libraries**: `system`, the language's own, and `hexad`, which knows about rooms, things, characters, and what the player types. Its one **source** is `start`, the file `start.hxn`. As the game grows, it can be split into more sources, each named here.
 

@@ -4,13 +4,23 @@ The guard has been out on his rounds since the first chapter, and the rota on th
 
 ## A second source file
 
-The guard and his clock go in a file of their own, `guard.hxn`. The manifest names it after `start`:
+The guard and his clock go in a file of their own, `guard.hxn`, next to `start.hxn`. The manifest's `sources` line changes to name it after `start`:
 
 ```toml
 sources = ["start", "guard"]
 ```
 
-Every source file starts with `import hexad;`, and each can name what the others define: the guard's file names the rooms, the locker, and the player, and `start.hxn` names the guard. A game is split however its author likes. Here it is one file for the places and things, and one for the guard's comings and goings.
+Every source file starts with `import hexad;`, so the new file begins:
+
+```hexicon
+// Calder Ridge: the night guard, and the time of night he keeps to.
+
+import hexad;
+```
+
+The clock, the guard, his round, the ending and the daemon go in `guard.hxn` after that, in the order shown. The phone, the guard post and the locker are changes to `start.hxn`, and the scenarios go at the end of `tests.hxn`.
+
+Each file can name what the others define: the guard's file names the rooms, the locker, and the player, and `start.hxn` names the guard. A game is split however its author likes. Here it is one file for the places and things, and one for the guard's comings and goings.
 
 ## The time of night
 
@@ -40,11 +50,15 @@ clock: object
 - **`a ? b : c`** is `b` if `a` is true, and `c` if not: a nought before a minute under ten.
 - **`toString()`** makes a number into text, and `+` joins texts.
 
-The phone shows the time, so the player can keep to the rota too:
+The phone shows the time, so the player can keep to the rota too. Its description in `start.hxn` changes:
 
 ```hexicon
+++ phone: Thing 'phone; smart your; cellphone mobile'
     "Your phone, the call to Sam still on its screen, and the time:
     <<clock.shown()>>. It has a flashlight on the back. "
+    // Its screen is lit, so it can be seen in the dark.
+    visibleInDark = true
+;
 ```
 
 ```transcript
@@ -58,7 +72,7 @@ flashlight on the back.
 ```hexicon
 // The guard. Between rounds he is out at the gate, so he starts nowhere: an
 // object with no location is in no room at all.
-guard: Actor 'guard; night security; man him'
+guard: Actor 'guard; night security; man; him'
     "A heavyset man in a navy jacket, with a flashlight in his hand. "
 ;
 ```
@@ -217,7 +231,7 @@ guardStart: InitObject
 
 ## Hiding
 
-The guard's locker becomes a place to hide. It was an `OpenableContainer` in chapter 4, and is now a `Booth`, which the player can get into:
+The guard's locker becomes a place to hide. It was an `OpenableContainer` in chapter 4, and is now a `Booth`, which the player can get into. The whole object in `start.hxn` is replaced with this one:
 
 ```hexicon
 // The guard’s locker, which opens and closes, and holds his spare jacket.
@@ -270,12 +284,21 @@ The locker isn't the only way past him. His round goes along the corridor and in
 
 ## A description that knows he's there
 
-The guard post said he was out on his rounds. Now, at times, he isn't:
+The guard post said he was out on his rounds. Now, at times, he isn't, so its description in `start.hxn` changes:
 
 ```hexicon
+guardPost: Room 'Guard Post'
+    "A hut of painted block by the gate, with a window onto the yard and a
+    desk under it. A rota is pinned to the wall beside a tall steel locker.
     The chair is pushed back<<if !guard.isIn(guardPost)>>, and the coat
     hook by the door is empty: the guard is out on his rounds<<end>>. The
     hut is built against the admin building,
+    and a glass door in its north wall leads in. The yard is back to the
+    west. "
+
+    west = motorPool
+    north = adminDoor
+;
 ```
 
 ## The scenarios

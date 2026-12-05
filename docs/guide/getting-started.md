@@ -10,13 +10,47 @@ This guide takes you from nothing to a small finished game, *The Lighthouse*. It
 
 ## Getting Hexicon
 
-Hexicon is written in Rust. To build it, install Rust (from [rustup.rs](https://rustup.rs)), 1.98 or later, and then, in Hexicon's source folder:
+Writing a game needs one program, `hexicon` (`hexicon.exe` on Windows). It builds games, plays them in a terminal, and starts new ones. Hexad and everything else a game is built on are inside it, so there is nothing else to install. Playing a game in a window, with its pictures, sounds, and styled text, is the work of a second program, the **player**.
+
+There are three ways to get Hexicon.
+
+### An installer
+
+[The releases](https://github.com/jeffnyman/hexicon/releases/latest) have an installer for each system:
+
+- **Windows:** `hexicon-<version>-setup.exe` installs the player and the `hexicon` program, and puts `hexicon` on your `PATH` unless you untick that option. It installs for you alone, and needs no administrator rights.
+- **Linux:** the `.deb` (for Debian, Ubuntu, and distributions based on them) installs the player and the `hexicon` program. Install it with `sudo apt install ./hexicon_<version>_<arch>.deb`. For other distributions, the `.tar.gz` has the same files, with a README listing what to install alongside them.
+- **macOS:** `Hexicon-<version>.dmg` has the player, `Hexicon.app`. Drag it to Applications. The disk image does *not* include the `hexicon` program, so on a Mac, get that from crates.io or build it, as below.
+
+The installers are not signed yet, so Windows may warn you before the installer runs, and macOS will not open the app the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
+
+### From crates.io
+
+If you have Rust 1.98 or later (from [rustup.rs](https://rustup.rs)), this installs the `hexicon` program, and not the player:
+
+```
+cargo install hexicon
+```
+
+### From the source
+
+Hexicon is written in Rust, and needs Rust 1.98 or later. In Hexicon's source folder:
 
 ```
 cargo build --release
 ```
 
-That makes one program, `hexicon` (`hexicon.exe` on Windows), in `target/release`. It is all you need: Hexad and everything else a game is built on are inside it. Copy it wherever you like, or add its folder to your `PATH`.
+That builds the `hexicon` program into `target/release`. Copy it wherever you like, or add its folder to your `PATH`. Building the player as well takes more tools; the [README](../../README.md#playing-in-a-window-or-in-a-browser) says how.
+
+### Checking it works
+
+However you got it, this prints the version you have:
+
+```
+hexicon --version
+```
+
+If your shell says it cannot find `hexicon`, its folder is not on your `PATH`.
 
 ## Your first game
 
@@ -31,10 +65,12 @@ hexicon run my-game.hxg
 
 The folder has two files:
 
-- `hexicon.toml`, the game's **manifest**: its name, its sources, and the libraries it is built on.
+- `hexicon.toml`, the game's **manifest**: its sources, the libraries it is built on, and the file to build. Its `name` is the project's, which `hexicon doc` puts on the reference's pages; the name players see is the story's, in `start.hxn`.
 - `start.hxn`, its first **source**: a room, a note to read, and the player.
 
-`hexicon build` reads the manifest and writes the game, `my-game.hxg`. `hexicon run` plays it. Type `x note`, then `take note`, then `quit`. That is a whole game, if not a long one.
+`hexicon build` reads the manifest and writes the game, `my-game.hxg`. `hexicon run` plays it in the terminal. Type `x note`, then `take note`, then `quit`. That is a whole game, if not a long one. If you have the player, you can also open `my-game.hxg` with it, from its window or from your file manager.
+
+`hexicon new` also gave the game its own **IFID**, the identifier that tells it from every other game. It is in `start.hxn`, and [The game's IFID](#the-games-ifid), below, says what it is for and how to look after it.
 
 From here on, the way to work is to change `start.hxn`, build, and play again.
 
@@ -84,9 +120,53 @@ story: Story
 
 `import hexad;` makes Hexad's classes and templates available to this file. Every source of a game starts with it.
 
-`story` is the game, described once. Its `IFID` identifies this game and no other, in every version of it. `hexicon new` makes a new one for each game, so keep the one you are given, not the one above. For a game you start some other way, `hexicon ifid` prints a new one. The build warns of a game with no IFID, or with one that is not an IFID. Its `name`, `byline`, and `version` are what the game is called, who wrote it, and which version it is; VERSION shows the name and the version.
+`story` is the game, described once. Its `IFID` identifies this game and no other; the next section says more. Its `name`, `byline`, and `version` are what the game is called, who wrote it, and which version it is; VERSION shows the name and the version.
 
 The rest says how the story begins: its `protagonist`, the character the player plays (`me`, below), what the best score is, and what to show before the first room. `showIntro()` is a **method**: a property whose value is code, run when the game asks for it. `\b` leaves a blank line.
+
+### The game's IFID
+
+An **IFID** (Interactive Fiction ID) is the identifier that archives, catalogs, and players' programs use to tell one game from every other, as the [Treaty of Babel](https://babel.ifarchive.org) sets out. It is usually a random UUID, written in capitals, such as `5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64`.
+
+A game has one IFID for its whole life. Give it one when you start the game, and keep it in every version after that, even a new version with large changes: that is how an archive knows that version 2 is the same game as version 1. A new IFID makes it, as far as anything else can tell, a different game.
+
+Where the IFID comes from:
+
+- `hexicon new` writes a new one into each game it starts. Keep it.
+- For a game started any other way, `hexicon ifid` prints a new one, to give the story:
+
+  ```
+  hexicon ifid
+  ```
+
+- Don't copy an IFID from an example, this guide's included. The Lighthouse's is in every copy of this guide, and so is not this game's alone.
+
+Every build checks the IFID, and warns of a game that gives none:
+
+```
+warning: the game has no IFID, the identifier that tells it from every other game: give the story one, as its IFID, and keep it in every version; `hexicon ifid` makes a new one
+```
+
+or one that is not an IFID. An IFID is 8 to 63 characters, each a digit, a capital letter, or a hyphen:
+
+```
+warning: "my-game" is not an IFID: an IFID is 8 to 63 characters, each a digit, a capital letter, or a hyphen
+  --> start.hxn:8
+  |
+8 |     IFID = 'my-game'
+  |
+  = `hexicon ifid` makes a new one
+```
+
+An IFID in small letters is the same IFID, written wrongly. The build says how to write it, and you should keep that one, not make a new one:
+
+```
+warning: an IFID is written in capitals: "5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64", not "5c2a6e7b-1d4f-4a83-9e21-7b3c0f8d2a64"
+```
+
+A game that has had more than one IFID, such as an older game first released without one, gives them all, separated by commas: `IFID = 'TADS2-0123456789ABCDEF, ZCODE-88-840726'`. Don't do this on purpose: one game, one IFID.
+
+`hexicon build` also writes `GameInfo.txt` in the game's folder (except in a build for debugging, `-d`): the game's IFID, name, byline, version, and the date it was built, in the GameInfo format that archives and catalogs read.
 
 ### Rooms and exits
 
@@ -130,7 +210,7 @@ A `+` in front of an object puts it in the object defined before it with one few
 The first string is the thing's **vocabulary**, the words the player can call it by. Before a semicolon is its name (`tin box`); after it, adjectives (`battered`). A third part, after another semicolon, can give more nouns, and a fourth the pronouns it is called by:
 
 ```hexicon
-+ keeper: Actor 'old keeper; grey-bearded; man him'
++ keeper: Actor 'old keeper; grey-bearded; man; him'
 ```
 
 The keeper can be called `old keeper`, `grey-bearded keeper`, or `man`, and is `him`.
@@ -159,7 +239,7 @@ A door is seen from both sides, so it is two objects, one in each room, each the
 ### A character to talk to
 
 ```hexicon
-+ keeper: Actor 'old keeper; grey-bearded; man him'
++ keeper: Actor 'old keeper; grey-bearded; man; him'
     "The keeper is old and grey-bearded, and he is shivering. "
 ;
 

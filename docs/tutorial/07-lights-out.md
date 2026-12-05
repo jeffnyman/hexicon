@@ -36,9 +36,31 @@ In chapter 5 the steel door was a stand-in, a fixture that wouldn't open and an 
 ;
 ```
 
-The lobby's `down` is the door now, where it was a string. A stand-in like the old one is a good way to build a game: the room says what is there from the start, and the thing itself comes when the chapter, or the game, is ready for it.
+It takes the old fixture's place in the lobby, after the director's door. Remove the old `stairDoor`, the `Fixture`, and its `cannotOpenMsg` with it: the door is locked or not by its rule, and Hexad says so when it is.
+
+The lobby's `down` is the door now, where it was a string. Remove the string, which said the door was locked:
+
+```hexicon
+lobby: Room 'Lobby'
+    "A low lobby, carpeted in brown, lit only by the exit sign over the
+    glass door to the south. A board on the wall lists the offices. The
+    records office is to the west, and the staff locker room to the east. A
+    door to the north has the director’s name on it, and a steel door in
+    the corner leads down. "
+
+    south = lobbyDoor
+    west = recordsOffice
+    east = lockerRoom
+    north = directorsDoor
+    down = stairDoor
+;
+```
+
+A stand-in like the old one is a good way to build a game: the room says what is there from the start, and the thing itself comes when the chapter, or the game, is ready for it.
 
 ## A dark room
+
+The corridor is the first room of level B. It goes after the hangar and its things:
 
 ```hexicon
 corridor: Room 'Corridor'
@@ -72,6 +94,15 @@ top of the stairs, and far off to the north another.
 You see no pipes here.
 ```
 
+The pipes are there, as scenery, but in the dark they can't be seen. They go after the corridor's other thing, the door back up, below:
+
+```hexicon
++ scenery
+    'pipes; ceiling; pipe; them': "Pipes, lagged in silver, along the
+        ceiling. "
+;
+```
+
 Hexad's own `darkDesc` says only that it is pitch black. The corridor's says where there is light, because that is what the player can still do something with.
 
 ## What can be done in the dark
@@ -79,7 +110,7 @@ Hexad's own `darkDesc` says only that it is pitch black. The corridor's says whe
 Not much, but some things:
 
 - **Going toward light.** An exit can be found in the dark when the room it leads to is lit, and light comes through: the comms room, north, glows under its door. So NORTH works.
-- **Going back.** The steel door is closed and lets no light through, but the lobby's light shows under it, so it says it can be seen in the dark: `visibleInDark = true`. Without that, a player who went down without a light would be stuck at the foot of the stairs.
+- **Going back.** The steel door is closed and lets no light through, but the lobby's light shows under it, so it says it can be seen in the dark: `visibleInDark = true`. Without that, a player who went down without a light would be stuck at the foot of the stairs. This side of the door goes straight after the corridor:
 
 ```hexicon
 // The steel door, from below: it opens without a badge, so this side's lock
@@ -164,7 +195,25 @@ Chapter 9 makes the phone more than a light: the call to Sam, which drops below 
 
 ## The rooms below
 
-The lab and the cold room are dark too, each with `isLit = nil`. What they hold comes with the evidence, in chapter 10, and the lab's terminal in chapter 11. For now they have what a player would expect to find, and nothing to find in it:
+The lab and the cold room are dark too, each with `isLit = nil`. What they hold comes with the evidence, in chapter 10, and the lab's terminal in chapter 11. For now they have what a player would expect to find, and nothing to find in it. They go after the corridor's pipes, the lab first, with its scenery:
+
+```hexicon
+lab: Room 'Lab'
+    "A laboratory, long and windowless, with benches down the middle and a
+    terminal at the far end. The corridor is east. "
+
+    east = corridor
+    isLit = nil
+;
+
++ scenery
+    'benches; lab; bench; them': "Lab benches, cleared of everything but
+        their sinks. "
+    'terminal; computer; screen': "A computer terminal, its screen dark. "
+;
+```
+
+Then the cold room, with its tables, and after them the refrigeration unit:
 
 ```hexicon
 coldRoom: Room 'Cold Room'
@@ -174,9 +223,14 @@ coldRoom: Room 'Cold Room'
     west = corridor
     isLit = nil
 ;
+
++ scenery
+    'tables; steel; table; them': "Two steel tables, empty, with drains in
+        them. "
+;
 ```
 
-The comms room is lit, by its screens, so it says nothing about light at all:
+The comms room comes last, after the refrigeration unit. It is lit, by its screens, so it says nothing about light at all:
 
 ```hexicon
 // The comms room, lit by its own screens.
@@ -185,6 +239,13 @@ commsRoom: Room 'Comms Room'
     that sweeps and sweeps. The corridor is south. "
 
     south = corridor
+;
+
++ scenery
+    'radio sets; radios; radio set sets; them': "Racks of radio sets, their
+        lights blinking. "
+    'radar display; green; screen screens radar': "A radar display. Its line
+        sweeps round, and finds nothing. "
 ;
 ```
 

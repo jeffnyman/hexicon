@@ -16,7 +16,23 @@ Service Road -- Fence Line
 
 ## A door is two objects
 
-A door is seen from both sides, so it is two objects, one in each room, and each is the other's `otherSide`. The glass door from the guard post:
+A door is seen from both sides, so it is two objects, one in each room, and each is the other's `otherSide`. The first is the glass door from the guard post. The guard post's description now says where the door is, and the room has an exit through it, to the north:
+
+```hexicon
+guardPost: Room 'Guard Post'
+    "A hut of painted block by the gate, with a window onto the yard and a
+    desk under it. A rota is pinned to the wall beside a tall steel locker.
+    The chair is pushed back, and the coat hook by the door is empty: the
+    guard is out on his rounds. The hut is built against the admin building,
+    and a glass door in its north wall leads in. The yard is back to the
+    west. "
+
+    west = motorPool
+    north = adminDoor
+;
+```
+
+The door itself goes straight after the room, so that its `+` puts it in the guard post:
 
 ```hexicon
 // The way into the admin building: a door that a card reader keeps locked
@@ -52,7 +68,7 @@ Most locks are a state, locked or not, that LOCK and UNLOCK change. This one is 
 
 The reader is `indirectLockable`. UNLOCK can't open it, so the only way in is to have the card.
 
-A door's other side follows its rule, unless it has one of its own. From inside, the glass door has a push bar, and opens for anyone:
+A door's other side follows its rule, unless it has one of its own. From inside, the glass door has a push bar, and opens for anyone. This side is in the lobby, so it goes after the lobby (below), with a `+` of its own:
 
 ```hexicon
 // From inside, the glass door opens with a push bar: no card is needed,
@@ -68,7 +84,7 @@ A door's other side follows its rule, unless it has one of its own. From inside,
 
 ## The reader
 
-The card reader is something to look at, and its light shows the rule:
+The card reader is something to look at, and its light shows the rule. It is in the guard post too, after the glass door:
 
 ```hexicon
 + cardReader: Decoration 'card reader; gray grey; reader light'
@@ -124,6 +140,18 @@ The records office and the locker room are open doorways, so their exits are roo
 
 `cannotOpenMsg` is what OPEN says to something that can't be opened. A thing that can't be done has a message like it for most actions, and a game gives one its own wording where the player will try it.
 
+The lobby's description mentions a board on the wall, so there is one, to read:
+
+```hexicon
++ board: Fixture 'board; office; directory list'
+    "A directory board, white letters on black felt. "
+    readDesc = "RECORDS — WEST. STAFF — EAST. DIRECTOR — NORTH. LEVEL B —
+        AUTHORIZED PERSONNEL ONLY. "
+;
+```
+
+So the lobby has four things in it, each with a `+`, after the lobby itself: the glass door's inside, `lobbyDoor`; the director's door, below; the steel door; and the board.
+
 ## Three doors in a room
 
 The lobby has three doors, and DOOR fits each:
@@ -151,7 +179,20 @@ The director's door locks with a key:
 ;
 ```
 
-`keyList` names the keys that fit. A door with keys starts out locked. Its other side, in the director's office, is a plain door that names this one:
+`keyList` names the keys that fit. A door with keys starts out locked.
+
+Its other side is in the director's office, the room through it:
+
+```hexicon
+directorsOffice: Room 'Director’s Office'
+    "A corner office, carpeted and quiet, with a broad desk and a window over
+    the yard. The door to the lobby is south. "
+
+    south = officeDoor
+;
+```
+
+The office's side is a plain door that names the lobby's, after the office:
 
 ```hexicon
 + officeDoor: Door 'door; wooden'
@@ -160,9 +201,29 @@ The director's door locks with a key:
 ;
 ```
 
-The door's adjectives have `director's` twice: once with ’, as its name shows it, and once with `'`, which is what a player types. In a single-quoted string, a `'` is written `\'`, so that it doesn't end the string.
+The office has scenery as well, for what its description names:
 
-The key is on the cleaner's keyring, on the cleaner's cart:
+```hexicon
++ scenery
+    'desk; broad director’s director\'s': "A broad desk, bare and tidy. "
+    'window': "Below, the yard and the flatbed, and the hangar beyond. "
+;
+```
+
+The director's door's adjectives have `director's` twice: once with ’, as its name shows it, and once with `'`, which is what a player types. In a single-quoted string, a `'` is written `\'`, so that it doesn't end the string.
+
+The key is on the cleaner's keyring, on the cleaner's cart, in the locker room. The locker room is east of the lobby:
+
+```hexicon
+lockerRoom: Room 'Locker Room'
+    "Staff lockers line both walls, with a bench between them. A cleaner’s
+    cart is parked by the door. The lobby is back to the west. "
+
+    west = lobby
+;
+```
+
+The cart goes after the room's other things (its lockers and bench, which come below), with its keyring on it and the key on the ring:
 
 ```hexicon
 // The cleaner’s cart, and on it the keys to every office.
@@ -217,9 +278,28 @@ The locker room's lockers are padlocked, every one. They are a fixture that says
 
 A game can't have everything in it, and a room that names a row of lockers will have players trying them. An answer that says no, and why, closes them off quickly.
 
+The bench is scenery, after the lockers:
+
+```hexicon
++ scenery
+    'bench': "A wooden bench, worn smooth. "
+;
+```
+
 ## Records
 
-The records office's filing cabinets are a plural `OpenableContainer`, and what they hold is dull, as the cover story would have it. The Bureau is, after all, an atmospheric survey:
+The records office is west of the lobby:
+
+```hexicon
+recordsOffice: Room 'Records Office'
+    "A narrow room of filing cabinets, with a photocopier at the end. The
+    lobby is back to the east. "
+
+    east = lobby
+;
+```
+
+Its filing cabinets are a plural `OpenableContainer`, and what they hold is dull, as the cover story would have it. The Bureau is, after all, an atmospheric survey:
 
 ```hexicon
 + cabinets: OpenableContainer, Fixture 'filing cabinets; gray grey metal;
@@ -230,6 +310,15 @@ The records office's filing cabinets are a plural `OpenableContainer`, and what 
 ++ folders: Thing 'folders; manila; folder files reports; them'
     "Manila folders of weather reports: balloon launches, wind speeds,
     rainfall at the ridge. Years of them, and every one dull. "
+;
+```
+
+And the photocopier its description names is scenery, after the cabinets:
+
+```hexicon
++ scenery
+    'photocopier; copier; copy machine': "A photocopier, switched off for
+        the night. "
 ;
 ```
 

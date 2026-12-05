@@ -352,7 +352,7 @@ A walkthrough is tests played one after another, from the start of the game, as 
 The walkthrough "the way across" plays "the oars", then "crossing".
 ```
 
-`hexicon test` plays them all, and a test that fails says which step, and its sentence:
+`hexicon test` plays the tests, and `hexicon test --walkthroughs` the walkthroughs after them. A test that fails says which step, and its sentence:
 
 ```
 FAILED   the oars

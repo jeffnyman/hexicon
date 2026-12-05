@@ -197,7 +197,7 @@ You are carrying a keyring (on which is a small key).
 Locked.
 ```
 
- A key can also list what it fits itself, in `actualLockList`; the things it looks as if it might fit, in `plausibleLockList`; and those the player knows it fits, in `knownLockList`, which fills as they use it. When the player says UNLOCK without saying with what, Hexad uses a key they are holding: one known to fit, if they have one, or else one that might. A thing's `keyList` puts it among its keys' plausible locks.
+ A key can also list what it fits itself, in `actualLockList`; the things it looks as if it might fit, in `plausibleLockList`; and those the player knows it fits, in `knownLockList`, which fills as they use it. When the player says UNLOCK without saying with what, Hexad looks first among the keys they are holding, on a keyring or not: one known to fit, if they have one, or else one that might. If they hold none, it picks a key within reach, and takes it first. A thing's `keyList` puts it among its keys' actual locks and their plausible ones.
 
 ## Doors
 

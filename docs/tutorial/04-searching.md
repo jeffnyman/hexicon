@@ -2,9 +2,22 @@
 
 The admin building is the next way in, and its doors want a keycard. The guard has one with him, but guards lose things, and keep spares. This chapter fills the guard post with places to look: a desk with a top and a drawer, a locker, and what is under the desk. The game at the end of it is in [steps/04](steps/04). The map is as it was.
 
+The guard post's description now mentions the locker, beside the rota:
+
+```hexicon
+guardPost: Room 'Guard Post'
+    "A hut of painted block by the gate, with a window onto the yard and a
+    desk under it. A rota is pinned to the wall beside a tall steel locker.
+    The chair is pushed back, and the coat hook by the door is empty: the
+    guard is out on his rounds. The yard is back to the west. "
+
+    west = motorPool
+;
+```
+
 ## A desk with a top and a drawer
 
-In chapter 3, the desk was a fixture, and the thermos stood "on" it only in its description. Now things can really go on the desk, and in its drawer:
+In chapter 3, the desk was a fixture, and the thermos stood "on" it only in its description. Now things can really go on the desk, and in its drawer. This desk replaces the old one, straight after the guard post:
 
 ```hexicon
 // One desk, with a top and a drawer: things go on it and in it. The
@@ -30,7 +43,7 @@ The parts have no words of their own. The player calls them "the desk", so OPEN 
 
 ## What starts where
 
-The thermos is on the desk, and the logbook in the drawer. A `++` puts each in the desk, and `subLocation` says which part:
+The thermos is on the desk, and the logbook in the drawer. A `++` puts each in the desk, and `subLocation` says which part. The thermos keeps its place after the desk, but its `+` becomes `++`, and the logbook comes after it:
 
 ```hexicon
 ++ thermos: Thing 'thermos; steel; flask'
@@ -51,7 +64,7 @@ The thermos is on the desk, and the logbook in the drawer. A `++` puts each in t
 ;
 ```
 
-`&remapOn` is the property `remapOn` itself, not its value: the name of the part. Hexad now says where the thermos is, so it needs no `initSpecialDesc` of its own any more:
+`&remapOn` is the property `remapOn` itself, not its value: the name of the part. Hexad now says where the thermos is, so it needs no `initSpecialDesc` of its own any more, and that line comes out:
 
 ```transcript
 On the desk you see a thermos.
@@ -93,11 +106,11 @@ keycard: Thing 'keycard; spare plastic security key; card'
 ;
 ```
 
-It is defined at the end of the file for a reason. A `+` puts an object in the last object defined *without* a `+`. Had the keycard come in the middle of the guard post's things, the ones after it would have been put in the keycard. `hiddenBehind` and `hiddenIn` work the same way, for LOOK BEHIND and LOOK IN.
+It is defined at the end of the file, after the guard post's scenery, for a reason. A `+` puts an object in the last object defined *without* a `+`. Had the keycard come in the middle of the guard post's things, the ones after it would have been put in the keycard. `hiddenBehind` and `hiddenIn` work the same way, for LOOK BEHIND and LOOK IN.
 
 ## A locker
 
-The guard's locker opens and closes, and holds his spare jacket:
+The guard's locker opens and closes, and holds his spare jacket. It goes after the logbook, before the rota, and the jacket in it has a `++`:
 
 ```hexicon
 // A locker, which opens and closes, and holds the guard’s spare jacket.
@@ -124,7 +137,7 @@ A `Wearable` can be worn, though the jacket does nothing else. The other ways fo
 
 ## The second scenario
 
-Finding the card is the next step through the game, so it gets a scenario. It goes on from where the first one ends, in the yard:
+Finding the card is the next step through the game, so it gets a scenario. It goes in `tests.hxn`, after the first, and goes on from where that one ends, in the yard:
 
 ```hexicon
 // The spare keycard: the logbook says where it is.

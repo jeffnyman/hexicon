@@ -12,7 +12,7 @@ Service Road --- Fence Line
 
 ## A thing
 
-The flatbed's load is gone, but the tarp that covered it is still in the yard:
+The flatbed's load is gone, but the tarp that covered it is still in the yard. It goes in the motor pool, after the flatbed (below), which goes after the yard's culvert:
 
 ```hexicon
 + tarp: Thing 'tarp; folded canvas; tarpaulin'
@@ -60,7 +60,7 @@ A part can be left out, or left empty, and the rest written after it. The chains
         bed of the flatbed. "
 ```
 
-The player can call a thing by its adjectives together with a noun, or by a noun alone. Every word the player might reasonably use is worth having. The flatbed's nouns include `lorry`, for players who say that, and its tires, which its description mentions but which are not worth an object of their own:
+The player can call a thing by its adjectives together with a noun, or by a noun alone. Every word the player might reasonably use is worth having. The flatbed's nouns include `lorry`, for players who say that, and its tires, which its description mentions but which are not worth an object of their own. The flatbed goes straight after `yardCulvert`, before the tarp:
 
 ```hexicon
 + flatbed: Heavy 'flatbed truck; flatbed; lorry bed tires tyres'
@@ -70,7 +70,7 @@ The player can call a thing by its adjectives together with a noun, or by a noun
 ;
 ```
 
-A word in parentheses is **weak**. It is one of the thing's words, but it gives way to anything else the player's words fit:
+A word in parentheses is **weak**. It is one of the thing's words, but it gives way to anything else the player's words fit. The coat hook is in the guard post, which comes later in this chapter, and goes after the rota there:
 
 ```hexicon
 // COAT HOOK is the hook, and COAT on its own is no coat at all.
@@ -99,7 +99,7 @@ The tarp can be carried off. The flatbed can't, and the class it is made from sa
 | `Decoration` | there to be looked at, and nothing else | `The chains are not important.` |
 | `Distant` | too far away to touch | `The ridge is too far away.` |
 
-A fixture can say why it can't be taken, with a `cannotTakeMsg` of its own:
+A fixture can say why it can't be taken, with a `cannotTakeMsg` of its own. The car is on the service road, after `me`:
 
 ```hexicon
 + car: Fixture 'car; your; hatchback'
@@ -118,7 +118,7 @@ A thing that can't be taken is not listed among what the player can see. The roo
 
 ## Scenery
 
-Most of what a description mentions is only to be looked at: the pines, the floodlights, the chains. Each could be a `Decoration` of its own, but `scenery` writes them together, one to a line, each its vocabulary, a colon, and its description:
+Most of what a description mentions is only to be looked at: the pines, the floodlights, the chains. Each could be a `Decoration` of its own, but `scenery` writes them together, one to a line, each its vocabulary, a colon, and its description. The motor pool's scenery goes after the tarp:
 
 ```hexicon
 + scenery
@@ -132,12 +132,19 @@ Most of what a description mentions is only to be looked at: the pines, the floo
 ;
 ```
 
-Every line is a `Decoration` in the motor pool. EXAMINE shows its description, and everything else is not important. A line can also say what it reads, after its description, as the gate's sign does:
+Every line is a `Decoration` in the motor pool. EXAMINE shows its description, and everything else is not important.
+
+The service road has scenery of its own, after the car: the pines, the road, and the gate. A line can also say what it reads, after its description, as the gate's sign does:
 
 ```hexicon
++ scenery
+    'pines; pine; trees woods; them': "Dark pines, close on either side. "
+    'road; dirt; turning place': "Dirt, rutted by heavier things than your
+        car. "
     'gate; chained': "A chain-link gate, chained and padlocked, with a sign
         on it. " read "U.S. GOVERNMENT PROPERTY. BUREAU OF ATMOSPHERIC SURVEY.
         NO ADMITTANCE. "
+;
 ```
 
 ```transcript
@@ -173,7 +180,7 @@ These two have no `+`: they are in no one place, so their `locationList` says wh
 
 ## The guard post
 
-The yard's fourth room is the guard's hut. The guard himself is out on his rounds, and comes in [chapter 8](08-the-guard.md):
+The yard's fourth room is the guard's hut. The guard himself is out on his rounds, and comes in [chapter 8](08-the-guard.md). The room goes after the motor pool's scenery:
 
 ```hexicon
 guardPost: Room 'Guard Post'
@@ -186,9 +193,36 @@ guardPost: Room 'Guard Post'
 ;
 ```
 
-The motor pool gains `east = guardPost`, and a sentence in its description to say so.
+The motor pool gains `east = guardPost`, and a sentence in its description to say so:
 
-The rota is what the guard's rounds will follow. EXAMINE says what it is, and READ what it says:
+```hexicon
+motorPool: Room 'Motor Pool'
+    "A gravel yard inside the fence, under floodlights that are off. The
+    annex keeps its vehicles here, though only one is left: a flatbed truck,
+    backed up to the hangar to the north. The guard post is to the east, and
+    the culvert comes out in a ditch to the south. "
+
+    north = "The hangar’s great door is shut. "
+    east = guardPost
+    south = yardCulvert
+;
+```
+
+The desk goes straight after the guard post, and the thermos on it after the desk. For now the thermos is only on the desk in words, its `initSpecialDesc`:
+
+```hexicon
++ desk: Fixture 'desk; gray grey metal'
+    "A gray metal desk, bare but for a thermos. "
+;
+
++ thermos: Thing 'thermos; steel; flask'
+    "A steel thermos, still warm. "
+    initSpecialDesc = "A thermos stands on the desk. "
+    smellDesc = "Coffee, and not good coffee. "
+;
+```
+
+The rota is what the guard's rounds will follow. It goes after the thermos. EXAMINE says what it is, and READ what it says:
 
 ```hexicon
 + rota: Fixture 'rota; duty; schedule sheet'
@@ -204,11 +238,20 @@ NIGHT SHIFT. Rounds on the hour: the yard, the admin building, the hangar,
 below. The day shift relieves at 0600.
 ```
 
+After the rota comes the coat hook, from earlier in this chapter, and after that the window and the chair, which are scenery:
+
+```hexicon
++ scenery
+    'window': "Through the window, the dark yard and the flatbed. "
+    'chair': "A desk chair, pushed back. "
+;
+```
+
 ## The first test
 
 The game can now be got into, and it is worth making sure it always can be. A change to the culvert, or to the exits around it, could leave the player stuck on the road, and nothing would say so until someone played that far. A **scenario** says so every time. It is a list of commands, as the player would type them, with what has to be true after each, and why each is there.
 
-Scenarios are in an extension of Hexad's, which the manifest names, with a source of their own among the game's `tests`:
+Scenarios are in an extension of Hexad's, which the manifest's `libraries` line now names, with a source of their own among the game's `tests`:
 
 ```toml
 libraries = ["system", { name = "hexad", include = ["extensions/scenarios"] }]
@@ -216,9 +259,14 @@ sources = ["start"]
 tests = ["tests"]
 ```
 
-A build for players leaves the tests out. The scenario, in `tests.hxn`:
+A build for players leaves the tests out. The scenario, in `tests.hxn`, which imports Hexad as every source does:
 
 ```hexicon
+// Calder Ridge's scenarios: the tests its manifest names, which
+// hexicon test plays.
+
+import hexad;
+
 // Into the yard: the fence is in the way, and the culvert goes under it.
 reachYard: Scenario 'reaching the yard'
     'The gate is chained, and the culvert runs under the fence.'

@@ -35,7 +35,7 @@ Hexicon owes much of its design to TADS 3 and the libraries written for it: the 
 
 ## Getting started
 
-The easiest way to get Hexicon is an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest). There are installers for Windows, macOS, and Linux, and each one installs both the player and the `hexicon` program.
+The easiest way to get Hexicon is an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest). There are installers for Windows, macOS, and Linux. The Windows and Linux ones install both the player and the `hexicon` program. The macOS one, a disk image, has only the player: to write games on a Mac, also install the `hexicon` program from crates.io, or build it, as below.
 
 If you have Rust installed ([rustup.rs](https://rustup.rs)), you can instead install the `hexicon` program from [crates.io](https://crates.io/crates/hexicon). This gives you the program only, not the player:
 

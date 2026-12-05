@@ -106,7 +106,7 @@ The story runs from the start of the game: a scenario after another goes on from
 
 ## Playing them
 
-`hexicon test`, in the game's folder, builds the game for debugging, plays every scenario, and says how they went:
+`hexicon test`, in the game's folder, builds the game for debugging, plays every scenario, and says how they went. With `--walkthroughs`, it also plays the game's [walkthroughs](#walkthroughs) after them, as here:
 
 ```report
 passed   getting in (4 steps)
@@ -130,7 +130,7 @@ not run  ringing the bell, since "getting in" did not pass
 
 A scenario that starts after one that failed is not run. The exit status is 0 if everything passed, 1 if not, and 2 if the game could not be built or did not play its scenarios, so a build, or a check before every change is kept, can stop on a failure. Named scenarios play alone (`hexicon test "ringing the bell"`, with those it starts after), and `--transcript <file>` keeps everything the game said. `--report <file>` writes what happened there too, in JSON, for a program to read, as the VS Code extension's Testing view does: each scenario and walkthrough, where it is written, and how it went; for a failure, the step and where it is written, the kind of check that failed, and what the game said; the choices left unplayed; and, if the game could not be built, what the build said.
 
-In the game itself, built for debugging, `scenarios` plays them all and `scenario <name>` one, reporting as they go; the game is put back as it was afterwards.
+In the game itself, built for debugging (`hexicon build -d`), `scenarios` plays them all and `scenario <name>` one, reporting as they go; the game is put back as it was afterwards.
 
 ## Walkthroughs
 

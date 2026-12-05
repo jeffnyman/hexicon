@@ -14,7 +14,7 @@ The player has seen what there is to see. This chapter is the end of the night: 
 
 The cover-up is the trap. It is where the middle of the game leads: a careful player who saw through the hoax, and found the craft looking human-made, will think it the answer, and be half right. The truth needs what is below, and on the computers.
 
-The endings go in a sixth source file, `ending.hxn`:
+The endings go in a sixth source file, `ending.hxn`. Create it, and add it to the end of `sources` in `hexicon.toml`:
 
 ```toml
 sources = ["start", "guard", "phone", "evidence", "terminal", "ending"]
@@ -22,21 +22,31 @@ sources = ["start", "guard", "phone", "evidence", "terminal", "ending"]
 
 ## What the player has made out
 
-The grading needs to know what the player has learned. That is a question about facts, and an object of the game's own answers it:
+`ending.hxn` starts, as every source file does, with `import hexad;`. The grading needs to know what the player has learned. That is a question about facts, and an object of the game's own answers it. It comes first in the file:
 
 ```hexicon
+// Calder Ridge: Sam's question, and the endings, graded by what the player
+// has learned.
+
+import hexad;
+
 // What the player has made out: which facts point to time, and which of
 // them the player has learned.
 theCase: object
     // The facts that only time travel explains.
     timeFacts = [made2049, futureEffects, craftLog, staffEmail]
-```
 
-```hexicon
+    // Every fact the player can learn.
+    allFacts = [leakedPhotos, effectsInvoice, fakeTech, pressAlloy, lanternMemo,
+        humanCraft, deadCraft, made2049, humanBodies, autopsyFindings,
+        futureEffects, radarAppeared, craftLog, staffEmail, roswell]
+
     // Those of a list the player has learned.
     learned(facts) { return facts.subset({fact: now.revealed(fact)}); }
 ;
 ```
+
+`timeFacts` are the four facts that point to time. `allFacts` is every fact in the game, all fifteen, for Sam to tell whether the player has found anything at all.
 
 `subset()` keeps the elements of a list for which a function says true. `{fact: now.revealed(fact)}` is a function written in place, which takes a fact and says whether it has been revealed. So `theCase.learned(theCase.timeFacts)` is the time facts the player has found.
 
@@ -73,12 +83,12 @@ askSam: ConvAgendaItem
 ```
 
 - **An `AgendaItem`** in a character is done, by its `invokeItem()`, on a turn its `isReady` is true. `initiallyActive = true` puts it on his agenda from the start. A **`ConvAgendaItem`** is one that starts a conversation, and is ready only when the character can talk to the player: `inherited()` asks that, so Sam waits for the call to be up.
-- **`isReady()`** is a method here, not an expression, so that it can do something besides answer. It notes that the player has left the road, so that he asks again when they come back.
+- **`isReady()`** is a method here, not an expression, so that it can do something besides answer. It notes that the player has left the road, so that he asks again when they come back. And it asks that the player has learned at least one of `allFacts`, so that a player who has found nothing isn't asked.
 - **`initiateConversation(nil, ...)`** has Sam speak first, so that what the player says next is taken as an answer.
 
 ## Done, or not yet
 
-Sam's first question is whether the player is done. A player who comes out early, with only the hoax, isn't made to answer for it:
+Sam's first question is whether the player is done. A player who comes out early, with only the hoax, isn't made to answer for it. The node and its topics go after `askSam`:
 
 ```hexicon
 // Done, or not yet.
@@ -127,7 +137,41 @@ YES puts the conversation at the second node, where the answers are. `<.topics>`
 a time machine.)
 ```
 
-Each answer is a **`SayTopic`**: SAY and the words, or the words alone:
+That second node goes after `doneNode`'s topics. Each answer in it is a **`SayTopic`**: SAY and the words, or the words alone. The first two are aliens and nothing:
+
+```hexicon
+// The question, and the four answers to it.
+whatNode: ConvNode @sam;
+
++ SayTopic 'it’s aliens; it\'s it is alien aliens extraterrestrial ufo'
+    topicResponse()
+    {
+        "<q>It’s aliens,</q> you say. <q>It’s really aliens.</q><.p>
+        Sam whoops, and then catches himself. <q>I knew it. I knew it.</q> ";
+        if (now.revealed(lanternMemo))
+            "Then, slower: <q>But that memo. <i>Let them laugh.</i> Why would
+            they want people laughing at real aliens?</q> ";
+        "<.p>You walk back to the car together, on the phone, and Sam talks
+        the whole way about what he’ll put on the website. ";
+        endStory(endFooled, [endOptionUndo]);
+    }
+;
+
++ SayTopic 'it’s nothing; it\'s it is there\'s there is nothing'
+    topicResponse()
+    {
+        "<q>It’s nothing,</q> you say. <q>A weather station.</q><.p>
+        <q>Nothing,</q> Sam says. He sounds tired. <q>Okay. Okay. Come
+        home.</q><.p>
+        Behind you, the annex goes on being dark, and keeps what it keeps. ";
+        endStory(endMissed, [endOptionUndo]);
+    }
+;
+```
+
+A `SayTopic`'s string is its name, how Hexad suggests it, then after a semicolon more words the player might use. Any of them match: SAY IT'S ALIENS, ALIENS, UFO. Its response is a method, which says what it says and ends the game. The aliens answer has a line more for a player who read the memo: Sam has his doubts too.
+
+The cover-up comes next:
 
 ```hexicon
 + SayTopic 'it’s a cover-up; it\'s it is cover up something earthly secret
@@ -143,9 +187,17 @@ Each answer is a **`SayTopic`**: SAY and the words, or the words alone:
 ;
 ```
 
-A `SayTopic`'s string is its name, how Hexad suggests it, then after a semicolon more words the player might use. Any of them match: SAY IT'S A COVER-UP, COVER-UP, SECRET AIRCRAFT. Its response is a method, which says what it says and ends the game.
+Its words match the same way: SAY IT'S A COVER-UP, COVER-UP, SECRET AIRCRAFT.
 
-The endings are the game's own, one for each grade:
+The node ends with a `DefaultAnyTopic` of its own, after all four answers, the time machine below included. As in `doneNode`, `<.convstay>` keeps the conversation there until the player gives an answer:
+
+```hexicon
++ DefaultAnyTopic
+    "<q>No, come on,</q> Sam says. <q>Aliens? Nothing? A cover-up? What?</q><.convstay> "
+;
+```
+
+The endings are the game's own, one for each grade. They go at the end of the file, after the node's topics:
 
 ```hexicon
 // The endings.
@@ -160,7 +212,7 @@ Every ending offers UNDO. A player who answered too soon can take it back and go
 
 ## A time machine, and how you know
 
-The time machine is graded on what the player found. Sam asks how they know, and the player's answer is built from their facts:
+The time machine is the fourth answer, after the cover-up. It is graded on what the player found. Sam asks how they know, and the player's answer is built from their facts:
 
 ```hexicon
 + SayTopic 'it’s a time machine; it\'s it is time machine travel travelers
@@ -180,6 +232,9 @@ The time machine is graded on what the player found. Sam asks how they know, and
         arguing.<.p>
         You tell him <<andList(found.mapAll({fact: 'that ' + fact.desc}))>>.
         <.p>";
+        if (now.revealed(roswell))
+            "And you tell him about the file in the safe, and Roswell, and the
+            weather balloon.<.p>";
 ```
 
 `mapAll()` makes a list of what a function makes of each element: here, "that" and the fact's description. `andList()` joins a list in English, with commas and an "and". Each fact's description was written in chapter 10 to fit after "that", and this is where it is used:
@@ -196,7 +251,7 @@ The Roswell file adds a paragraph, for the player who opened the safe. It doesn'
 
 ## The closing beat
 
-The truth ends quietly:
+The truth ends quietly. This is the rest of the time machine's response:
 
 ```hexicon
         // The closing beat: a draft, for the author to settle.
@@ -243,6 +298,68 @@ theTruth: Scenario 'the truth'
     mentions = 'coin dated 2063'
 ;
 ```
+
+The four after it in the file are the endings short of the truth, and a player who isn't done:
+
+```hexicon
+// The other answers, each from the road with only the first layer found:
+// what the player would know who stopped at the hoax.
+notDone: Scenario 'not done yet'
+    'Sam asks each time the player comes out, and NO sends them back in.'
+    startAt = serviceRoad
+    given() { now.reveal(leakedPhotos); }
+;
++ Step 'wait' 'Out, with something found: Sam asks.'
+    mentions = 'Are you done'
+;
++ Step 'no' 'Not yet.'
+    expect = (scenarioMemory.ending == nil)
+;
++ Step 'east. west' 'Out again, he asks again.'
+    mentions = 'Are you done'
+;
+
+fooled: Scenario 'fooled'
+    'Taking the planted evidence at its word.'
+    startAt = serviceRoad
+    given() { now.reveal(leakedPhotos); }
+;
++ Step 'wait. yes' 'Done.'
+    mentions = 'So what is it'
+;
++ Step 'aliens' 'The words alone are an answer.'
+    expect = (scenarioMemory.ending == endFooled)
+;
+
+missed: Scenario 'missed it'
+    'Seeing nothing in it.'
+    startAt = serviceRoad
+    given() { now.reveal(leakedPhotos); }
+;
++ Step 'wait. yes' 'Done.'
+    mentions = 'So what is it'
+;
++ Step 'it’s nothing' 'Nothing.'
+    expect = (scenarioMemory.ending == endMissed)
+;
+
+halfOfIt: Scenario 'half of it'
+    'A cover-up of something earthly: the hoax seen through, the truth not
+    reached.'
+    startAt = serviceRoad
+    given() { now.reveal(leakedPhotos); now.reveal(lanternMemo); }
+;
++ Step 'wait. yes' 'Done.'
+    mentions = 'So what is it'
+;
++ Step 'say it’s a cover-up' 'Half right.'
+    expect = (scenarioMemory.ending == endHalf)
+;
+```
+
+Each starts on the road with the leaked photos found, so that Sam has something to ask about. WAIT passes a turn for him to ask. `notDone` checks that NO doesn't end the game, and that he asks again when the player goes in and comes back out. `fooled` answers with the words alone, ALIENS, with no SAY. `halfOfIt` gives the memo too, the hoax seen through.
+
+The last is the lucky guess:
 
 ```hexicon
 luckyGuess: Scenario 'a lucky guess'

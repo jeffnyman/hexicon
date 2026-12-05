@@ -14,11 +14,22 @@ A player who looks everywhere in the order the locks allow sees the story turn a
 
 ## A file of evidence
 
-The evidence goes in a fourth source file, `evidence.hxn`:
+The evidence goes in a fourth source file. Create `evidence.hxn`, next to the other three, and start it as they start:
+
+```hexicon
+// Calder Ridge: the evidence, what the player learns from it, and what Sam
+// makes of it.
+
+import hexad;
+```
+
+The manifest, `hexicon.toml`, names it in its sources, so that the build reads it:
 
 ```toml
 sources = ["start", "guard", "phone", "evidence"]
 ```
+
+Nothing in `evidence.hxn` uses a `+`, so its objects can go in any order. This chapter shows them in the order the finished file has them: the facts first, then the evidence, room by room, then Sam's reactions.
 
 Each thing in it says where it is with `location`, as the phone does. It can be in a room, or in or on something defined in another file:
 
@@ -90,7 +101,7 @@ invoice: Thing 'invoice; greyline effects; bill'
 
 The tag names its fact by its name in the source, and the build checks the name: `<.reveal efectsInvoice>` is an error, which asks whether `effectsInvoice` was meant.
 
-The craft, from chapter 6, reveals its fact the same way, at the end of its description in `start.hxn`:
+The craft, from chapter 6, reveals its fact the same way. Its description in `start.hxn` gains a last sentence, about a plate by the hatch, and the tag after it, so that looking at the craft reveals `humanCraft`:
 
 ```hexicon
     seats. There are rivets. There are fasteners. To all appearances,
@@ -100,7 +111,27 @@ The craft, from chapter 6, reveals its fact the same way, at the end of its desc
 
 ## The director's office
 
-The director's office has the rest of the hoax: photographs of a drive on his desk, a fragment of "alloy" in a glass case, and, in his drawer, the memo that explains it all. His desk was scenery in `start.hxn`; it is a real desk now, with a top and a drawer like the guard's, and moves to `evidence.hxn` with what is on and in it:
+The director's office has the rest of the hoax: photographs of a drive on his desk, a fragment of "alloy" in a glass case, and, in his drawer, the memo that explains it all. The office's description in `start.hxn` changes to name the case, and a safe:
+
+```hexicon
+directorsOffice: Room 'Director’s Office'
+    "A corner office, carpeted and quiet, with a broad desk, a glass case on
+    a stand, a squat safe in the corner, and a window over the yard. The door
+    to the lobby is south. "
+
+    south = officeDoor
+;
+```
+
+His desk was scenery in `start.hxn`. It is a real desk now, with a top and a drawer like the guard's, so remove its line from the office's scenery, which keeps only the window:
+
+```hexicon
++ scenery
+    'window': "Below, the yard and the flatbed, and the hangar beyond. "
+;
+```
+
+The desk moves to `evidence.hxn`, with what is on and in it:
 
 ```hexicon
 // The desk, with a top and a drawer, as the guard's has.
@@ -111,6 +142,20 @@ directorsDesk: Fixture 'desk; broad director’s director\'s; drawer'
     remapIn: SubComponent { isOpenable = true }
 ;
 ```
+
+The photographs are on the desk's top, as the thermos is on the guard's, in chapter 4. A thing in another file can't use `++`, so `location` names the desk and `subLocation` names the part:
+
+```hexicon
+techPhotos: Thing 'photographs; technology glossy; photos pictures; them'
+    "Photographs of <q>alien technology</q>: a glowing blue <q>antigravity
+    drive</q> on a workbench. The paint on it looks wet, and there is a
+    thumb in the corner of one.<.reveal fakeTech> "
+    location = directorsDesk
+    subLocation = &remapOn
+;
+```
+
+The memo is in the drawer:
 
 ```hexicon
 memo: Thing 'memo; lantern typed; memorandum paper'
@@ -134,6 +179,16 @@ evidenceCase: OpenableContainer, Fixture 'case; glass evidence; stand'
     "A glass case on a stand, of the kind museums have. "
     location = directorsOffice
     isTransparent = true
+;
+```
+
+The fragment is in the case. Its label, like the invoice, reveals its fact when it is read:
+
+```hexicon
+alloy: Thing 'fragment; alien alloy metal; alloy label'
+    "A fragment of silvery metal, etched with glyphs, on a card label. "
+    readDesc = "The label reads: PRESS KIT, SAMPLE C.<.reveal pressAlloy> "
+    location = evidenceCase
 ;
 ```
 
@@ -169,6 +224,19 @@ hullPlate: Component 'plate; maker’s maker\'s hull metal; mark'
 ;
 ```
 
+The notes are on the workbench, from chapter 6:
+
+```hexicon
+notes: Thing 'clipboard; engineers’ engineers\'; notes note'
+    "A clipboard of notes in several hands. "
+    readDesc = "<q>Power: none. No input we can find, and nothing that looks
+        like a fuel. The controls answer nothing.</q> And underlined, at the
+        bottom: <q>Nobody here knows how you would fly it.</q><.reveal
+        deadCraft> "
+    location = workbench
+;
+```
+
 The plate is the first crack in "a secret aircraft". It is easy to miss on purpose: the craft's description mentions it, once, at the end.
 
 ## The cold room
@@ -185,7 +253,34 @@ travelers: Fixture 'bodies; two dead; body man woman people travelers; them'
 ;
 ```
 
-The sheets' PULL handler discovers them, as the cover's did the craft. The room's description in `start.hxn` changes with it:
+The sheets have a PULL handler, as the cover in the hangar has, and it discovers them, as the cover's did the craft:
+
+```hexicon
+sheets: Fixture 'sheets; white; sheet shapes shape'
+    "Two white sheets, over two shapes, one on each table. "
+    location = coldRoom
+    pulled = nil
+    dobj Pull
+    {
+        verify()
+        {
+            if (pulled)
+                illogicalAlready('They’re back already. ');
+        }
+        action()
+        {
+            pulled = true;
+            travelers.discover();
+            "You fold the first sheet back, and then the second. ";
+        }
+        report() { }
+    }
+    dobj LookUnder as Pull
+    dobj Take as Pull
+;
+```
+
+The room's description in `start.hxn` changes with it:
 
 ```hexicon
     "A cold white room, with a refrigeration unit humming in one wall and
@@ -193,6 +288,15 @@ The sheets' PULL handler discovers them, as the cover's did the craft. The room'
     on it under a white sheet<<else>>, and on them the two bodies<<end>>. A
     clipboard hangs on the wall, and a steel tray stands by the door. The
     corridor is west. "
+```
+
+The tables aren't empty any more, so their scenery, after the room, drops the word:
+
+```hexicon
++ scenery
+    'tables; steel; table; them': "Two steel tables, with drains in
+        them. "
+;
 ```
 
 ```transcript
@@ -207,13 +311,54 @@ photographs.
 
 After the gurney and the zipper, two plain human bodies are the surprise the photographs set up. A twist works when what came before made the player expect something else.
 
-Their effects are on a tray. One of them is a phone, of a kind, and the player has a phone of their own. So PHONE is a weak word for theirs, `(phone)`, which gives way to the player's: X PHONE is still the player's phone, and X DEVICE is theirs.
+The room's description names a clipboard and a tray, so there are both. The clipboard is the autopsy, which reveals its fact when read. The tray is a `Surface`, as the cleaner's cart is, and a `Fixture` as well:
+
+```hexicon
+autopsy: Fixture 'clipboard; autopsy; notes report'
+    "A clipboard hung on the wall, headed AUTOPSY. "
+    readDesc = "<q>Subjects A and B, adult, human. Dental fillings of a
+        composite in use nowhere. Each has a subdermal implant at the left
+        wrist, of no known make or purpose.</q><.reveal autopsyFindings> "
+    location = coldRoom
+;
+
+tray: Surface, Fixture 'tray; steel effects; dish'
+    "A steel tray, labeled EFFECTS. "
+    location = coldRoom
+;
+```
+
+Their effects are on it. One is a coin:
+
+```hexicon
+coin: Thing 'coin; silver; quarter'
+    "A quarter, like any other, but for its date: 2063.<.reveal
+        futureEffects> "
+    location = tray
+;
+```
+
+Another is a phone, of a kind, and the player has a phone of their own. So PHONE is a weak word for theirs, `(phone)`, which gives way to the player's: X PHONE is still the player's phone, and X DEVICE is theirs.
 
 ```hexicon
 device: Thing 'device; thin dark glass; slab (phone)'
     "A slab of dark glass as thin as a card, with no seams at all. It must be
     a phone. It doesn’t wake. "
     location = tray
+;
+```
+
+## The comms room
+
+The radar's printout is in the comms room, and shows how the craft came:
+
+```hexicon
+printout: Thing 'printout; radar; log paper'
+    "A strip of printout from the radar, torn off and marked in red. "
+    readDesc = "<q>02:14:07. No return. 02:14:08. RETURN, 1,200 FT,
+        STATIONARY.</q> Someone has circled it and written: <q>No track
+        before. It didn’t come from anywhere.</q><.reveal radarAppeared> "
+    location = commsRoom
 ;
 ```
 
@@ -237,7 +382,43 @@ AskTellTopic @[alienPhotos, invoice]
 - **`isActive`** says when it is in use: once the player has found either piece. Before that, there is nothing to tell, and Sam's `DefaultAnyTopic` answers.
 - **`<.inform leakedPhotos>`** is the other side of revealing: it tells the character the player is talking to. Afterward `sam.informedAbout(leakedPhotos)` is true. What the player knows, and what they have told Sam, are kept apart.
 
-Sam's reactions follow the story's turns. The hoax first, and he won't have it. Then the craft, and he settles on a secret aircraft. Then the plate:
+Sam's reactions follow the story's turns. The hoax first, and he won't have it. The drive and the alloy, and then the memo, each have a reaction of their own:
+
+```hexicon
+AskTellTopic @[techPhotos, alloy]
+    "You tell Sam about the drive with wet paint, and the alloy labeled for a
+    press kit.<.inform fakeTech><.inform pressAlloy><.p>
+    <q>So they’re faking aliens,</q> Sam says slowly. <q>Why would anyone
+    fake aliens?</q> "
+    location = sam
+    isActive = (now.revealed(fakeTech) || now.revealed(pressAlloy))
+;
+
+AskTellTopic @memo
+    "You read Sam the memo.<.inform lanternMemo><.p>
+    <q>Let them laugh,</q> he repeats. <q>That’s me. I’m the one they’re
+    laughing at.</q> And then, quieter: <q>So what’s it covering?</q> "
+    location = sam
+    isActive = (now.revealed(lanternMemo))
+;
+```
+
+Then the craft, and he settles on a secret aircraft:
+
+```hexicon
+// The craft: Sam is disappointed, and then not.
+AskTellTopic @[craft, notes]
+    "You tell Sam about the craft: two seats, rivets, panels, and the
+    engineers’ notes that say it doesn’t work.<.inform humanCraft><.inform
+    deadCraft><.p>
+    <q>Two seats and rivets,</q> Sam says. <q>So it’s ours. Some secret
+    aircraft, and the aliens are to keep people from looking at it.</q> "
+    location = sam
+    isActive = (now.revealed(humanCraft) || now.revealed(deadCraft))
+;
+```
+
+Then the plate:
 
 ```hexicon
 AskTellTopic @hullPlate
@@ -250,11 +431,62 @@ AskTellTopic @hullPlate
 ;
 ```
 
+Then what came in the craft, below. The second of these names the device as well as the autopsy and the coin, so asking about any of the three answers, once the player has found the fillings or the coin:
+
+```hexicon
+// What came in it: Sam has nothing to say, and then a great deal.
+AskTellTopic @travelers
+    "You tell Sam about the two on the tables.<.inform humanBodies><.p>
+    For a while he says nothing at all. <q>People,</q> he says. <q>Just
+    people.</q> "
+    location = sam
+    isActive = (now.revealed(humanBodies))
+;
+
+AskTellTopic @[autopsy, coin, device]
+    "You tell Sam about the fillings, and the implants, and the coin dated
+    2063.<.inform autopsyFindings><.inform futureEffects><.p>
+    <q>Say the date again,</q> Sam says. You say it again. <q>Okay,</q> he
+    says, and you can hear him breathing. <q>Okay.</q> "
+    location = sam
+    isActive = (now.revealed(autopsyFindings) || now.revealed(futureEffects))
+;
+
+AskTellTopic @printout
+    "You read Sam the radar log.<.inform radarAppeared><.p>
+    <q>It didn’t come from anywhere,</q> he says. <q>That’s what I saw. It
+    wasn’t there, and then it was.</q> "
+    location = sam
+    isActive = (now.revealed(radarAppeared))
+;
+```
+
 Sam is the player's audience, and a sounding board. What he says aloud is what the player is starting to think.
 
 ## The scenarios
 
-Three scenarios, one for each layer. The first goes between getting into the director's office and the hangar, so *into the hangar* now goes on from it instead (`after = seeThrough`), and the second between the hangar and going below:
+Three scenarios, one for each layer, at the end of `tests.hxn`. The first goes between getting into the director's office and the hangar, so *into the hangar* now goes on from it instead:
+
+```hexicon
+// Into the hangar: the director’s crank, turned twice in the door’s socket.
+intoHangar: Scenario 'into the hangar'
+    'The crank handle raises the great door, two turns for enough to duck
+    under, and the cover hides the craft.'
+    after = seeThrough
+;
+```
+
+The second goes between the hangar and going below, so *finding the way below* goes on from it:
+
+```hexicon
+goBelow: Scenario 'finding the way below'
+    'The badge opens the steel door, and below it is dark until the phone’s
+    flashlight is on.'
+    after = lookAtCraft
+;
+```
+
+The third goes on from *a call dropped and resumed*, once the player has the comms room's signal. Here are the three:
 
 ```hexicon
 // The first layer: the alien evidence is fake, and the Bureau's memo says
@@ -283,6 +515,22 @@ seeThrough: Scenario 'the planted pieces seen through'
 ;
 + Step 'east. north' 'Back to the director’s office, for the crank.'
     expect = (me.isIn(directorsOffice))
+;
+```
+
+```hexicon
+// The second layer: the craft, which looks like something people built,
+// and the plate that is the first crack.
+lookAtCraft: Scenario 'the craft looked at'
+    'Under the cover, a craft that looks built by people, that nobody can
+    power, made by a company founded in 2049.'
+    after = intoHangar
+;
++ Step 'x craft. read notes' 'The craft itself, and the engineers’ notes.'
+    expect = (now.revealed(humanCraft) && now.revealed(deadCraft))
+;
++ Step 'read plate' 'The plate by the hatch.'
+    expect = (now.revealed(made2049))
 ;
 ```
 

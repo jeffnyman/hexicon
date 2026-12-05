@@ -8,12 +8,12 @@ A character is an `Actor`: a thing, with a vocabulary and a description, that ca
 
 ```hexicon
 // The ferryman, and the two states he can be in.
-+ ferryman: Actor 'ferryman; old; man him'
++ ferryman: Actor 'ferryman; old; man; him'
     "A lean old man in a patched coat. "
 ;
 ```
 
-The fourth part of the vocabulary gives the pronouns he is called by: here `him`, so that ASK HIM ABOUT works. A character with a name of his own is given it with a capital, `'Ada; old; woman her'`: a name whose every word starts with a capital is a **proper name**, which Hexad uses without "the" ("Ada won't let you pick her up").
+The fourth part of the vocabulary, after the third semicolon, gives the pronouns he is called by: here `him`, so that ASK HIM ABOUT works and Hexad says "him", not "it". A pronoun among the nouns, as in `'ferryman; old; man him'`, is only a word for him: Hexad would still call him "it". A character with a name of his own is given it with a capital, `'Ada; old; woman; her'`: a name whose every word starts with a capital is a **proper name**, which Hexad uses without "the" ("Ada won't let you pick her up").
 
 ### States
 
@@ -119,7 +119,7 @@ What a character says is in **topic entries** inside him. Each answers one kind 
 | `AskTopic`, `TellTopic`, `AskTellTopic` | ASK ABOUT, TELL ABOUT, or either |
 | `AskForTopic` | ASK FOR |
 | `GiveTopic`, `ShowTopic`, `GiveShowTopic` | GIVE TO, SHOW TO, or either |
-| `QueryTopic` | questions: ASK WHO, WHAT, WHY, WHERE, WHEN, HOW, WHETHER, and IF, as its `qType` says |
+| `QueryTopic` | questions: ASK WHO, WHAT, WHY, WHERE, WHEN, HOW, WHETHER, and IF, as its `qtype` says |
 | `SayTopic` | SAY |
 | `YesTopic`, `NoTopic` | YES and NO |
 | `CommandTopic` | an order given to him: FERRYMAN, ROW |

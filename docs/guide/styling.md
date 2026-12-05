@@ -11,7 +11,7 @@ The same game plays on two kinds of display:
 
 A game is written once for both. What it writes for a rich display is markup, in its strings: HTML, as a web page has it, held to what Hexicon allows (see [What a game may write](#what-a-game-may-write)). A display of text takes the words from it.
 
-`hexicon run --rich -I walk.txt game.hxg` plays a game as a rich display would, and writes what that display is given, as text: a way to see that a game says what you meant it to, without a window.
+`hexicon run --rich --script walk.txt game.hxg` plays a game as a rich display would, taking its commands from `walk.txt`, one to a line, and writes what that display is given, as text: a way to see that a game says what you meant it to, without a window.
 
 ## Pictures
 

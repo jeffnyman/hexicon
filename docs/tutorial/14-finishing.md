@@ -4,7 +4,13 @@
 
 ## A look of its own
 
-On a rich display, Hexicon's player or a web browser, a game can have a look: colors, type, how each part of its text is set. The look is a **style sheet**, in CSS, named in the manifest:
+On a rich display, Hexicon's player or a web browser, a game can have a look: colors, type, how each part of its text is set. The look is a **style sheet**, in CSS, in a file of its own. Create `calder-ridge.css` in the game's folder, beside the manifest:
+
+```css
+/* Calder Ridge's look, on a display that shows it: a night. */
+```
+
+The manifest names it, after `image`:
 
 ```toml
 # Its look, on a display that shows it.
@@ -39,7 +45,7 @@ body {
 }
 ```
 
-A player can ask their display for light colors, and a game's look can answer with `@media`:
+A player can ask their display for light colors, and a game's look can answer with `@media`. The rules inside it apply only when the player has asked for light, and give the page, the room's name, and the asides colors for a light page. It goes at the end of the file:
 
 ```css
 /* A player who asks for light gets the same night, at dawn. */
@@ -48,13 +54,23 @@ A player can ask their display for light colors, and a game's look can answer wi
     background: #f4f1ea;
     color: #22262b;
   }
+
+  .roomname {
+    color: #2b4a66;
+  }
+
+  .notification,
+  .parser {
+    color: #5d6670;
+  }
+}
 ```
 
 The player's own settings come first, if they say so: colors, type, size. A look is the start of how a game is read, and should never be the only way to read it. Light type on a dark page, as here, needs enough contrast between them.
 
 ## Paper
 
-What the player reads in the game is of two kinds: what the game tells them, and what they find written down. The memo, the invoice, and the radar's printout are typed or printed, and on a rich display they look it. That is a **class of the game's own**, in a `<span>`, in a paragraph of its own:
+What the player reads in the game is of two kinds: what the game tells them, and what they find written down. The memo, the invoice, and the radar's printout are typed or printed, and on a rich display they look it. That is a **class of the game's own**, in a `<span>`, in a paragraph of its own. In `evidence.hxn`, the memo's `readDesc` changes from words in `<q>` to this:
 
 ```hexicon
     readDesc = "It reads:
@@ -63,6 +79,35 @@ What the player reads in the game is of two kinds: what the game tells them, and
         and passed about. Let these leak, and let them laugh. Nobody laughed
         at goes looking for the truth.</span><.reveal lanternMemo> "
 ```
+
+The invoice and the printout change the same way. Their old `readDesc`s, with the words in `<q>` and `</q>`, are replaced:
+
+```hexicon
+invoice: Thing 'invoice; greyline effects; bill'
+    "An invoice on thick cream paper. "
+    readDesc = "It reads:
+        <p><span class=\"paper\">GREYLINE PRACTICAL EFFECTS, Burbank.
+        Creature fabrication, two (2). Photography, eighteen plates, to be
+        leaked. Total due: $48,000.</span><.reveal effectsInvoice> "
+    location = cabinets
+;
+```
+
+```hexicon
+printout: Thing 'printout; radar; log paper'
+    "A strip of printout from the radar, torn off and marked in red. "
+    readDesc = "It reads:
+        <p><span class=\"paper\">02:14:07. No return. 02:14:08. RETURN,
+        1,200 FT, STATIONARY.</span>
+        <p>Someone has circled it and written: <q>No track before. It didn’t
+        come from anywhere.</q><.reveal radarAppeared> "
+    location = commsRoom
+;
+```
+
+The printout's note in red is not printed, so it goes in a paragraph of its own after the paper, in `<q>` as before.
+
+The class itself is in the style sheet, after `.parser`:
 
 ```css
 /* The game's own class: what is typed or printed, on paper. */
@@ -99,7 +144,7 @@ On a rich display, the markup, which the style sheet sets as a sheet of paper:
 
 ## About, and credits
 
-A player who wants to know how to play the game types ABOUT, and CREDITS says who made it. The story says both:
+A player who wants to know how to play the game types ABOUT, and CREDITS says who made it. The story says both, in two methods that go in `story`, after `protagonist` and before `showIntro()`:
 
 ```hexicon
     // What ABOUT says: how the game is played.
@@ -114,11 +159,20 @@ A player who wants to know how to play the game types ABOUT, and CREDITS says wh
     }
 ```
 
+```hexicon
+    // What CREDITS says.
+    showCredit()
+    {
+        "<i>Calder Ridge</i> was written for the Hexicon tutorial, as an
+        example of a game made with Hexicon and Hexad. ";
+    }
+```
+
 ABOUT is where a game says what is not usual about it: here, the ways to talk to Sam, LOG IN and LOOK UP, and how cruel it is, which a player wants to know before they start. *Calder Ridge* can be lost, but never without UNDO.
 
 ## The walkthrough
 
-The scenarios have played the way through the game since chapter 3, a part at a time, each going on from the one before. A **walkthrough** puts them in order, from the start:
+The scenarios have played the way through the game since chapter 3, a part at a time, each going on from the one before. A **walkthrough** puts them in order, from the start. It goes at the end of `tests.hxn`:
 
 ```hexicon
 // The way through: the scenarios in order, from the road to the truth,
@@ -170,6 +224,8 @@ reachYard: Scenario 'reaching the yard'
 ;
 ```
 
+Each scenario in the way through gets a `playerTitle` and a `tellPlayer`, and so do the steps whose command a player might not think of. They are listed after this section, in *The rest of the players' words*.
+
 `--for-players` prints it with each part closed until it is opened, so that a player reads only as far as they are stuck:
 
 ```walkthrough
@@ -199,6 +255,265 @@ He comes down on the hour. Be somewhere he doesn’t go.
 ```
 
 It is printed only if it passes, so the walkthrough a player is given is one that works, today, with the game as it is. Change the guard's round, and the walkthrough either still works or isn't printed.
+
+## The rest of the players' words
+
+The scenarios after `reachYard` get their words for players the same way. Each scenario gains a `playerTitle` and a `tellPlayer`, and a step a `tellPlayer` where its command needs a hint. Nothing else in them changes:
+
+```hexicon
+// The spare keycard: the logbook says where it is.
+findCard: Scenario 'finding the keycard'
+    'The guard keeps a spare card under his desk, as his logbook says.'
+    after = reachYard
+    playerTitle = 'The guard post'
+    tellPlayer = 'The guard keeps a spare keycard, and his logbook says where.'
+;
++ Step 'east' 'The guard post is east of the yard.'
+    expect = (me.isIn(guardPost))
+;
++ Step 'open drawer. read logbook' 'The logbook says where the spare card is.'
+    mentions = 'under the desk'
+;
++ Step 'look under desk' 'It is taped there.'
+    expect = (keycard.isIn(me))
+    tellPlayer = 'Under the guard’s desk.'
+;
+```
+
+```hexicon
+// cleaner’s key.
+getIn: Scenario 'into the director’s office'
+    'The card opens the glass door, and the cleaner’s key the director’s.'
+    after = findCard
+    playerTitle = 'The admin building'
+    tellPlayer = 'Somebody has to clean the director’s office.'
+;
++ Step 'north' 'The card is in hand, so the reader lets the player in.'
+    expect = (me.isIn(lobby))
+;
++ Step 'north' 'The director’s door is locked.'
+    expect = (me.isIn(lobby) && directorsDoor.isLocked)
+;
++ Step 'east. take keyring' 'The cleaner’s keys are in the locker room.'
+    expect = (officeKey.isIn(me))
+    tellPlayer = 'The cleaner’s cart, in the locker room.'
+;
+```
+
+```hexicon
+    expect = (me.isIn(guardPost) && adminDoor.isLocked)
+;
+
+// Into the hangar: the director’s crank, turned twice in the door’s socket.
+intoHangar: Scenario 'into the hangar'
+    'The crank handle raises the great door, two turns for enough to duck
+    under, and the cover hides the craft.'
+    after = seeThrough
+    playerTitle = 'The hangar'
+    tellPlayer = 'The motor is off at night, but there is another way.'
+;
++ Step 'take handle' 'The crank is in the director’s office.'
+    expect = (crankHandle.isIn(me))
+;
++ Step 'south. south. west' 'The hangar is north of the yard.'
+    expect = (me.isIn(motorPool))
+;
++ Step 'north' 'The door is too heavy to lift.'
+    expect = (me.isIn(motorPool) && !hangarDoor.isOpen)
+;
++ Step 'put handle in socket. turn handle' 'One turn is a foot.'
+    expect = (hangarDoor.height == 1 && !hangarDoor.isOpen)
+    tellPlayer = 'The crank, from the director’s office.'
+;
++ Step 'turn handle' 'Two turns, and the door is high enough.'
+    expect = (hangarDoor.isOpen)
+;
++ Step 'north' 'Under the door, and in.'
+    expect = (me.isIn(hangar))
+;
++ Step 'pull cover' 'The cover hides the craft.'
+    expect = (!craft.isHidden)
+    tellPlayer = 'Under the cover.'
+;
+```
+
+```hexicon
+
+// Below, in the dark: the badge opens the steel door, and the phone's
+// flashlight lights the corridor.
+goBelow: Scenario 'finding the way below'
+    'The badge opens the steel door, and below it is dark until the phone’s
+    flashlight is on.'
+    after = lookAtCraft
+    playerTitle = 'Level B'
+    tellPlayer = 'You will need a badge, and a light.'
+;
++ Step 'south. east. north' 'The steel door is in the lobby.'
+    expect = (me.isIn(lobby))
+;
++ Step 'down' 'The badge opens it, and below there is no light.'
+    expect = (me.isIn(corridor) && !corridor.isIlluminated)
+;
++ Step 'west' 'In the dark, the way west can’t be found.'
+    expect = (me.isIn(corridor))
+;
++ Step 'turn on flashlight' 'The phone has a light.'
+    expect = (phoneLight.isOn && corridor.isIlluminated)
+    tellPlayer = 'Your phone has a flashlight.'
+;
+```
+
+```hexicon
+// room, but not the lab.
+pastGuard: Scenario 'getting past the guard'
+    'The lab is off his round, so waiting there lets him go by.'
+    after = goBelow
+    playerTitle = 'The guard’s round'
+    tellPlayer = 'He comes down on the hour. Be somewhere he doesn’t go.'
+;
++ Await 'He comes down, walks the corridor and the comms room, and goes.'
+    until = (guardRound.leg == 0 && clock.minutes() > 120)
+    within = 40
+    tellPlayer = 'Wait in the lab while he goes by.'
+;
+```
+
+```hexicon
+
+// The call: below ground it drops, and in the comms room Sam calls back.
+callBack: Scenario 'a call dropped and resumed'
+    'Below ground the call drops, and the comms room has a signal.'
+    after = pastGuard
+    playerTitle = 'The signal'
+    tellPlayer = 'Below ground, Sam can hear you in only one room.'
+;
+```
+
+```hexicon
+
+// The first layer: the alien evidence is fake, and the Bureau's memo says
+// why. The director's office has the rest of the hoax, and the records
+// office its photographs.
+seeThrough: Scenario 'the planted pieces seen through'
+    'The photographs are of costumes and props, the alloy is a press kit’s,
+    and the memo says the hoax is meant to be laughed at.'
+    after = getIn
+    playerTitle = 'The aliens'
+    tellPlayer = 'Look closely at the evidence, and at who made it.'
+;
++ Step 'x photographs. read fragment' 'The photographs are on the desk, and
+    the fragment is in the glass case.'
+    expect = (now.revealed(fakeTech) && now.revealed(pressAlloy))
+;
++ Step 'open drawer. read memo' 'The memo is in the director’s drawer.'
+    expect = (now.revealed(lanternMemo))
+    tellPlayer = 'The Bureau’s own words.'
+;
+```
+
+```hexicon
+
+// The second layer: the craft, which looks like something people built,
+// and the plate that is the first crack.
+lookAtCraft: Scenario 'the craft looked at'
+    'Under the cover, a craft that looks built by people, that nobody can
+    power, made by a company founded in 2049.'
+    after = intoHangar
+    playerTitle = 'The craft'
+    tellPlayer = 'Read everything there is on it.'
+;
++ Step 'x craft. read notes' 'The craft itself, and the engineers’ notes.'
+    expect = (now.revealed(humanCraft) && now.revealed(deadCraft))
+;
++ Step 'read plate' 'The plate by the hatch.'
+    expect = (now.revealed(made2049))
+    tellPlayer = 'When was its maker founded?'
+;
+```
+
+```hexicon
+// The third layer: what fits neither a hoax nor a secret aircraft.
+whatCame: Scenario 'what came in the craft'
+    'Under the sheets, two people; their fillings and their coin; and a
+    radar log that shows the craft appearing.'
+    after = callBack
+    playerTitle = 'What came in it'
+    tellPlayer = 'Look under the sheets.'
+;
++ Step 'read printout' 'The radar log is in the comms room.'
+    expect = (now.revealed(radarAppeared))
+;
++ Step 'south. east. pull sheet. x bodies' 'Under the sheets, the travelers.'
+    expect = (now.revealed(humanBodies))
+    tellPlayer = 'Under the sheets in the cold room.'
+;
+```
+
+```hexicon
+    expect = (now.revealed(autopsyFindings) && now.revealed(futureEffects))
+;
+
+// The lab's terminal: the badge logs in, and the craft's log is on it.
+readLog: Scenario 'reading the craft’s log'
+    'The engineer’s badge logs in to the lab’s terminal, which has the log
+    from the craft’s drive.'
+    after = whatCame
+    playerTitle = 'The craft’s log'
+    tellPlayer = 'The lab’s terminal takes the engineer’s badge.'
+;
+```
+
+```hexicon
+;
+
+// The director's computer: the password under his keyboard, the email, and
+// the safe's combination; and in the safe, Roswell.
+directorsFiles: Scenario 'the director’s files'
+    'His password is under his keyboard; his files have the email, and the
+    combination of the safe, which holds the Bureau’s file on Roswell.'
+    after = readLog
+    playerTitle = 'The director’s files'
+    tellPlayer = 'His password isn’t far from his keyboard.'
+;
++ Step 'east. up. north' 'Back up, once the guard has gone.'
+    expect = (me.isIn(directorsOffice))
+;
++ Step 'look under keyboard. read note' 'The password.'
+    expect = (now.revealed(directorsPassword))
+    tellPlayer = 'Under his keyboard.'
+;
+```
+
+```hexicon
+;
++ Step 'log in to computer' 'The password isn’t known.'
+    expect = (!directorsComputer.loggedIn)
+;
++ Step 'unlock safe' 'Nor is the combination.'
+    expect = (safe.isLocked)
+;
+
+// Out, and Sam's question: with all of it found, the truth.
+theTruth: Scenario 'the truth'
+    'Back on the road with everything, the player tells Sam it is a time
+    machine, and why.'
+    after = directorsFiles
+    playerTitle = 'So what is it?'
+    tellPlayer = 'Tell Sam what you think, and he will ask how you know.'
+;
++ Step 'south. south. west. south. west' 'The way out is the way in.'
+    expect = (me.isIn(serviceRoad))
+    mentions = 'Are you done'
+;
++ Step 'yes' 'Done: Sam asks what it is.'
+    mentions = 'So what is it'
+;
++ Step 'say it’s a time machine' 'The answer, with the facts for it.'
+    expect = (scenarioMemory.ending == endTruth)
+    mentions = 'coin dated 2063'
+    tellPlayer = 'It isn’t from out there. It’s from out then.'
+;
+```
 
 ## The whole game, checked
 

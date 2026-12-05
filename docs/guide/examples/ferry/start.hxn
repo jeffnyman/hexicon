@@ -27,7 +27,7 @@ riverbank: Room 'River Bank'
 ;
 
 // The ferryman, and the two states he can be in.
-+ ferryman: Actor 'ferryman; old; man him'
++ ferryman: Actor 'ferryman; old; man; him'
     "A lean old man in a patched coat. "
 ;
 

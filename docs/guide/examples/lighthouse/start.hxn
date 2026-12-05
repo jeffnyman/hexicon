@@ -55,7 +55,7 @@ lighthouseBase: Room 'Foot of the Lighthouse'
     otherSide = lighthouseDoor
 ;
 
-+ keeper: Actor 'old keeper; grey-bearded; man him'
++ keeper: Actor 'old keeper; grey-bearded; man; him'
     "The keeper is old and grey-bearded, and he is shivering. "
 ;
 

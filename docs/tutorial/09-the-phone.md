@@ -4,13 +4,23 @@ Sam has been on the call since the first chapter's introduction, and hasn't said
 
 ## The phone's own file
 
-The phone and Sam go in a third source file, `phone.hxn`:
+The phone and Sam go in a third source file, `phone.hxn`. The manifest's `sources` line changes to name it:
 
 ```toml
 sources = ["start", "guard", "phone"]
 ```
 
-The phone was in `start.hxn`, inside the player, written `++ phone`. In a file of its own it says where it starts with `location`:
+The new file begins as the guard's did:
+
+```hexicon
+// Calder Ridge: the phone, and Sam on the other end of it.
+
+import hexad;
+```
+
+The phone was in `start.hxn`, inside the player, written `++ phone`, with its flashlight after it as `+++ phoneLight`. Both move to `phone.hxn`, so remove them from `start.hxn`, with the comments above them: the player, `+ me`, is followed straight away by the car. Left in both files, each would be defined twice, and the game wouldn't build.
+
+In a file of its own the phone says where it starts with `location`:
 
 ```hexicon
 // The phone in the player's pocket: the call to Sam, the signal, the
@@ -114,7 +124,7 @@ Your phone buzzes. It’s Sam, calling back. “What happened? You went dead on
 me.”
 ```
 
-It runs on a daemon of its own:
+It runs on a daemon of its own, which goes at the end of `phone.hxn`:
 
 ```hexicon
 // The phone's minute runs from the start, as the guard's does.
@@ -125,7 +135,7 @@ phoneStart: InitObject
 
 ## The flashlight needs the battery
 
-The flashlight moves into `phone.hxn` with the phone. It is `+` now, in the phone, and it won't switch on when the battery is dead:
+The flashlight moves into `phone.hxn` with the phone, straight after it. It is `+` now, in the phone, and it won't switch on when the battery is dead:
 
 ```hexicon
 // The phone's flashlight, a part of it that switches on and off and is a
@@ -150,7 +160,7 @@ The handler gives only a `check()`. Its other stages are the `Flashlight`'s, so 
 
 ## Sam
 
-Sam is a character, and he is in the phone:
+Sam is a character, and he is in the phone, so he goes after the flashlight with a `+` of his own:
 
 ```hexicon
 // Sam, on the other end of the call. He is in the phone, so that he goes
@@ -190,7 +200,7 @@ You can’t talk to Sam just now.
 
 ## What Sam says
 
-What a character says is in **topic entries** inside him, each an answer to one kind of command about one thing ([Characters and Conversation](../guide/characters.md) has them all):
+What a character says is in **topic entries** inside him, each an answer to one kind of command about one thing ([Characters and Conversation](../guide/characters.md) has them all). They are `++`, so they go straight after Sam, before `modify me`:
 
 ```hexicon
 ++ HelloTopic
@@ -206,6 +216,29 @@ What a character says is in **topic entries** inside him, each an answer to one 
 ;
 ```
 
+He has answers about the flatbed, the guard, and the Bureau too:
+
+```hexicon
+++ AskTopic @flatbed
+    "<q>It went in at two in the morning, under a tarp,</q> Sam says. <q>A
+    shape that big doesn’t go in anywhere at two in the morning for no
+    reason.</q> "
+;
+
+++ AskTopic @guard
+    "<q>There’s one guard at night,</q> Sam says. <q>I watched for a week.
+    He goes round on the hour, and the rest of the time he’s out at the
+    gate, smoking.</q> "
+;
+
+++ AskTopic @tBureau
+    "<q>The Bureau of Atmospheric Survey,</q> Sam says, as if the name were
+    a joke. <q>Weather balloons. That’s the story.</q> "
+;
+```
+
+Last comes the answer to everything else, and then the two topics, which are objects of their own and not in Sam:
+
 ```hexicon
 ++ DefaultAnyTopic
     "<q>I don’t know,</q> Sam says. <q>You’re the one who’s there.</q> "
@@ -216,7 +249,7 @@ tBureau: Topic 'bureau; atmospheric survey; annex';
 ```
 
 - **A `HelloTopic`** answers TALK TO SAM, and starts a conversation.
-- **An `AskTopic`** answers ASK SAM ABOUT what its `@` names: a thing in the game, like the flatbed, or a `Topic`, something that can be talked about and is not a thing, like the lights over the ridge.
+- **An `AskTopic`** answers ASK SAM ABOUT what its `@` names: a thing in the game, like the flatbed or the guard, or a `Topic`, something that can be talked about and is not a thing, like the lights over the ridge or the Bureau.
 - **A `DefaultAnyTopic`** answers anything else.
 
 The player can ask only about what they know of. The flatbed is seen before it can be asked about. The guard isn't seen until it is too late, but Sam has told the player about him, so he is known from the start:
@@ -258,7 +291,7 @@ Sam says something the first time the player reaches each of the places he cares
     remarked = []
 ```
 
-`[motorPool -> '...', ...]` is a **table**: a value for each key, looked up with `remarks[room]`, which is nil for a room that isn't in it. `remarked` is the list of rooms he has spoken of, and `+=` adds one to it. The end of `tick()` looks the player's room up:
+`[motorPool -> '...', ...]` is a **table**: a value for each key, looked up with `remarks[room]`, which is nil for a room that isn't in it. `remarked` is the list of rooms he has spoken of, and `+=` adds one to it. Both go in the phone, after `hasSignal()` and before `tick()`. The end of `tick()` looks the player's room up:
 
 ```hexicon
         local room = me.getOutermostRoom();
@@ -292,6 +325,8 @@ office. If there’s anything, it’s there.”
 Hexad ends a conversation when the player walks away from the character. Sam goes along, in the phone, so his shouldn't end. Writing this chapter found that Hexad ended it anyway, and the next question was met with a greeting, as if the player had just picked up. Hexad now keeps the conversation when the character is carried by the player: Sam on the phone, or a parrot on a shoulder. A scenario keeps it so.
 
 ## The scenarios
+
+The scenarios go at the end of `tests.hxn`.
 
 ```hexicon
 // The call: below ground it drops, and in the comms room Sam calls back.

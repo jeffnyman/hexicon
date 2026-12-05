@@ -119,9 +119,9 @@ commands:
                                walkthroughs named), and report how they
                                went: the exit status is 0 if they all
                                passed, 1 if not, and 2 if the game could
-                               not be built or played them. The game
-                               includes Hexad's extensions/scenarios.
-                               The options are:
+                               not be built or played them. The game's
+                               manifest has to include Hexad's
+                               extensions/scenarios. The options are:
       -f <manifest>, --library-path <dir>
                                as for build
       --walkthroughs           play every walkthrough as well

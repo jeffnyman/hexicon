@@ -36,6 +36,11 @@ one marked `walkthrough` part of a walkthrough it prints (--print, and
 So the guide and the tutorial show only code that builds and output that
 a game gives.
 
+Each chapter of the tutorial also has to show all of its game's new
+source: every line that steps/NN adds or changes from steps/NN-1 has to
+be in a block of chapter NN (blank lines, comments, and lone punctuation
+aside). So a reader who writes what the chapters show has the game.
+
 The examples are built and played side by side, each in a folder of its
 own, and what each says is printed in their order, as if one at a time.
 
@@ -49,6 +54,7 @@ Exit status: 0 if all is as it should be, 1 otherwise.
 
 import argparse
 import concurrent.futures
+import difflib
 import os
 from urllib.parse import unquote
 import re
@@ -383,6 +389,69 @@ def check_page(folder, page, names, problems):
     return blocks
 
 
+def significant(line):
+    """Whether a line of source is one a reader has to write: not blank,
+    not a comment, and not only punctuation, such as a lone ';'."""
+    stripped = line.strip()
+    if not stripped or stripped.startswith(("//", "/*", "*", "#")):
+        return False
+    return re.search(r"[A-Za-z0-9]", stripped) is not None
+
+
+def shown_lines(page):
+    """Each line of a tutorial page's source blocks, stripped."""
+    shown, kind = set(), None
+    for line in text(os.path.join(TUTORIAL, page)).split("\n"):
+        if kind is None:
+            fence = re.match(r"^```(\w*)\s*$", line)
+            if fence:
+                kind = fence.group(1)
+        elif line == "```":
+            kind = None
+        elif KINDS.get(kind) == "sources":
+            shown.add(line.strip())
+    return shown
+
+
+def check_continuity(problems):
+    """A chapter of the tutorial has to show every line of source its
+    game adds or changes, so that a reader who writes what each chapter
+    shows has the game its step has. Each line that steps/NN has, and
+    steps/NN-1 has not in that place, has to be in a block of chapter
+    NN; blank lines, comments, and lone punctuation are left out."""
+    if not os.path.isdir(STEPS):
+        return
+    pages = {}
+    for page in os.listdir(TUTORIAL):
+        chapter = re.match(r"^(\d+)-.*\.md$", page)
+        if chapter:
+            pages[chapter.group(1)] = page
+    previous = None
+    for step in sorted(os.listdir(STEPS)):
+        folder = os.path.join(STEPS, step)
+        if not os.path.isdir(folder) or step not in pages:
+            continue
+        shown = shown_lines(pages[step])
+        for file in sorted(os.listdir(folder)):
+            if not file.endswith((".hxn", ".hxh", ".toml", ".css")):
+                continue
+            new = text(os.path.join(folder, file)).split("\n")
+            before = os.path.join(previous, file) if previous else None
+            old = text(before).split("\n") if before and os.path.exists(before) else []
+            matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+            for tag, _, _, first, last in matcher.get_opcodes():
+                if tag not in ("replace", "insert"):
+                    continue
+                for number in range(first, last):
+                    line = new[number]
+                    if significant(line) and line.strip() not in shown:
+                        problems.append(
+                            f"tutorial/{pages[step]}: steps/{step}/{file}:{number + 1}"
+                            f" is in no block of the chapter: {line.strip()}"
+                        )
+        previous = folder
+
+
 def check_pages(guide, steps, problems):
     blocks = 0
     for page in sorted(os.listdir(GUIDE)):
@@ -459,6 +528,7 @@ def main():
                 print(line)
             problems.extend(found)
     check_pages(guide, steps, problems)
+    check_continuity(problems)
     for problem in problems:
         print("DIFF " + problem)
     sys.exit(1 if problems else 0)
