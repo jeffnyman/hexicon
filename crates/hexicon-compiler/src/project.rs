@@ -409,17 +409,53 @@ pub fn read_project(
                 "error: unable to read manifest \"{opt_file}\""
             )]));
         };
-        let args = manifest::game_args(&text).map_err(|problem| {
+        let manifest = manifest::game_args(&text).map_err(|problem| {
             ProjectError::Failed(vec![format!("error: {opt_file}: {problem}")])
         })?;
         reader.opt_file_path = Some(path_name(&opt_file).to_owned());
         reader.manifest = true;
-        reader.parse(&args)?;
+        // The manifest's options, then the command line's again, so that
+        // what the command line says (-o, -D, --no-warnings, ...) wins:
+        // before the manifest's modules, whose libraries may look a
+        // macro up, as Hexad does $(LANGUAGE).
+        let (options, modules) = manifest.args.split_at(manifest.modules_at);
+        reader.parse(options)?;
+        let in_manifest = reader.opt_file_path.take();
+        reader.parse(&command_line_options(args))?;
+        reader.opt_file_path = in_manifest;
+        reader.parse(modules)?;
     }
     if reader.lib_err {
         return Err(ProjectError::Failed(reader.messages));
     }
     reader.finish()
+}
+
+/// The options at the start of a command line, as `Reader::parse` reads
+/// them, but for `-f`, which names the manifest.
+fn command_line_options(args: &[String]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < args.len() && args[at].starts_with('-') {
+        let arg = &args[at];
+        let long = arg.split_once('=').map_or(arg.as_str(), |(name, _)| name);
+        if matches!(long, "--source" | "--test" | "--library" | "--resources") {
+            break;
+        }
+        // How many words the option is: two where its value is the next.
+        let words = match long {
+            "--library-path" | "--charset" if !arg.contains('=') => 2,
+            _ if long.starts_with("--") => 1,
+            _ if matches!(arg.as_str(), "-f" | "-o" | "-I" | "-D" | "-U") => 2,
+            _ => 1,
+        };
+        let end = (at + words).min(args.len());
+        if !arg.starts_with("-f") {
+            out.extend(args[at..end].iter().cloned());
+        }
+        at = end;
+    }
+    out
 }
 
 impl Reader<'_, '_> {

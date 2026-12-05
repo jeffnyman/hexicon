@@ -58,20 +58,20 @@ Its options say the same things a manifest can, and a few more. The ones an auth
 |---|---|
 | `-d` | Builds for debugging: see [A build for debugging](#a-build-for-debugging). |
 | `-f <manifest>` | Reads another manifest, or the one in another folder, instead of `hexicon.toml` here. |
-| `-o <game>` | Where to write the game, when the manifest does not say, as its `image`. |
+| `-o <game>` | Where to write the game, in place of the manifest's `image`. |
 | `-D <name>=<text>` | Defines a macro, as the manifest's `[defines]` does. `-D <name>` alone defines it as nothing. |
 | `-U <name>` | Undefines a macro. |
 | `-I <dir>` | A folder to look for files named by `#include` in. |
 | `--library-path <dir>` | A folder to look for libraries in, as below. |
 | `--warnings-as-errors` | A warning stops the build: no game is written, and the exit status is 1. |
-| `--no-warnings` | Builds without showing warnings. |
+| `--no-warnings`, `--warnings` | Builds without showing warnings, or with them, as a build does by default. |
 | `-v` | Lists the sources as they are compiled, and the steps after. |
 | `--preinit`, `--no-preinit` | Whether the game is run once before it is written, to set itself up: by default, yes, unless `-d`. |
 | `--charset <name>` | The character set of sources that do not say what they are in. The default is UTF-8. |
 | `--source-text-groups` | Each object records the source it is in, as its `sourceTextGroup`. |
 | `--no-system` | Builds without the system library, for a program that is not a game on Hexad. |
 
-A manifest's `image` and `[defines]` are read after the command line, so they take the place of `-o` and `-D` for the same things.
+What the command line says wins over what the manifest says: `-o` over its `image`, `-D` and `-U` over its `[defines]`, and `--warnings` over its `warnings = false`. A `-D` is seen by the libraries too, so `-D LANGUAGE=...` chooses the language Hexad is built in.
 
 A library is looked for, by name, in the folders `--library-path` names, then in the folders of the `HEXICON_LIB` environment variable (separated by `:`, or `;` on Windows), and last among the libraries built into `hexicon`: the system library and Hexad. A library is a folder with a `hexicon.toml` of its own, or a `.toml` file of its name. `hexicon test` and `hexicon doc` take `--library-path` too.
 

@@ -3131,6 +3131,39 @@ fn two_files_of_one_name_are_two_modules_but_one_file_cannot_come_twice() {
 }
 
 #[test]
+fn the_command_line_wins_over_the_manifest() {
+    let manifest = "[game]\nlibraries = [\"hexad\"]\nsources = [\"main\"]\nimage = \"game.hxg\"\n\n\
+                    [defines]\nLANGUAGE = \"english\"\nLEVEL = 1\n\n[build]\nwarnings = false\n";
+    let mut files = Files::default()
+        .with("hexicon.toml", manifest)
+        .with("main.hxn", "");
+    let project = read(&mut files, &[]).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(project.image.as_deref(), Some("game.hxg"));
+    assert!(!project.warnings);
+
+    let project = read(&mut files, &["-o", "other.hxg", "-DLEVEL=2", "--warnings"])
+        .unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(project.image.as_deref(), Some("other.hxg"));
+    assert!(project.warnings);
+    let level = project
+        .options
+        .defines
+        .iter()
+        .rev()
+        .find(|(name, _)| name == "LEVEL")
+        .map(|(_, value)| value.as_str());
+    assert_eq!(level, Some("2"));
+
+    // A library's $(LANGUAGE) sees the command line's, too.
+    let found = read(&mut files, &["-D", "LANGUAGE=klingon"]);
+    assert!(
+        matches!(&found, Err(crate::ProjectError::Failed(problems))
+            if problems.iter().any(|p| p.contains("klingon"))),
+        "{found:?}"
+    );
+}
+
+#[test]
 fn a_game_can_have_a_source_named_as_one_of_hexads() {
     // Hexad has a status.hxn and a score.hxn; so can a game.
     let mut files = Files::default()

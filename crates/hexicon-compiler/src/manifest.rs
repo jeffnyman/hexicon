@@ -234,7 +234,18 @@ fn check_sections(top: &Table, known: &[&str]) -> Result<(), String> {
 
 /// The options a game's manifest stands for, as the command line takes
 /// them.
-pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
+/// The options a game's manifest stands for, as the command line takes
+/// them: first its options, then, from `modules_at` on, its modules.
+pub(crate) struct GameArgs {
+    pub args: Vec<String>,
+    pub modules_at: usize,
+}
+
+fn push(args: &mut Vec<String>, items: &[&str]) {
+    args.extend(items.iter().map(|&s| s.to_owned()));
+}
+
+pub(crate) fn game_args(text: &[u8]) -> Result<GameArgs, String> {
     let top = parse(text)?;
     if top.contains_key("library") {
         return Err("this is the manifest of a library, not of a game".to_owned());
@@ -252,7 +263,6 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
         "stylesheets",
     ])?;
     let mut args: Vec<String> = Vec::new();
-    let mut push = |items: &[&str]| args.extend(items.iter().map(|&s| s.to_owned()));
 
     if let Some(build) = section(&top, "build")? {
         build.check_keys(&[
@@ -268,46 +278,46 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
             "system",
         ])?;
         if build.boolean("system")? == Some(false) {
-            push(&["--no-system"]);
+            push(&mut args, &["--no-system"]);
         }
         if build.boolean("debug")? == Some(true) {
-            push(&["-d"]);
+            push(&mut args, &["-d"]);
         }
         match build.boolean("preinit")? {
-            Some(true) => push(&["--preinit"]),
-            Some(false) => push(&["--no-preinit"]),
+            Some(true) => push(&mut args, &["--preinit"]),
+            Some(false) => push(&mut args, &["--no-preinit"]),
             None => {}
         }
         if build.boolean("warnings")? == Some(false) {
-            push(&["--no-warnings"]);
+            push(&mut args, &["--no-warnings"]);
         }
         if build.boolean("warnings-as-errors")? == Some(true) {
-            push(&["--warnings-as-errors"]);
+            push(&mut args, &["--warnings-as-errors"]);
         }
         if build.boolean("verbose")? == Some(true) {
-            push(&["-v"]);
+            push(&mut args, &["-v"]);
         }
         if build.boolean("source-text-group")? == Some(true) {
-            push(&["--source-text-groups"]);
+            push(&mut args, &["--source-text-groups"]);
         }
         if let Some(charset) = build.string("charset")? {
-            push(&["--charset", &charset]);
+            push(&mut args, &["--charset", &charset]);
         }
         for path in build.strings("include-paths")? {
-            push(&["-I", &path]);
+            push(&mut args, &["-I", &path]);
         }
         for path in build.strings("library-paths")? {
-            push(&["--library-path", &path]);
+            push(&mut args, &["--library-path", &path]);
         }
     }
 
     if let Some(defines) = section(&top, "defines")? {
         for (name, value) in defines.table {
             match value {
-                Value::String(s) => push(&["-D", &format!("{name}={s}")]),
-                Value::Integer(n) => push(&["-D", &format!("{name}={n}")]),
-                Value::Boolean(true) => push(&["-D", name]),
-                Value::Boolean(false) => push(&["-U", name]),
+                Value::String(s) => push(&mut args, &["-D", &format!("{name}={s}")]),
+                Value::Integer(n) => push(&mut args, &["-D", &format!("{name}={n}")]),
+                Value::Boolean(true) => push(&mut args, &["-D", name]),
+                Value::Boolean(false) => push(&mut args, &["-U", name]),
                 _ => {
                     return Err(format!(
                         "\"{name}\" in [defines] must be a string, a number, or true or false"
@@ -318,9 +328,10 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     }
 
     if let Some(image) = game.string("image")? {
-        push(&["-o", &image]);
+        push(&mut args, &["-o", &image]);
     }
     let _ = game.string("name")?;
+    let modules_at = args.len();
 
     // The libraries, then the sources, as a project file has them,
     // unless a list of modules gives the order.
@@ -333,18 +344,18 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     }
     for module in modules {
         match module {
-            ModuleRef::Source(source) => push(&["--source", &source]),
+            ModuleRef::Source(source) => push(&mut args, &["--source", &source]),
             ModuleRef::Library {
                 name,
                 exclude,
                 include,
             } => {
-                push(&["--library", &name]);
+                push(&mut args, &["--library", &name]);
                 for module in exclude {
-                    push(&["--exclude", &module]);
+                    push(&mut args, &["--exclude", &module]);
                 }
                 for module in include {
-                    push(&["--include", &module]);
+                    push(&mut args, &["--include", &module]);
                 }
             }
         }
@@ -353,7 +364,7 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     // Its tests, such as its scenarios, after everything else: sources
     // that a build for debugging takes in and one for release leaves out.
     for test in game.strings("tests")? {
-        push(&["--test", &test]);
+        push(&mut args, &["--test", &test]);
     }
 
     // A game's style sheets are resources too: a rich display applies
@@ -361,12 +372,12 @@ pub(crate) fn game_args(text: &[u8]) -> Result<Vec<String>, String> {
     let mut resources = game.strings("resources")?;
     resources.extend(game.strings("stylesheets")?);
     if !resources.is_empty() {
-        push(&["--resources"]);
+        push(&mut args, &["--resources"]);
         for resource in resources {
-            push(&[&resource]);
+            push(&mut args, &[&resource]);
         }
     }
-    Ok(args)
+    Ok(GameArgs { args, modules_at })
 }
 
 fn bad_libraries(section: &str) -> String {
