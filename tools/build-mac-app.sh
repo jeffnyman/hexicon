@@ -10,8 +10,10 @@
 #   rustup target add aarch64-apple-darwin x86_64-apple-darwin
 #
 # The app is signed for this Mac alone ("ad hoc"), which is enough to run
-# it here. A Mac that downloads it will refuse it until it is signed with
-# a Developer ID and notarized by Apple, which is for a release.
+# it here. A Mac that downloads it won't open it at first, until it is
+# allowed with Open Anyway in System Settings > Privacy & Security (see the
+# README). Signing it with a Developer ID and having Apple notarize it
+# would end that.
 #
 # usage: build-mac-app.sh
 

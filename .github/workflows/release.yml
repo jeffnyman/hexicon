@@ -12,7 +12,8 @@
 #            whose version must be the tag's
 #
 # None is signed yet: Windows warns before the installer runs, and a Mac
-# refuses the app until it is signed with a Developer ID and notarized.
+# won't open the app at first, until it is allowed with Open Anyway in
+# System Settings > Privacy & Security (see the README).
 #
 # The .deb names its maintainer from the repository's variables, DEBFULLNAME
 # and DEBEMAIL (Settings > Secrets and variables > Actions > Variables); without
