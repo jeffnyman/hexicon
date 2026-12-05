@@ -520,9 +520,8 @@ impl Vm {
                         *self.top_mut(0) = result;
                     }
                     Opcode::Inc => match self.top(0) {
-                        // The reference interpreter does not check this one
-                        // for overflow.
-                        Value::Int(n) => *self.top_mut(0) = Value::Int(n.wrapping_add(1)),
+                        // As every other integer sum: past 32 bits, a Decimal.
+                        Value::Int(n) => *self.top_mut(0) = self.int_add(n, 1)?,
                         operand => match self.add(operand, Value::Int(1))? {
                             Some(result) => *self.top_mut(0) = result,
                             None => {

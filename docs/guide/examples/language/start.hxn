@@ -35,8 +35,7 @@ values()
     "<<toString(3 is in (1, 2, 3))>> <<toString(4 not in (1, 2, 3))>>\n";
     // A shift in << >> goes in parentheses: >> would end the << >>.
     "<<(-16 >> 2)>> <<(-16 >>> 28)>> <<(1 << 4)>>\n";
-    // An integer is 32 bits. Past that, arithmetic gives a number, but for
-    // adding 1, which wraps around.
+    // An integer is 32 bits. Past that, arithmetic gives a number.
     local most = 2147483647;
     "<<most + 2>> <<most * 2>> <<most + 1>>\n";
 }

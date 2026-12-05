@@ -17,7 +17,7 @@ python tools/program-check.py hello      # or some
 python tools/program-check.py --accept   # record what Hexicon does now
 ```
 
-The programs started as TADS 3 programs, written to compare Hexicon's compiler with the reference compiler, and were later converted to Hexicon. A program was kept only if the reference compiler, given the original, did what Hexicon did with it: both built an image or neither did, and both printed the same. Three programs were kept even though Hexicon deliberately differs from the reference in them: in what the VM says about itself, and in how `hexicon` reports an image it cannot run.
+The programs started as TADS 3 programs, written to compare Hexicon's compiler with the reference compiler, and were later converted to Hexicon. A program was kept only if the reference compiler, given the original, did what Hexicon did with it: both built an image or neither did, and both printed the same. Four programs were kept even though Hexicon deliberately differs from the reference in them: in what the VM says about itself, in how `hexicon` reports an image it cannot run, and in adding 1 to the largest integer, which the reference wraps to the smallest and Hexicon makes a `Decimal`, as it does every other sum too large for an integer (`hand/numbers`).
 
 A program that never finishes is built but not run.
 

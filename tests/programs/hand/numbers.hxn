@@ -14,6 +14,7 @@ shelf: object
     // Decimal, made when the program is compiled.
     width = 1.25
     weights = [0.5, 12, 3.75e2]
+    count = 0
 
     // Arithmetic on constants is done by the compiler.
     area = (1.25 * 4)
@@ -39,6 +40,22 @@ _main(args)
 
     // The same numbers when the program does the arithmetic.
     local x = 1.5;
+
+    // Integer arithmetic that runs past 32 bits gives a Decimal, adding 1
+    // too (where the reference interpreter wraps), however it is written.
+    local most = 2147483647;
+    local more = most;
+    line(most + 1);
+    line(most + 2);
+    line(++more);
+    shelf.count = most;
+    ++shelf.count;
+    line(shelf.count);
+    local counts = [most];
+    counts[1]++;
+    line(counts[1]);
+    local least = -2147483647 - 1;
+    line(least - 1);
     line(x + 2.25);
     line(x / 4);
     line(shelf.width * 2 + shelf.weights[3]);

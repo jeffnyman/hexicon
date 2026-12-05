@@ -79,7 +79,7 @@ main(args)
 3 1 3.5
 ```
 
-An integer is 32 bits, from -2147483648 to 2147483647. Arithmetic that goes past that gives a number instead. Adding 1 is the exception: `most + 1`, and `++` on a property or an element of a list, wrap around from the largest integer to the smallest.
+An integer is 32 bits, from -2147483648 to 2147483647. Arithmetic that goes past that gives a number instead, however it is written: `+`, `-`, `*`, and `++` and `--` too.
 
 ```hexicon
     local most = 2147483647;
@@ -87,7 +87,7 @@ An integer is 32 bits, from -2147483648 to 2147483647. Arithmetic that goes past
 ```
 
 ```transcript
-2147483649 4294967294 -2147483648
+2147483649 4294967294 2147483648
 ```
 
 A whole number written in the source that is too big for an integer is a number too, and the build warns of it.

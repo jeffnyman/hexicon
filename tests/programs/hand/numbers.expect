@@ -1,15 +1,15 @@
-image: 5cad8a7aeb51a8330044e18b31a33e8f8b7e6b73a2ec12157e1f91053f44ec5e
+image: 09cc34d81be86042f5fefc341373a2d00c18ba788ebc00e7d4bd6bc590532007
 --- messages
-warning: constant value exceeds integer range; promoted to Decimal
-  --> numbers.hxn:36
-   |
-36 |     line(2147483647 + 1);
-   |
-
 warning: constant value exceeds integer range; promoted to Decimal
   --> numbers.hxn:37
    |
-37 |     line(0x100000000);
+37 |     line(2147483647 + 1);
+   |
+
+warning: constant value exceeds integer range; promoted to Decimal
+  --> numbers.hxn:38
+   |
+38 |     line(0x100000000);
    |
 --- output
 3.75
@@ -20,6 +20,12 @@ half is 0.5
 2147483648
 4294967296
 1
+2147483648
+2147483649
+2147483648
+2147483648
+2147483648
+-2147483649
 3.75
 .375
 377.5
