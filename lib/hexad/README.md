@@ -17,7 +17,7 @@ adv3Lite's manual, templates, and cut-down variants (`adv3Liter`, `adv3Litest`) 
 - The built-in functions have Hexicon's names (`hexicon.hxh`).
 - Its header is `hexad.hxh`, which its sources import (`import hexad;`). It is built on Hexicon's system library, with Hexicon's names (`hexicon.hxh`, `ProgramObject`, `FileTypeSave`), and its own `adv3LibInit` and `adv3LibPreinit` are `hexadInit` and `hexadPreinit`.
 - Actions and their handlers are Hexicon's declarations (`action Take(dobj): TAction`, `dobj Take { ... }`, `dobj Search as LookIn`), not `DefineTAction`, `dobjFor`, and `asDobjFor`. They make the same program. `hexad.hxh` keeps the macros, so a game may use either.
-- The library's `ModuleID` is `moduleHexad`, which VERSION shows as "Hexad version 0.1.0", where adv3Lite has `moduleAdv3Lite`.
+- The library's `ModuleID` is `moduleHexad`, which VERSION shows as "Hexad version 0.2.0", where adv3Lite has `moduleAdv3Lite`.
 
 Until 2026-11-24 a comparison played adv3Lite's games on both libraries and checked that this was all that differed. Those games, in Hexicon, are now played on Hexad alone by `tools/game-check.py`.
 

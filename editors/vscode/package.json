@@ -3,7 +3,7 @@
   "displayName": "Hexicon",
   "publisher": "jeffnyman",
   "icon": "./icons/hexicon.png",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write, build, and play Hexicon games in VS Code: its language and its English, Hexad's snippets, the compiler's problems, a game played in a tab, and the manifest checked as you type.",
   "license": "GPL-3.0-or-later",
   "author": {

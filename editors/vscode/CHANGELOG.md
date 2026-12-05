@@ -4,9 +4,18 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Changed
 
 - The `story` snippets, in Hexicon and in English, give the story a new IFID of its own, not a placeholder.
+- The extension works with `hexicon` 0.2.0 or later, which makes a new IFID (`hexicon ifid`) and warns of a game with none, or with one that is not an IFID.
+- The README is clearer throughout.
+
+### Fixed
+
+- The manifest's schema takes the `ifid` key a library's manifest gives, as Hexad's does, and no longer marks it as unknown.
+- The README's links and pictures work on the Marketplace's page, and it no longer links to a page that isn't there.
 
 ## [0.1.0] - 2026-12-01
 
