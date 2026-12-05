@@ -11,7 +11,7 @@ The same game plays on two kinds of display:
 
 A game is written once for both. What it writes for a rich display is markup, in its strings: HTML, as a web page has it, held to what Hexicon allows (see [What a game may write](#what-a-game-may-write)). A display of text takes the words from it.
 
-`hexicon run --rich --script walk.txt game.hxg` plays a game as a rich display would, taking its commands from `walk.txt`, one to a line, and writes what that display is given, as text: a way to see that a game says what you meant it to, without a window.
+`hexicon run --rich --script walk.txt game.hxg` plays a game as a rich display would, taking its commands from `walk.txt` (see [Playing from a script](program.md#playing-from-a-script) for how such a file is written), and writes what that display is given, as text: a way to see that a game says what you meant it to, without a window.
 
 ## Pictures
 
@@ -174,6 +174,10 @@ Hexad marks its own text with classes, so that a style sheet can set each part o
 | `announceObj` | each object named, when a command does several |
 | `statusroom`, `statusscore` | the status line's room and score |
 | `picture` | a `Picture` |
+| `choices` | a moment's choices, each a link, on a display that shows links ([Choices](choices.md)) |
+| `choices only` | the same, in a game of choices only: both classes, `.choices.only` |
+| `choice-n` | a choice's number, in its link |
+| `choices-system` | UNDO, SAVE, and RESTORE, after the choices in a game of choices only |
 
 ```css
 /* Hexad's own text, by its classes: the room's name, and its asides. */
@@ -242,11 +246,11 @@ A style sheet can say what changes with the size of the window, or with the play
 Hexicon holds a game's markup and style to a list, so that a game shows the same wherever it is played, and can do nothing in the window but show itself:
 
 - **Elements**: those of HTML 3.2 (paragraphs, line breaks, headings, lists, tables, `<b>`, `<i>`, `<font>`, `<center>`, `<blockquote>`, `<img>`, image maps, links), and `<span>`, `<div>`, `<figure>`, and `<figcaption>`; with `class`, `style`, and `title` on any of them. TADS's own are understood too: `<sound>`, `<bq>`, `<nobr>`, `<tab>`, `<title>` (the window's title), `<aboutbox>` (what "About this game" shows), `<body>` (a window's colors and picture), and `<banner>` (a pane at a side of the window: `<banner id=notes align=right width=20%>...</banner>` puts what is in it there, in place of what that banner had, and `<banner remove id=notes>` takes it away). An `<img>` can have an `hsrc` and an `asrc`, the pictures for the pointer over it and for it pressed.
-- **CSS**: colors and backgrounds; fonts; text alignment, decoration, indent, transform, and spacing; margins, padding, borders, and rounded corners; widths and heights; `display` (block, inline, inline-block, none, and flex); floats; list styles; the borders and spacing of tables; `@media` for the window's width, light and dark, contrast, and reduced motion; and `@font-face`, for a font among the game's resources.
+- **CSS**: colors and backgrounds; fonts; text alignment, decoration, indent, transform, and spacing; `line-height`, `white-space`, and `vertical-align`; margins, padding, borders, and rounded corners; widths and heights, and their `min-` and `max-`; `display` (block, inline, inline-block, none, and flex), and a flex box's `flex-direction`, `flex-wrap`, `justify-content`, `align-items`, and `gap`; floats, and `clear`; list styles; the borders and spacing of tables; `image-rendering`, for a picture drawn bigger as crisp pixels; `@media` for the window's width and orientation, light and dark, contrast, reduced motion, and print; and `@font-face`, for a font among the game's resources.
 - **Left out**: scripts, `onclick` and the like, forms, frames, and anything that names a file or an address outside the game's own resources. A link is always a command. What the list does not have is dropped before the display sees it, and a game's `!important` is taken out, since only the player may put their own choices first.
 
 ## The player's settings
 
-On a rich display, the player has settings of their own: colors (the game's, light, dark, or high contrast), the font and its size, the width of the text, pictures, sounds, music, and links, and a style sheet of their own. The game's look comes first, unless the player says theirs does, as a reader of a web page can. Turning pictures, sounds, or links off tells the game as well, so that a `Picture` shows its words, and a `Sound` plays nothing.
+On a rich display, the player has settings of their own: colors (the game's, light, dark, or high contrast), the font and its size, the width of the text, pictures, sounds, music, and links, and a style sheet of their own. Their "Display" setting can make the player a display of plain text, as a terminal is, instead of a rich one; it takes effect when a game is next opened. The game's look comes first, unless the player says theirs does, as a reader of a web page can. Turning pictures, sounds, or links off tells the game as well, so that a `Picture` shows its words, and a `Sound` plays nothing.
 
 A game's look is the start of how it is read, not the end. Colors with too little contrast between them, type too small to read, and words that are only in a picture shut some players out: a player can change them, but should not have to.

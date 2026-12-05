@@ -49,7 +49,7 @@ You can also build Hexicon yourself. It is written in Rust and needs Rust 1.98 o
 cargo build --release
 ```
 
-That builds the `hexicon` program into `target/release`. Hexad, and everything else a game needs, is built into the program. Then, to jump start creating a game:
+That builds the `hexicon` program into `target/release`. Hexad, and everything else a game needs, is built into the program. The commands below run it as `hexicon`, so first add `target/release` to your `PATH`, or copy the program to a folder that is on it; otherwise, run it by its full path. Then, to jump start creating a game:
 
 ```
 hexicon new my-game

@@ -53,6 +53,12 @@ riverbank: Room 'River Bank'
     "<q>Sit down, and we'll be off,</q> he says. "
 ;
 
+// A topic suggested by name, which leads to a question.
++++ AskTopic @tBoat
+    "<q>She leaks a bit,</q> he says. <q>Can you swim?</q><.convnodet swimNode> "
+    autoName = true
+;
+
 // Something he does himself, when its time comes: once he is paid, he
 // calls the player aboard, and that starts a conversation.
 ++ callAboard: AgendaItem
@@ -121,6 +127,25 @@ riverbank: Room 'River Bank'
 
 tRiver: Topic 'river';
 tIsland: Topic 'island';
+tBoat: Topic 'boat';
+
+// A question the ferryman asks: what the player says next is the answer.
+swimNode: ConvNode @ferryman
+    nodeContinuationMsg = "<q>Well?</q> the ferryman says. <q>Can you swim?</q> "
+;
+
++ YesTopic
+    "<q>Yes,</q> you say.<.p><q>Good,</q> he says. <q>Then you can bail.</q> "
+;
+
++ NoTopic
+    "<q>No,</q> you say.<.p><q>Then sit in the middle,</q> he says, <q>and
+    keep still.</q> "
+;
+
++ DefaultAnyTopic
+    "<q>Can you swim or not?</q> he says.<.convstay> "
+;
 
 // What the ferryman lets slip: something the player can learn.
 island: Fact;

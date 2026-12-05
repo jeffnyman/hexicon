@@ -61,7 +61,7 @@ Time passes.
 The ferryman spits into the river.
 ```
 
- Hexad runs it only on a turn the player is not talking to him, and only while the player can see him, so that he does not fidget through a conversation, or out of sight. So a state's list is for what he is seen doing. What must happen whether or not anyone is watching, such as finishing a meal or walking off after a while, belongs elsewhere:
+Hexad runs it only on a turn the player is not talking to him, and only while the player can see him, so that he does not fidget through a conversation, or out of sight. Nor does it run on a turn he carries out an agenda item (below): that is what he does that turn. So a state's list is for what he is seen doing. What must happen whether or not anyone is watching, such as finishing a meal or walking off after a while, belongs elsewhere:
 - in an `AgendaItem`, which he carries out whether the player can see him or not, though, like the list, not on a turn he is talked to;
 - or in a `Daemon` or a `Fuse`, which runs every turn, or after so many, whatever else is going on.
 
@@ -91,7 +91,15 @@ A lean old man in a patched coat. He has been paid.
 “In you get, then,” the ferryman says, and holds the boat steady.
 ```
 
-A character can also be given an item later, with `addToAgenda(item)`. Moving him is `moveInto(room)`, as for any thing, or `travelVia(connector)` to have him seen to leave and arrive.
+A character can also be given an item later, with `addToAgenda(item)`. Some kinds of agenda item are ready by a rule of their own:
+
+| Agenda item | Is ready |
+|---|---|
+| `ConvAgendaItem` | on a turn the player has not talked to him, when he can talk to the player and is not waiting for an answer (see [Questions he asks](#questions-he-asks)): for something he says of his own accord |
+| `DelayedAgendaItem` | once the turn count reaches its `readyTime`. `setDelay(turns)` sets that so many turns from now, and returns the item, so that `ferryman.addToAgenda(item.setDelay(2))` has him do it two turns later |
+| `FollowAgendaItem` | every turn, to lead the player through the connectors in its `connectorList`, one at a time. Until the player FOLLOWs him, he is described as waiting to be followed, and fidgets as his state does. When he has gone through the last, its `noteArrival()` is called |
+
+An item of one of these kinds that is given an `isReady` of its own keeps the rule only if it calls `inherited()` in it. Moving him is `moveInto(room)`, as for any thing, or `travelVia(connector)` to have him seen to leave and arrive.
 
 ## What characters say
 
@@ -115,7 +123,9 @@ What a character says is in **topic entries** inside him. Each answers one kind 
 | Topic entry | Answers |
 |---|---|
 | `HelloTopic` | the start of a conversation: TALK TO, HELLO, or a first question |
+| `ImpHelloTopic` | only a start not asked for: a first question before any greeting. A `HelloTopic` then answers only TALK TO and HELLO |
 | `ByeTopic` | its end: BYE, or walking away |
+| `ImpByeTopic` | only an end not asked for: walking away, or his ending it. A `ByeTopic` then answers only BYE |
 | `AskTopic`, `TellTopic`, `AskTellTopic` | ASK ABOUT, TELL ABOUT, or either |
 | `AskForTopic` | ASK FOR |
 | `GiveTopic`, `ShowTopic`, `GiveShowTopic` | GIVE TO, SHOW TO, or either |
@@ -123,9 +133,10 @@ What a character says is in **topic entries** inside him. Each answers one kind 
 | `SayTopic` | SAY |
 | `YesTopic`, `NoTopic` | YES and NO |
 | `CommandTopic` | an order given to him: FERRYMAN, ROW |
+| `KissTopic`, `HitTopic`, `TouchTopic` | KISS, HIT or ATTACK, and TOUCH or FEEL him. These are not conversation, and start none |
 | `DefaultAnyTopic` | anything no other entry answers |
 
-There are defaults for each kind too (`DefaultAskTopic`, `DefaultGiveTopic`, and so on), for anything of that kind no other entry answers.
+There are defaults for each kind too (`DefaultAskTopic`, `DefaultGiveTopic`, and so on), for anything of that kind no other entry answers. THINK ABOUT is answered by a `Thought`, which is a topic entry too, but the player's own: the game's thoughts are inside a `ThoughtManager` object, not in a character.
 
 ### What a topic is about
 
@@ -269,3 +280,101 @@ A lean old man in a patched coat. He has been paid.
 >ask him about island
 “Sit down, and we’ll be off,” he says.
 ```
+
+### Suggesting topics
+
+TOPICS lists what the player could talk about, and so does a greeting, after what the character says. An entry is suggested only if it has a `name`, for an `AskTopic` the words that follow "you could ask him about": `name = 'the boat'`, or `autoName = true` to have the name made from what the entry is about. `YesTopic` and `NoTopic` have theirs already. Once paid, the ferryman has something to say about his boat:
+
+```hexicon
+// A topic suggested by name, which leads to a question.
++++ AskTopic @tBoat
+    "<q>She leaks a bit,</q> he says. <q>Can you swim?</q><.convnodet swimNode> "
+    autoName = true
+;
+```
+
+```hexicon
+tBoat: Topic 'boat';
+```
+
+The entry is in his paid state, so it is not suggested before then:
+
+```transcript
+>talk to ferryman
+“You again,” he says.
+
+(You could ask him about the boat.)
+
+>topics
+You could ask him about the boat.
+```
+
+Only an entry that is active, and that would answer if the player took the suggestion, is listed. It is suggested until it has been used `timesToSuggest` times: once, or, for an event list, as many times as it has responses. `timesToSuggest = nil` has it suggested for good. Asked about once, the boat is not suggested again:
+
+```transcript
+>topics
+You have nothing in mind to discuss with the ferryman just now.
+```
+
+`<.topics>` in what is printed lists the suggestions at the end of the turn.
+
+### Questions he asks
+
+When the ferryman asks whether the player can swim, the player's next words should be taken as the answer. The point in the conversation where he waits for it is a **conversation node**, a `ConvNode`, with the topic entries that make sense only there. A node is an object of its own, named, put in the character by `@ferryman`, as `location = ferryman` would; its entries follow it, with one `+`:
+
+```hexicon
+// A question the ferryman asks: what the player says next is the answer.
+swimNode: ConvNode @ferryman
+    nodeContinuationMsg = "<q>Well?</q> the ferryman says. <q>Can you swim?</q> "
+;
+
++ YesTopic
+    "<q>Yes,</q> you say.<.p><q>Good,</q> he says. <q>Then you can bail.</q> "
+;
+
++ NoTopic
+    "<q>No,</q> you say.<.p><q>Then sit in the middle,</q> he says, <q>and
+    keep still.</q> "
+;
+
++ DefaultAnyTopic
+    "<q>Can you swim or not?</q> he says.<.convstay> "
+;
+```
+
+`<.convnode swimNode>`, in what he says about the boat, puts the conversation at the node, `swimNode` being its name in the source. `<.convnodet swimNode>`, as above, does the same and lists the node's suggestions:
+
+```transcript
+>ask him about boat
+“She leaks a bit,” he says. “Can you swim?”
+
+(You could say yes or no.)
+```
+
+While the conversation is at the node, its entries come before any others, and they are used nowhere else. Here the node's `DefaultAnyTopic` answers even a question about the chapel, which he would otherwise answer. Its `<.convstay>` keeps the conversation at the node: without it, the node lasts only for the player's next words.
+
+On a turn the player says nothing to him, the node's `nodeContinuationMsg`, if it has one, is what he does that turn: a reminder that he is waiting.
+
+```transcript
+>ask him about chapel
+“Can you swim or not?” he says.
+
+>wait
+Time passes.
+
+“Well?” the ferryman says. “Can you swim?”
+```
+
+An answer without `<.convstay>` ends the node, and its entries go with it: a second NO is met with the `DefaultAnyTopic` of the ferryman himself.
+
+```transcript
+>no
+“No,” you say.
+
+“Then sit in the middle,” he says, “and keep still.”
+
+>no
+He only grunts.
+```
+
+BYE, or walking away, ends the node too, with the conversation.

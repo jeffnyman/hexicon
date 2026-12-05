@@ -24,6 +24,8 @@ A `Thing` can be picked up and carried. These classes cannot be:
 |---|---|---|
 | `Fixture` | Fixed in place: furniture, a portrait on a wall | `The portrait is fixed in place.` |
 | `Heavy` | A fixture too heavy to move | `The trunk is too heavy to move.` |
+| `Component` | A fixture that is part of another thing, and is in it: a clock's pendulum | `You can’t have that, it’s part of the grandfather clock.` |
+| `Immovable` | Not fixed in place, and so listed like a thing that can be taken; TAKE is refused only when the player tries it | `You cannot take the crate.` |
 | `Decoration` | Scenery, only to be looked at: every action but EXAMINE and GO TO gets `The window is not important.` | as for any other action |
 | `Distant` | A decoration out of reach: every action but EXAMINE gets `The church spire is too far away.` (GO TO too, unless it has a `destination`) | as for any other action |
 | `Unthing` | Something not there at all, which the player may try to refer to: every action gets its `notImportantMsg` | as for any other action |
@@ -46,6 +48,24 @@ A `Thing` can be picked up and carried. These classes cannot be:
 ```
 
 The message a fixture gives is its `cannotTakeMsg`, and a decoration's is its `notImportantMsg`; either can be given a value of its own. The actions a decoration does answer are its `decorationActions`.
+
+### Parts of things
+
+A part of a thing, such as a handle, a dial, or a pendulum, is a `Component`, put in the thing it is part of. It can be examined and referred to wherever the thing is, and it cannot be taken away from it:
+
+```hexicon
+// Part of the clock: it cannot be taken away from it.
+++ pendulum: Component 'pendulum; brass'
+    "A brass pendulum swings behind the glass. "
+;
+```
+
+```transcript
+>take pendulum
+You can’t have that, it’s part of the grandfather clock.
+```
+
+`++` puts it in the clock, as `+` puts the clock in the landing. Like any fixture it is not listed, so the description of the thing it is part of is the place to mention it.
 
 ### What a room's description lists
 
@@ -180,6 +200,8 @@ A weak word in the name, `'Q1 (glyph)'`, is shown without its parentheses.
 
 Neither gives way when the player asks for all of them, by ALL or a plural, and a thing gives way only to things its words fit as well: when the player's word is part of one thing's name and only another word for the other, Hexad has chosen already. `vocabLikelihood`, a number added to a thing's score whenever the player's words fit it (0 by default), makes a thing likelier or less likely to be chosen without ruling it out.
 
+A `CollectiveGroup` answers for several things at once, for some actions only. Each thing names it in its `collectiveGroups`, and when the player's words fit more than one of them, the group takes the actions in its `collectiveActions` (EXAMINE, by default) and the things take the rest. With a gold coin and a silver coin in a group called `'coins; ; coin; them'`, X COINS says `There’s a gold coin and a silver coin here.`, while TAKE COIN asks which and TAKE COINS takes both. The group is a fixture, and is not listed.
+
 ### One thing in several places
 
 Some things are in more than one room at once: the sky, a river along its bank. A `MultiLoc` is, with its rooms in `locationList`: `sky: MultiLoc, Distant 'sky' "..." locationList = [lane, yard];`. And some are one thing seen as separate objects, as a door is from each of its sides: each lists the others in `getFacets`, so that IT, HIM, or HER after one can mean another (a door's two sides are facets of each other already).
@@ -212,6 +234,8 @@ You eat the apple.
 (first taking the scarf)
 Okay, you’re now wearing the scarf.
 ```
+
+Furniture the player can get on is a `Platform`, as [Containers and Doors](containers-and-doors.md) says. With Hexad's postures extension (`include = ["extensions/postures"]`), which keeps track of whether the player is standing, sitting, or lying, a `Chair` is a platform for sitting on, not lying on, and a `Bed` one for lying on: GET ON CHAIR sits on the chair, and GET ON BED lies on the bed.
 
 ### Hidden things
 
@@ -285,9 +309,9 @@ Exits go one way. The landing's `up` reaches the attic, and the attic has a `dow
 
 To ask whether that list shows a way, as a compass or a map would, a room has `isExitListed(dir)`: on the landing, `isExitListed(upDir)` is true and `isExitListed(westDir)` nil. An exit that only says something is listed until the player has tried it and found it leads nowhere.
 
-### Stairs and ladders
+### Stairs, ladders, and passages
 
-The landing's way up is a ladder, which the player can also climb. A `StairwayUp` is a thing and an exit at once: going up it, or CLIMB LADDER, goes to its `destination`. A `StairwayDown` is the same, going down:
+The landing's way up is a ladder, which the player can also climb. A `StairwayUp` is a thing and an exit at once: going up it, CLIMB LADDER, or CLIMB UP LADDER goes to its `destination`. A `StairwayDown` is the way down: going down it, or CLIMB DOWN LADDER, goes to its `destination`, and CLIMB LADDER on its own does not:
 
 ```hexicon
 // A ladder, which leads up, and can be climbed: UP and CLIMB LADDER
@@ -306,9 +330,34 @@ The landing's way up is a ladder, which the player can also climb. A `StairwayUp
 ```
 
 ```transcript
+>climb ladder
+You can’t climb the ladder, but you could go down it.
+
 >climb down ladder
 Landing
 ```
+
+A `Passage` is a thing and an exit for a way through: a gap, an arch, a tunnel. Going its way, GO THROUGH it, ENTER it, or GO ALONG it goes to its `destination`. The attic's `west` is a gap:
+
+```hexicon
+// A way through: WEST, GO THROUGH GAP, and ENTER GAP all go to the crawl
+// space.
++ gap: Passage 'gap; narrow'
+    "A gap between the joists, just wide enough to crawl through. "
+    destination = crawlSpace
+;
+```
+
+```transcript
+>go through gap
+Crawl space
+A cramped space under the eaves, where the roof comes down to the boards. The
+gap leads back east.
+```
+
+An `Enterable` is the outside of somewhere the player can go into, such as a shed seen from a garden. It is a fixture, not an exit: ENTER SHED, LOOK IN SHED, and SEARCH SHED go to its `destination`, or through its `connector` if the way in is a door, while the room's `in` is written as for any other exit.
+
+A `SecretDoor` is a door that does not look like one, and that OPEN does not open: the game opens it with `makeOpen(true)`, from a button or a lever. Until then it is no exit at all: going its way is as if there were none, and it is not among the ways the player could go. Once open, CLOSE closes it. It can have other words while it is open, in its `vocabWhenOpen`; with a `vocab` of `''` the player cannot refer to it at all while it is closed. Doors in general are on the [Containers and Doors](containers-and-doors.md) page.
 
 A thing that is not an exit itself can still send the player one way, from a handler: `goInstead(north)` goes north instead of doing the action, so that ENTER MILL, say, is going in by the mill's door.
 
@@ -362,6 +411,23 @@ The tea chest would never go down the ladder.
 
 `describePushTravel(via)` is what is said as it goes, and `describeMovePushable(connector, dest)` what is said when it gets there.
 
+### Regions and outdoor rooms
+
+A `Region` is a group of rooms, such as a house or a village. Its `rooms` lists them (or each room names its regions in its `regions`), and a region can be in a larger one by its own `regions`; `isIn(region)` asks whether a room is in one. A region has methods of its own that Hexad calls:
+
+- `regionBeforeAction()` and `regionAfterAction()`, before and after each action in any of its rooms;
+- `travelerEntering(traveler, origin)` and `travelerLeaving(traveler, dest)`, as someone comes into it from a room outside it, or leaves it for one;
+- `regionDaemon()`, each turn the player is in it.
+
+```
+house: Region
+    rooms = [hall, study]
+    travelerLeaving(traveler, dest) { "You leave the house. "; }
+;
+```
+
+With Hexad's roomparts extension (`include = ["extensions/roomparts"]`), every room has four walls and a ceiling the player can examine. An `OutdoorRoom` has no walls, and a sky in place of the ceiling.
+
 ### Light and dark
 
 A room is lit, unless it says it is not:
@@ -369,9 +435,10 @@ A room is lit, unless it says it is not:
 ```hexicon
 attic: Room 'Attic'
     "Dust lies thick on the boards, and the roof slopes low. A ladder leads
-    down. "
+    down, and a narrow gap in the west wall leads into a crawl space. "
 
     down = atticLadder
+    west = gap
     isLit = nil
 ;
 ```
@@ -399,10 +466,28 @@ Done.
 
 >climb ladder
 Attic
-Dust lies thick on the boards, and the roof slopes low. A ladder leads down.
+Dust lies thick on the boards, and the roof slopes low. A ladder leads down,
+and a narrow gap in the west wall leads into a crawl space.
 ```
 
-A lightable thing answers LIGHT and PUT OUT; TURN ON and TURN OFF are for things that switch (`isSwitchable`). A lamp the player will want to turn on can take it as lighting with `dobj SwitchOn as Light` and `dobj SwitchOff as Extinguish`.
+A lightable thing answers LIGHT and PUT OUT; TURN ON and TURN OFF are for things that switch (`isSwitchable`), such as a `Switch`, which FLIP also turns on or off. A `Flashlight` is a switch that gives light while it is on, and it takes LIGHT as TURN ON and PUT OUT as TURN OFF:
+
+```hexicon
+// A light that switches: LIGHT TORCH is TURN ON TORCH.
++ torch: Flashlight 'torch; electric; flashlight'
+    "An electric torch. "
+;
+```
+
+```transcript
+>light torch
+Done.
+
+>turn off torch
+Done.
+```
+
+A lightable thing the player will want to turn on can take it as lighting the other way round, with `dobj SwitchOn as Light` and `dobj SwitchOff as Extinguish`.
 
 A thing with `visibleInDark = true` can be seen in the dark without lighting anything else, like the stars.
 

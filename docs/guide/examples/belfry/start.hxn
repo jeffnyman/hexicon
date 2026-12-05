@@ -66,6 +66,16 @@ modify verb Jump ('jump' | 'leap'): ;
 belfry: Room 'Belfry'
     "A bare stone room under the bell. A rope hangs from it, beside a rusty
     lever, and there is a niche in the wall. "
+
+    // The room is told of every action in it, and stops one with exit.
+    roomBeforeAction()
+    {
+        if (now.actionIs(Drop) && now.dobj == hammer)
+        {
+            "Not here: it would fall through the gaps in the floor. ";
+            exit;
+        }
+    }
 ;
 
 + me: Player 'you'
@@ -139,6 +149,17 @@ belfry: Room 'Belfry'
     dobj Ring as Pull
 ;
 
+// Another rope, which can be pulled, but is not the rope to pull.
++ spareRope: Thing 'spare rope; coiled; coil rope'
+    "A coil of spare rope. "
+
+    dobj Pull
+    {
+        verify() { logicalRank(50); }
+        action() { "The coil slides across the floor. "; }
+    }
+;
+
 // A dial with settings: TURN DIAL TO 2, or SET it.
 + dial: Fixture 'chime dial; brass; dial'
     "A brass dial for the chimes, set to <<curSetting>>. "
@@ -173,6 +194,21 @@ belfry: Room 'Belfry'
 
 + feather: Thing 'feather; grey pigeon'
     "A grey pigeon feather. "
+;
+
+// A pigeon, told of every action it is in scope for, as all things are.
++ pigeon: Fixture 'pigeon; grey'
+    "A grey pigeon, high on a beam. "
+    specialDesc = "A grey pigeon watches you from a beam. "
+
+    afterAction()
+    {
+        if (bell.humming)
+        {
+            "The pigeon takes fright and flies out through the louvres. ";
+            moveInto(nil);
+        }
+    }
 ;
 
 // A lever that works only once it is clean.

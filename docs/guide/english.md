@@ -42,6 +42,12 @@ Where the player starts is said once:
 The player is on the Rocky Shore.
 ```
 
+A story must say it. One that does not fails to build:
+
+```
+error: Say where the player starts: “The player is in the Hall.”
+```
+
 and what the player starts with, as many times as there are things:
 
 ```english
@@ -91,13 +97,13 @@ The tin box is an openable container on the Rocky Shore. "A battered tin
 box, wedged between two rocks." It is also called the battered tin box.
 ```
 
-A thing can be `openable`, `open`, `closed`, `locked`, `unlocked`, `lit`, `unlit`, `switchable`, `lightable`, `wearable`, `edible`, `fixed`, `portable`, `transparent`, `enterable`, `climbable`, or `familiar` (known before it is seen: "Everyone knows of it." says the same). Several are said together: "The chest is closed and locked."
+A thing can be `openable`, `open`, `closed`, `locked`, `unlocked`, `lit`, `unlit`, `switchable`, `lightable`, `wearable`, `edible`, `fixed`, `portable`, `transparent`, `enterable`, `climbable`, or `familiar` (known before it is seen: "Everyone knows of it." or "Everybody knows about it." says the same). Several are said together: "The chest is closed and locked."
 
 ## Names
 
 A thing's name is what the player sees and types: "the small brass key" is shown as "a small brass key", and is "key", "brass key", or "small brass key" to the player. A name with no article ("Mary is a woman.") is a proper name. "Some water" is water, not a water.
 
-"Also called" gives more words for it, which the player can type but does not see:
+"Also called" gives more words for it, which the player can type but does not see, and can give several at once ("It is also called the brass lamp and the lantern."):
 
 ```english
 The old keeper is a man in the Foot of the Lighthouse. He is also called
@@ -158,8 +164,8 @@ The actions are taking, picking up, dropping, examining, looking at, opening, cl
 
 A rule can have conditions, after "when", joined by "and":
 
-- what a thing is: "when the lamp is switched on", "when the box is not open". Anything a thing can be (above) can be tested, and "switched on", "switched off", "visited", "seen", and "known" too;
-- what the player has: "when the player has the key", "when the player does not have the key";
+- what a thing is: "when the lamp is switched on", "when the box is not open". Anything a thing can be (above) can be tested, and "switched on", "switched off", "visited", "unvisited", "seen", "unseen", and "known" too;
+- what the player has: "when the player has the key", "when the player does not have the key"; "carries" or "holds" says the same as "has", as do "is carrying" and "is holding", and "does not carry", "does not hold", "is not carrying", and "is not holding" the same as "does not have";
 - what is here: "when the keeper is here", where the player is;
 - where something is: "when the player is in the Lamp Room", "when the coin is in the box".
 
@@ -183,9 +189,9 @@ story ends in victory.
 What a rule does is said after its colon, and in the sentences after it:
 
 - quoted text, shown;
-- a score: "It scores a point: "lighting the lamp"." or "It scores 2 points: ...", with what it is for, which FULL SCORE lists. It is scored once, however often the rule happens, and the story's total is the sum of its scores;
-- an ending: "The story ends in victory.", "in defeat.", "in death.", or simply "The story ends.";
-- a change: "Now the box is open.", "Now the lamp is switched off.", "Now the key is in the box.", "Now the key is nowhere."
+- a score: "It scores a point: "lighting the lamp"." or "It scores 2 points: ..." ("This scores ..." says the same), with what it is for, which FULL SCORE lists. It is scored once, however often the rule happens, and the story's total is the sum of its scores;
+- an ending: "The story ends in victory.", "in defeat.", "in failure." (the same as defeat), "in death.", or simply "The story ends.";
+- a change: "Now the box is open.", "Now the lamp is switched off.", "Now the key is in the box.", "Now the key is nowhere.", or "Now the storm is known." ("familiar" says the same), so the player can ask about it.
 
 An action that scores and does nothing else can be said in one sentence:
 
@@ -198,6 +204,8 @@ A rule can also happen at the end of every turn, as the player waits or acts. It
 ```english
 Every turn when the player is in the Office: "The clock on the wall ticks."
 ```
+
+With no condition, "Every turn: ...", it happens at the end of every turn.
 
 A rule becomes the thing's handler for its action, which [Actions and Their Handlers](actions.md) is about. An "instead" or an "after" is its `action()`: the rules instead of the action, or else the action itself, as its class does it, and then the rules after it. An "instead" also has a `verify()` and a `check()` that let the action through when the rule applies, and a "before" is the thing's `beforeAction()`. One thing differs in an action with two objects, as UNLOCK DOOR WITH KEY: the door's handler acts before the key's, so an "after" rule on the door happens just before the key unlocks it.
 
@@ -273,6 +281,8 @@ Its prompt is "Which way? >".
 It allows commands, and when it ends: "The boy shrugs, and leads the goat
 away."
 ```
+
+Each can also be a sentence of its own: "It allows commands." and "When it ends: "...".".
 
 A test can ask which moment is current: "the moment "swaying" is current", or "no moment is current".
 
@@ -352,7 +362,7 @@ A walkthrough is tests played one after another, from the start of the game, as 
 The walkthrough "the way across" plays "the oars", then "crossing".
 ```
 
-`hexicon test` plays the tests, and `hexicon test --walkthroughs` the walkthroughs after them. A test that fails says which step, and its sentence:
+`hexicon test` plays the tests, and `hexicon test --walkthroughs` the walkthroughs after them. A walkthrough printed for players (`--for-players`, as [A walkthrough for players](testing.md#a-walkthrough-for-players) describes) has no words for players from English tests, which have no way to give a `playerTitle` or a `tellPlayer`: each test is a part named by the test's name, and each step its command alone. A test that fails says which step, and its sentence:
 
 ```
 FAILED   the oars

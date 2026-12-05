@@ -21,3 +21,10 @@
 <line>wait
 <line>wait
 <line>talk to ferryman
+<line>topics
+<line>ask him about boat
+<line>ask him about chapel
+<line>wait
+<line>no
+<line>no
+<line>topics

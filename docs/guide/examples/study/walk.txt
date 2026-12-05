@@ -36,3 +36,14 @@
 <line>south
 <line>close cabinet
 <line>lock cabinet
+<line>open cabinet
+<line>north
+<line>east
+<line>unlock closet door
+<line>east
+<line>take coat
+<line>close door
+<line>west
+<line>hang coat on hook
+<line>east
+<line>hang coat on peg

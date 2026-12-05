@@ -4,10 +4,13 @@ Values:
 true nil
 small default
 true true
+-4 15 16
+2147483649 4294967294 -2147483648
 
 Strings:
 Hello, Ada!
 Ada has 3 letters.
+[] [nil] [true]
 It is Ada.
 first second third
 ADA da 2

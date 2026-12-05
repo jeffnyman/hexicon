@@ -35,7 +35,29 @@ How a thing holds others depends on its class:
 
 A `Booth` or `Platform` that is somewhere to hide, a wardrobe or a locker, says `isHidingPlace = true`: HIDE on its own then gets in it, as HIDE IN THE WARDROBE does anywhere.
 
-A surface for hanging things on, such as a hook or a peg, says `canHangOnMe = true`, and HANG COAT ON HOOK is then PUT COAT ON HOOK; HANG COAT on its own asks on what. Anything else has nothing to hang things on.
+HANG COAT ON PEG needs a peg that says `canHangOnMe = true`. It is then PUT COAT ON PEG, so the peg must also be something things are put on: a `Surface`. A thing that says `canHangOnMe` but is not a surface refuses ("You can't put anything on the hook."), and a thing that does not say it has no way to hang anything on it. HANG COAT on its own asks on what. The closet off the hall has a peg:
+
+```hexicon
+// Something to hang things on: a Surface that says canHangOnMe.
++ peg: Surface, Fixture 'peg'
+    "A wooden peg. "
+    canHangOnMe = true
+;
+```
+
+The brass hook in the hall is for attaching things to (see [Things attached to things](#things-attached-to-things)), not for hanging them on:
+
+```transcript
+>hang coat on hook
+There’s no way to hang anything on the brass hook.
+
+>east
+Closet
+A closet, with a peg on the wall. The hall is to the west.
+
+>hang coat on peg
+You put the coat on the peg.
+```
 
 A room's exit can lead into one: with `in = wardrobe`, IN is GET IN THE WARDROBE. A connector's `destination` can be one too, in another room, and the traveler arrives in it.
 
@@ -156,6 +178,9 @@ A thing with a `keyList` is `lockableWithKey` unless it says otherwise, and anyt
     "A cabinet with glass doors. "
     isTransparent = true
     keyList = [smallKey]
+
+    // OPEN, when it is locked, first unlocks it with a key at hand.
+    autoUnlock = true
 ;
 ```
 
@@ -197,7 +222,17 @@ You are carrying a keyring (on which is a small key).
 Locked.
 ```
 
- A key can also list what it fits itself, in `actualLockList`; the things it looks as if it might fit, in `plausibleLockList`; and those the player knows it fits, in `knownLockList`, which fills as they use it. When the player says UNLOCK without saying with what, Hexad looks first among the keys they are holding, on a keyring or not: one known to fit, if they have one, or else one that might. If they hold none, it picks a key within reach, and takes it first. A thing's `keyList` puts it among its keys' actual locks and their plausible ones.
+ A key can also list what it fits itself, in `actualLockList`; the things it looks as if it might fit, in `plausibleLockList`; and those the player knows it fits, in `knownLockList`, which fills as they use it. When the player says UNLOCK without saying with what, Hexad looks first among the keys they are holding, on a keyring or not: one known to fit, if they have one, or else one that might. If they hold none, it picks a key within reach, and takes it first. A thing's `keyList` puts it among its keys' actual locks and their plausible ones, and its `knownKeyList` names those of its keys the player knows fit it from the start. A `knownKeyList` counts only on a thing that has a `keyList` too.
+
+OPEN on something locked says that it is locked. A thing that says `autoUnlock = true`, like the glass cabinet, is unlocked first, with a key at hand that might fit it, chosen as UNLOCK chooses one, though only among the keys the player is holding or has on a keyring they hold. With no such key, OPEN says that it is locked, as before:
+
+```transcript
+>open cabinet
+(first unlocking the glass cabinet with the small key)
+Opened.
+```
+
+A container whose door is a thing of its own, a cupboard with a cupboard door, gives the door the class `ContainerDoor`, with `+` to put it in the cupboard. OPEN, CLOSE, LOCK, and UNLOCK on the door go to the cupboard's `remapIn` part (see [One thing with several parts](#one-thing-with-several-parts)), and the door is open when that part is. It cannot be taken.
 
 ## Doors
 
@@ -218,17 +253,65 @@ A door is two objects, one in each room, each the `otherSide` of the other, as i
 ;
 ```
 
-A door is opened and closed, and locked with a `keyList` or a `lockability` of its own, like any other thing that does; and whatever happens to one side happens to the other. It starts closed, unless it says `isOpen = true`. A player who walks into a closed door, if it is not locked, opens it first:
+A door is opened and closed, and locked with a `keyList` or a `lockability` of its own, like any other thing that does; and whatever happens to one side happens to the other. It starts closed, unless it says `isOpen = true`. A player who walks into a closed door opens it first:
 
 ```transcript
 >north
 (first opening the door)
 
 Hall
-A cold hall, with a brass hook on the wall. The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south, and a
+closet to the east.
+```
+
+A locked door stays locked, even when the player holds its key, unless it says `autoUnlock = true` (see [Locks and keys](#locks-and-keys)). The closet door does not:
+
+```transcript
+>east
+(first trying to open the closet door)
+The closet door is locked.
+
+>unlock closet door
+(with the small key)
+Unlocked.
 ```
 
 A door also answers to the name of the room it leads to: THE DOOR TO THE HALL, or the HALL DOOR, which tells it from another in the same room. A door that should not give away where it leads says `namedByDestination = nil`.
+
+## A door that is one object
+
+The `symconn` extension has a door that is one object in both its rooms, a `SymDoor`. A game names the extension in its manifest:
+
+```toml
+libraries = ["system", { name = "hexad", include = ["extensions/symconn"] }]
+```
+
+The door is the exit of one room, its `room1`, and its `room2` is where it leads. It is in both rooms, so it is defined without a `+`, and the exit back from `room2`, the opposite way, is set up for it: the closet's west is the closet door.
+
+```hexicon
+// One door, in both the hall and the closet: a SymDoor, from the symconn
+// extension. Its room2 is the room it leads to from the room whose exit
+// it is.
+closetDoor: SymDoor 'closet door'
+    "A narrow door. "
+    room2 = closet
+    keyList = [smallKey]
+;
+```
+
+It locks, opens, and closes as a `Door` does. Closed from the closet, it is closed from the hall:
+
+```transcript
+>close door
+Done.
+
+>west
+(first opening the closet door)
+```
+
+It also answers to the way it leads from the room the player is in: the EAST DOOR in the hall, the WEST DOOR in the closet.
+
+The extension sets up a way back for a room's other exits too: an exit straight to another room gives that room the opposite exit back, unless it has one that way already or another way back. A room that says `autoBackConnections = nil` sets up no ways back from its exits.
 
 ## Things attached to things
 

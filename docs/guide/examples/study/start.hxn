@@ -60,6 +60,9 @@ study: Room 'Study'
     "A cabinet with glass doors. "
     isTransparent = true
     keyList = [smallKey]
+
+    // OPEN, when it is locked, first unlocks it with a key at hand.
+    autoUnlock = true
 ;
 
 ++ medal: Thing 'medal; silver'
@@ -90,9 +93,10 @@ study: Room 'Study'
 
 hall: Room 'Hall'
     "A cold hall, with a brass hook on the wall. The study is to the
-    south. "
+    south, and a closet to the east. "
 
     south = hallDoor
+    east = closetDoor
 ;
 
 // Something to attach things to, and something to attach.
@@ -113,6 +117,29 @@ hall: Room 'Hall'
 + hallDoor: Door 'door'
     "A plain door. "
     otherSide = studyDoor
+;
+
+// One door, in both the hall and the closet: a SymDoor, from the symconn
+// extension. Its room2 is the room it leads to from the room whose exit
+// it is.
+closetDoor: SymDoor 'closet door'
+    "A narrow door. "
+    room2 = closet
+    keyList = [smallKey]
+;
+
+closet: Room 'Closet'
+    "A closet, with a peg on the wall. The hall is to the west. "
+;
+
+// Something to hang things on: a Surface that says canHangOnMe.
++ peg: Surface, Fixture 'peg'
+    "A wooden peg. "
+    canHangOnMe = true
+;
+
+++ coat: Thing 'coat; old'
+    "An old coat. "
 ;
 
 // The key is hidden, so it has no location: it is defined here, after the

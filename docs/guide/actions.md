@@ -92,6 +92,42 @@ BONG. The note rolls out over the town.
 BONG. The note rolls out over the town.
 ```
 
+A thing's `doInstead(Toll, bell)` does the same as `replaceAction(Toll, bell)`: the other action is carried out, and the first is done there, so nothing after it in the handler runs. `doNested(Toll, bell)` carries out the other action as part of the first, which then goes on: an `action()` of `doNested(Toll, bell); "The rope swings back. ";` tolls the bell and then says that the rope swings back.
+
+### Which object the player meant
+
+When a word names more than one thing, Hexad asks each one's `verify()` for the action and takes the thing that answers best. Each answer has a rank: a handler that says nothing, as an empty `verify()`, gives 100; `illogicalNow()` gives 40, `illogical()` 30, `illogicalSelf()` 20 (for an action on itself, as putting the rag in the rag). A handler can give a rank of its own, with `logicalRank(n)`: the action is allowed, but the thing is less likely, or more likely, to be the one meant. The spare rope can be pulled, but it is not the rope to pull:
+
+```hexicon
+// Another rope, which can be pulled, but is not the rope to pull.
++ spareRope: Thing 'spare rope; coiled; coil rope'
+    "A coil of spare rope. "
+
+    dobj Pull
+    {
+        verify() { logicalRank(50); }
+        action() { "The coil slides across the floor. "; }
+    }
+;
+```
+
+So PULL ROPE pulls the bell rope, as before. Without the rank, Hexad would ask which. Named, the spare rope is pulled; and where both are as likely, as for EXAMINE, Hexad asks:
+
+```transcript
+>pull spare rope
+The coil slides across the floor.
+```
+
+```transcript
+>x rope
+Which do you mean, (1) the rope or (2) the spare rope?
+
+>spare
+A coil of spare rope.
+```
+
+`nonObvious` allows the action at a rank of 30, and `dangerous` at 90; neither lets Hexad choose the thing on its own, for an object the player left out or for an action it would do first (as it takes the hammer before HIT BELL). They are for actions that work, but that the player should have to ask for by name.
+
 ### The indirect object
 
 In a two-object action, each object has a handler for its role. CLEAN LEVER WITH RAG asks the lever's `dobj CleanWith` and the rag's `iobj CleanWith`. By default nothing can be cleaned with, so the rag says it can:
@@ -219,6 +255,76 @@ The dial goes from 1 to 3.
 
 What the player says comes as text, `'2'`, not the number 2.
 
+Hexad has classes that do this much already, in `gadget.hxn` among its sources:
+
+| Class | Gives |
+|---|---|
+| `Settable` | SET ... TO, to one of its `validSettings`, a list of texts such as `['low', 'high']`; anything else is refused with "That is not a valid setting for the slider." |
+| `Dial` | the same, with TURN ... TO as well |
+| `NumberedDial` | a dial whose settings are the whole numbers from `minSetting` to `maxSetting`; TURN DIAL TO THREE is TURN DIAL TO 3 |
+| `Button` | PUSH, which calls its `makePushed()` and says "Click!" |
+| `Lever` | PULL and PUSH, which call `makePulled(true)` and `makePulled(nil)`; `isPulled` is where it is, and pulling it twice is refused |
+
+Each is fixed in place, as a `Fixture` is. The chime dial above could be a `NumberedDial` with `minSetting = 1` and `maxSetting = 3`; it would refuse 5 with Hexad's message rather than its own. Each of them, set to what it is set to already, says so ("The slider is already set to high.").
+
+## Actions on other things
+
+A thing's handlers are for actions on that thing. A thing or a room can also be told of every action around it, whatever it is done to:
+
+| Method | Of | Called |
+|---|---|---|
+| `roomBeforeAction()` | the room the action is in | after `check()`, before `action()` |
+| `beforeAction()` | every thing in scope | after the room's |
+| `roomAfterAction()` | the room | after the action, unless it failed |
+| `afterAction()` | every thing in scope | after the room's |
+
+A thing in **scope** is one the player could act on: what they hold, and what they can see. In these methods, `now.action` is the action, `now.actionIs(Drop)` asks which it is (`now.actionIn(Toll, Ring)` asks for any of several), and `now.dobj` and `now.iobj` are its objects. A before method stops the action with `exit`, after saying why:
+
+```hexicon
+    // The room is told of every action in it, and stops one with exit.
+    roomBeforeAction()
+    {
+        if (now.actionIs(Drop) && now.dobj == hammer)
+        {
+            "Not here: it would fall through the gaps in the floor. ";
+            exit;
+        }
+    }
+```
+
+```transcript
+>drop hammer
+Not here: it would fall through the gaps in the floor.
+```
+
+An after method reacts to what has been done. The pigeon is told of every action while it is there, and the bell has no need to know of it:
+
+```hexicon
+// A pigeon, told of every action it is in scope for, as all things are.
++ pigeon: Fixture 'pigeon; grey'
+    "A grey pigeon, high on a beam. "
+    specialDesc = "A grey pigeon watches you from a beam. "
+
+    afterAction()
+    {
+        if (bell.humming)
+        {
+            "The pigeon takes fright and flies out through the louvres. ";
+            moveInto(nil);
+        }
+    }
+;
+```
+
+```transcript
+>toll bell
+BONG. The note rolls out over the town.
+
+The pigeon takes fright and flies out through the louvres.
+```
+
+Since the before methods come after `check()`, an action that `check()` refuses, as PULL LEVER while the lever is rusted, never reaches them. A story with `beforeRunsBeforeCheck = true` has them come before `check()` instead.
+
 ## Things that happen later
 
 Something that is to happen some turns from now is a **fuse**: `new Fuse(obj, &method, turns)` calls the object's method after that many turns. Ringing the bell starts it humming, and two turns later it stops. Rung again, it starts over: `removeEvent()` puts out the fuse that was burning.
@@ -253,7 +359,7 @@ The bell’s hum dies away.
 
 A fuse or a daemon starts counting at the end of the turn after the one it is made in: the bell's fuse, made on the turn it is rung, goes off at the end of the second turn after that one. Made in `showIntro()`, before the first command, it counts as made on the first turn, so a daemon that runs every turn runs first at the end of the second, and one that counts the turns is a turn behind.
 
-A **daemon** is the same, every so many turns rather than once: `new Daemon(obj, &method, 1)` calls the method every turn, until its `removeEvent()`. Either runs whether or not the player is there to see, so a method that prints should first ask whether they are (`me.isIn(belfry)`).
+A **daemon** is the same, every so many turns rather than once: `new Daemon(obj, &method, 1)` calls the method every turn, until its `removeEvent()`. Either runs whether or not the player is there to see. A method that prints can first ask whether they are (`me.isIn(belfry)`), or the event can be a `SenseFuse` or a `SenseDaemon`, which prints only what the player can sense: `new SenseFuse(self, &stopHumming, 2, &canHear)` calls the method all the same, but shows what it prints only if the player can hear the bell. The sense is `&canSee` (the default), `&canHear`, `&canSmell`, or `&canReach`; a fifth argument names another object to be sensed than the one whose method is called.
 
 ## New actions
 

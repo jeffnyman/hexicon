@@ -93,7 +93,8 @@ Okay, you get out of the wardrobe.
 (first opening the door)
 
 Hall
-A cold hall, with a brass hook on the wall. The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south, and a
+closet to the east.
 
 You can see a small picture and a keyring here.
 
@@ -110,7 +111,8 @@ On the writing desk you see an inkwell and a pen.
 
 >north
 Hall
-A cold hall, with a brass hook on the wall. The study is to the south.
+A cold hall, with a brass hook on the wall. The study is to the south, and a
+closet to the east.
 
 You can see a small picture and a keyring here.
 
@@ -155,5 +157,57 @@ Done.
 >lock cabinet
 (with the small key)
 Locked.
+
+>open cabinet
+(first unlocking the glass cabinet with the small key)
+Opened.
+
+>north
+Hall
+A cold hall, with a brass hook on the wall. The study is to the south, and a
+closet to the east.
+
+You can see a small picture here.
+
+>east
+(first trying to open the closet door)
+The closet door is locked.
+
+>unlock closet door
+(with the small key)
+Unlocked.
+
+>east
+(first opening the closet door)
+
+Closet
+A closet, with a peg on the wall. The hall is to the west.
+
+On the peg you see a coat.
+
+>take coat
+Taken.
+
+>close door
+Done.
+
+>west
+(first opening the closet door)
+
+Hall
+A cold hall, with a brass hook on the wall. The study is to the south, and a
+closet to the east.
+
+You can see a small picture here.
+
+>hang coat on hook
+There’s no way to hang anything on the brass hook.
+
+>east
+Closet
+A closet, with a peg on the wall. The hall is to the west.
+
+>hang coat on peg
+You put the coat on the peg.
 
 >

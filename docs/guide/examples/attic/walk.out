@@ -55,6 +55,9 @@ Tick. Tock.
 >listen to clock
 Tick. Tock.
 
+>take pendulum
+You can’t have that, it’s part of the grandfather clock.
+
 >smell
 It smells of summer.
 
@@ -136,9 +139,10 @@ Done.
 
 >climb ladder
 Attic
-Dust lies thick on the boards, and the roof slopes low. A ladder leads down.
+Dust lies thick on the boards, and the roof slopes low. A ladder leads down,
+and a narrow gap in the west wall leads into a crawl space.
 
-You can see a hatbox and a tea chest here.
+You can see a torch, a hatbox, and a tea chest here.
 
 >take trunk
 The trunk is too heavy to move.
@@ -164,6 +168,27 @@ The boards are not important.
 
 >x roof
 The rafters are close enough to touch, and the candle’s smoke curls along them.
+
+>light torch
+Done.
+
+>turn off torch
+Done.
+
+>go through gap
+Crawl space
+A cramped space under the eaves, where the roof comes down to the boards. The
+gap leads back east.
+
+>east
+Attic
+Dust lies thick on the boards, and the roof slopes low. A ladder leads down,
+and a narrow gap in the west wall leads into a crawl space.
+
+You can see a torch and a tea chest here.
+
+>climb ladder
+You can’t climb the ladder, but you could go down it.
 
 >climb down ladder
 Landing

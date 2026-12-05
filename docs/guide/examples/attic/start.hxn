@@ -65,6 +65,11 @@ landing: Room 'Landing'
     listenDesc = "Tick. Tock. "
 ;
 
+// Part of the clock: it cannot be taken away from it.
+++ pendulum: Component 'pendulum; brass'
+    "A brass pendulum swings behind the glass. "
+;
+
 // Only to be looked at.
 + window: Decoration 'window; small'
     "Rain runs down the small window. "
@@ -117,10 +122,23 @@ landing: Room 'Landing'
 // A dark room, lit only by what is brought into it.
 attic: Room 'Attic'
     "Dust lies thick on the boards, and the roof slopes low. A ladder leads
-    down. "
+    down, and a narrow gap in the west wall leads into a crawl space. "
 
     down = atticLadder
+    west = gap
     isLit = nil
+;
+
+// A way through: WEST, GO THROUGH GAP, and ENTER GAP all go to the crawl
+// space.
++ gap: Passage 'gap; narrow'
+    "A gap between the joists, just wide enough to crawl through. "
+    destination = crawlSpace
+;
+
+// A light that switches: LIGHT TORCH is TURN ON TORCH.
++ torch: Flashlight 'torch; electric; flashlight'
+    "An electric torch. "
 ;
 
 + atticLadder: StairwayDown 'ladder; wooden'
@@ -161,4 +179,12 @@ attic: Room 'Attic'
     {
         return 'The tea chest would never go down the ladder. ';
     }
+;
+
+crawlSpace: Room 'Crawl space'
+    "A cramped space under the eaves, where the roof comes down to the
+    boards. The gap leads back east. "
+
+    east = attic
+    isLit = nil
 ;

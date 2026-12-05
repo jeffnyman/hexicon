@@ -33,6 +33,12 @@ values()
     "<<toString(n > 40 && s != 'other')>> <<toString(!(n == 42))>>\n";
     "<<(n > 100 ? 'big' : 'small')>> <<(nil ?? 'default')>>\n";
     "<<toString(3 is in (1, 2, 3))>> <<toString(4 not in (1, 2, 3))>>\n";
+    // A shift in << >> goes in parentheses: >> would end the << >>.
+    "<<(-16 >> 2)>> <<(-16 >>> 28)>> <<(1 << 4)>>\n";
+    // An integer is 32 bits. Past that, arithmetic gives a number, but for
+    // adding 1, which wraps around.
+    local most = 2147483647;
+    "<<most + 2>> <<most * 2>> <<most + 1>>\n";
 }
 
 // ---------------------------------------------------------------------
@@ -47,6 +53,8 @@ strings()
     "<<greeting>>\n";
     // Code between << and >> in a shown string is worked out and shown.
     "<<name>> has <<name.length()>> letters.\n";
+    // nil shows nothing; true has to be made text first.
+    "[<<nil>>] [<<toString(nil)>>] [<<toString(true)>>]\n";
     "<<if name == 'Ada'>>It is Ada.<<else>>It is not.<<end>>\n";
     for (local i in 1..3)
         "<<one of>>first<<or>>second<<or>>third<<cycling>> ";

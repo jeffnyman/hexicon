@@ -9,6 +9,7 @@
 <line>look
 <line>listen
 <line>listen to clock
+<line>take pendulum
 <line>smell
 <line>smell lavender
 <line>touch window
@@ -40,4 +41,9 @@
 <line>x boards
 <line>take boards
 <line>x roof
+<line>light torch
+<line>turn off torch
+<line>go through gap
+<line>east
+<line>climb ladder
 <line>climb down ladder

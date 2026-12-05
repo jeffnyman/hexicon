@@ -14,7 +14,7 @@ The player's `person` is 1, 2, or 3: "I pull the cord", "you pull the cord", or,
 ;
 ```
 
-The tense is `story.usePastTense`: `nil`, the present, or `true`, the past. Either can be changed at any time. A change of person changes the player's `name` with it, since the other forms (me, my, myself) are made from the name:
+The tense is `story.usePastTense`: `nil`, the present, or `true`, the past. Either can be changed at any time. A change of person is not all: the game changes the player's `name` with it, by hand, since `{I}` and the other forms (me, my, myself) are made from the name. Here `setPerson` does both:
 
 ```hexicon
 // How the story is told, which takes no turn.
@@ -28,7 +28,42 @@ tellingIn: object
 ;
 ```
 
-The commands that call it are `SystemAction`s, which take no turn.
+Without the name, the third person would read "You pulls the cord". The game's own commands call it, and change the tense, each a `SystemAction`, which takes no turn:
+
+```hexicon
+action FirstPerson: SystemAction execAction(cmd) { tellingIn.setPerson(1); };
+action SecondPerson: SystemAction execAction(cmd) { tellingIn.setPerson(2); };
+action ThirdPerson: SystemAction execAction(cmd) { tellingIn.setPerson(3); };
+action PastTense: SystemAction
+    execAction(cmd) { story.usePastTense = true; "(Now in the past.) "; }
+;
+action PresentTense: SystemAction
+    execAction(cmd) { story.usePastTense = nil; "(Now in the present.) "; }
+;
+
+verb FirstPerson 'first' 'person': verbPhrase = 'tell/telling in the first person';
+verb SecondPerson 'second' 'person': verbPhrase = 'tell/telling in the second person';
+verb ThirdPerson 'third' 'person': verbPhrase = 'tell/telling in the third person';
+verb PastTense 'past' 'tense': verbPhrase = 'tell/telling in the past';
+verb PresentTense 'present' 'tense': verbPhrase = 'tell/telling in the present';
+```
+
+```transcript
+>third person
+(Now in the third person.)
+
+>look
+Sitting Room
+A low room, with a fire in the grate. The window is to the east, and the
+curtains are drawn. A bell cord hangs by the fireplace.
+
+A grey cat is asleep by the fire.
+
+>pull cord
+Ada pulls the cord, and somewhere below a bell rings.
+```
+
+[Actions and Their Handlers](actions.md#new-actions) says more of a game's own commands.
 
 ## The game's own text
 

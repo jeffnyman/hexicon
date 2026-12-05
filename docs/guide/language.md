@@ -14,7 +14,7 @@ sources = ["start"]
 image = "language.hxg"
 ```
 
-`libraries` are what the program is built on: `system` always, and for a game `hexad` too. `sources` are its own files, named without `.hxn`, in the order they are read. `image` is the file `hexicon build` writes.
+`name` is the project's name, which `hexicon doc` gives its pages as their title; the title a player sees is the story's `name`, in a game's source. `libraries` are what the program is built on: `system` always, and for a game `hexad` too. `sources` are its own files, named without `.hxn`, in the order they are read. `image` is the file `hexicon build` writes. The rest of what a manifest can say is in [The hexicon program](program.md#the-manifest).
 
 A file starts by bringing in what it uses. A game says `import hexad;`, which brings in Hexad and, through it, everything else. A program without Hexad includes the system's header:
 
@@ -40,7 +40,7 @@ main(args)
 | Kind | Written | |
 |---|---|---|
 | integer | `42`, `-7`, `0x1F` | whole numbers, 32 bits |
-| number | `3.14159`, `1e6` | with a decimal point or an exponent: decimals, kept exactly to many digits |
+| number | `3.14159`, `1e6` | with a decimal point or an exponent: decimals, kept exactly to many digits, of the class `Decimal` (its methods are in the system's `decimal.hxh`) |
 | string | `'text'` | text, kept as a value |
 | true and false | `true`, `nil` | `nil` is false, and also "nothing": the value of what has none |
 | list | `[1, 'two', nil]` | values in order |
@@ -79,6 +79,29 @@ main(args)
 3 1 3.5
 ```
 
+An integer is 32 bits, from -2147483648 to 2147483647. Arithmetic that goes past that gives a number instead. Adding 1 is the exception: `most + 1`, and `++` on a property or an element of a list, wrap around from the largest integer to the smallest.
+
+```hexicon
+    local most = 2147483647;
+    "<<most + 2>> <<most * 2>> <<most + 1>>\n";
+```
+
+```transcript
+2147483649 4294967294 -2147483648
+```
+
+A whole number written in the source that is too big for an integer is a number too, and the build warns of it.
+
+`>>` ends code shown in a string (see [Strings](#strings)), so a shift there goes in parentheses: `"<<-16 >> 2>>"` shows `-16 2>>`.
+
+```hexicon
+    "<<(-16 >> 2)>> <<(-16 >>> 28)>> <<(1 << 4)>>\n";
+```
+
+```transcript
+-4 15 16
+```
+
 ## Strings
 
 A string in single quotes is a value. A string in double quotes is *shown*: written as a statement on its own, it displays its text.
@@ -97,7 +120,17 @@ Hello, Ada!
 Ada has 3 letters.
 ```
 
-What is shown between `<<` and `>>` has to be text or a number. `true`, `nil`, and other values are turned into text with `toString()` first.
+What is shown between `<<` and `>>` should be a string or a number. `nil` shows nothing, and a list shows its elements, separated by commas. Anything else is made text with `toString()` first, and `toString(nil)` is `'nil'`:
+
+```hexicon
+    "[<<nil>>] [<<toString(nil)>>] [<<toString(true)>>]\n";
+```
+
+```transcript
+[] [nil] [true]
+```
+
+`true` itself is not text. In a program on the system library alone, `"<<true>>"` stops it with "Runtime error: invalid type for built-in function argument"; in a game on Hexad it shows nothing. An object shows as `object#` and a number, which says nothing of it: show its `name`, or another of its properties, instead.
 
 In a string, `\n` starts a new line, `\b` leaves a blank one, `\t` is a tab, and `\'`, `\"`, and `\\` are the characters themselves. In a game, what is shown can also have tags in angle brackets, as HTML does: `<q>` and `</q>`, for instance, are quotation marks.
 
@@ -468,7 +501,7 @@ Written so, it is in no location of its own unless its class says it is. Hexad's
     "<<rex.(prop)>>\n";
 ```
 
-Hexicon warns of a property given a value that nothing reads, when another of nearly the same name is read: a misspelling (see [Getting Started](getting-started.md)).
+Hexicon warns of a property given a value that nothing reads, when another of nearly the same name is read: a misspelling (see [Getting Started](getting-started.md#when-something-goes-wrong)).
 
 ### An object and a property of one name
 

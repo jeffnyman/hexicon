@@ -1,6 +1,6 @@
 [game]
 name = "The Study"
-libraries = ["system", "hexad"]
+libraries = ["system", { name = "hexad", include = ["extensions/symconn"] }]
 sources = ["start"]
 image = "study.hxg"
 

@@ -41,7 +41,9 @@ What comes after `->` is where a choice leads:
 - **`nil`**: the moment ends, and the prompt is as it was.
 - **Nothing**, with no `->` at all: back to this moment, its text and choices shown again.
 
-A choice's `effect()` does anything else, as a game does in an action: here, the satchel is lost. Its `isAvailable` leaves it out of the list while it is `nil`, and a choice can be chosen once, unless its `isOnce` is `nil`, so one that leads back is gone from the list after it is chosen.
+A choice's `effect()` does anything else, as a game does in an action: here, the satchel is lost. Its `isAvailable` leaves it out of the list while it is `nil`. A `Choice` can be chosen once, unless its `isOnce` is `nil`, so one that leads back is gone from the list after it is chosen; a command offered as a choice (an `ActionChoice`, below) has `isOnce` `nil`, and is offered again while it can be done. A choice's `timesChosen` is how many times it has been chosen.
+
+A moment with no choices left to list ends by itself: its text is shown, and then it ends, as a choice that leads to `nil` ends it, so a moment whose last choice leads back to it ends once that is chosen.
 
 ## Beginning a moment
 

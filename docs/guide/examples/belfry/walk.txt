@@ -25,3 +25,7 @@
 <line>x dial
 <line>shout hello
 <line>hit bell
+<line>drop hammer
+<line>pull spare rope
+<line>x rope
+<line>spare

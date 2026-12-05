@@ -6,19 +6,21 @@ The guide is where to look things up. To see those things used together, in one 
 
 ## Getting started
 
-- [Getting Started](getting-started.md): getting Hexicon, starting a game, and writing a small game, *The Lighthouse*, step by step.
+- [Getting Started](getting-started.md): getting Hexicon, starting a game, its IFID, and writing a small game, *The Lighthouse*, step by step.
+- [The `hexicon` Program](program.md): its commands and their options, building for debugging, playing from a script, saved games and other files, and every key of the manifest, `hexicon.toml`.
 
 ## The Hexad Library
 
-- [Things and Rooms](things-and-rooms.md): what things are, what can be taken, what a room lists, the senses, hidden things, exits, and light and dark.
-- [Containers, Surfaces, Doors, and Keys](containers-and-doors.md): what holds what, things with several parts, things hidden under and behind others, locks, keys, and doors.
-- [Characters and Conversation](characters.md): characters and their states, topic entries and what they answer, topics, revealing, and responses that change.
-- [Actions and Their Handlers](actions.md): how a command is carried out, a thing's own handlers, and new actions and their grammar.
-- [Telling the Story](telling.md): telling the story in the first, second, or third person, in the present or the past, and writing a game's own text to match.
-- [Pictures, Sounds, and Style](styling.md): the two kinds of display, pictures and sounds, links, a game's look and Hexad's classes for it, what a game may write, and the player's settings.
+- [Things and Rooms](things-and-rooms.md): what things are, what can be taken, parts of things, what a room lists, the senses, hidden things, exits, stairs, ladders, and passages, regions and outdoor rooms, and light and dark.
+- [Containers, Surfaces, Doors, and Keys](containers-and-doors.md): what holds what, hanging things up, things with several parts, things hidden under and behind others, locks, keys, and doors, including a door that is one object.
+- [Characters and Conversation](characters.md): characters, their states and agendas, topic entries and what they answer, topics, suggesting topics, questions a character asks, revealing, and responses that change.
+- [Actions and Their Handlers](actions.md): how a command is carried out, a thing's own handlers, which object the player meant, reacting to actions on other things, things that happen later, ready-made controls, and new actions and their grammar.
+- [Telling the Story](telling.md): telling the story in the first, second, or third person, in the present or the past, and commands that change them; writing a game's own text to match, with `dmsg()` and `bmsg()` for other characters and things; and new text for the library's own messages, with `CustomMessages`.
+- [Pictures, Sounds, and Style](styling.md): the two kinds of display, pictures and sounds, links, a game's look and Hexad's classes for it (the choices' too), what a game may write, and the player's settings.
 - [Choices](choices.md): moments of choosing in a parser game, and games told in choices. It covers:
   - a moment, its choices, and where each leads;
   - choosing by number, by click, or in words;
+  - a prompt of its own;
   - typing commands during a moment;
   - testing choices, and a map of them;
   - a game told in choices, with a world under it;
@@ -55,6 +57,7 @@ Every folder in [examples](examples) is a game. `python tools/doc-check.py` chec
   - one marked `document` must be part of a recorded document (`walk.doc`, what the example gives a rich display, played with `--rich`).
 - **An example with scenarios** has them played by `hexicon test`, and they must pass. A block marked `report` must be part of what `hexicon test` reports, and one marked `walkthrough` must be part of a walkthrough it prints.
 - **The games written in English must play exactly as their originals do.** *The Lighthouse*, *The Gorge*, and *The Locked House* (both the game with a parser and the one played by choosing alone) are each written a second time in English, in [examples/lighthouse-english](examples/lighthouse-english), [examples/gorge-english](examples/gorge-english), [examples/house-english](examples/house-english), and [examples/house-only-english](examples/house-only-english). Each must print exactly what its original prints.
+- **The tutorial is checked the same way,** each chapter against its game as it stands at the end of the chapter (`docs/tutorial/steps`). Each chapter must also show every line of source its game adds or changes, so that a reader who writes what the chapters show has the game.
 - **The references are checked too.** doc-check writes three references with `hexicon doc`: the tutorial's finished game's, *The Gorge*'s, and Hexad's own (`hexicon doc --library hexad`). Every link in each must lead to a page, and a place on that page, that exists.
 
 So a page shows only code that builds, and output that a game really gives. When a change to Hexad is meant to change what an example prints, `python tools/doc-check.py --accept` records the new transcripts.

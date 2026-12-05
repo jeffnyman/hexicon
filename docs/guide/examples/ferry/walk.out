@@ -84,4 +84,33 @@ The ferryman spits into the river.
 >talk to ferryman
 “You again,” he says.
 
+(You could ask him about the boat.)
+
+>topics
+You could ask him about the boat.
+
+>ask him about boat
+“She leaks a bit,” he says. “Can you swim?”
+
+(You could say yes or no.)
+
+>ask him about chapel
+“Can you swim or not?” he says.
+
+>wait
+Time passes.
+
+“Well?” the ferryman says. “Can you swim?”
+
+>no
+“No,” you say.
+
+“Then sit in the middle,” he says, “and keep still.”
+
+>no
+He only grunts.
+
+>topics
+You have nothing in mind to discuss with the ferryman just now.
+
 >
