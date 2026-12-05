@@ -19,7 +19,7 @@ A picture is one of the game's resources: a file named in the manifest, which `h
 
 ```toml
 # The picture and the sounds the game shows and plays.
-resources = ["harbour.svg", "bell.svg", "bell-lit.svg", "chime.wav", "fountain.wav"]
+resources = ["harbor.svg", "bell.svg", "bell-lit.svg", "chime.wav", "fountain.wav"]
 ```
 
 The game names it as a `Picture`, with the file, and the words a display of text shows instead:
@@ -27,17 +27,17 @@ The game names it as a `Picture`, with the file, and the words a display of text
 ```hexicon
 // The picture, among the game's resources, and what a display without
 // pictures shows instead.
-harbourPicture: Picture 'harbour.svg'
-    'A small harbour at evening, under a setting sun.'
+harborPicture: Picture 'harbor.svg'
+    'A small harbor at evening, under a setting sun.'
 ;
 ```
 
 Its `show()` shows it, wherever the text it is called from has got to:
 
 ```hexicon
-+ painting: Fixture 'painting; small oil; harbour picture'
-    "A small oil painting of a harbour at evening.
-    <<harbourPicture.show()>>"
++ painting: Fixture 'painting; small oil; harbor picture'
+    "A small oil painting of a harbor at evening.
+    <<harborPicture.show()>>"
 ;
 ```
 
@@ -45,15 +45,15 @@ On a display of text, the words:
 
 ```transcript
 >x painting
-A small oil painting of a harbour at evening.
+A small oil painting of a harbor at evening.
 
-A small harbour at evening, under a setting sun.
+A small harbor at evening, under a setting sun.
 ```
 
 On a rich display, the picture, with the words for anyone who cannot see it:
 
 ```document
-<div class="picture"><img src="harbour.svg" alt="A small harbour at evening, under a setting sun."></div>
+<div class="picture"><img src="harbor.svg" alt="A small harbor at evening, under a setting sun."></div>
 ```
 
 A picture is centered on a line of its own, unless its `pictureAlign` is `'right'` or `'left'`, which puts it at that side with the text beside it. With `showsOnce = true` it is shown only the first time. A player who has turned pictures off sees the words instead, as on a display of text.
@@ -193,7 +193,7 @@ A game's text can have classes of its own, on the page's elements: a `<span>` wi
 // of plain text, a brass plate on one that shows the game's look.
 + plaque: Fixture 'plaque; brass; plate'
     "A brass plaque.
-    <p><span class=\"plaque\">Harbour at Evening<br>Oil on board, about
+    <p><span class=\"plaque\">Harbor at Evening<br>Oil on board, about
     1890</span>"
     readDesc = desc
 ;
@@ -220,7 +220,7 @@ A game's text can have classes of its own, on the page's elements: a `<span>` wi
 >read plaque
 A brass plaque.
 
-Harbour at Evening
+Harbor at Evening
 Oil on board, about 1890
 ```
 

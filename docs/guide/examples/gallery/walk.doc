@@ -18,9 +18,9 @@
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>x painting</kbd>
-</span></span>A small oil painting of a harbour at evening. <br>
+</span></span>A small oil painting of a harbor at evening. <br>
 <br>
-<div class="picture"><img src="harbour.svg" alt="A small harbour at evening, under a setting sun."></div>
+<div class="picture"><img src="harbor.svg" alt="A small harbor at evening, under a setting sun."></div>
 <br>
 <pane id="1" clear></pane>
 <pane id="1"><body bgcolor="statusbg" text="statustext">
@@ -28,7 +28,7 @@
 <b>Exits:</b> <font color="green"><a plain href="south" title="Go south">south</a></font> &nbsp; <font color="green"><a plain href="out" title="Go out">out</a></font><br>
 </pane>
 <span class="inputline">><span class="inputline"><kbd>read plaque</kbd>
-</span></span>A brass plaque. <p><span class="plaque">Harbour at Evening<br>
+</span></span>A brass plaque. <p><span class="plaque">Harbor at Evening<br>
 Oil on board, about 1890</span><br>
 <br>
 <pane id="1" clear></pane>

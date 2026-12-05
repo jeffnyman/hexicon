@@ -13,8 +13,8 @@ story: Story
 
 // The picture, among the game's resources, and what a display without
 // pictures shows instead.
-harbourPicture: Picture 'harbour.svg'
-    'A small harbour at evening, under a setting sun.'
+harborPicture: Picture 'harbor.svg'
+    'A small harbor at evening, under a setting sun.'
 ;
 
 // A picture that is a button: clicking it rings the bell, and it lights
@@ -43,16 +43,16 @@ gallery: Room 'Gallery'
 
 + me: Player 'you';
 
-+ painting: Fixture 'painting; small oil; harbour picture'
-    "A small oil painting of a harbour at evening.
-    <<harbourPicture.show()>>"
++ painting: Fixture 'painting; small oil; harbor picture'
+    "A small oil painting of a harbor at evening.
+    <<harborPicture.show()>>"
 ;
 
 // The plaque's words, in a class of the game's own: a line for a display
 // of plain text, a brass plate on one that shows the game's look.
 + plaque: Fixture 'plaque; brass; plate'
     "A brass plaque.
-    <p><span class=\"plaque\">Harbour at Evening<br>Oil on board, about
+    <p><span class=\"plaque\">Harbor at Evening<br>Oil on board, about
     1890</span>"
     readDesc = desc
 ;
