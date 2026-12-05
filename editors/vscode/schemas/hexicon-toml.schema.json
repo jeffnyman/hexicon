@@ -65,7 +65,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "The game's name."
+          "description": "The project's name, which hexicon doc puts on the reference's pages. The title players see is the story's name, in the game's source."
         },
         "sources": {
           "$ref": "#/definitions/names",
@@ -194,7 +194,7 @@
         },
         "source-text-group": {
           "type": "boolean",
-          "description": "Group the source's text, as --source-text-groups."
+          "description": "Have each object record the source it is defined in, and that source's place in the build, as its sourceTextGroup, as --source-text-groups. A game on Hexad has this already: Hexad turns it on."
         },
         "system": {
           "type": "boolean",
