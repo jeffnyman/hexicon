@@ -68,7 +68,7 @@ Its options say the same things a manifest can, and a few more. The ones an auth
 | `-v` | Lists the sources as they are compiled, and the steps after. |
 | `--preinit`, `--no-preinit` | Whether the game is run once before it is written, to set itself up: by default, yes, unless `-d`. |
 | `--charset <name>` | The character set of sources that do not say what they are in. The default is UTF-8. |
-| `--source-text-groups` | Each object records the source it is in, as its `sourceTextGroup`. |
+| `--source-text-groups` | Each object records the source it is in, and that source's place in the build, as its `sourceTextGroup`. A game on Hexad has this already, since Hexad's header turns it on. |
 | `--no-system` | Builds without the system library, for a program that is not a game on Hexad. |
 
 What the command line says wins over what the manifest says: `-o` over its `image`, `-D` and `-U` over its `[defines]`, and `--warnings` over its `warnings = false`. A `-D` is seen by the libraries too, so `-D LANGUAGE=...` chooses the language Hexad is built in.

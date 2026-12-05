@@ -24,10 +24,10 @@ const USAGE: &str = "\
 usage: hexicon <command>
 
 commands:
-  new [--choices] <folder>     start a game in a new folder: a manifest
-                               (hexicon.toml) and a first source
-                               (start.hxn) on Hexad, ready to build;
-                               with --choices, a game played by
+  new [--choices] <folder>     start a game in a new folder, or an empty
+                               one: a manifest (hexicon.toml) and a first
+                               source (start.hxn) on Hexad, ready to
+                               build; with --choices, a game played by
                                choosing, on Hexad's choices extension
   ifid                         print a new IFID, the identifier that tells
                                a game from every other: give it to a
@@ -48,14 +48,19 @@ commands:
                                millisecond each time the program reads it,
                                so that it reads the same on every run
       --script <file>          read input from a command script before
-                               asking for any
-      --sandbox <dir>          the folder the program's file access is
+                               asking for any: each command a line
+                               starting with >, or an <eventscript> with
+                               each command a line starting with <line>;
+                               other lines are skipped
+      --sandbox <dir>          the folder the program's own file access is
                                confined to (default: the image's folder)
-      --safety <read><write>   how far file access is confined, as two
-                               digits: 0 for anywhere, 1 for reading
+      --safety <read><write>   how far that is confined, as two digits, or
+                               one for both: 0 for anywhere, 1 for reading
                                anywhere but writing only in the sandbox,
                                2 for the sandbox only, 3 for reading in
-                               the sandbox only, 4 for nowhere (default 22)
+                               the sandbox only, 4 for nowhere (default 22).
+                               A file the player names, as to SAVE or
+                               RESTORE, is not confined
   build [options] [<module>...]
                                build a game from its sources and
                                libraries, as its manifest (hexicon.toml)
@@ -105,6 +110,10 @@ commands:
                                no warnings; warnings; warnings stop the
                                build
       -v                       list the sources as they are compiled
+      --source-text-groups     have each object record the source it is
+                               defined in, and that source's place in the
+                               build, as its sourceTextGroup (a game on
+                               Hexad has this already: Hexad turns it on)
       --resources <file>...    after the modules: files and folders to
                                bundle as resources, each as <file> or
                                <file>=<name>, with --no-recurse and
