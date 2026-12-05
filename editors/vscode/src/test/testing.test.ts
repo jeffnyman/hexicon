@@ -12,6 +12,7 @@ import {
   failureText,
   readReport,
   Result,
+  underFolder,
   unplayedText,
 } from "../testing/report";
 import { repoDir } from "./paths";
@@ -123,6 +124,49 @@ describe("Reading hexicon test's report", () => {
       undefined,
     );
     assert.throws(() => readReport('{"version": 2}'), /version 2/);
+  });
+
+  it("names files under the game's folder as the editor does, reached through a link", () => {
+    const report = {
+      results: [
+        {
+          place: { file: "/private/var/T/gorge/tests.hxn", line: 4 },
+          failure: {
+            place: { file: "/private/var/T/gorge/start.hxn", line: 9 },
+          },
+        },
+      ],
+      choices: {
+        unplayed: [
+          { place: { file: "/private/var/T/gorge/start.hxn", line: 48 } },
+        ],
+      },
+      buildMessages: [{ file: "<hexicon>/hexad/thing.hxn", line: null }],
+    };
+    const named = underFolder(report, "/var/T/gorge", "/private/var/T/gorge");
+    assert.strictEqual(named.results[0].place.file, "/var/T/gorge/tests.hxn");
+    assert.strictEqual(
+      named.results[0].failure.place.file,
+      "/var/T/gorge/start.hxn",
+    );
+    assert.strictEqual(
+      named.choices.unplayed[0].place.file,
+      "/var/T/gorge/start.hxn",
+    );
+    assert.strictEqual(
+      named.buildMessages[0].file,
+      "<hexicon>/hexad/thing.hxn",
+    );
+    assert.strictEqual(named.results[0].place.line, 4);
+    // Not a folder of the same beginning.
+    assert.strictEqual(
+      underFolder(
+        { file: "/private/var/T/gorge2/x.hxn" },
+        "/var/T/gorge",
+        "/private/var/T/gorge",
+      ).file,
+      "/private/var/T/gorge2/x.hxn",
+    );
   });
 });
 

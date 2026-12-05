@@ -19,6 +19,7 @@ import {
   openable,
   Place,
   readReport,
+  underFolder,
   Report,
   unplayedText,
 } from "./report";
@@ -244,7 +245,11 @@ export function registerTesting(context: vscode.ExtensionContext): Testing {
 
     let report: Report;
     try {
-      report = readReport(fs.readFileSync(reportFile, "utf8"));
+      report = underFolder(
+        readReport(fs.readFileSync(reportFile, "utf8")),
+        project.dir,
+        fs.realpathSync(project.dir),
+      );
     } catch (error) {
       fail(
         token.isCancellationRequested

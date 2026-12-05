@@ -73,6 +73,45 @@ export function readReport(text: string): Report {
   return report;
 }
 
+/**
+ * The report with its files named under the game's folder as the editor
+ * names it (`dir`), where hexicon named them under the folder resolved
+ * (`resolved`): the same folder, reached through a link, as /var is
+ * /private/var on a Mac. hexicon runs in the folder, which is always the
+ * resolved one.
+ */
+export function underFolder<T>(report: T, dir: string, resolved: string): T {
+  if (dir === resolved) {
+    return report;
+  }
+  const rename = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+      return value.map(rename);
+    }
+    if (value === null || typeof value !== "object") {
+      return value;
+    }
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [
+        key,
+        key === "file" && typeof inner === "string"
+          ? renamed(inner, dir, resolved)
+          : rename(inner),
+      ]),
+    );
+  };
+  return rename(report) as T;
+}
+
+function renamed(file: string, dir: string, resolved: string): string {
+  for (const sep of ["/", "\\"]) {
+    if (file.startsWith(resolved + sep)) {
+      return dir + file.slice(resolved.length);
+    }
+  }
+  return file;
+}
+
 /** A place in a file there is to open: not one of the files built into hexicon. */
 export function openable(place: Place | null | undefined): Place | undefined {
   return place && !place.file.startsWith("<hexicon>") ? place : undefined;
