@@ -1706,21 +1706,42 @@ fn anchor(name: &str) -> String {
 /// it (`hexad/thing.hxn`); one in the game's folder as the game does; and
 /// one in a library folder elsewhere from the library's own folder on.
 fn shown_file(file: &str) -> String {
+    shown_from(file, std::env::current_dir().ok().as_deref())
+}
+
+/// [`shown_file`], from a folder: the current one.
+fn shown_from(file: &str, here: Option<&std::path::Path>) -> String {
     let file = file.replace('\\', "/");
     if let Some(rest) = file.strip_prefix("<hexicon>/") {
         return rest.to_owned();
     }
-    if let Ok(here) = std::env::current_dir() {
-        let here = here.to_string_lossy().replace('\\', "/");
-        let here = here.trim_end_matches('/');
-        if let Some(rest) = file.strip_prefix(&format!("{here}/")) {
-            return rest.to_owned();
+    if let Some(here) = here {
+        if let Some(rest) = within(&file, here) {
+            return rest;
+        }
+        // The same folder, reached through a link (on a Mac, /var is
+        // /private/var): the current folder is always the resolved one.
+        if let Ok(resolved) = std::fs::canonicalize(&file) {
+            let resolved = resolved.to_string_lossy().replace('\\', "/");
+            if let Some(rest) = std::fs::canonicalize(here)
+                .ok()
+                .and_then(|here| within(&resolved, &here))
+            {
+                return rest;
+            }
         }
     }
     match file.rfind("/lib/") {
         Some(at) => file[at + 5..].to_owned(),
         None => file,
     }
+}
+
+/// A file's name from a folder on, if it is in that folder.
+fn within(file: &str, folder: &std::path::Path) -> Option<String> {
+    let folder = folder.to_string_lossy().replace('\\', "/");
+    let folder = folder.trim_end_matches('/');
+    file.strip_prefix(&format!("{folder}/")).map(str::to_owned)
 }
 
 /// What is wrong with a game's choices, as [`Site::choice_problems`]
@@ -2073,7 +2094,7 @@ fn attr(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Site, extension_name, file_comment, library_reference};
+    use super::{Site, extension_name, file_comment, library_reference, shown_from};
 
     #[test]
     fn a_library_is_documented_with_its_extensions_and_no_game() {
@@ -2585,5 +2606,30 @@ mod tests {
             .map(|s| (*s).to_owned())
             .collect();
         assert_eq!(file_comment(&lines), "COLLECTIVE EXTENSION");
+    }
+
+    #[test]
+    fn a_file_is_shown_from_the_game_folder_reached_through_a_link() {
+        let dir = std::env::temp_dir().join(format!("hexicon-shown-{}", std::process::id()));
+        let game = dir.join("game");
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::write(game.join("start.hxn"), "").unwrap();
+        let link = dir.join("link");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&game, &link).unwrap();
+        #[cfg(windows)]
+        std::os::windows::fs::symlink_dir(&game, &link).unwrap();
+        let resolved = std::fs::canonicalize(&game).unwrap();
+        let through = link.join("start.hxn").to_string_lossy().into_owned();
+        let direct = game.join("start.hxn").to_string_lossy().into_owned();
+        // The file named through the link, from the folder as resolved
+        // (as the current folder always is), and the other way round.
+        assert_eq!(shown_from(&through, Some(&resolved)), "start.hxn");
+        assert_eq!(shown_from(&direct, Some(&link)), "start.hxn");
+        assert_eq!(
+            shown_from("<hexicon>/hexad/thing.hxn", Some(&resolved)),
+            "hexad/thing.hxn"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
