@@ -101,7 +101,7 @@ The extension does not include the `hexicon` program; it looks for one. It looks
 1. the `hexicon.path` setting;
 2. the build of a Hexicon repository the workspace is in (`target/release`), for those working on Hexicon itself;
 3. the PATH, where the installers put it;
-4. where the installers put it, in case the PATH does not include it yet, and where `cargo install` puts it.
+4. where the installers put it, in case the PATH does not include it yet (on macOS, inside `Hexicon.app` in Applications), and where `cargo install` puts it.
 
 If it finds none, it tells you, and offers three buttons:
 

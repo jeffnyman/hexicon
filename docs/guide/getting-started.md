@@ -20,9 +20,14 @@ There are three ways to get Hexicon.
 
 - **Windows:** `hexicon-<version>-setup.exe` installs the player and the `hexicon` program, and puts `hexicon` on your `PATH` unless you untick that option. It installs for you alone, and needs no administrator rights.
 - **Linux:** the `.deb` (for Debian, Ubuntu, and distributions based on them) installs the player and the `hexicon` program. Install it with `sudo apt install ./hexicon_<version>_<arch>.deb`. For other distributions, the `.tar.gz` has the same files, with a README listing what to install alongside them.
-- **macOS:** `Hexicon-<version>.dmg` has the player, `Hexicon.app`. Drag it to Applications. The disk image does *not* include the `hexicon` program, so on a Mac, get that from crates.io or build it, as below.
+- **macOS:** `Hexicon-<version>.dmg` has the app, `Hexicon.app`: drag it to Applications. The app is the player, and it carries the `hexicon` program too, in `Hexicon.app/Contents/MacOS/hexicon`. The VS Code extension finds it there. A disk image can't put anything on your `PATH`, so to use `hexicon` in a terminal, link it into a folder that is on it, once:
 
-The installers are not signed yet, so Windows may warn you before the installer runs, and macOS will not open the app the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
+  ```
+  sudo mkdir -p /usr/local/bin
+  sudo ln -sf /Applications/Hexicon.app/Contents/MacOS/hexicon /usr/local/bin/hexicon
+  ```
+
+The installers are not signed yet, so Windows may warn you before the installer runs, and macOS will not open the app, or run `hexicon`, the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
 
 ### From crates.io
 

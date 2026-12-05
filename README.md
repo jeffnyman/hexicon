@@ -35,7 +35,12 @@ Hexicon owes much of its design to TADS 3 and the libraries written for it: the 
 
 ## Getting started
 
-The easiest way to get Hexicon is an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest). There are installers for Windows, macOS, and Linux. The Windows and Linux ones install both the player and the `hexicon` program. The macOS one, a disk image, has only the player: to write games on a Mac, also install the `hexicon` program from crates.io, or build it, as below.
+The easiest way to get Hexicon is an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest). There are installers for Windows, macOS, and Linux, and each one gives you both the player and the `hexicon` program. The Windows and Linux ones put `hexicon` on your PATH. On macOS, the disk image has the app, `Hexicon.app`, with `hexicon` inside it, in `Hexicon.app/Contents/MacOS/hexicon`. The VS Code extension finds it there. To use it in a terminal, link it onto your PATH once, after dragging the app to Applications:
+
+```
+sudo mkdir -p /usr/local/bin
+sudo ln -sf /Applications/Hexicon.app/Contents/MacOS/hexicon /usr/local/bin/hexicon
+```
 
 If you have Rust installed ([rustup.rs](https://rustup.rs)), you can instead install the `hexicon` program from [crates.io](https://crates.io/crates/hexicon). This gives you the program only, not the player:
 
@@ -92,7 +97,7 @@ If you used an installer from [the releases](https://github.com/jeffnyman/hexico
 The programs are not signed yet, so the first time you use them:
 
 - **Windows** may warn you before the installer runs, and an antivirus program may hold the player the first time it starts, while it checks it.
-- **macOS** will not open the app at first, saying that Apple could not check it. To open it anyway, try opening it once, then go to System Settings > Privacy & Security, where Hexicon is listed with **Open Anyway**. Choose that and confirm. After that, it opens like any other app. (On macOS 14 and earlier, Control-click the app and choose Open instead.)
+- **macOS** will not open the app at first, saying that Apple could not check it. To open it anyway, try opening it once, then go to System Settings > Privacy & Security, where Hexicon is listed with **Open Anyway**. Choose that and confirm. After that, it opens like any other app. (On macOS 14 and earlier, Control-click the app and choose Open instead.) The `hexicon` program inside the app may be refused the same way the first time it runs, from a terminal or from VS Code: allow it with **Open Anyway** too, or take the downloaded mark off the whole app with `xattr -dr com.apple.quarantine /Applications/Hexicon.app`.
 
 To build the player yourself, run this from this folder. It first builds the web page and its WebAssembly build, which needs the tools listed at the top of `tools/build-web.sh`:
 
@@ -121,7 +126,7 @@ To build just the browser's page, into `web/`, run `tools/build-web.sh`. Then `n
 
 **Windows:** `tools/build-installer.sh` builds an installer, `build/installer/hexicon-<version>-setup.exe`, using [Inno Setup 6](https://jrsoftware.org/isinfo.php). The installer installs for the current user only, and needs no administrator rights. It installs the player, which then opens `.hxg` files from Explorer, and the `hexicon` program, which it adds to your PATH unless you untick that option. To uninstall, use Settings > Apps.
 
-**macOS:** `tools/build-mac-app.sh` builds the player as an app, `build/mac/Hexicon.app`, which opens `.hxg` files from the Finder. It also builds a disk image to give to others, `build/mac/Hexicon-<version>.dmg`. Set `UNIVERSAL=1` to build for both Apple silicon and Intel Macs. The app is signed only for the Mac that built it (an "ad hoc" signature). It is not signed with a Developer ID or notarized by Apple, so on any other Mac it has to be opened as described above.
+**macOS:** `tools/build-mac-app.sh` builds the player as an app, `build/mac/Hexicon.app`, which opens `.hxg` files from the Finder, and puts the `hexicon` program in it, in `Contents/MacOS`. It also builds a disk image to give to others, `build/mac/Hexicon-<version>.dmg`. Set `UNIVERSAL=1` to build for both Apple silicon and Intel Macs. The app is signed only for the Mac that built it (an "ad hoc" signature). It is not signed with a Developer ID or notarized by Apple, so on any other Mac it has to be opened as described above.
 
 **Linux:** `tools/build-linux-package.sh` builds the player and the `hexicon` program as packages, in `build/linux`:
 

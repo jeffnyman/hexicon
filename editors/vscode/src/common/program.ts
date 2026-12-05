@@ -12,8 +12,8 @@ import * as vscode from "vscode";
  *   2. the build in a Hexicon repository the workspace is in
  *      (target/release), for those working on Hexicon itself
  *   3. the PATH, where the installers put it
- *   4. where the installers put it, if the PATH does not have it yet, and
- *      where cargo install puts it
+ *   4. where the installers put it, if the PATH does not have it yet
+ *      (on a Mac, inside Hexicon.app), and where cargo install puts it
  */
 export interface Program {
   path: string;
@@ -106,6 +106,16 @@ export function installed(
   } else {
     for (const dir of ["/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"]) {
       found.push({ file: path.join(dir, "hexicon"), origin: dir });
+    }
+    if (platform === "darwin") {
+      // The Mac's disk image has no installer to put the program on the
+      // PATH: it is in the app, beside the player.
+      for (const apps of ["/Applications", path.join(home, "Applications")]) {
+        found.push({
+          file: path.join(apps, "Hexicon.app", "Contents", "MacOS", "hexicon"),
+          origin: "Hexicon.app",
+        });
+      }
     }
   }
   found.push({

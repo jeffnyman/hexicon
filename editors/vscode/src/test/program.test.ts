@@ -89,6 +89,31 @@ describe("Finding the hexicon program", () => {
     assert.ok(
       linux.includes(path.join("/home/me", ".cargo", "bin", "hexicon")),
     );
+    assert.ok(!linux.some((file) => file.includes("Hexicon.app")));
+    const mac = installed({}, "/Users/me", "darwin").map((c) => c.file);
+    assert.ok(
+      mac.includes(
+        path.join(
+          "/Applications",
+          "Hexicon.app",
+          "Contents",
+          "MacOS",
+          "hexicon",
+        ),
+      ),
+    );
+    assert.ok(
+      mac.includes(
+        path.join(
+          "/Users/me",
+          "Applications",
+          "Hexicon.app",
+          "Contents",
+          "MacOS",
+          "hexicon",
+        ),
+      ),
+    );
   });
 });
 
