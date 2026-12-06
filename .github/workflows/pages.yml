@@ -1,0 +1,65 @@
+# The guide and the tutorial, built as a site (tools/docs-site) and put on
+# the repository's GitHub Pages: on each release, from its tag, and on
+# demand (Actions > Docs site > Run workflow), from the branch or tag chosen
+# there. The pages link to the examples and the tutorial's steps at that
+# same branch or tag. A pre-release's tag is not published.
+#
+# Settings > Pages must take its source from GitHub Actions.
+
+name: Docs site
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publication at a time; a newer one waits for the one under way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/docs-site/package-lock.json
+
+      - name: Build
+        working-directory: tools/docs-site
+        env:
+          REPO: https://github.com/${{ github.repository }}
+          REF: ${{ github.ref_name }}
+        run: |
+          npm ci
+          npm run build -- --repo "$REPO" --ref "$REF"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    name: Publish it
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
