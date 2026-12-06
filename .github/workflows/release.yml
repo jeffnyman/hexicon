@@ -9,7 +9,8 @@
 #   linux    tools/build-linux-package.sh: hexicon_<version>_amd64.deb and
 #            hexicon-<version>-linux-x86_64.tar.gz
 #   vscode   the VS Code extension, in editors/vscode: hexicon-<version>.vsix,
-#            whose version must be the tag's
+#            whose version must be the tag's, which is then published to
+#            the VS Code Marketplace and to Open VSX
 #
 # None is signed yet: Windows warns before the installer runs, and a Mac
 # won't open the app at first, until it is allowed with Open Anyway in
@@ -196,3 +197,37 @@ jobs:
             --title "Hexicon ${TAG#v}" \
             --generate-notes \
             $prerelease
+
+  # The extension, once the release is made, published to the VS Code
+  # Marketplace and to Open VSX: the same .vsix the release has. Each
+  # registry trusts this workflow, in the publish environment, to publish
+  # it (trusted publishing), so no token is kept here; the environment
+  # allows only v* tags, and waits for a reviewer. A pre-release is not
+  # published.
+  publish-extension:
+    name: The extension, published
+    needs: [release]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode
+          path: files
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: To the VS Code Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath files/*.vsix
+
+      # Tried even if the Marketplace failed, so one registry's trouble
+      # doesn't hold back the other.
+      - name: To Open VSX
+        if: ${{ !cancelled() }}
+        run: npx --yes ovsx@1.4.0 publish --trusted-publishing --skip-duplicate --packagePath files/*.vsix
