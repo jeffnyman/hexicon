@@ -4,6 +4,21 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- On a Mac, the extension finds the `hexicon` program inside `Hexicon.app`, in Applications or in your own Applications folder, where Hexicon's disk image now puts it.
+
+### Changed
+
+- The extension works with `hexicon` 0.3.0 or later.
+- The manifest's schema says more clearly what `name` and `source-text-group` are for.
+
+### Fixed
+
+- The Testing view shows a scenario's results on its source when the game's folder is reached through a link.
+
 ## [0.2.0] - 2026-12-05
 
 ### Changed

@@ -175,7 +175,7 @@ export const RELEASES = "https://github.com/jeffnyman/hexicon/releases/latest";
 export function oldestHexicon(): string {
   return (
     vscode.extensions.getExtension("jeffnyman.hexicon")?.packageJSON?.version ??
-    "0.2.0"
+    "0.3.0"
   );
 }
 
