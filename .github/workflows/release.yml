@@ -3,6 +3,10 @@
 # a GitHub release made with all of them attached. A tag with a hyphen in it
 # (v0.1.0-test1) makes a pre-release.
 #
+# The release's notes are its version's section of CHANGELOG.md (see
+# tools/release-notes.sh), followed by GitHub's list of what was merged. A
+# tag whose version has no section there makes no release.
+#
 #   windows  tools/build-installer.sh: hexicon-<version>-setup.exe
 #   mac      tools/build-mac-app.sh, for Apple silicon and Intel Macs both:
 #            Hexicon-<version>.dmg
@@ -30,8 +34,28 @@ permissions:
   contents: read
 
 jobs:
+  # The release's notes, its section of CHANGELOG.md, found first, so that a
+  # release without them stops before anything is built.
+  notes:
+    name: The release's notes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: From CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: sh tools/release-notes.sh "$TAG" > notes.md && cat notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
   windows:
     name: Windows installer
+    needs: [notes]
     runs-on: windows-latest
     defaults:
       run:
@@ -63,6 +87,7 @@ jobs:
 
   mac:
     name: Mac app
+    needs: [notes]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -89,6 +114,7 @@ jobs:
 
   linux:
     name: Linux packages
+    needs: [notes]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -126,6 +152,7 @@ jobs:
   # it is packaged from the same commit, at the same version, as the rest.
   vscode:
     name: The VS Code extension
+    needs: [notes]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -174,7 +201,7 @@ jobs:
 
   release:
     name: The release
-    needs: [windows, mac, linux, vscode]
+    needs: [notes, windows, mac, linux, vscode]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -189,12 +216,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          # The notes come down with the files, but are the release's text,
+          # not one of its files.
+          mv files/notes.md notes.md
           ls -l files
           prerelease=
           case "$TAG" in *-*) prerelease=--prerelease ;; esac
           gh release create "$TAG" files/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "Hexicon ${TAG#v}" \
+            --notes-file notes.md \
             --generate-notes \
             $prerelease
 

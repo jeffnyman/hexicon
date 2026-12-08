@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to Hexicon are recorded here, following the [Keep a Changelog](https://keepachangelog.com/) conventions. Hexicon's version is that of the `hexicon` program, the player, Hexad, and the VS Code extension, which are released together. The extension's own changes are told in more detail in [its changelog](editors/vscode/CHANGELOG.md).
+
+Each release's notes on GitHub are its section here.
+
+## [Unreleased]
+
+### Added
+
+- The guide and the tutorial are published as a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with each release.
+- The VS Code extension sets editor defaults for Hexicon and English sources: four spaces to indent, and long lines wrapped on screen at 80 characters. In an English source, suggestions no longer pop up as you type sentences.
+- Forms for reporting a problem, something confusing, or an idea, on GitHub's New issue page.
+
+### Changed
+
+- A release publishes the VS Code extension to the Marketplace and to Open VSX by itself.
+
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- The Mac app carries the `hexicon` program, inside `Hexicon.app`, and the VS Code extension finds it there. The Mac's disk image has no installer to put the program on the PATH.
+- The guide has a page on the `hexicon` program and its commands, and covers what it had left out.
+
+### Changed
+
+- What the command line says wins over what the manifest says: `-o` over its `image`, `-D` and `-U` over its `[defines]`, and `--warnings`, which is new, over its `warnings = false`. A `-D` is seen by the libraries too, so `-D LANGUAGE=...` chooses the language Hexad is built in.
+- `hexicon help` says what `--script`, `--safety`, and `hexicon new` expect.
+- The manifest's schema, in the VS Code extension, says what `name` and `source-text-group` are for.
+
+### Fixed
+
+- Adding 1 to the largest integer gives a Decimal instead of wrapping around to a negative number, however the adding is written (`+ 1`, `++`, on a property or in a list).
+- `hexicon doc`, and the VS Code extension's Testing view, work with a game whose folder is reached through a link.
+
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- `hexicon ifid` prints a new IFID, the identifier that tells a game from every other, to give a game's story.
+- A build warns of a game with no IFID, or with one that is not an IFID, or is not in capitals.
+- The `story` snippets, in the VS Code extension, give the story a new IFID of its own.
+- `tools/docs-site` builds the guide and the tutorial as a website.
+
+### Fixed
+
+- The manifest's schema, in the VS Code extension, takes the `ifid` key Hexad's manifest gives.
+- The VS Code extension's README shows its links and pictures on the Marketplace.
+
+## [0.1.0] - 2026-12-01
+
+The first release: the language, Hexad, the `hexicon` program, the player for Windows, macOS, and Linux, the page that plays games in a browser, and the VS Code extension. The `hexicon` program can also be installed from crates.io, with `cargo install hexicon`.
