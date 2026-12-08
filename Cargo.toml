@@ -29,7 +29,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.98"
 repository = "https://github.com/jeffnyman/hexicon"
@@ -40,13 +40,13 @@ license = "GPL-3.0-or-later"
 # by it. The compiler is without its built-in libraries here, which only
 # building a game needs; the crates that build games ask for them.
 [workspace.dependencies]
-hexicon-image = { path = "crates/hexicon-image", version = "0.3.0" }
-hexicon-bytecode = { path = "crates/hexicon-bytecode", version = "0.3.0" }
-hexicon-decimal = { path = "crates/hexicon-decimal", version = "0.3.0" }
-hexicon-host = { path = "crates/hexicon-host", version = "0.3.0" }
-hexicon-vm = { path = "crates/hexicon-vm", version = "0.3.0" }
-hexicon-compiler = { path = "crates/hexicon-compiler", version = "0.3.0", default-features = false }
-hexicon-lsp = { path = "crates/hexicon-lsp", version = "0.3.0" }
+hexicon-image = { path = "crates/hexicon-image", version = "0.4.0" }
+hexicon-bytecode = { path = "crates/hexicon-bytecode", version = "0.4.0" }
+hexicon-decimal = { path = "crates/hexicon-decimal", version = "0.4.0" }
+hexicon-host = { path = "crates/hexicon-host", version = "0.4.0" }
+hexicon-vm = { path = "crates/hexicon-vm", version = "0.4.0" }
+hexicon-compiler = { path = "crates/hexicon-compiler", version = "0.4.0", default-features = false }
+hexicon-lsp = { path = "crates/hexicon-lsp", version = "0.4.0" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

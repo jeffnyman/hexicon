@@ -6,15 +6,19 @@ Each release's notes on GitHub are its section here.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Added
 
 - The guide and the tutorial are published as a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with each release, and Hexad's reference with them.
 - The VS Code extension sets editor defaults for Hexicon and English sources: four spaces to indent, and long lines wrapped on screen at 80 characters. In an English source, suggestions no longer pop up as you type sentences.
 - Forms for reporting a problem, something confusing, or an idea, on GitHub's New issue page.
+- This changelog, whose sections are the releases' notes on GitHub.
 
 ### Changed
 
 - A release publishes the VS Code extension to the Marketplace and to Open VSX by itself.
+- `hexicon doc` says more plainly, at the top of a reference's pages, what the reference covers.
 
 ## [0.3.0] - 2026-12-06
 
