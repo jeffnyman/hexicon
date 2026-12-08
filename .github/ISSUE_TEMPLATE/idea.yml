@@ -1,0 +1,29 @@
+name: An idea
+description: Something Hexicon, Hexad, the player, or the extension could do, or do differently.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public, so leave out anything private.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would let you do
+      description: The game, or the part of writing one, where you wanted it. A small example helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do now instead
+      description: Optional. A way around it you've found, if any.

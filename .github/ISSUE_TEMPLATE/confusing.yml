@@ -1,0 +1,47 @@
+name: Something was confusing or hard
+description: The guide, the tutorial, a message, or Hexicon itself was unclear, or made something harder than it should be.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Being confused isn't your mistake: it means the guide, a message, or Hexicon itself could be clearer. Reports like this are some of the most useful there are.
+
+        This report is public, so leave out anything private.
+
+  - type: input
+    id: where
+    attributes:
+      label: Where was it?
+      description: A page of the guide or the tutorial (its address, or its name and section), a message, a command, or a part of the extension or the player.
+      placeholder: "The guide's Choices page, under \"A game played only by choosing\""
+    validations:
+      required: true
+
+  - type: textarea
+    id: trying
+    attributes:
+      label: What were you trying to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing or hard about it?
+      description: What you read or saw, and what you made of it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: helped
+    attributes:
+      label: What would have helped?
+      description: Optional. An example, a different word, a step that was missing, or anything else.
+
+  - type: input
+    id: hexicon-version
+    attributes:
+      label: Hexicon's version, if you know it
+      description: What `hexicon --version` prints.
+      placeholder: hexicon 0.3.0

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The Hexicon Guide and the tutorial
+    url: https://jeffnyman.github.io/hexicon/
+    about: How to write a game with Hexicon, from installing it to a finished game.
