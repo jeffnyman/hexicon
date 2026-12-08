@@ -578,9 +578,9 @@ impl<'a> Site<'a> {
     fn files_index(&self, title: &str) -> String {
         let mut body = String::new();
         let lede = if self.game {
-            "The source files the game is built from, its own and its libraries', and what each defines."
+            "The source files the game is built from, its own and those of its libraries, and what each defines."
         } else {
-            "The source files of the library, its extensions among them, and of the libraries it is built on, and what each defines."
+            "The source files of the library, of its extensions, and of the libraries it is built on, and what each defines."
         };
         let _ = write!(body, "<h1>Files</h1>\n<p class=\"lede\">{lede}</p>\n");
         for (heading, library) in [("The game's", false), ("The libraries'", true)] {
@@ -1103,8 +1103,8 @@ impl<'a> Site<'a> {
             .filter(|f| f.from_library && extension_name(&f.name).is_some())
             .collect();
         let lede = if self.game {
-            "The extensions of its libraries the game is built with: sources a game adds by \
-             naming them in its manifest, after its library's name."
+            "The library extensions the game is built with: sources a game adds by naming \
+             them in its manifest, after the library's name."
         } else {
             "The library's extensions: sources a game adds by naming them in its manifest, \
              as <code>libraries = [{ name = \"hexad\", include = [\"extensions/rules\"] }]</code> \
@@ -1331,11 +1331,11 @@ impl<'a> Site<'a> {
         objects.sort_by_key(|o| (o.name.to_lowercase(), o.name.clone()));
         let mut body = String::new();
         let lede = if self.game {
-            "The reference: every class and object the game's sources define, its libraries' \
-             among them."
+            "Every class and object in the game: its own, and those of the libraries it is \
+             built on."
         } else {
-            "The reference: every class and object the library defines, its extensions' and \
-             the libraries' it is built on among them."
+            "Every class and object in the library, in its extensions, and in the libraries \
+             it is built on."
         };
         let _ = write!(
             body,
@@ -2124,7 +2124,7 @@ mod tests {
         assert!(extensions.contains("<code>extensions/rules</code>"));
         assert!(
             site.index(&title)
-                .contains("every class and object the library defines")
+                .contains("Every class and object in the library, in its extensions")
         );
     }
 
