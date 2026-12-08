@@ -10,6 +10,10 @@ Each release's notes on GitHub are its section here.
 
 - The guide's examples and the tutorial's finished game can be played in the browser, on the website's [Play](https://jeffnyman.github.io/hexicon/play/) page, with nothing to install.
 
+### Fixed
+
+- In a reference `hexicon doc` writes, a source file's lines are no longer double-spaced, and copying them leaves out the line numbers. What a link leads to is marked, so a link to a member near the end of a page, which the page can't scroll to the top, no longer seems to go nowhere.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

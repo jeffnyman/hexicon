@@ -137,14 +137,18 @@ pre.source {
   overflow-x: auto;
 }
 
+/* Each line a box as wide as the widest, so a line linked to is marked
+   across; not a block, since the newline after each already ends it. */
 pre.source .line {
-  display: block;
+  display: inline-block;
+  min-width: 100%;
 }
 
 pre.source .line:target {
   background: var(--code);
 }
 
+/* The numbers are left out of what is copied. */
 pre.source a.n {
   display: inline-block;
   width: 4.5em;
@@ -152,6 +156,19 @@ pre.source a.n {
   color: var(--muted);
   text-align: right;
   text-decoration: none;
+  user-select: none;
+}
+
+/* What a link leads to is marked, so that a link to something already in
+   view, as a member near the end of a page is, still shows where it led. */
+:target {
+  scroll-margin-top: 1em;
+}
+
+main :target:not(.line) {
+  background: var(--code);
+  outline: 0.5em solid var(--code);
+  border-radius: 2px;
 }
 
 table.messages {
