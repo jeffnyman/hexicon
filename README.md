@@ -90,7 +90,7 @@ The extension does not include the `hexicon` program. It finds the one you insta
 
 ## Playing in a window, or in a browser
 
-The player, `hexicon-player`, shows a game using the system's web view (WebView2 on Windows, WebKit on macOS and Linux). The page in `web/` is the same player, for a web browser.
+The player, `hexicon-player`, shows a game using the system's web view (WebView2 on Windows, WebKit on macOS and Linux). The page in `web/` is the same player, for a web browser. On the website, it plays [the guide's examples](https://jeffnyman.github.io/hexicon/play/), with nothing to install.
 
 If you used an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest), you already have the player. It is in your system's menus, and it opens a `.hxg` file when you open one from Explorer, the Finder, or a file manager. (`cargo install hexicon` installs only the `hexicon` program, not the player.)
 
@@ -150,7 +150,7 @@ Two of the guide's pages cover the other ways of writing:
 - [Choices](docs/guide/choices.md) is about choice games, from a single moment of choosing in a parser game to a game played only by choosing. `hexicon new --choices` starts a new choice game.
 - [Writing in English](docs/guide/english.md) is about writing a game in sentences ("The Rocky Shore is a room."), in `.hxe` sources, with blocks of the language for everything else.
 
-The guide and the tutorial are also a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with Hexad's reference beside them, published with each release (`.github/workflows/pages.yml`). To build the site yourself, with Node 22 or later: run `npm ci` and then `npm run build` in `tools/docs-site`. The pages are written to `build/site`; open `build/site/index.html`, or put the folder on any web server. Hexad's reference is written by the `hexicon` program in `target/release`, so build that first (`cargo build --release`), or give another with `npm run build -- --hexicon <program>`; without one, the site has no reference.
+The guide and the tutorial are also a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with Hexad's reference beside them and the examples to play in the browser, published with each release (`.github/workflows/pages.yml`). To build the site yourself, with Node 22 or later: run `npm ci` and then `npm run build` in `tools/docs-site`. The pages are written to `build/site`; open `build/site/index.html`, or put the folder on any web server. Hexad's reference is written by the `hexicon` program in `target/release`, so build that first (`cargo build --release`), or give another with `npm run build -- --hexicon <program>`; without one, the site has no reference. The games to play need that program too, and the browser's player built by `tools/build-web.sh`; without it, the site has no Play page.
 
 ## Testing
 

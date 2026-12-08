@@ -1,11 +1,12 @@
 // Build the Hexicon Guide and the Hexicon Tutorial as a site of static
 // pages, from their Markdown in docs/, into build/site, with Hexad's
-// reference beside them. The site needs no server of its own: put the
-// folder anywhere that serves files.
+// reference beside them, and the guide's examples to play in the browser.
+// The site needs no server of its own: put the folder anywhere that serves
+// files.
 //
 // usage (from this folder, once `npm ci` has installed what it needs):
 //   npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>]
-//                    [--hexicon <program>]
+//                    [--hexicon <program>] [--player <folder>]
 //
 //   --out      where to write the site (default: build/site, in the
 //              repository)
@@ -16,7 +17,10 @@
 //   --hexicon  the hexicon program that writes Hexad's reference, in
 //              reference/hexad (default: the repository's release build,
 //              target/release/hexicon, if it has been built; without one,
-//              the site has no reference)
+//              the site has no reference, and no games)
+//   --player   the browser's player, with its WebAssembly built into pkg
+//              (default: web, in the repository, once tools/build-web.sh has
+//              built it; without one, the site has no games to play)
 //
 // The code in the pages is highlighted as VS Code highlights it, by the
 // extension's own grammars. Every link between the pages, and to a place
@@ -33,14 +37,20 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 
 // What the command line says.
-const options = { out: path.join(root, "build", "site"), repo: null, ref: "main", hexicon: null };
+const options = {
+  out: path.join(root, "build", "site"),
+  repo: null,
+  ref: "main",
+  hexicon: null,
+  player: null,
+};
 {
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const name = args[i].replace(/^--/, "");
     if (!(name in options) || i + 1 >= args.length) {
       console.error(
-        "usage: npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>] [--hexicon <program>]",
+        "usage: npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>] [--hexicon <program>] [--player <folder>]",
       );
       process.exit(2);
     }
@@ -60,6 +70,20 @@ const options = { out: path.join(root, "build", "site"), repo: null, ref: "main"
     const built = path.join(root, "target", "release", process.platform === "win32" ? "hexicon.exe" : "hexicon");
     options.hexicon = fs.existsSync(built) ? built : null;
   }
+  // The player is ready to play once its WebAssembly is built.
+  const ready = (folder) =>
+    fs.existsSync(path.join(folder, "index.html")) &&
+    fs.existsSync(path.join(folder, "pkg", "hexicon_wasm_bg.wasm"));
+  if (options.player) {
+    options.player = path.resolve(options.player);
+    if (!ready(options.player)) {
+      console.error(`There is no player, with its WebAssembly built, in ${options.player}.`);
+      process.exit(2);
+    }
+  } else {
+    const web = path.join(root, "web");
+    options.player = ready(web) ? web : null;
+  }
 }
 
 // Hexad's reference, as `hexicon doc --library hexad` writes it, where the
@@ -71,6 +95,112 @@ const reference = {
   blurb:
     "Every class, object, action, and message in Hexad, the library every game is built on, and in its extensions, with a search.",
 };
+
+// The games to play in the browser: the guide's examples, but for those
+// written again in English, which play as their originals do; and the
+// tutorial's finished game. Each is built by hexicon, and played by the
+// browser's player, the page in web/.
+const play = {
+  folder: "play",
+  title: "Play the Examples",
+  short: "Play",
+  blurb:
+    "The guide’s examples and the tutorial’s finished game, to play here in the browser, with nothing to install.",
+  games: [
+    {
+      folder: "docs/guide/examples/lighthouse",
+      name: "lighthouse",
+      title: "The Lighthouse",
+      blurb: "A storm is coming, and the lighthouse has not been lit. The game the guide begins with.",
+      page: "guide/getting-started.html",
+    },
+    {
+      folder: "docs/guide/examples/attic",
+      name: "attic",
+      title: "The Attic",
+      blurb: "A landing, a ladder, and the attic above it: rooms, and the things in them.",
+      page: "guide/things-and-rooms.html",
+    },
+    {
+      folder: "docs/guide/examples/study",
+      name: "study",
+      title: "The Study",
+      blurb: "A desk, a glass cabinet, and a wardrobe: things that hold things, and doors.",
+      page: "guide/containers-and-doors.html",
+    },
+    {
+      folder: "docs/guide/examples/belfry",
+      name: "belfry",
+      title: "The Belfry",
+      blurb: "A bell, a rope, and a rusty lever: actions of a game’s own.",
+      page: "guide/actions.html",
+    },
+    {
+      folder: "docs/guide/examples/ferry",
+      name: "ferry",
+      title: "The Ferry",
+      blurb: "A ferryman waits by a wide river: a character to talk to.",
+      page: "guide/characters.html",
+    },
+    {
+      folder: "docs/guide/examples/telling",
+      name: "telling",
+      title: "The Sitting Room",
+      blurb: "A low room with a fire in the grate: telling, and what the game tells you.",
+      page: "guide/telling.html",
+    },
+    {
+      folder: "docs/guide/examples/gallery",
+      name: "gallery",
+      title: "The Gallery",
+      blurb: "A painting, a plaque, and a bell: a game with its own pictures, sounds, and look.",
+      page: "guide/styling.html",
+    },
+    {
+      folder: "docs/guide/examples/house",
+      name: "house",
+      title: "The Locked House",
+      blurb: "A cold hall and a locked door: a parser game with moments of choosing.",
+      page: "guide/choices.html",
+    },
+    {
+      folder: "docs/guide/examples/house-only",
+      name: "house-only",
+      title: "The Locked House, by Choices Alone",
+      blurb: "The same house, played only by choosing.",
+      page: "guide/choices.html",
+    },
+    {
+      folder: "docs/guide/examples/gorge",
+      name: "gorge",
+      title: "The Gorge",
+      blurb: "A rope bridge over a river far below: a choice game with a world under it.",
+      page: "guide/choices.html",
+    },
+    {
+      folder: "docs/guide/examples/wellhouse",
+      name: "wellhouse",
+      title: "The Well House",
+      blurb: "The well house is on fire, and only the cellar bell will bring the farmer back.",
+      page: "guide/testing.html",
+    },
+    {
+      folder: "docs/guide/examples/harbor",
+      name: "harbor",
+      title: "The Harbor",
+      blurb: "The last ferry has gone: a game written in sentences of English.",
+      page: "guide/english.html",
+    },
+    {
+      folder: "docs/tutorial/steps/14",
+      name: "calder-ridge",
+      title: "Calder Ridge",
+      blurb: "Your phone buzzes at ten past one, and it’s Sam. The tutorial’s game, finished.",
+      page: "tutorial/index.html",
+    },
+  ],
+};
+const playing = Boolean(options.hexicon && options.player);
 
 /** The address of the repository's origin on the web. */
 function originAddress() {
@@ -356,6 +486,9 @@ function documentFor({ page, title, description, body, rel, current }) {
       return `<a href="${rel}${s.key}/index.html"${here}>${s.short}</a>`;
     })
     .join("") +
+    (playing
+      ? `<a href="${rel}${play.folder}/index.html"${current === play ? ' aria-current="true"' : ""}>${play.short}</a>`
+      : "") +
     (options.hexicon ? `<a href="${rel}${reference.folder}/index.html">${reference.short}</a>` : "");
   const toc = page ? contents(page) : "";
   const tocButton = page
@@ -512,10 +645,75 @@ if (options.hexicon) {
   );
 }
 
+// The games, built by hexicon, the player that plays them, and the page
+// that lists them.
+const problems = [];
+if (playing) {
+  const folder = path.join(options.out, play.folder);
+  const games = path.join(folder, "games");
+  fs.mkdirSync(games, { recursive: true });
+  for (const game of play.games) {
+    execFileSync(options.hexicon, ["build", "-o", path.join(games, `${game.name}.hxg`)], {
+      cwd: path.join(root, ...game.folder.split("/")),
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  }
+  // What a build writes beside the game, for a game's page elsewhere.
+  fs.rmSync(path.join(games, "GameInfo.txt"), { force: true });
+
+  // The player: its page, and its WebAssembly, without the TypeScript.
+  const player = path.join(folder, "player");
+  fs.mkdirSync(path.join(player, "pkg"), { recursive: true });
+  for (const file of ["index.html", "main.js", "style.css"]) {
+    fs.copyFileSync(path.join(options.player, file), path.join(player, file));
+  }
+  for (const file of fs.readdirSync(path.join(options.player, "pkg"))) {
+    if (!file.endsWith(".d.ts") && !file.startsWith(".")) {
+      fs.copyFileSync(path.join(options.player, "pkg", file), path.join(player, "pkg", file));
+    }
+  }
+
+  const items = play.games
+    .map((game) => {
+      if (!written.has(game.page)) {
+        problems.push(`the game ${game.name} is from "${game.page}", which is no page`);
+      }
+      const [key, file] = game.page.split("/");
+      const from = sections.find((s) => s.key === key);
+      const fromPage = from?.pages.find((p) => p.file === file);
+      const fromTitle = file === "index.html" || !fromPage ? from?.title : fromPage.title;
+      return `<li class="card game">
+<h2><a href="player/index.html?game=../games/${game.name}.hxg">${escape(game.title)}</a></h2>
+<p>${escape(game.blurb)}</p>
+<p class="game-links"><a href="../${game.page}">${escape(fromTitle ?? "")}</a> · <a href="${options.repo}/tree/${options.ref}/${game.folder}">Its source</a></p>
+</li>`;
+    })
+    .join("\n");
+  const body = `<article class="prose">
+<h1>${escape(play.title)}</h1>
+<p class="lede">Each game in the guide, and the tutorial’s, played here in the browser by Hexicon’s own player, as it plays any game. Choose one to play it; a game you save is kept in this browser.</p>
+</article>
+<ul class="cards games">
+${items}
+</ul>`;
+  fs.writeFileSync(
+    path.join(folder, "index.html"),
+    documentFor({
+      page: null,
+      title: `${play.title} · Hexicon`,
+      description: play.blurb,
+      body,
+      rel: "../",
+      current: play,
+    }),
+  );
+}
+
 // The home page: the parts, and what each is for.
 {
   const parts = [
     ...sections.map((s) => ({ href: `${s.key}/index.html`, title: s.title, blurb: s.blurb })),
+    ...(playing ? [{ href: `${play.folder}/index.html`, title: play.title, blurb: play.blurb }] : []),
     ...(options.hexicon
       ? [{ href: `${reference.folder}/index.html`, title: reference.title, blurb: reference.blurb }]
       : []),
@@ -554,7 +752,6 @@ fs.writeFileSync(
 );
 
 // Every link between the pages, and to a place on one, leads somewhere.
-const problems = [];
 for (const { page, to, hash, href } of links) {
   const ids = written.get(to);
   if (!ids) {
@@ -575,4 +772,9 @@ console.log(
   options.hexicon
     ? `Wrote Hexad's reference, in ${reference.folder}, with ${path.relative(root, options.hexicon)}.`
     : "No hexicon program, so no reference: build it (cargo build --release), or give one with --hexicon.",
+);
+console.log(
+  playing
+    ? `Wrote ${play.games.length} games to play, in ${play.folder}, with the player in ${path.relative(root, options.player)}.`
+    : "No games to play: that needs the hexicon program and the player, built by tools/build-web.sh (or --player).",
 );

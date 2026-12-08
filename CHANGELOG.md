@@ -6,6 +6,10 @@ Each release's notes on GitHub are its section here.
 
 ## [Unreleased]
 
+### Added
+
+- The guide's examples and the tutorial's finished game can be played in the browser, on the website's [Play](https://jeffnyman.github.io/hexicon/play/) page, with nothing to install.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

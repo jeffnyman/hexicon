@@ -853,6 +853,22 @@ main {
   list-style: none;
 }
 
+/* The games to play: a card each, its title the link to play it, and
+   below, where it comes from and its source. */
+.games .card h2 {
+  font-size: var(--step-1);
+}
+
+.games .card p + p {
+  margin-block-start: var(--space-xs);
+}
+
+.game-links {
+  position: relative;
+  z-index: 1;
+  font-size: var(--step--1);
+}
+
 /* A last card alone in its row takes the whole row. */
 .card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
