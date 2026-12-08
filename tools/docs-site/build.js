@@ -666,9 +666,36 @@ if (playing) {
   // The player: its page, and its WebAssembly, without the TypeScript.
   const player = path.join(folder, "player");
   fs.mkdirSync(path.join(player, "pkg"), { recursive: true });
-  for (const file of ["index.html", "main.js", "style.css"]) {
+  for (const file of ["main.js", "style.css"]) {
     fs.copyFileSync(path.join(options.player, file), path.join(player, file));
   }
+  // On the site, the player's bar leads back: its name to the site's home
+  // page, and a link beside it to the games. Only this copy has them; the
+  // page in web/, which the app and the extension carry, is left as it is.
+  const bar = "<h1>Hexicon</h1>";
+  const page = fs.readFileSync(path.join(options.player, "index.html"), "utf8");
+  if (!page.includes(bar)) {
+    console.error(`The player's page has no ${bar} to lead back to the site from.`);
+    process.exit(1);
+  }
+  fs.writeFileSync(
+    path.join(player, "index.html"),
+    page
+      .replace(
+        bar,
+        `<h1><a class="site-home" href="../../index.html">Hexicon</a></h1>\n` +
+          `      <a class="site-games" href="../index.html">← All the games</a>`,
+      )
+      .replace(
+        "</head>",
+        `  <style>
+      .site-home { color: inherit; text-decoration: none; }
+      .site-home:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+      .site-games { color: var(--accent); text-underline-offset: 0.2em; }
+    </style>
+  </head>`,
+      ),
+  );
   for (const file of fs.readdirSync(path.join(options.player, "pkg"))) {
     if (!file.endsWith(".d.ts") && !file.startsWith(".")) {
       fs.copyFileSync(path.join(options.player, "pkg", file), path.join(player, "pkg", file));
