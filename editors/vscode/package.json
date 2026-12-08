@@ -324,6 +324,27 @@
         }
       }
     },
+    "configurationDefaults": {
+      "[hexicon]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.wordWrap": "bounded",
+        "editor.wordWrapColumn": 80,
+        "editor.wrappingIndent": "indent"
+      },
+      "[hexicon-english]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.wordWrap": "bounded",
+        "editor.wordWrapColumn": 80,
+        "editor.wrappingIndent": "same",
+        "editor.quickSuggestions": {
+          "comments": "off",
+          "strings": "off",
+          "other": "off"
+        }
+      }
+    },
     "languages": [
       {
         "id": "hexicon",

@@ -16,6 +16,8 @@ Hexicon is a system for writing interactive fiction: parser games, choice games,
 
 The manifest is checked through a schema that this extension gives to any TOML extension that reads schemas, such as [Even Better TOML](https://marketplace.visualstudio.com/items?itemName=tamasfe.even-better-toml). Install one of those to get the checks.
 
+Hexicon and English sources are indented with four spaces, and long lines wrap on screen at 80 characters, or at the window's edge if that comes first, so a long description stays readable without being broken by hand. Wrapping changes only what you see, never the file. In an English source, suggestions don't pop up as you type sentences; Ctrl+Space shows them, and typing `.` after a name in a block of Hexicon still does. These are defaults: to change them, set `editor.wordWrap`, `editor.wordWrapColumn`, and the others under `"[hexicon]"` or `"[hexicon-english]"` in your settings.
+
 ## Snippets
 
 Type a prefix and accept the suggestion.

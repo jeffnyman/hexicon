@@ -4,6 +4,10 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+### Added
+
+- Editor defaults for Hexicon and English sources: four spaces to indent, and long lines wrapped on screen at 80 characters, or at the window's edge if that comes first, with a wrapped line of Hexicon indented beneath its start. In an English source, suggestions no longer pop up as you type sentences; Ctrl+Space shows them.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
