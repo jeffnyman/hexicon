@@ -28,6 +28,11 @@ use crate::preprocess::DiskFiles;
 /// The style sheet the pages share.
 const STYLE: &str = include_str!("doc.css");
 
+/// Hexicon's icon, the hexagon, for the pages' tabs: a copy of the
+/// player's (crates/hexicon-app/icon/hexicon.svg), since a crate is
+/// published with its own files alone.
+const ICON: &str = include_str!("doc-icon.svg");
+
 /// What the search page runs: it reads the index of names,
 /// `search-index.js`, and lists those that match what is typed.
 const SEARCH: &str = include_str!("doc-search.js");
@@ -341,6 +346,7 @@ fn write_pages(
     std::fs::create_dir_all(out.join("objects"))?;
     std::fs::create_dir_all(out.join("files"))?;
     std::fs::write(out.join("reference.css"), STYLE)?;
+    std::fs::write(out.join("icon.svg"), ICON)?;
     std::fs::write(out.join("search.js"), SEARCH)?;
     std::fs::write(
         out.join("search-index.js"),
@@ -2040,6 +2046,7 @@ fn page(title: &str, root: &str, body: &str, choices: bool) -> String {
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
          <title>{}</title>\n<link rel=\"stylesheet\" href=\"{root}reference.css\">\n\
+         <link rel=\"icon\" href=\"{root}icon.svg\" type=\"image/svg+xml\">\n\
          </head>\n<body>\n<nav class=\"bar\"><a href=\"{root}index.html\">Classes and \
          objects</a> <a href=\"{root}files.html\">Files</a> <a href=\"{root}extensions.html\">\
          Extensions</a> <a href=\"{root}functions.html\">\

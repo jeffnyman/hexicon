@@ -512,7 +512,9 @@ function documentFor({ page, title, description, body, rel, current }) {
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="${rel}icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="${rel}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${rel}apple-touch-icon.png">
 <link rel="stylesheet" href="${rel}site.css">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("hexicon-docs-contents")==="closed")document.documentElement.classList.add("toc-collapsed")}catch(e){}</script>
 <script src="${rel}site.js" defer></script>
@@ -746,6 +748,11 @@ ${cards}
 
 fs.copyFileSync(path.join(here, "site.css"), path.join(options.out, "site.css"));
 fs.copyFileSync(path.join(here, "site.js"), path.join(options.out, "site.js"));
+// The icon drawn as pictures, for the browsers and the phones that take no
+// SVG: made once from crates/hexicon-app/icon/hexicon.svg.
+for (const icon of ["icon-32.png", "apple-touch-icon.png"]) {
+  fs.copyFileSync(path.join(here, icon), path.join(options.out, icon));
+}
 fs.writeFileSync(
   path.join(options.out, "icon.svg"),
   logo.replace('class="logo" ', 'xmlns="http://www.w3.org/2000/svg" ').replace(/ aria-hidden="true" focusable="false"/, ""),

@@ -323,15 +323,17 @@ def write_reference(hexicon, args, cwd, out, label, problems, log):
     broken = []
     for path, page in pages:
         for href in re.findall(r'href="([^"]+)"', page):
-            if href.endswith(".css"):
-                continue
             target, _, anchor = href.partition("#")
             target = unquote(target)
             full = os.path.normcase(
                 os.path.abspath(os.path.join(os.path.dirname(path), target) if target else path)
             )
             links += 1
-            if full not in anchors or (anchor and unquote(anchor) not in anchors[full]):
+            if target and not target.endswith(".html"):
+                # The style sheet, the icon: a file, which must be there.
+                if not os.path.isfile(full):
+                    broken.append(f"{os.path.relpath(path, out)}: {href}")
+            elif full not in anchors or (anchor and unquote(anchor) not in anchors[full]):
                 broken.append(f"{os.path.relpath(path, out)}: {href}")
     if broken:
         shown = "\n".join(broken[:10])
