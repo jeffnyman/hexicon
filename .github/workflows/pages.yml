@@ -1,5 +1,7 @@
-# The guide and the tutorial, built as a site (tools/docs-site) and put on
-# the repository's GitHub Pages: on each release, from its tag, and on
+# The guide and the tutorial, built as a site (tools/docs-site) with Hexad's
+# reference beside them, as the hexicon program built from the same commit
+# writes it, and put on the repository's GitHub Pages: on each release,
+# from its tag, and on
 # demand (Actions > Docs site > Run workflow), from the branch or tag chosen
 # there. The pages link to the examples and the tutorial's steps at that
 # same branch or tag. A pre-release's tag is not published.
@@ -29,6 +31,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The hexicon program, from the same commit, writes Hexad's reference.
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: The hexicon program
+        run: cargo build --release -p hexicon
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -42,7 +53,7 @@ jobs:
           REF: ${{ github.ref_name }}
         run: |
           npm ci
-          npm run build -- --repo "$REPO" --ref "$REF"
+          npm run build -- --repo "$REPO" --ref "$REF" --hexicon ../../target/release/hexicon
 
       - uses: actions/configure-pages@v6
 

@@ -260,6 +260,33 @@ button {
   background: var(--paper-sunk);
 }
 
+/* On a phone, the header keeps to its icons, so the sections fit beside
+   them; the words stay, unseen, as the link's and the button's names. */
+@media (max-width: 30rem) {
+  .site-header {
+    gap: var(--space-xs);
+    padding-inline: var(--space-s);
+  }
+
+  .brand span,
+  .toc-toggle span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sections {
+    gap: 0;
+  }
+
+  .sections a {
+    padding-inline: var(--space-xs);
+  }
+}
+
 /* The page beside its contents. */
 
 .layout {
@@ -824,6 +851,11 @@ main {
   gap: var(--space-m);
   padding: 0;
   list-style: none;
+}
+
+/* A last card alone in its row takes the whole row. */
+.card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .card {

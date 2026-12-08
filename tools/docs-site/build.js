@@ -1,16 +1,22 @@
 // Build the Hexicon Guide and the Hexicon Tutorial as a site of static
-// pages, from their Markdown in docs/, into build/site. The site needs no
-// server of its own: put the folder anywhere that serves files.
+// pages, from their Markdown in docs/, into build/site, with Hexad's
+// reference beside them. The site needs no server of its own: put the
+// folder anywhere that serves files.
 //
 // usage (from this folder, once `npm ci` has installed what it needs):
 //   npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>]
+//                    [--hexicon <program>]
 //
-//   --out    where to write the site (default: build/site, in the
-//            repository)
-//   --repo   the repository on GitHub, which the pages link to for the
-//            examples' and the chapters' games (default: the address of
-//            the repository's origin)
-//   --ref    the branch or tag those links are to (default: main)
+//   --out      where to write the site (default: build/site, in the
+//              repository)
+//   --repo     the repository on GitHub, which the pages link to for the
+//              examples' and the chapters' games (default: the address of
+//              the repository's origin)
+//   --ref      the branch or tag those links are to (default: main)
+//   --hexicon  the hexicon program that writes Hexad's reference, in
+//              reference/hexad (default: the repository's release build,
+//              target/release/hexicon, if it has been built; without one,
+//              the site has no reference)
 //
 // The code in the pages is highlighted as VS Code highlights it, by the
 // extension's own grammars. Every link between the pages, and to a place
@@ -27,14 +33,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 
 // What the command line says.
-const options = { out: path.join(root, "build", "site"), repo: null, ref: "main" };
+const options = { out: path.join(root, "build", "site"), repo: null, ref: "main", hexicon: null };
 {
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const name = args[i].replace(/^--/, "");
     if (!(name in options) || i + 1 >= args.length) {
       console.error(
-        "usage: npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>]",
+        "usage: npm run build -- [--out <folder>] [--repo <url>] [--ref <branch or tag>] [--hexicon <program>]",
       );
       process.exit(2);
     }
@@ -43,7 +49,28 @@ const options = { out: path.join(root, "build", "site"), repo: null, ref: "main"
   options.out = path.resolve(options.out);
   options.repo ??= originAddress();
   options.repo = options.repo.replace(/\.git$/, "").replace(/\/$/, "");
+  if (options.hexicon) {
+    // A program asked for must be there.
+    options.hexicon = path.resolve(options.hexicon);
+    if (!fs.existsSync(options.hexicon)) {
+      console.error(`There is no hexicon program at ${options.hexicon}.`);
+      process.exit(2);
+    }
+  } else {
+    const built = path.join(root, "target", "release", process.platform === "win32" ? "hexicon.exe" : "hexicon");
+    options.hexicon = fs.existsSync(built) ? built : null;
+  }
 }
+
+// Hexad's reference, as `hexicon doc --library hexad` writes it, where the
+// site's pages link to it.
+const reference = {
+  folder: "reference/hexad",
+  title: "Hexad’s Reference",
+  short: "Reference",
+  blurb:
+    "Every class, object, action, and message in Hexad, the library every game is built on, and in its extensions, with a search.",
+};
 
 /** The address of the repository's origin on the web. */
 function originAddress() {
@@ -328,7 +355,8 @@ function documentFor({ page, title, description, body, rel, current }) {
       const here = current === s ? ' aria-current="true"' : "";
       return `<a href="${rel}${s.key}/index.html"${here}>${s.short}</a>`;
     })
-    .join("");
+    .join("") +
+    (options.hexicon ? `<a href="${rel}${reference.folder}/index.html">${reference.short}</a>` : "");
   const toc = page ? contents(page) : "";
   const tocButton = page
     ? `<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc">` +
@@ -475,12 +503,27 @@ for (const section of sections) {
   }
 }
 
-// The home page: the two parts, and what each is for.
+// Hexad's reference, written by hexicon itself.
+if (options.hexicon) {
+  execFileSync(
+    options.hexicon,
+    ["doc", "--library", "hexad", "-o", path.join(options.out, ...reference.folder.split("/"))],
+    { cwd: root, stdio: ["ignore", "ignore", "inherit"] },
+  );
+}
+
+// The home page: the parts, and what each is for.
 {
-  const cards = sections
+  const parts = [
+    ...sections.map((s) => ({ href: `${s.key}/index.html`, title: s.title, blurb: s.blurb })),
+    ...(options.hexicon
+      ? [{ href: `${reference.folder}/index.html`, title: reference.title, blurb: reference.blurb }]
+      : []),
+  ];
+  const cards = parts
     .map(
-      (s) => `<li class="card"><h2><a href="${s.key}/index.html">${escape(s.title)}</a></h2>
-<p>${escape(s.blurb)}</p></li>`,
+      (p) => `<li class="card"><h2><a href="${p.href}">${escape(p.title)}</a></h2>
+<p>${escape(p.blurb)}</p></li>`,
     )
     .join("\n");
   const body = `<div class="home-intro">
@@ -527,4 +570,9 @@ if (problems.length) {
 const count = sections.reduce((n, s) => n + s.pages.length, 0);
 console.log(
   `Wrote ${count} pages, and the home page, to ${path.relative(process.cwd(), options.out) || "."}; ${links.length} links checked.`,
+);
+console.log(
+  options.hexicon
+    ? `Wrote Hexad's reference, in ${reference.folder}, with ${path.relative(root, options.hexicon)}.`
+    : "No hexicon program, so no reference: build it (cargo build --release), or give one with --hexicon.",
 );

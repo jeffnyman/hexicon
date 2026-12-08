@@ -8,7 +8,7 @@ Each release's notes on GitHub are its section here.
 
 ### Added
 
-- The guide and the tutorial are published as a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with each release.
+- The guide and the tutorial are published as a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with each release, and Hexad's reference with them.
 - The VS Code extension sets editor defaults for Hexicon and English sources: four spaces to indent, and long lines wrapped on screen at 80 characters. In an English source, suggestions no longer pop up as you type sentences.
 - Forms for reporting a problem, something confusing, or an idea, on GitHub's New issue page.
 

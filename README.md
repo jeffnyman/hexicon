@@ -150,7 +150,7 @@ Two of the guide's pages cover the other ways of writing:
 - [Choices](docs/guide/choices.md) is about choice games, from a single moment of choosing in a parser game to a game played only by choosing. `hexicon new --choices` starts a new choice game.
 - [Writing in English](docs/guide/english.md) is about writing a game in sentences ("The Rocky Shore is a room."), in `.hxe` sources, with blocks of the language for everything else.
 
-The guide and the tutorial are also a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), published with each release (`.github/workflows/pages.yml`). To build the site yourself, with Node 22 or later: run `npm ci` and then `npm run build` in `tools/docs-site`. The pages are written to `build/site`; open `build/site/index.html`, or put the folder on any web server.
+The guide and the tutorial are also a website, at [jeffnyman.github.io/hexicon](https://jeffnyman.github.io/hexicon/), with Hexad's reference beside them, published with each release (`.github/workflows/pages.yml`). To build the site yourself, with Node 22 or later: run `npm ci` and then `npm run build` in `tools/docs-site`. The pages are written to `build/site`; open `build/site/index.html`, or put the folder on any web server. Hexad's reference is written by the `hexicon` program in `target/release`, so build that first (`cargo build --release`), or give another with `npm run build -- --hexicon <program>`; without one, the site has no reference.
 
 ## Testing
 
