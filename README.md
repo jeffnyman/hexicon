@@ -1,5 +1,11 @@
 # Hexicon
 
+<p align="center">
+  <a href="https://github.com/jeffnyman/hexicon/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/jeffnyman/hexicon/checks.yml?branch=main&style=for-the-badge&label=checks" alt="Checks"></a>
+  <a href="https://crates.io/crates/hexicon"><img src="https://img.shields.io/crates/v/hexicon?style=for-the-badge&label=crates.io" alt="crates.io"></a>
+  <a href="https://open-vsx.org/extension/jeffnyman/hexicon"><img src="https://img.shields.io/open-vsx/v/jeffnyman/hexicon?style=for-the-badge&label=open%20vsx" alt="Open VSX"></a>
+</p>
+
 Hexicon is a system for writing interactive fiction, focusing on two kinds that authors tend to write.
 
 - **parser games**, played by typing commands such as `open the box` or `go north`
