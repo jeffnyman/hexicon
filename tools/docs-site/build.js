@@ -1,6 +1,7 @@
 // Build the Hexicon Guide and the Hexicon Tutorial as a site of static
 // pages, from their Markdown in docs/, into build/site, with Hexad's
-// reference beside them, and the guide's examples to play in the browser.
+// reference beside them, the guide's examples to play in the browser, and
+// a search of the guide and the tutorial.
 // The site needs no server of its own: put the folder anywhere that serves
 // files.
 //
@@ -476,7 +477,14 @@ const icons = {
   up:
     `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" ` +
     `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  search:
+    `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" ` +
+    `fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 20 20" fill="none" ` +
+    `stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
 };
+
+// The search page, at the top of the site.
+const search = { file: "search.html", title: "Search" };
 
 /** The whole HTML document of a page of the site. */
 function documentFor({ page, title, description, body, rel, current }) {
@@ -525,6 +533,7 @@ function documentFor({ page, title, description, body, rel, current }) {
   ${tocButton}
   <a class="brand" href="${rel}index.html">${logo}<span>Hexicon</span></a>
   <nav class="sections" aria-label="Sections">${sectionLinks}</nav>
+  <a class="search-link" href="${rel}${search.file}"${current === search ? ' aria-current="true"' : ""}>${icons.search}<span class="visually-hidden">Search</span></a>
 </header>
 <div class="layout">
 ${toc}${tab}
@@ -773,8 +782,90 @@ ${cards}
   );
 }
 
+// Search: every page of the guide and the tutorial, cut at its headings,
+// each part's words in an index the search page reads, as a script so
+// that it is read from a folder on disk as well as from a server.
+{
+  /** HTML as the words it shows, its code's among them, but for the
+   * label over each block of code. */
+  const textOf = (html) =>
+    html
+      .replace(/<div class="code-head">[\s\S]*?<\/div>/g, " ")
+      .replace(/<\/(p|li|h\d|pre|div|td|th|tr|dt|dd|blockquote)>|<br\s*\/?>/g, " ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, name) =>
+        name[0] === "#"
+          ? String.fromCodePoint(name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : Number(name.slice(1)))
+          : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " })[name.toLowerCase()] ?? whole,
+      )
+      .replace(/\s+/g, " ")
+      .trim();
+  const entries = [];
+  for (const section of sections) {
+    for (const page of section.pages) {
+      const pageTitle = page.name === "README.md" ? section.title : page.title;
+      page.html.split('<div class="heading">').forEach((part, k) => {
+        let id = "";
+        let heading = pageTitle;
+        let rest = part;
+        if (k === 0) {
+          rest = part.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, "");
+        } else {
+          id = part.match(/^<h\d id="([^"]+)"/)?.[1] ?? "";
+          const close = part.search(/<\/h\d>/);
+          heading = textOf(part.slice(0, close));
+          rest = part.slice(close).replace(/<a class="anchor"[\s\S]*?<\/a>/, "");
+        }
+        const text = textOf(rest);
+        if (text || k > 0) {
+          entries.push({
+            in: section.short,
+            page: pageTitle,
+            heading,
+            url: sitePath(page) + (id ? `#${id}` : ""),
+            text,
+          });
+        }
+      });
+    }
+  }
+  fs.writeFileSync(
+    path.join(options.out, "search-index.js"),
+    `// The guide's and the tutorial's words, written by tools/docs-site.\nwindow.hexiconSearch = ${JSON.stringify(entries)};\n`,
+  );
+  const elsewhere = options.hexicon
+    ? ` Hexad’s classes, objects, and functions have a search of their own, in <a href="${reference.folder}/search.html">the reference</a>.`
+    : "";
+  const body = `<div class="search">
+<h1>${search.title}</h1>
+<p class="lede">The guide and the tutorial, every section of them.${elsewhere}</p>
+<form class="search-form" role="search" action="${search.file}">
+<label class="visually-hidden" for="q">Search the guide and the tutorial</label>
+<input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="A door, a score, a choice…">
+</form>
+<noscript><p>Searching needs JavaScript, which is turned off. The <a href="guide/index.html">guide’s contents</a> and the <a href="tutorial/index.html">tutorial’s</a> list every page.</p></noscript>
+<p id="search-status" class="search-status" role="status"></p>
+<ol id="search-results" class="search-results"></ol>
+</div>
+<script src="search-index.js" defer></script>
+<script src="search.js" defer></script>`;
+  fs.writeFileSync(
+    path.join(options.out, search.file),
+    documentFor({
+      page: null,
+      title: `${search.title} · Hexicon`,
+      description: "Search the Hexicon Guide and the Hexicon Tutorial.",
+      body,
+      rel: "",
+      current: search,
+    }),
+  );
+  search.count = entries.length;
+}
+
 fs.copyFileSync(path.join(here, "site.css"), path.join(options.out, "site.css"));
 fs.copyFileSync(path.join(here, "site.js"), path.join(options.out, "site.js"));
+fs.copyFileSync(path.join(here, "search.js"), path.join(options.out, "search.js"));
 // The icon drawn as pictures, for the browsers and the phones that take no
 // SVG: made once from crates/hexicon-app/icon/hexicon.svg.
 for (const icon of ["icon-32.png", "apple-touch-icon.png"]) {
@@ -802,6 +893,7 @@ const count = sections.reduce((n, s) => n + s.pages.length, 0);
 console.log(
   `Wrote ${count} pages, and the home page, to ${path.relative(process.cwd(), options.out) || "."}; ${links.length} links checked.`,
 );
+console.log(`Wrote the search, of ${search.count} sections.`);
 console.log(
   options.hexicon
     ? `Wrote Hexad's reference, in ${reference.folder}, with ${path.relative(root, options.hexicon)}.`

@@ -1,6 +1,7 @@
 // The pages' few behaviors: the contents, opened and closed; the heading
-// being read, marked in them; a button to copy each block of code; and
-// one back to the top. Every page reads in full without this.
+// being read, marked in them; a button to copy each block of code; one
+// back to the top; and "/" to search. Every page reads in full without
+// this.
 
 (() => {
   const root = document.documentElement;
@@ -157,6 +158,24 @@
   );
   mark();
   place();
+
+  // "/" goes to the search, from anywhere but a place to type.
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
+    if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const box = document.getElementById("q");
+    const link = document.querySelector(".search-link");
+    if (box) {
+      event.preventDefault();
+      box.focus();
+      box.select();
+    } else if (link) {
+      event.preventDefault();
+      location.href = link.href;
+    }
+  });
 
   // A button to copy each block of code.
   if (navigator.clipboard) {

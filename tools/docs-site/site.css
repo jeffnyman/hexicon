@@ -233,6 +233,30 @@ main:focus {
   color: var(--ink);
 }
 
+/* Search, at the end of the header: its icon alone. */
+.search-link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: 999px;
+  color: var(--ink-soft);
+}
+
+.search-link svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.search-link:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.search-link[aria-current="true"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -1027,6 +1051,101 @@ html:not(.js) .toc-tab {
 }
 
 /* On paper: the text alone. */
+/* The search page. */
+
+.search {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+
+.search h1 {
+  margin: 0 0 var(--space-s);
+  font-size: var(--step-3);
+  letter-spacing: -0.02em;
+}
+
+.search .lede {
+  margin-block-end: var(--space-l);
+}
+
+.search-form input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-1);
+}
+
+.search-form input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.search-status {
+  min-block-size: 1.5em;
+  margin: var(--space-s) 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.search-results {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results a {
+  display: block;
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: inherit;
+  text-decoration: none;
+}
+
+.search-results a:hover {
+  border-color: var(--link);
+}
+
+.search-results a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.search-results .where {
+  display: block;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.search-results .found-heading {
+  display: block;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.search-results .snippet {
+  display: block;
+  margin-block-start: var(--space-2xs);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+.search-results mark {
+  padding: 0 0.1em;
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: inherit;
+}
+
 @media print {
   .site-header,
   .toc,

@@ -9,6 +9,7 @@ Each release's notes on GitHub are its section here.
 ### Added
 
 - The guide's examples and the tutorial's finished game can be played in the browser, on the website's [Play](https://jeffnyman.github.io/hexicon/play/) page, with nothing to install. The player's bar there leads back to the games and to the site.
+- A search of the guide and the tutorial, on the website: the magnifying glass in the header, or `/` on any page, finds the sections that have the words typed.
 - Hexicon's icon, the hexagon, in the browser's tab: on the website's pages, in a reference `hexicon doc` writes, and in the browser's player. The website also has one for a phone's home screen.
 
 ### Fixed
