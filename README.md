@@ -41,6 +41,8 @@ Hexicon owes much of its design to TADS 3 and the libraries written for it: the 
 
 ## Getting started
 
+Trying Hexicon for the first time? [Trying Hexicon](docs/try/README.md) says what to try first, what to look out for, and how to say what you found.
+
 The easiest way to get Hexicon is an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest). There are installers for Windows, macOS, and Linux, and each one gives you both the player and the `hexicon` program. The Windows and Linux ones put `hexicon` on your PATH. On macOS, the disk image has the app, `Hexicon.app`, with `hexicon` inside it, in `Hexicon.app/Contents/MacOS/hexicon`. The VS Code extension finds it there. To use it in a terminal, link it onto your PATH once, after dragging the app to Applications:
 
 ```

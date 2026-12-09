@@ -862,6 +862,16 @@ main {
   block-size: 1.2em;
 }
 
+/* On the home page, the way in for those trying Hexicon. */
+.trying {
+  margin: calc(-1 * var(--space-m)) 0 var(--space-xl);
+  padding: var(--space-s) var(--space-m);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 .lede {
   margin: 0 0 var(--space-xl);
   color: var(--ink-soft);

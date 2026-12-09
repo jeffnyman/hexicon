@@ -1,0 +1,61 @@
+name: Coming from TADS 3
+description: How Hexicon compares, from someone who knows TADS 3, adv3, or adv3Lite.
+labels: ["tads-3"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hexicon owes much of its design to TADS 3, but it is its own system. How it looks to someone who knows TADS 3 is especially useful to hear: what carried over, what didn't, and what works better or worse. Answer as much or as little as you like.
+
+        This report is public, so leave out anything private.
+
+  - type: dropdown
+    id: knows
+    attributes:
+      label: What do you know of TADS 3?
+      multiple: true
+      options:
+        - The language
+        - adv3
+        - adv3Lite
+        - Another library
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try in Hexicon?
+      description: The pages of the guide or the tutorial you read, and anything you wrote.
+    validations:
+      required: true
+
+  - type: textarea
+    id: familiar
+    attributes:
+      label: What carried over the way you expected?
+
+  - type: textarea
+    id: different
+    attributes:
+      label: What was different, or surprised you?
+      description: In the language, in Hexad, or in the tools. Better, worse, or only different.
+
+  - type: textarea
+    id: missed
+    attributes:
+      label: What did you miss?
+      description: Something TADS 3 or its libraries have that Hexicon doesn't, or that you couldn't find.
+
+  - type: textarea
+    id: guide
+    attributes:
+      label: How did the guide read, for someone who knows TADS 3?
+      description: Optional. Where it explained what you already knew, or took for granted something that works differently.
+
+  - type: input
+    id: hexicon-version
+    attributes:
+      label: Hexicon's version, if you know it
+      description: What `hexicon --version` prints.
+      placeholder: hexicon 0.5.0

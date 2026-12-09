@@ -238,6 +238,16 @@ const sections = [
     blurb:
       "One game, Calder Ridge, written a chapter at a time, from an empty folder to a finished game.",
   },
+  // For those trying Hexicon, and saying what they found: led to from the
+  // home page's introduction, not the header or the cards.
+  {
+    key: "try",
+    title: "Trying Hexicon",
+    short: "Try",
+    folder: path.join(root, "docs", "try"),
+    listed: false,
+    blurb: "What to try first, what to look out for, and how to say what you found.",
+  },
 ];
 
 // What each kind of code block is called, and the grammar it is
@@ -489,6 +499,7 @@ const search = { file: "search.html", title: "Search" };
 /** The whole HTML document of a page of the site. */
 function documentFor({ page, title, description, body, rel, current }) {
   const sectionLinks = sections
+    .filter((s) => s.listed !== false)
     .map((s) => {
       const here = current === s ? ' aria-current="true"' : "";
       return `<a href="${rel}${s.key}/index.html"${here}>${s.short}</a>`;
@@ -750,7 +761,9 @@ ${items}
 // The home page: the parts, and what each is for.
 {
   const parts = [
-    ...sections.map((s) => ({ href: `${s.key}/index.html`, title: s.title, blurb: s.blurb })),
+    ...sections
+      .filter((s) => s.listed !== false)
+      .map((s) => ({ href: `${s.key}/index.html`, title: s.title, blurb: s.blurb })),
     ...(playing ? [{ href: `${play.folder}/index.html`, title: play.title, blurb: play.blurb }] : []),
     ...(options.hexicon
       ? [{ href: `${reference.folder}/index.html`, title: reference.title, blurb: reference.blurb }]
@@ -765,6 +778,7 @@ ${items}
   const body = `<div class="home-intro">
 <h1>${logo}<span>Hexicon</span></h1>
 <p class="lede">Hexicon is a system for writing interactive fiction: parser games, played by typing commands; choice games, played by choosing; and games that mix the two.</p>
+<p class="trying"><strong>Trying Hexicon for the first time?</strong> <a href="try/index.html">Start here</a>: what to try first, what to look out for, and how to say what you found.</p>
 </div>
 <ul class="cards">
 ${cards}
