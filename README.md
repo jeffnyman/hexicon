@@ -102,7 +102,7 @@ If you used an installer from [the releases](https://github.com/jeffnyman/hexico
 
 The programs are not signed yet, so the first time you use them:
 
-- **Windows** may warn you before the installer runs, and an antivirus program may hold the player the first time it starts, while it checks it.
+- **Windows** may stop the installer with "Windows protected your PC". To run it anyway, choose **More info**, then **Run anyway**. Microsoft Edge may hold the download first, as one not commonly downloaded: in its list of downloads, choose **Keep** from the download's **...** menu, then **Show more** and **Keep anyway**. An antivirus program may also hold the player the first time it starts, while it checks it.
 - **macOS** will not open the app at first, saying that Apple could not check it. To open it anyway, try opening it once, then go to System Settings > Privacy & Security, where Hexicon is listed with **Open Anyway**. Choose that and confirm. After that, it opens like any other app. (On macOS 14 and earlier, Control-click the app and choose Open instead.) The `hexicon` program inside the app may be refused the same way the first time it runs, from a terminal or from VS Code: allow it with **Open Anyway** too, or take the downloaded mark off the whole app with `xattr -dr com.apple.quarantine /Applications/Hexicon.app`.
 
 To build the player yourself, run this from this folder. It first builds the web page and its WebAssembly build, which needs the tools listed at the top of `tools/build-web.sh`:

@@ -12,7 +12,7 @@ story: Story
 ;
 
 riverbank: Room 'River Bank'
-    "Reeds and mud, and a wide grey river. "
+    "Reeds and mud, and a wide gray river. "
 ;
 
 + me: Player 'you'

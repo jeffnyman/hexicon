@@ -722,7 +722,7 @@ enum Statement {
     Place { subject: Phrase, place: Phrase },
     /// The box is openable and closed.
     Adjectives { subject: Phrase, words: Vec<String> },
-    /// The keeper is also called the grey-bearded keeper.
+    /// The keeper is also called the gray-bearded keeper.
     AlsoCalled { subject: Phrase, names: Vec<Phrase> },
     /// North of the Hall is the Kitchen.
     Exit {
@@ -1392,7 +1392,7 @@ impl Reader {
             return;
         }
 
-        // The keeper is also called the grey-bearded keeper.
+        // The keeper is also called the gray-bearded keeper.
         if is_word(right.first(), &["also"]) && is_word(right.get(1), &["called"]) {
             let names = split_list(&right[2..]);
             match names {
@@ -2994,7 +2994,7 @@ mod tests {
     fn names_make_vocabulary_and_people_their_pronouns() {
         let text = hexicon(
             "The Hall is a room.\n\
-             The old keeper is a man in the Hall. He is also called the grey-bearded keeper.\n\
+             The old keeper is a man in the Hall. He is also called the gray-bearded keeper.\n\
              Mary is a woman in the Hall.\n\
              Some water is a thing in the Hall.\n\
              The lamp is a switchable thing in the Hall. It is also called the brass lantern.",
@@ -3002,7 +3002,7 @@ mod tests {
         has(
             &text,
             &[
-                "oldKeeper: Actor 'old keeper; grey-bearded; man; him'",
+                "oldKeeper: Actor 'old keeper; gray-bearded; man; him'",
                 "mary: Actor 'Mary; ; woman; her'",
                 "water: Thing 'some water'",
                 "lamp: Thing 'lamp; brass; lantern'\n    location = hall\n    isSwitchable = true",

@@ -39,9 +39,9 @@ sittingRoom: Room 'Sitting Room'
 ;
 
 // Another character, named in a message with dmsg and the object given.
-+ cat: Actor 'cat; grey; tom; him'
-    "A grey cat, asleep. "
-    specialDesc = "A grey cat {is} asleep by the fire. "
++ cat: Actor 'cat; gray; tom; him'
+    "A gray cat, asleep. "
+    specialDesc = "A gray cat {is} asleep by the fire. "
 
     dobj Feel
     {

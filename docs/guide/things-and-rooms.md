@@ -138,7 +138,7 @@ A room's description names things the player may want to look at, and that are t
 // What the attic's description mentions, only to be looked at: a
 // decoration for each line.
 + scenery
-    'dust; thick': "Thick grey dust, undisturbed for years. "
+    'dust; thick': "Thick gray dust, undisturbed for years. "
     'boards; bare; floor floorboards; them': "Bare boards, under the dust. "
     'roof; low; rafters beams': "The rafters are close enough to touch<<if
         candle.isLit>>, and the candle's smoke curls along them<<end>>. "

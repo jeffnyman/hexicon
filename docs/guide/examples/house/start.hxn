@@ -31,7 +31,7 @@ hall: Room 'Hall'
 ++ ActionChoice 'Light the lamp' action = Light;
 
 + keeper: Actor 'keeper; old; man; him'
-    "An old keeper in a grey coat. "
+    "An old keeper in a gray coat. "
 ;
 
 ++ ActionChoice 'Talk to the keeper' action = TalkTo;

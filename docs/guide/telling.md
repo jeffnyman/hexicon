@@ -57,7 +57,7 @@ Sitting Room
 A low room, with a fire in the grate. The window is to the east, and the
 curtains are drawn. A bell cord hangs by the fireplace.
 
-A grey cat is asleep by the fire.
+A gray cat is asleep by the fire.
 
 >pull cord
 Ada pulls the cord, and somewhere below a bell rings.
@@ -95,7 +95,7 @@ Sitting Room
 A low room, with a fire in the grate. The window was to the east, and the
 curtains were drawn. A bell cord hung by the fireplace.
 
-A grey cat was asleep by the fire.
+A gray cat was asleep by the fire.
 ```
 
 Every piece of a game's text needs it, the `specialDesc` of the cat as much as the room's description; one written plainly stays in the present while the rest has gone into the past.

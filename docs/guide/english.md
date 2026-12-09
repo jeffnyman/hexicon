@@ -107,7 +107,7 @@ A thing's name is what the player sees and types: "the small brass key" is shown
 
 ```english
 The old keeper is a man in the Foot of the Lighthouse. He is also called
-the grey-bearded keeper. "The keeper is old and grey-bearded, and he is
+the gray-bearded keeper. "The keeper is old and gray-bearded, and he is
 shivering."
 ```
 

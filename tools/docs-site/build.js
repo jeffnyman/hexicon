@@ -543,7 +543,7 @@ ${body}
 </main>
 </div>
 <footer class="site-footer">
-  <p><a href="${options.repo}">Hexicon on GitHub</a>${source}</p>
+  <p><a href="${options.repo}">Hexicon on GitHub</a> · <a href="${options.repo}/issues/new/choose">Report a problem, or something confusing</a>${source}</p>
 </footer>
 <button class="to-top" type="button" data-shown="false">${icons.up}<span>Back to the top</span></button>
 </body>

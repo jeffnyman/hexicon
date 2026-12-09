@@ -215,10 +215,10 @@ A `+` in front of an object puts it in the object defined before it with one few
 The first string is the thing's **vocabulary**, the words the player can call it by. Before a semicolon is its name (`tin box`); after it, adjectives (`battered`). A third part, after another semicolon, can give more nouns, and a fourth the pronouns it is called by:
 
 ```hexicon
-+ keeper: Actor 'old keeper; grey-bearded; man; him'
++ keeper: Actor 'old keeper; gray-bearded; man; him'
 ```
 
-The keeper can be called `old keeper`, `grey-bearded keeper`, or `man`, and is `him`.
+The keeper can be called `old keeper`, `gray-bearded keeper`, or `man`, and is `him`.
 
 ### A locked door
 
@@ -244,8 +244,8 @@ A door is seen from both sides, so it is two objects, one in each room, each the
 ### A character to talk to
 
 ```hexicon
-+ keeper: Actor 'old keeper; grey-bearded; man; him'
-    "The keeper is old and grey-bearded, and he is shivering. "
++ keeper: Actor 'old keeper; gray-bearded; man; him'
+    "The keeper is old and gray-bearded, and he is shivering. "
 ;
 
 ++ HelloTopic

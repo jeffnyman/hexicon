@@ -301,9 +301,9 @@ An after method reacts to what has been done. The pigeon is told of every action
 
 ```hexicon
 // A pigeon, told of every action it is in scope for, as all things are.
-+ pigeon: Fixture 'pigeon; grey'
-    "A grey pigeon, high on a beam. "
-    specialDesc = "A grey pigeon watches you from a beam. "
++ pigeon: Fixture 'pigeon; gray'
+    "A gray pigeon, high on a beam. "
+    specialDesc = "A gray pigeon watches you from a beam. "
 
     afterAction()
     {
