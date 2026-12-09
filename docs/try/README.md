@@ -10,7 +10,7 @@ The guide's examples, and the tutorial's finished game, can be played in a web b
 
 ## Getting Hexicon
 
-[Getting Started](../guide/getting-started.md) says how to get Hexicon: an installer for Windows, macOS, or Linux, from [the releases](https://github.com/jeffnyman/hexicon/releases/latest), or the `hexicon` program alone, with `cargo install hexicon`.
+[Getting Started](../guide/getting-started.md) says how to get Hexicon: an installer for Windows, macOS, or Linux, from [the releases](https://github.com/jeffnyman/hexicon/releases/latest), or the `hexicon` program alone, with Homebrew (`brew install jeffnyman/tap/hexicon`) or with `cargo install hexicon`.
 
 The installers are not signed yet, so Windows and macOS hold them back the first time. [The README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do, for each.
 

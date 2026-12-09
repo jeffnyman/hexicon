@@ -4,7 +4,7 @@ _Write, build, and play [Hexicon](https://github.com/jeffnyman/hexicon) games in
 
 ![Hexicon](icons/hexicon.png)
 
-**Install Hexicon first.** The extension uses the `hexicon` program, which it does not include. Get it from [Hexicon's releases](https://github.com/jeffnyman/hexicon/releases/latest), which have installers for Windows, macOS, and Linux. If the extension can't find the program, it tells you, and offers **Get Hexicon** (see [Where the program comes from](#where-the-program-comes-from)).
+**Install Hexicon first.** The extension uses the `hexicon` program, which it does not include. Get it from [Hexicon's releases](https://github.com/jeffnyman/hexicon/releases/latest), which have installers for Windows, macOS, and Linux. On a Mac, or on Linux, [Homebrew](https://brew.sh) can install it too: `brew install jeffnyman/tap/hexicon`. If the extension can't find the program, it tells you, and offers **Get Hexicon** (see [Where the program comes from](#where-the-program-comes-from)).
 
 Hexicon is a system for writing interactive fiction: parser games, choice games, or both. You can write a game in Hexicon's own language or in sentences of English, and either way it's all built on Hexicon's library, Hexad. This extension supports both ways of writing.
 

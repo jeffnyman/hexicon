@@ -12,7 +12,7 @@ This guide takes you from nothing to a small finished game, *The Lighthouse*. It
 
 Writing a game needs one program, `hexicon` (`hexicon.exe` on Windows). It builds games, plays them in a terminal, and starts new ones. Hexad and everything else a game is built on are inside it, so there is nothing else to install. Playing a game in a window, with its pictures, sounds, and styled text, is the work of a second program, the **player**.
 
-There are three ways to get Hexicon.
+There are four ways to get Hexicon.
 
 ### An installer
 
@@ -28,6 +28,18 @@ There are three ways to get Hexicon.
   ```
 
 The installers are not signed yet, so Windows may warn you before the installer runs, and macOS will not open the app, or run `hexicon`, the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
+
+### With Homebrew
+
+On a Mac, or on Linux, [Homebrew](https://brew.sh) can install the `hexicon` program, from [Hexicon's tap](https://github.com/jeffnyman/homebrew-tap):
+
+```
+brew install jeffnyman/tap/hexicon
+```
+
+Homebrew builds it on your machine the first time, which takes a few minutes, and puts it on your `PATH`. Because it was built there, macOS runs it without holding it back. `brew upgrade` brings it up to date with each release.
+
+It gives you the `hexicon` program, and not the player. To play games in a window, install the player as well, from the installer for your system. On a Mac, `Hexicon.app` has its own copy of `hexicon` inside it, but the one Homebrew installs is the one your terminal and the VS Code extension use, so there is no need to link the app's copy onto your `PATH`.
 
 ### From crates.io
 

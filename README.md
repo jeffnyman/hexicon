@@ -50,6 +50,12 @@ sudo mkdir -p /usr/local/bin
 sudo ln -sf /Applications/Hexicon.app/Contents/MacOS/hexicon /usr/local/bin/hexicon
 ```
 
+On a Mac, or on Linux, [Homebrew](https://brew.sh) can install the `hexicon` program instead, from [Hexicon's tap](https://github.com/jeffnyman/homebrew-tap). It builds the program on your machine, puts it on your PATH, and keeps it up to date with `brew upgrade`, and macOS doesn't hold it back the first time it runs. It gives you the program only, so install the app as well for the player; Homebrew's `hexicon` is the one your terminal and VS Code use.
+
+```
+brew install jeffnyman/tap/hexicon
+```
+
 If you have Rust installed ([rustup.rs](https://rustup.rs)), you can instead install the `hexicon` program from [crates.io](https://crates.io/crates/hexicon). This gives you the program only, not the player:
 
 ```
