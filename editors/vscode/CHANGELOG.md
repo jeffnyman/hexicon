@@ -4,6 +4,16 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Changed
+
+- The extension works with `hexicon` 0.5.0 or later.
+
+### Fixed
+
+- In a reference opened in VS Code, written by `hexicon` 0.5.0, a source file's lines are no longer double-spaced, and copying them leaves out the line numbers.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

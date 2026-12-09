@@ -942,7 +942,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hexicon"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossterm",
  "hexicon-bytecode",
@@ -955,7 +955,7 @@ dependencies = [
 
 [[package]]
 name = "hexicon-app"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64",
  "dirs",
@@ -968,14 +968,14 @@ dependencies = [
 
 [[package]]
 name = "hexicon-bytecode"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hexicon-image",
 ]
 
 [[package]]
 name = "hexicon-compiler"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hexicon-bytecode",
  "hexicon-decimal",
@@ -984,11 +984,11 @@ dependencies = [
 
 [[package]]
 name = "hexicon-decimal"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "hexicon-fuzz"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hexicon-host",
  "hexicon-image",
@@ -997,15 +997,15 @@ dependencies = [
 
 [[package]]
 name = "hexicon-host"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "hexicon-image"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "hexicon-lsp"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "hexicon-compiler",
@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "hexicon-vm"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hexicon-bytecode",
  "hexicon-compiler",
@@ -1028,7 +1028,7 @@ dependencies = [
 
 [[package]]
 name = "hexicon-wasm"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hexicon-host",
  "hexicon-image",
