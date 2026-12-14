@@ -169,6 +169,14 @@ A game can be played on a website, in a browser, with nothing for its players to
 
 The page then plays your game as soon as it opens. With no game named, it asks for one to be chosen. Put the folder's files on any web server: itch.io (as a game of the kind HTML, from a `.zip` of the files), GitHub Pages, or your own site. The page has to come from a server: opened straight from a file, the browser won't load it. The README in the `.zip` says more.
 
+Or put only the game on the web, and give a link to the website's player, with the game's address after `?game=`:
+
+```
+https://jeffnyman.github.io/hexicon/play/player/index.html?game=https://you.github.io/my-game/my-game.hxg
+```
+
+The game's site has to let pages on other sites load its files. GitHub Pages does, and so do GitHub's raw files (`raw.githubusercontent.com`), so a game in a GitHub repository can be played from a link. Many file-sharing sites don't; the player says so when it can't load a game. The website's player is updated with each release of Hexicon.
+
 In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its [IFID](getting-started.md#the-games-ifid). So two games on one site keep theirs apart, even with the same file name, and players keep their saved games from one version of your game to the next, even if its file is renamed.
 
 ## Writing the reference

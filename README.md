@@ -134,7 +134,7 @@ If you have no documents folder, the player uses a `Hexicon` folder in your home
 
 In a browser, saved games are not files. The page keeps them in the browser's own storage for that site, by each game's IFID, so clearing the site's data deletes them.
 
-To put your own game on a website, [the releases](https://github.com/jeffnyman/hexicon/releases/latest) have the browser's player as `hexicon-web-<version>.zip`. Put your game beside its `index.html`, name the game in the page, and put the folder on any web server, such as itch.io or GitHub Pages. The README in the `.zip`, and [the guide](docs/guide/program.md#putting-a-game-on-the-web), say how.
+To put your own game on a website, [the releases](https://github.com/jeffnyman/hexicon/releases/latest) have the browser's player as `hexicon-web-<version>.zip`. Put your game beside its `index.html`, name the game in the page, and put the folder on any web server, such as itch.io or GitHub Pages. The README in the `.zip`, and [the guide](docs/guide/program.md#putting-a-game-on-the-web), say how. Or put only the game on the web, on a site that lets other sites load it, such as GitHub Pages, and link to the website's player with the game's address: `https://jeffnyman.github.io/hexicon/play/player/index.html?game=<address>`.
 
 To build just the browser's page, into `web/`, run `tools/build-web.sh`. Then `node tools/web-serve.js` serves it at `http://127.0.0.1:8765/web/index.html`.
 

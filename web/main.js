@@ -1749,6 +1749,18 @@ if (address) {
     }
     await play(new Uint8Array(await response.arrayBuffer()), gameNameIn(address));
   } catch (error) {
-    say(`The game at "${address}" could not be loaded: ${error.message}`);
+    // A game on another site that could not be fetched at all: the
+    // browser doesn't say why, but most often the site doesn't let pages
+    // on other sites read its files.
+    const elsewhere =
+      URL.canParse(address, location.href) &&
+      new URL(address, location.href).origin !== location.origin;
+    say(
+      error instanceof TypeError && elsewhere
+        ? `The game at "${address}" could not be loaded. Either its site could not be ` +
+            "reached, or it doesn't let pages on other sites load its files. GitHub Pages, " +
+            "and GitHub's raw files, do."
+        : `The game at "${address}" could not be loaded: ${error.message}`,
+    );
   }
 }
