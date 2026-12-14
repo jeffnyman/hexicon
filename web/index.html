@@ -105,6 +105,24 @@
       </form>
     </dialog>
 
+    <dialog id="files-dialog" aria-labelledby="files-title">
+      <h2 id="files-title">Saved games</h2>
+      <p class="hint">
+        What this game has kept in this browser: its saved games, and any other files it wrote.
+        Clearing the site's data deletes them, so download the ones to keep. A file downloaded
+        here can be loaded again, in this browser or another, to play on from it.
+      </p>
+      <ul id="files-list"></ul>
+      <p id="files-note" class="hint" hidden></p>
+      <div class="buttons">
+        <label class="load">
+          Load saved games&hellip;
+          <input id="files-load" type="file" multiple />
+        </label>
+        <button id="files-close" type="button">Close</button>
+      </div>
+    </dialog>
+
     <dialog id="about-dialog">
       <div id="about-content"></div>
       <div class="buttons"><button id="about-close" type="button">Close</button></div>

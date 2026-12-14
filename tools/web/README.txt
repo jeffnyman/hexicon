@@ -60,7 +60,9 @@ browser's own storage for that site, one set for each game, by its IFID,
 the identifier every game has. So two games on one site keep theirs
 apart, even with the same file name, and players keep their saved games
 from one version of your game to the next, even if its file is renamed.
-Clearing the site's data deletes them.
+Clearing the site's data deletes them, so the page's "Saved games" button
+lists them, for players to download the ones to keep, and to load them
+again, in that browser or another, to play on.
 
 
 Hexicon is free software, under the GNU General Public License, version 3

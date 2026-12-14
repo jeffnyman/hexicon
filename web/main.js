@@ -1660,7 +1660,7 @@ async function play(bytes, name) {
   applyStyles();
   // The game's sounds, decoded, ready to play.
   sounds.reset(rich && settings.sounds ? game.resourceNames() : []);
-  element("saved-games").hidden = !inPlayer;
+  element("saved-games").hidden = false;
   await restoreFiles();
   unseen = null;
   fitToWindow();
@@ -1705,9 +1705,98 @@ document.addEventListener("drop", async (event) => {
 });
 
 // In the player, the folder of the game's files, in the system's file
-// manager.
+// manager. In a browser, the files it keeps for the game, to download and
+// to load again.
 element("saved-games").addEventListener("click", () => {
-  window.ipc.postMessage(`show ${encodeURIComponent(gameName)}`);
+  if (inPlayer) {
+    window.ipc.postMessage(`show ${encodeURIComponent(gameName)}`);
+  } else {
+    element("files-note").hidden = true;
+    listFiles();
+    filesDialog.showModal();
+  }
+});
+
+const filesDialog = element("files-dialog");
+element("files-close").addEventListener("click", () => filesDialog.close());
+
+// The size of a file, as the list shows it.
+const sizeOf = (bytes) =>
+  bytes < 1024 ? `${bytes} bytes` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+// The files the browser keeps for the game, each with a button to
+// download it.
+function listFiles() {
+  const list = element("files-list");
+  list.replaceChildren();
+  const files = storedFiles().sort(([a], [b]) => a.localeCompare(b));
+  if (files.length === 0) {
+    const none = document.createElement("li");
+    none.className = "none";
+    none.textContent = "Nothing yet. When this game is saved, its saved game is listed here.";
+    list.append(none);
+  }
+  for (const [name, key] of files) {
+    const contents = fromBase64(localStorage.getItem(key) ?? "");
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "name";
+    label.textContent = name;
+    const size = document.createElement("span");
+    size.className = "size";
+    size.textContent = sizeOf(contents.length);
+    const download = document.createElement("button");
+    download.type = "button";
+    download.textContent = "Download";
+    download.setAttribute("aria-label", `Download ${name}`);
+    download.addEventListener("click", () => downloadFile(name, contents));
+    item.append(label, size, download);
+    list.append(item);
+  }
+}
+
+// Save a file to the player's computer, by the browser's own downloads.
+function downloadFile(name, contents) {
+  const url = URL.createObjectURL(new Blob([contents], { type: "application/octet-stream" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Files chosen to load: each is kept for the game by its name, as if the
+// game had written it, so that restoring it by that name finds it. One
+// that would take the place of a file of the same name is asked about.
+element("files-load").addEventListener("change", async (event) => {
+  const loaded = [];
+  for (const file of event.target.files) {
+    const name = file.name;
+    const key = storagePrefix() + name;
+    if (localStorage.getItem(key) !== null && !confirm(`Replace "${name}", kept here already?`)) {
+      continue;
+    }
+    const contents = new Uint8Array(await file.arrayBuffer());
+    try {
+      localStorage.setItem(key, toBase64(contents));
+    } catch {
+      say(`The browser has no room to keep the file "${name}".`);
+      continue;
+    }
+    game?.putFile(name, contents);
+    loaded.push(name);
+  }
+  // Choosing the same file again loads it again.
+  event.target.value = "";
+  listFiles();
+  const note = element("files-note");
+  note.hidden = loaded.length === 0;
+  note.textContent =
+    loaded.length === 1
+      ? `Loaded "${loaded[0]}". To play on from it, restore it by that name.`
+      : `Loaded ${loaded.length} files. To play on from one, restore it by its name.`;
 });
 if (inPlayer) {
   element("welcome").innerHTML =

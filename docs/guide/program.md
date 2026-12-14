@@ -177,7 +177,7 @@ https://jeffnyman.github.io/hexicon/play/player/index.html?game=https://you.gith
 
 The game's site has to let pages on other sites load its files. GitHub Pages does, and so do GitHub's raw files (`raw.githubusercontent.com`), so a game in a GitHub repository can be played from a link. Many file-sharing sites don't; the player says so when it can't load a game. The website's player is updated with each release of Hexicon.
 
-In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its [IFID](getting-started.md#the-games-ifid). So two games on one site keep theirs apart, even with the same file name, and players keep their saved games from one version of your game to the next, even if its file is renamed.
+In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its [IFID](getting-started.md#the-games-ifid). So two games on one site keep theirs apart, even with the same file name, and players keep their saved games from one version of your game to the next, even if its file is renamed. The page's **Saved games** button lists them, for players to download, and to load again, in that browser or another, to play on.
 
 ## Writing the reference
 
