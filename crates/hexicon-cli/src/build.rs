@@ -8,6 +8,16 @@ use hexicon_compiler::{CompileOptions, ProjectError, ProjectPaths, compile_progr
 
 use crate::preprocess::DiskFiles;
 
+/// The file Hexad's preinitialization writes the game's GameInfo to.
+const GAME_INFO: &str = "GameInfo.txt";
+
+/// When a file was last written, or nothing if there is no such file.
+fn modified(path: &std::path::Path) -> Option<SystemTime> {
+    std::fs::metadata(path)
+        .and_then(|meta| meta.modified())
+        .ok()
+}
+
 /// The time as an image records it: 24 characters, like
 /// `Thu Nov 19 09:24:12 2026`. It is in UTC.
 fn timestamp(now: SystemTime) -> [u8; 24] {
@@ -278,6 +288,13 @@ pub(crate) fn build_project(
     // not to, and the image is what that run leaves: preinitialization.
     // It is given the program's symbols and macros, and no arguments,
     // and goes by the name of the image it makes.
+    //
+    // Hexad's preinitialization writes the game's GameInfo.txt beside the
+    // image: its IFID, name, byline, and the rest. The file is new or
+    // changed when it has been written, and not when the program writes
+    // none.
+    let game_info = std::path::Path::new(&output).with_file_name(GAME_INFO);
+    let game_info_before = modified(&game_info);
     let (image, image_unspecified) = if project.preinit {
         if project.verbose {
             eprintln!("	preinit -> {output}");
@@ -321,6 +338,38 @@ pub(crate) fn build_project(
         };
         if let Err(message) =
             crate::resources::bundle(&mut image, &output, &resources, project.debug, &mut step)
+        {
+            eprintln!("{message}");
+            heard.add("error", "", 0, &message);
+            return ExitCode::FAILURE;
+        }
+    }
+    // GameInfo.txt, if the game has just written one, goes in the image
+    // too, as a resource of that name, for whatever reads a game's file
+    // to say what the game is: a catalog, or the browser's player, which
+    // keeps a game's saved games by its IFID. It is the file itself, even
+    // in a build for debugging, and is not added again if the manifest's
+    // resources have it.
+    let written =
+        project.preinit && game_info.is_file() && modified(&game_info) != game_info_before;
+    let listed = crate::resources::list(&project.resources)
+        .iter()
+        .any(|resource| resource.name.eq_ignore_ascii_case(GAME_INFO));
+    if written && !listed {
+        let resource = hexicon_compiler::Resource {
+            file: game_info.to_string_lossy().into_owned(),
+            name: GAME_INFO.to_string(),
+        };
+        if project.verbose {
+            eprintln!("	add_resources -> {output}");
+        }
+        let mut step = |message: &str| {
+            if project.verbose {
+                eprintln!("	{message}");
+            }
+        };
+        if let Err(message) =
+            crate::resources::bundle(&mut image, &output, &[resource], false, &mut step)
         {
             eprintln!("{message}");
             heard.add("error", "", 0, &message);

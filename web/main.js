@@ -23,6 +23,9 @@ const more = element("more");
 
 let game = null;
 let gameName = "";
+// What the browser keeps the game's files under: its IFID, read from the
+// GameInfo.txt in its file, or else its name (see gameKeyFor).
+let gameKey = "";
 // What the game is waiting for: "line", "key", "sleep", or "done".
 let state = "done";
 // Whether this game is shown as a rich display.
@@ -72,7 +75,8 @@ function saveSettings() {
 
 const inPlayer = typeof window.ipc?.postMessage === "function";
 
-const storagePrefix = () => `hexicon:${gameName}:`;
+// A game's files in the browser's storage: hexicon:<key>:<file name>.
+const storagePrefix = (key = gameKey) => `hexicon:${key}:`;
 
 const toBase64 = (bytes) => {
   let text = "";
@@ -84,10 +88,10 @@ const toBase64 = (bytes) => {
 
 const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
-// The files kept in the browser's storage for this game: their names and
-// their keys.
-function storedFiles() {
-  const prefix = storagePrefix();
+// The files kept in the browser's storage for this game, or for the game
+// kept under another key: their names and their keys.
+function storedFiles(key = gameKey) {
+  const prefix = storagePrefix(key);
   const files = [];
   try {
     for (let index = 0; index < localStorage.length; index++) {
@@ -102,9 +106,43 @@ function storedFiles() {
   return files;
 }
 
+// The key the browser keeps a game's files under. A game with an IFID is
+// kept by it, "ifid:<IFID>", so that two games given the same file name
+// on one site keep their files apart, and a game keeps its files when its
+// file is renamed. The IFID is in the GameInfo.txt that hexicon build puts
+// in the game. A game without one is kept by its name.
+function gameKeyFor(name) {
+  const info = game.resource("GameInfo.txt");
+  if (info) {
+    const text = new TextDecoder().decode(info);
+    // A game may list more than one IFID, separated by commas: its first
+    // is the one it goes by.
+    const ifid = /^IFID:(.*)$/m.exec(text)?.[1].split(",")[0].trim();
+    if (ifid) {
+      return `ifid:${ifid.toUpperCase()}`;
+    }
+  }
+  return name;
+}
+
 // Give the game the files it wrote when it was last played here.
 async function restoreFiles() {
   if (!inPlayer) {
+    // Files kept by the game's name, before it was kept by its IFID, are
+    // kept by its IFID now, unless it has a file of that name already.
+    if (gameKey !== gameName) {
+      const kept = new Set(storedFiles().map(([name]) => name));
+      for (const [name, key] of storedFiles(gameName)) {
+        try {
+          if (!kept.has(name)) {
+            localStorage.setItem(storagePrefix() + name, localStorage.getItem(key));
+          }
+          localStorage.removeItem(key);
+        } catch {
+          // A file that could not be moved stays where it was.
+        }
+      }
+    }
     for (const [name, key] of storedFiles()) {
       game.putFile(name, fromBase64(localStorage.getItem(key)));
     }
@@ -1607,6 +1645,8 @@ async function play(bytes, name) {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     game = new Game(bytes, name, zone);
     game.setFileDialogs(inPlayer);
+    // The player keeps a game's files in a folder named for the game.
+    gameKey = inPlayer ? name : gameKeyFor(name);
   } catch (error) {
     game = null;
     state = "done";

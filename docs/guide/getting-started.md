@@ -183,7 +183,7 @@ warning: an IFID is written in capitals: "5C2A6E7B-1D4F-4A83-9E21-7B3C0F8D2A64",
 
 A game that has had more than one IFID, such as an older game first released without one, gives them all, separated by commas: `IFID = 'TADS2-0123456789ABCDEF, ZCODE-88-840726'`. Don't do this on purpose: one game, one IFID.
 
-`hexicon build` also writes `GameInfo.txt` in the game's folder (except in a build for debugging, `-d`): the game's IFID, name, byline, version, and the date it was built, in the GameInfo format that archives and catalogs read.
+`hexicon build` also writes `GameInfo.txt` in the game's folder (except in a build for debugging, `-d`): the game's IFID, name, byline, version, and the date it was built, in the GameInfo format that archives and catalogs read. It puts the same file in the game, too, as a resource called `GameInfo.txt`, so that what reads a game's file can tell what the game is. The browser's player keeps a game's saved games by its IFID.
 
 ### Rooms and exits
 

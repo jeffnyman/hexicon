@@ -56,10 +56,11 @@ of them do.
 Saved games
 
 In a browser, saved games are not files. The page keeps them in the
-browser's own storage for that site, one set for each game, named by its
-file name. Clearing the site's data deletes them. Keep your game's file
-name the same from one version to the next, and players keep their saved
-games.
+browser's own storage for that site, one set for each game, by its IFID,
+the identifier every game has. So two games on one site keep theirs
+apart, even with the same file name, and players keep their saved games
+from one version of your game to the next, even if its file is renamed.
+Clearing the site's data deletes them.
 
 
 Hexicon is free software, under the GNU General Public License, version 3

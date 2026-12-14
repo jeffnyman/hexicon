@@ -132,7 +132,7 @@ The player keeps each game's saved games as files, in a `Hexicon` folder in your
 
 If you have no documents folder, the player uses a `Hexicon` folder in your home folder instead. To keep saved games somewhere else, such as beside the player on a USB stick, set `HEXICON_GAMES_FOLDER` to that folder before starting the player.
 
-In a browser, saved games are not files. The page keeps them in the browser's own storage for that site, so clearing the site's data deletes them.
+In a browser, saved games are not files. The page keeps them in the browser's own storage for that site, by each game's IFID, so clearing the site's data deletes them.
 
 To put your own game on a website, [the releases](https://github.com/jeffnyman/hexicon/releases/latest) have the browser's player as `hexicon-web-<version>.zip`. Put your game beside its `index.html`, name the game in the page, and put the folder on any web server, such as itch.io or GitHub Pages. The README in the `.zip`, and [the guide](docs/guide/program.md#putting-a-game-on-the-web), say how.
 

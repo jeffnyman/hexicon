@@ -206,11 +206,11 @@ class MetadataModuleID: ModuleID, PreinitObject
 
 /*
  *   A module ID with GameInfo metadata.  The GameInfo metadata format is
- *   the standard format for descriptive data about the game.  The
- *   usual way to use GameInfo metadata is to create a file called
- *   "gameinfo.txt" for a game, then embed this file directly in the
- *   game's .hxg file as a resource (`resources` in its manifest).  Once the
- *   gameinfo.txt is embedded in the .hxg file, tools will be able to read
+ *   the standard format for descriptive data about the game.  During
+ *   pre-initialization, we write it to a file called "GameInfo.txt",
+ *   beside the game's .hxg file, and hexicon build then embeds the file
+ *   in the .hxg file as a resource of the same name.  Once the
+ *   GameInfo.txt is embedded in the .hxg file, tools will be able to read
  *   the game's descriptive data directly from the .hxg file.  For example,
  *   an interpreter can read the information into its list of games,
  *   which allows the interpreter to show the full name of the game, the

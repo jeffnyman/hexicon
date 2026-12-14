@@ -10,6 +10,11 @@ Each release's notes on GitHub are its section here.
 
 - On a Mac, or on Linux, Homebrew installs the `hexicon` program, from [Hexicon's tap](https://github.com/jeffnyman/homebrew-tap): `brew install jeffnyman/tap/hexicon`. The README, the guide's Getting Started, and the VS Code extension's README say how.
 - The player as a web page, for an author to put their game on a website, such as itch.io or GitHub Pages: `hexicon-web-<version>.zip`, with each release. A line in the page names the game, which then plays as soon as the page opens. The guide's [Putting a game on the web](docs/guide/program.md#putting-a-game-on-the-web) says how.
+- `hexicon build` puts the game's `GameInfo.txt` in the game too, as a resource, so that what reads a game's file can tell what the game is: its IFID, name, byline, and the rest.
+
+### Changed
+
+- In a browser, a game's saved games are kept by its IFID, not its file name, so that two games on one site keep theirs apart, even with the same file name, and a game renamed keeps them. Those kept by its name before are moved over the first time it is played again.
 
 ## [0.5.0] - 2026-12-09
 

@@ -169,7 +169,7 @@ A game can be played on a website, in a browser, with nothing for its players to
 
 The page then plays your game as soon as it opens. With no game named, it asks for one to be chosen. Put the folder's files on any web server: itch.io (as a game of the kind HTML, from a `.zip` of the files), GitHub Pages, or your own site. The page has to come from a server: opened straight from a file, the browser won't load it. The README in the `.zip` says more.
 
-In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its file name. Keep the name the same from one version of your game to the next, and players keep their saved games.
+In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its [IFID](getting-started.md#the-games-ifid). So two games on one site keep theirs apart, even with the same file name, and players keep their saved games from one version of your game to the next, even if its file is renamed.
 
 ## Writing the reference
 
