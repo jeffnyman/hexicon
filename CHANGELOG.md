@@ -9,6 +9,7 @@ Each release's notes on GitHub are its section here.
 ### Added
 
 - On a Mac, or on Linux, Homebrew installs the `hexicon` program, from [Hexicon's tap](https://github.com/jeffnyman/homebrew-tap): `brew install jeffnyman/tap/hexicon`. The README, the guide's Getting Started, and the VS Code extension's README say how.
+- The player as a web page, for an author to put their game on a website, such as itch.io or GitHub Pages: `hexicon-web-<version>.zip`, with each release. A line in the page names the game, which then plays as soon as the page opens. The guide's [Putting a game on the web](docs/guide/program.md#putting-a-game-on-the-web) says how.
 
 ## [0.5.0] - 2026-12-09
 

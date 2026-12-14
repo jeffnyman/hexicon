@@ -1695,7 +1695,12 @@ function gameNameIn(address) {
 }
 
 // A page address can name a game to load: index.html?game=games/sample.hxg
-const address = new URLSearchParams(location.search).get("game");
+// Without one, the page can name its own, for a site that opens the page
+// with nothing after its address, as itch.io does:
+//   <meta name="hexicon-game" content="sample.hxg" />
+const address =
+  new URLSearchParams(location.search).get("game") ||
+  document.querySelector('meta[name="hexicon-game"]')?.content.trim();
 if (address) {
   try {
     const response = await fetch(address);

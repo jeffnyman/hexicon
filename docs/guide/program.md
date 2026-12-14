@@ -159,6 +159,18 @@ What a game reads and writes by its own choice, rather than a file the player na
 
 The player is different: it keeps each game's saved games in a `Hexicon` folder in your documents, such as `~/Documents/Hexicon`, as the [README](../../README.md#playing-in-a-window-or-in-a-browser) says.
 
+## Putting a game on the web
+
+A game can be played on a website, in a browser, with nothing for its players to install. [The releases](https://github.com/jeffnyman/hexicon/releases/latest) have the player as a web page, `hexicon-web-<version>.zip`: the same player the website plays [the guide's examples](https://jeffnyman.github.io/hexicon/play/) with. Unzip it, put your game's `.hxg` in the folder beside `index.html`, and name it in this line, near the top of `index.html`:
+
+```
+<meta name="hexicon-game" content="my-game.hxg" />
+```
+
+The page then plays your game as soon as it opens. With no game named, it asks for one to be chosen. Put the folder's files on any web server: itch.io (as a game of the kind HTML, from a `.zip` of the files), GitHub Pages, or your own site. The page has to come from a server: opened straight from a file, the browser won't load it. The README in the `.zip` says more.
+
+In a browser, saved games are kept in the browser's own storage for that site, one set for each game, by its file name. Keep the name the same from one version of your game to the next, and players keep their saved games.
+
 ## Writing the reference
 
 `hexicon doc`, in a game's folder, writes the game's reference, as pages of HTML, in a folder called `reference`: every class and object, the game's and Hexad's, its source files, functions, actions, messages, extensions, macros, and enumerations, with a search on every page. Open `reference/index.html` in a browser. The pages are titled with the manifest's `name`:

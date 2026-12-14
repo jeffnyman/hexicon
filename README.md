@@ -134,6 +134,8 @@ If you have no documents folder, the player uses a `Hexicon` folder in your home
 
 In a browser, saved games are not files. The page keeps them in the browser's own storage for that site, so clearing the site's data deletes them.
 
+To put your own game on a website, [the releases](https://github.com/jeffnyman/hexicon/releases/latest) have the browser's player as `hexicon-web-<version>.zip`. Put your game beside its `index.html`, name the game in the page, and put the folder on any web server, such as itch.io or GitHub Pages. The README in the `.zip`, and [the guide](docs/guide/program.md#putting-a-game-on-the-web), say how.
+
 To build just the browser's page, into `web/`, run `tools/build-web.sh`. Then `node tools/web-serve.js` serves it at `http://127.0.0.1:8765/web/index.html`.
 
 ## Building the installers, and releases
@@ -149,9 +151,11 @@ To build just the browser's page, into `web/`, run `tools/build-web.sh`. Then `n
 
 Either one puts the player in the desktop's menus, opening `.hxg` files from a file manager, and puts the `hexicon` program on your PATH. Building them needs `dpkg-dev`, as well as everything `tools/build-app.sh` needs.
 
+**The web:** `tools/build-web-package.sh` builds the browser's player, for an author to put on a website with a game, as `build/web/hexicon-web-<version>.zip`, with a README (`tools/web/README.txt`) that says how. It needs what `tools/build-web.sh` needs.
+
 **On GitHub,** every push to `main` and every pull request is checked (`.github/workflows/checks.yml`). The checks build and test Hexicon with the newest Rust, and build it with the oldest Rust it supports (1.98).
 
-Pushing a tag that starts with `v`, such as `v0.1.0`, makes a release (`.github/workflows/release.yml`). The release's notes are its version's section of [CHANGELOG.md](CHANGELOG.md), so give it one before tagging: a tag without one makes no release. It builds the Windows installer, the Mac app, the Linux packages, and the VS Code extension, and attaches them all to the release. It then publishes the extension to the VS Code Marketplace and to Open VSX, once a reviewer approves it in the repository's `publish` environment; each registry trusts the workflow to publish it, so no token is kept. A pre-release is not published. The `.deb` takes its maintainer's name and email from the repository's Actions variables `DEBFULLNAME` and `DEBEMAIL`.
+Pushing a tag that starts with `v`, such as `v0.1.0`, makes a release (`.github/workflows/release.yml`). The release's notes are its version's section of [CHANGELOG.md](CHANGELOG.md), so give it one before tagging: a tag without one makes no release. It builds the Windows installer, the Mac app, the Linux packages, the web player, and the VS Code extension, and attaches them all to the release. It then publishes the extension to the VS Code Marketplace and to Open VSX, from the repository's `publish` environment; each registry trusts the workflow to publish it, so no token is kept. A pre-release is not published. The `.deb` takes its maintainer's name and email from the repository's Actions variables `DEBFULLNAME` and `DEBEMAIL`.
 
 The crates are published to crates.io by hand, at the release's version, with `tools/publish-crates.sh` (see the top of the script for how).
 
