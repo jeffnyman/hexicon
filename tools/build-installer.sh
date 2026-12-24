@@ -6,7 +6,11 @@
 # This needs what tools/build-app.sh needs, and Inno Setup 6
 # (winget install JRSoftware.InnoSetup). Run it from Git Bash.
 #
-# usage: build-installer.sh
+# --built builds only the installer, around the programs already built in
+# target/release: for a release, which signs them first (see
+# .github/workflows/release.yml).
+#
+# usage: build-installer.sh [--built]
 
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -28,8 +32,10 @@ if [ -z "$iscc" ]; then
     exit 1
 fi
 
-tools/build-app.sh
-cargo build --release -p hexicon
+if [ "${1:-}" != --built ]; then
+    tools/build-app.sh
+    cargo build --release -p hexicon
+fi
 
 # (A Windows checkout's Cargo.toml has a carriage return at each line's end.)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1 | tr -d '\r')

@@ -18,9 +18,41 @@
 #            whose version must be the tag's, which is then published to
 #            the VS Code Marketplace and to Open VSX
 #
-# None is signed yet: Windows warns before the installer runs, and a Mac
-# won't open the app at first, until it is allowed with Open Anyway in
+# Run by hand (Actions > Release > Run workflow), it builds only the Mac
+# app, signed and notarized as for a release, and keeps the disk image with
+# the run, to download and try: a way to try Apple's side without a tag.
+# Nothing is released.
+#
+# Signing for Windows: the player and the compiler are signed before they
+# go into the installer, and the installer after, with Azure Artifact
+# Signing. Azure trusts this workflow, run for a tag in the environment
+# "signing", through a managed identity's federated credential, so no
+# secret is kept here; the environment allows only v* tags. Without
+# AZURE_CLIENT_ID, nothing is signed for Windows. The repository's
+# variables:
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID   the identity's
+#   ARTIFACT_SIGNING_ENDPOINT   the account's region's endpoint
+#   ARTIFACT_SIGNING_ACCOUNT    the Artifact Signing account's name
+#   ARTIFACT_SIGNING_PROFILE    its certificate profile's name
+#
+# Signing for macOS: with the repository's secrets below, the programs, the
+# app, and the disk image are signed with a Developer ID, and the disk
+# image is notarized by Apple, with the notarization stapled to it, so that
+# a Mac that downloads it opens it. Without them, the app is signed ad hoc,
+# and a Mac won't open it at first, until it is allowed with Open Anyway in
 # System Settings > Privacy & Security (see the README).
+#   MACOS_CERTIFICATE           the Developer ID Application certificate and
+#                               its private key, as a .p12, in base64
+#   MACOS_CERTIFICATE_PASSWORD  the password the .p12 was exported with
+#   APPLE_API_KEY               an App Store Connect API key: its .p8 file
+#   APPLE_API_KEY_ID            that key's ID, 10 characters
+#   APPLE_API_ISSUER            the issuer ID shown above App Store
+#                               Connect's keys, a UUID
+#
+# The Mac app is built on GitHub's macos-latest unless the repository's
+# variable MACOS_RUNNER names another runner: the label of a self-hosted
+# Mac, for when GitHub's don't come. That Mac needs rustup and Xcode's
+# command line tools.
 #
 # The .deb names its maintainer from the repository's variables, DEBFULLNAME
 # and DEBEMAIL (Settings > Secrets and variables > Actions > Variables); without
@@ -31,6 +63,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,6 +73,9 @@ jobs:
   # release without them stops before anything is built.
   notes:
     name: The release's notes
+    # A run by hand makes no release, so has no notes, and builds only the
+    # Mac app: the jobs that need the notes are skipped.
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -59,6 +95,13 @@ jobs:
     name: Windows installer
     needs: [notes]
     runs-on: windows-latest
+    # Where Azure lets this workflow sign; for v* tags alone.
+    environment: signing
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SIGNING: ${{ vars.AZURE_CLIENT_ID != '' }}
     defaults:
       run:
         shell: bash
@@ -78,8 +121,55 @@ jobs:
       - name: Inno Setup
         run: choco install innosetup --no-progress -y
 
+      - name: Build the programs
+        run: tools/build-app.sh && cargo build --release -p hexicon
+
+      - uses: azure/login@v3
+        if: env.SIGNING == 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The programs, before they go into the installer.
+      - name: Sign the programs
+        if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ github.workspace }}\target\release\hexicon-player.exe,${{ github.workspace }}\target\release\hexicon.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
       - name: Build the installer
-        run: tools/build-installer.sh
+        run: tools/build-installer.sh --built
+
+      - name: Sign the installer
+        if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\build\installer
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Check the signatures
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          $files = @(Get-Item target\release\hexicon-player.exe, target\release\hexicon.exe) + @(Get-ChildItem build\installer\*.exe)
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') { exit 1 }
+          }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -90,7 +180,11 @@ jobs:
   mac:
     name: Mac app
     needs: [notes]
-    runs-on: macos-latest
+    # For a tag, once its notes are found; run by hand, with no notes.
+    if: ${{ !cancelled() && needs.notes.result != 'failure' }}
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-latest' }}
+    env:
+      MACOS_SIGNING: ${{ secrets.MACOS_CERTIFICATE != '' && secrets.APPLE_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -105,14 +199,84 @@ jobs:
           version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p' | tr -d '\r')
           cargo install wasm-bindgen-cli --version "$version" --locked
 
+      # Into a keychain of its own, which only this run knows the password
+      # of. Its identity, by its hash, is what tools/build-mac-app.sh signs
+      # with.
+      - name: The Developer ID certificate
+        if: env.MACOS_SIGNING == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -f pkcs12 \
+            -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+          if [ -z "$identity" ]; then echo "MACOS_CERTIFICATE holds no Developer ID Application certificate"; exit 1; fi
+          echo "HEXICON_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+
       - name: Build the app
         run: UNIVERSAL=1 tools/build-mac-app.sh
+
+      # The disk image, and the app in it, notarized by Apple, with the
+      # notarization stapled to the disk image, so that it opens even
+      # offline.
+      - name: Notarize
+        if: env.MACOS_SIGNING == 'true'
+        env:
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          key=$RUNNER_TEMP/notary.p8
+          printf '%s\n' "$API_KEY" > "$key"
+          trap 'rm -f "$key"' EXIT
+          image=$(ls build/mac/*.dmg)
+          result=$RUNNER_TEMP/notary.json
+          xcrun notarytool submit "$image" --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" \
+            --wait --timeout 90m --output-format json > "$result" || true
+          cat "$result"; echo
+          id=$(plutil -extract id raw "$result" 2>/dev/null || true)
+          status=$(plutil -extract status raw "$result" 2>/dev/null || true)
+          if [ "$status" != Accepted ]; then
+            if [ -n "$id" ]; then
+              xcrun notarytool log "$id" --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER"
+            fi
+            echo "$image was not notarized: ${status:-no answer}"; exit 1
+          fi
+          xcrun stapler staple "$image"
+          xcrun stapler validate "$image"
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$image"
+
+      # As a Mac that downloads it sees it: Gatekeeper lets the app open,
+      # and the hexicon program in it runs.
+      - name: Check the app
+        if: env.MACOS_SIGNING == 'true'
+        run: |
+          mount=$RUNNER_TEMP/hexicon-dmg
+          hdiutil attach -quiet -nobrowse -mountpoint "$mount" build/mac/*.dmg
+          spctl --assess --type execute --verbose=2 "$mount/Hexicon.app"
+          codesign --verify --deep --strict --verbose=2 "$mount/Hexicon.app"
+          "$mount/Hexicon.app/Contents/MacOS/hexicon" --version
+          hdiutil detach -quiet "$mount"
 
       - uses: actions/upload-artifact@v7
         with:
           name: mac
           path: build/mac/*.dmg
           if-no-files-found: error
+
+      - name: Remove the signing keychain
+        if: always() && env.MACOS_SIGNING == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
   linux:
     name: Linux packages

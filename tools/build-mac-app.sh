@@ -13,17 +13,37 @@
 #
 #   rustup target add aarch64-apple-darwin x86_64-apple-darwin
 #
-# The app is signed for this Mac alone ("ad hoc"), which is enough to run
-# it here. A Mac that downloads it won't open it at first, until it is
-# allowed with Open Anyway in System Settings > Privacy & Security (see the
-# README). Signing it with a Developer ID and having Apple notarize it
-# would end that.
+# With HEXICON_SIGN_IDENTITY set, to a Developer ID Application
+# certificate's name or SHA-1 hash in a keychain this user can reach, the
+# programs, the app, and the disk image are signed with it: the programs
+# and the app with the hardened runtime and a secure timestamp, as Apple's
+# notary service requires, and the disk image with a timestamp. A release
+# then has Apple notarize the disk image (see .github/workflows/release.yml),
+# so that a Mac that downloads it opens it.
+#
+# Without it, the app is signed for this Mac alone ("ad hoc"), which is
+# enough to run it here. A Mac that downloads it won't open it at first,
+# until it is allowed with Open Anyway in System Settings > Privacy &
+# Security (see the README).
 #
 # usage: build-mac-app.sh
 
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+
+# Sign a program, the app, or the disk image: with the Developer ID if
+# there is one, and ad hoc if not.
+sign() {
+    if [ -z "${HEXICON_SIGN_IDENTITY:-}" ]; then
+        codesign --force --sign - "$1"
+    else
+        case "$1" in
+            *.dmg) codesign --force --timestamp --sign "$HEXICON_SIGN_IDENTITY" "$1" ;;
+            *) codesign --force --options runtime --timestamp --sign "$HEXICON_SIGN_IDENTITY" "$1" ;;
+        esac
+    fi
+}
 
 if [ "$(uname)" != Darwin ]; then
     echo "build-mac-app.sh: this builds a Mac app, on a Mac" >&2
@@ -61,9 +81,10 @@ printf 'APPL????' > "$app/Contents/PkgInfo"
 plutil -lint "$app/Contents/Info.plist"
 # What is in the app is signed before the app itself, whose signature
 # covers it.
-codesign --force --sign - "$app/Contents/MacOS/hexicon"
-codesign --force --sign - "$app"
-codesign --verify --strict "$app"
+sign "$app/Contents/MacOS/hexicon"
+sign "$app/Contents/MacOS/hexicon-player"
+sign "$app"
+codesign --verify --strict --verbose=2 "$app"
 
 # The disk image: the app, and Applications to drag it to.
 staging=$(mktemp -d)
@@ -73,6 +94,11 @@ image=build/mac/Hexicon-$version.dmg
 rm -f "$image"
 hdiutil create -quiet -volname Hexicon -srcfolder "$staging" -format UDZO "$image"
 rm -rf "$staging"
+# A disk image signed ad hoc is no use to anyone, so only a Developer ID
+# signs it.
+if [ -n "${HEXICON_SIGN_IDENTITY:-}" ]; then
+    sign "$image"
+fi
 
 ls -ld "$app" "$image"
 lipo -archs "$app/Contents/MacOS/hexicon-player"
