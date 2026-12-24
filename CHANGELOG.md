@@ -16,6 +16,7 @@ Each release's notes on GitHub are its section here.
 
 ### Changed
 
+- The releases are signed. On Windows, the installer and the programs it installs are signed, so Windows shows who published them; it may still warn for a while, until the signed programs are known to it. On macOS, the app and the `hexicon` program in it are signed with a Developer ID and notarized by Apple, so macOS opens them as it does any other app, with no trip to Privacy & Security.
 - In a browser, a game's saved games are kept by its IFID, not its file name, so that two games on one site keep theirs apart, even with the same file name, and a game renamed keeps them. Those kept by its name before are moved over the first time it is played again.
 
 ## [0.5.0] - 2026-12-09

@@ -12,7 +12,7 @@ The guide's examples, and the tutorial's finished game, can be played in a web b
 
 [Getting Started](../guide/getting-started.md) says how to get Hexicon: an installer for Windows, macOS, or Linux, from [the releases](https://github.com/jeffnyman/hexicon/releases/latest), or the `hexicon` program alone, with Homebrew (`brew install jeffnyman/tap/hexicon`) or with `cargo install hexicon`.
 
-The installers are not signed yet, so Windows and macOS hold them back the first time. [The README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do, for each.
+The installers of the releases after 0.5.0 are signed. Those of 0.5.0 and earlier are not, so Windows and macOS hold them back the first time; Windows may still warn about a signed one for a while. [The README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do, for each.
 
 To write in VS Code, install the extension called Hexicon, from the Extensions view, or from [the Marketplace](https://marketplace.visualstudio.com/items?itemName=jeffnyman.hexicon) or [Open VSX](https://open-vsx.org/extension/jeffnyman/hexicon). Any other editor does as well: a game is text files.
 

@@ -27,7 +27,7 @@ There are four ways to get Hexicon.
   sudo ln -sf /Applications/Hexicon.app/Contents/MacOS/hexicon /usr/local/bin/hexicon
   ```
 
-The installers are not signed yet, so Windows may warn you before the installer runs, and macOS will not open the app, or run `hexicon`, the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
+The installers of the releases after 0.5.0 are signed, so macOS opens the app like any other, though Windows may still warn you before the installer runs, for a while. Those of 0.5.0 and earlier are not signed, so Windows may warn you, and macOS will not open the app, or run `hexicon`, the first time. The [README](../../README.md#playing-in-a-window-or-in-a-browser) says what to do about each.
 
 ### With Homebrew
 
