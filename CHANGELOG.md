@@ -6,6 +6,8 @@ Each release's notes on GitHub are its section here.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
 ### Added
 
 - On a Mac, or on Linux, Homebrew installs the `hexicon` program, from [Hexicon's tap](https://github.com/jeffnyman/homebrew-tap): `brew install jeffnyman/tap/hexicon`. The README, the guide's Getting Started, and the VS Code extension's README say how.

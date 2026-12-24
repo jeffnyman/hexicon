@@ -108,7 +108,7 @@ The player, `hexicon-player`, shows a game using the system's web view (WebView2
 
 If you used an installer from [the releases](https://github.com/jeffnyman/hexicon/releases/latest), you already have the player. It is in your system's menus, and it opens a `.hxg` file when you open one from Explorer, the Finder, or a file manager. (`cargo install hexicon` installs only the `hexicon` program, not the player.)
 
-The releases after 0.5.0 are signed: on Windows, the installer and the programs it installs, and on macOS, the app, which Apple has also checked (notarized). macOS opens the app like any other, and Windows shows who published it when the installer runs. Windows may still warn, as below, until enough people have downloaded the newly signed programs for it to trust them.
+Hexicon 0.6.0 and later are signed: on Windows, the installer and the programs it installs, and on macOS, the app, which Apple has also checked (notarized). macOS opens the app like any other, and Windows shows who published it when the installer runs. Windows may still warn, as below, until enough people have downloaded the newly signed programs for it to trust them.
 
 Hexicon 0.5.0 and earlier are not signed, so the first time you use them:
 

@@ -4,6 +4,12 @@ All notable changes to the Hexicon extension are recorded here, following the [K
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+### Changed
+
+- The extension works with `hexicon` 0.6.0 or later.
+
 ## [0.5.0] - 2026-12-09
 
 ### Changed
