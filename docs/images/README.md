@@ -21,3 +21,5 @@ with `HEXICON_CHECK_SCALE=2`, `HEXICON_CHECK_SIZE=900x1080`, and `HEXICON_CHECK_
 `web-gallery.png`: *The Gallery* ([examples/gallery](../guide/examples/gallery)), the guide's example of pictures, sounds, and a game's look, in the web page in Chrome, after `x painting`, `read plaque`, and `x bell`, one to a line in `gallery.txt`, as `web-locked-house.png` is made, with the game's address in place of the Locked House's (`?game=/docs/guide/examples/gallery/gallery.hxg`).
 
 The first two are in the page's dark colors, which it takes from a system set to dark, as this one was; on one set to light, they come out light. The Gallery's are its own, from its style sheet, either way.
+
+`hexicon-logo.png` and `hexicon-emblem.png`: Hexicon's logo, at the top of the README, and its emblem, beside what Hexicon owes to TADS 3, each at twice the width the README shows it. `hexicon-logo-dark.png` is the logo for a dark theme, which the README shows there instead: its lettering is in the cream of its hexagon (252, 240, 214) in place of navy, and nothing else changes.

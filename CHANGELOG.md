@@ -6,6 +6,10 @@ Each release's notes on GitHub are its section here.
 
 ## [Unreleased]
 
+### Added
+
+- Hexicon's logo, at the top of the README, in light and dark versions to suit GitHub's theme, and its emblem.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

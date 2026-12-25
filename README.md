@@ -1,4 +1,9 @@
-# Hexicon
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hexicon-logo-dark.png">
+    <img src="docs/images/hexicon-logo.png" width="440" alt="Hexicon">
+  </picture>
+</h1>
 
 <p align="center">
   <a href="https://github.com/jeffnyman/hexicon/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/jeffnyman/hexicon/checks.yml?branch=main&style=for-the-badge&label=checks" alt="Checks"></a>
@@ -19,6 +24,10 @@ Hexicon is made up of three parts:
 - **Hexad**, the library every game is built on: rooms, things, doors, characters, the parser and the choices, and the messages a game prints
 - **the `hexicon` program**, which builds a game into a single `.hxg` file and plays it in a terminal
 - **the player**, which plays the compiled game in a window, with its pictures, sounds, and styled text, just as a web browser displays it
+
+<p align="center">
+  <img src="docs/images/hexicon-emblem.png" width="180" alt="Hexicon's emblem: a path between two pillars, toward a star, in a hexagon">
+</p>
 
 Hexicon owes much of its design to TADS 3 and the libraries written for it: the shape of its language, its model of a game's world, and the way that world answers what a player does. That being said, Hexicon _is_ its own system, not a version of TADS. It is not bound to be compatible with TADS 3: its games, files, and libraries are Hexicon's own, and it changes as and when I come up with more and (hopefully!) interesting ideas.
 
